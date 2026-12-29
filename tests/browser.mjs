@@ -32,4 +32,3 @@ try {
   assert.deepEqual(result,['clarify','A steady humming comes from inside.','victory','ok',3])
   console.log('Chrome ran The Orchard offline, including save, restore, clarification, win and undo.')
 } finally {await browser.close()}
-

@@ -185,4 +185,3 @@ test('empty, duplicate and invalid worlds fail before play',()=>{
     assert.throws(()=>createSession({...base,rooms}))
   assert.throws(()=>createSession({...base,rooms:[r],objects:[{id:'lamp',name:'Lamp',at:'void'}]}))
 })
-

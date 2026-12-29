@@ -30,4 +30,3 @@ export async function playPlain(game: Host) {
   }
   process.stdout.write('\n')
 }
-

@@ -50,4 +50,3 @@ test('capacity, deposit-only and closed containers constrain every access path',
   assert.throws(()=>s.restore(invalid))
   assert.deepEqual(s.snapshot(),save)
 })
-

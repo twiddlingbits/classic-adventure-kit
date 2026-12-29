@@ -50,4 +50,3 @@ export default defineGame({
     }, {check:a => a.noun!=='tram' ? 'Board what?' : g.state.ringCount<2 && 'The tram is still across the ravine.'})
   }
 })
-

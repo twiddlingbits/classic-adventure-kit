@@ -86,4 +86,3 @@ export function runTests(game: Adventure<Variables>, path: string) {
   console.log(passed+'/'+files.length+' walkthroughs passed')
   if (passed!==files.length) process.exitCode=1
 }
-

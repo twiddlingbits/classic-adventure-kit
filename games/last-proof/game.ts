@@ -40,4 +40,3 @@ export default defineGame({
     }, {check:a => (!g.here('press') || !!a.noun && a.noun!=='press') && 'You need the press.'})
   }
 })
-

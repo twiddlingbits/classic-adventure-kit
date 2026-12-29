@@ -157,4 +157,3 @@ export class World<S extends Variables> {
     }
   }
 }
-

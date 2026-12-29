@@ -30,4 +30,3 @@ test('the game is winnable using just player commands', () => {
   session.undo()
   assert.equal(session.getPlayerView().turn,0)
 })
-

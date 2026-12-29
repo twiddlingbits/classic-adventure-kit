@@ -91,4 +91,3 @@ export default defineGame({
       g.state.knockCount<3 && 'You begin, and the hive hums straight over you, busy with itself. Nobody has asked for their attention.'})
   }
 })
-

@@ -173,4 +173,3 @@ export default defineGame({
     for (const v of g.verbs.values()) if (!v.free) v.timedRefusal=true
   }
 })
-

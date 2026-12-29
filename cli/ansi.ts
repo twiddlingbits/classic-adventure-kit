@@ -161,4 +161,3 @@ export function playAnsi(game:Host) {
   process.on('SIGTERM',close)
   draw()
 }
-

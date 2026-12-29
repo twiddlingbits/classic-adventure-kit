@@ -67,4 +67,3 @@ export function containers<S extends Variables>(g:World<S>) {
     if (box.capacity && g.contents(a.target).length>=box.capacity) return 'It is full.'
   }})
 }
-

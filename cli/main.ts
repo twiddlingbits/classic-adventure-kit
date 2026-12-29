@@ -34,4 +34,3 @@ async function main() {
   else await playPlain(game)
 }
 main().catch(error=>{ console.error(plain(String(error))); process.exitCode=1 })
-

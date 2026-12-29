@@ -26,4 +26,3 @@ export function wrap(text:string,columns:number) {
   }
   return rows
 }
-

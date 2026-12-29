@@ -31,4 +31,3 @@ export default defineGame({
     }, {check:a => (!g.here('bell') || !!a.noun && a.noun!=='bell') && 'There is no bell to ring here.'})
   }
 })
-

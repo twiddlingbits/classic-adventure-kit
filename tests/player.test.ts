@@ -24,4 +24,3 @@ test('walkthrough assertions can catch hidden clues and missing public clues',()
   for (const expect of [{textExcludes:'Wait for clear paste'}, {textContains:['paste','elephant']}, {textContains:[]}])
     assert.throws(()=>walkthrough(moon,{name:'test',steps:[{action,expect}]}),/Step 1/)
 })
-

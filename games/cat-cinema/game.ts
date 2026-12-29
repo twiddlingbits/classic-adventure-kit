@@ -24,4 +24,3 @@ export default defineGame({
       !g.state.unlocked && 'The button clicks uselessly. A red padlock flashes on the keypad.'})
   }
 })
-
