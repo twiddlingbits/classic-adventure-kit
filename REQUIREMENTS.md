@@ -83,26 +83,25 @@ Implement this host in the website repository. It owns catalog integration, the 
 
 ### Title screen
 
-An adventure supplies a text title and can include credits, instructions, a picture, ANSI art and a prompt to begin. Include a plain-text equivalent for any title artwork. Keep essential instructions readable without graphics or color.
+Every adventure supplies a text `title`. Authors can add ANSI `titleArt`. The host shows the title alone if the art cannot fit legibly or the host lacks styling support. Put credits and instructions in the opening text. Take a Lantern can use its catalog cover independently.
 
-Authors can supply one piece of ANSI art for both the terminal and Take a Lantern. Use fixed-width Unicode characters, spaces and line breaks with ANSI color and style codes. The kit exposes the styled text through the structured view so hosts can preserve the same layout.
+The terminal and Take a Lantern share the same artwork. Preserve fixed-width Unicode characters, spaces and line breaks without wrapping. Support color, emphasis and reset codes. Ignore other terminal controls and treat the artwork as text, including characters that resemble HTML.
 
-- **ANSI terminal.** Display the art in color and reset the styling before the opening text.
-- **Take a Lantern.** Render the same characters and styles as preformatted, selectable text in a monospace font. Fit the art to the available width while it remains legible. Keep the Start button accessible.
-- **Plain text and small screens.** Show the text equivalent when the host lacks styling support or the art cannot fit legibly. Never wrap individual lines of artwork.
+- **ANSI terminal.** Reset the styling before displaying the opening text.
+- **Take a Lantern.** Render the art as preformatted, selectable text in a monospace font. Keep the Start button accessible.
 
-Support color, emphasis and reset codes. Ignore other terminal controls and treat all artwork as text, including characters that resemble HTML.
-
-An interactive host can wait for Enter or a Start button. Piped input and automated tests start without consuming the first command. Dismissing the title costs no time. Run the opening once per new game. Restoring a game returns directly to its saved point.
+The host supplies any prompt or button to begin. Piped input and automated tests start without consuming the first command. Dismissing the title costs no time. Run the opening once per new game. Restoring a game returns directly to its saved point.
 
 ### Play display
 
 Produce both kinds of display from the same playthrough.
 
 - **Scrolling text.** Return the complete reply in reading order, including prompts and deliberate line breaks. A host can print it as received.
-- **Structured display.** Return ordered messages and the outcome of each action. Let the host query the current player view at any time. Include the screen or prompt, location name and description, visible objects, known exits, inventory, turn count, any public score or objective, pending choices and game outcome. Keep stable public references for selecting things.
+- **Structured display.** Return ordered messages and the outcome of each action. The host calls `getPlayerView()` on the session to populate or refresh its panels after starting, acting, restoring or resizing.
 
-The host can refresh a panel without extracting facts from prose or issuing LOOK or INVENTORY. Reading the view never runs game events, changes pronoun references or advances time.
+`getPlayerView()` returns the current screen and its public content. On the title screen this includes `title` and any `titleArt`. During play it includes the location name and description, visible objects, known exits, inventory, turn count, any public score or objective, current prompt, pending choices and game outcome. Give selectable items stable public references.
+
+The host can read the view at any time. Reading it never issues LOOK or INVENTORY, runs events, changes game state or pronoun references, or advances time.
 
 ## 3. What the parser sends
 
@@ -120,10 +119,23 @@ The parser identifies the words and their roles. The kit resolves names, adjecti
 
 The kit determines which objects the player can name from the visible scene and inventory. It checks reach and possession as required by the action. A visible object can be examined even when the player cannot reach it. Hidden objects and objects placed nowhere are unavailable to the player. Recheck both the noun and the target on every action.
 
+### Literal text arguments
+
+An author can register a verb that accepts a `literal` string in place of the noun. Preserve the player’s spelling, capitalization and leading zeros. Apply vocabulary matching and three-letter abbreviations only to the command words. A literal can still be followed by a preposition and a target, which the kit resolves normally.
+
+| Command | Literal passed to the handler | Target |
+| --- | --- | --- |
+| `ENTER 0015` | `0015` | |
+| `SAY XYZZY` | `XYZZY` | |
+| `WRITE HELLO ON PAPER` | `HELLO` | Paper |
+| `SAY "Wait THEN run"` | `Wait THEN run` | |
+
+Use double quotes around a phrase. Strip the enclosing quotes and treat everything inside as one argument, including command separators. The default parser, direct actions and AI tool calls use the same `literal` field.
+
 ### Default parser
 
-- Accept one-word commands, two-word commands and longer phrases. Ignore case and ordinary articles. Recognize synonyms, direction abbreviations and prepositions.
-- Support a traditional two-word setting that accepts a verb and at most one noun per action. Ask the player to rephrase if a command exceeds that form.
+- Accept one-word commands, two-word commands and longer phrases. Ignore case and ordinary articles outside literal text. Recognize synonyms, direction abbreviations and prepositions.
+- Support a traditional two-word setting that accepts a verb and at most one noun or single-word literal per action. Ask the player to rephrase if a command exceeds that form.
 - Support matching by the first three letters of each vocabulary word. Shorter words retain their full spelling. With both settings enabled, GET LAMP and GET LAM match. Flag conflicting vocabulary at authoring time. If several visible objects still match, ask which one.
 - Support compound commands and pronouns from the first release. Recognize THEN, punctuation and unambiguous AND between commands. Distinguish a list of objects from a new verb. Resolve IT, THEM and other supported pronouns against recent, still identifiable objects. Ask when the reference is unclear.
 - A clarification such as “Which hive?” accepts a short reply such as WHITE. Preserve the pending action until answered or superseded by a new command. No time passes while asking.
@@ -134,7 +146,7 @@ Give a host two ways to discover vocabulary. It can enumerate all registered ver
 
 | Include in the briefing | Purpose |
 | --- | --- |
-| Public verbs, aliases, short meanings and accepted word patterns | Map “pick up” to TAKE and distinguish the object being used from the target. |
+| Public verbs, aliases, short meanings and accepted word patterns | Map “pick up” to TAKE, distinguish objects from targets and identify verbs that accept literal text. |
 | Visible and carried objects with short references, names and distinguishing adjectives | Identify “the red one” and distinguish two keys. |
 | Current location, known routes and directions | Match “head back up the path” to a known exit. |
 | Recent referents and any outstanding question or choices | Interpret IT or an answer such as WHITE without sending the transcript. |
@@ -143,7 +155,7 @@ Keep stable vocabulary reusable across calls. Send only the facts needed to reso
 
 Expose one small action tool using the same fields as the default parser. The model interprets the player's words. It can propose an action or request clarification. It never writes game state, invents additional moves, decides success or rewrites the author's response. The host checks the proposal’s format and sends it through the kit’s usual action checks.
 
-A clear simple command should need at most one model response and no second narration call. A host can handle recognized commands locally for zero model calls. For compound input, a host may accept several ordered tool calls from one response and resolve each against the updated view. A rejected call or a retried request must never spend an extra turn.
+A clear simple command should need at most one model response and no second narration call. A host can handle recognized commands locally for zero model calls. For compound input, a host may accept several ordered tool calls from one response and resolve each against the updated view. Reject malformed proposals before execution.
 
 ## 4. Compound commands and action results
 
@@ -166,7 +178,7 @@ For TAKE KEY THEN UNLOCK DOOR WITH IT THEN GO EAST, resolve IT after taking the 
 
 ## 5. Standard actions and time
 
-Supply a small set of actions that work from the world definitions alone. Authors can extend or replace them, register new verbs and aliases, and supply an unknown-verb handler.
+Supply a small set of actions that work from the world definitions alone. Authors can extend or replace them and register new verbs and aliases.
 
 | Standard action | Default behavior | Turns |
 | --- | --- | --- |
@@ -179,6 +191,8 @@ Supply a small set of actions that work from the world definitions alone. Author
 | WAIT, Z | Let one turn pass without moving. | 1 |
 
 Puzzle verbs such as USE, GIVE or UNLOCK have author-defined behavior. HELP, SAVE, RESTORE, UNDO, RESTART and QUIT are host controls and take no game time.
+
+Authors may customize the reply to an unrecognized verb. This only changes the message. The result remains `unknown`, no time passes and the world stays unchanged. Register any verb that can change the world as an action.
 
 ### Adding a rule to a standard action
 
@@ -204,12 +218,16 @@ An author can maintain a separate story clock. In *Germany 1942*, WAIT advances 
 
 Run the game-start hook once per new game. Hooks for the same event run in registration order. Resolve each action in this order.
 
-1. **Resolve the request.** Check the verb and references. Return `unknown` for an unrecognized verb, `clarify` for an ambiguity or `blocked` for a stale or unavailable reference. These results spend no time and run no gameplay hooks.
+1. **Resolve the request.** For an unrecognized verb, return `unknown` with the author’s reply or the default message. Return `clarify` for an ambiguity or `blocked` for a reference that is already unavailable. These early returns spend no time and run no gameplay hooks.
 2. **Decide whether the attempt is allowed and what it costs.** Evaluate the author’s conditions and applicable standard checks without side effects. Fix the cost before running any hooks.
 3. **Start the turn** if the attempt costs time. Run the turn-start hook with the count of previously completed turns.
-4. **Resolve the attempt.** For an allowed action, run the before-action hook, the handler and the after-action hook in that order. During movement, run the leave hook in the old room, change the player’s location and run the enter hook in the new room. For a refusal, record the explanation and skip the handler and action hooks.
+4. **Resolve the attempt.** For an initial refusal, record the explanation and skip the action hooks and handler. Otherwise run the before-action hook. Recheck the original targets, author conditions and standard requirements. If a hook invalidated the attempt, report `blocked` and skip the action’s effects and after-action hook. If the checks pass, run the handler once, followed by the after-action hook on success.
 5. **Finish the turn** if it started. Increment the count once, then run the turn-end hook with the new count. A timed refusal therefore advances the world even though the attempted action failed.
 6. **Report the result.** Return the ordered messages, elapsed turns and final status. An event that calls for `attention` lets the current action finish and stops the runner from starting the next one.
+
+For example, if the turn-start hook washes the key away during TAKE KEY, the player remains empty-handed. Keep the hook’s changes and count the turn once. Never substitute a different key or restart the turn.
+
+For movement, run the leave hook in the old room, confirm the original route still works, change the player’s location and run the enter hook in the new room. If the leave hook closes the route, stop the move before changing rooms.
 
 If an action or hook ends play, stop immediately. Count any turn already started exactly once, skip remaining gameplay hooks, run the game-end hook once and return `ended`. An ending takes precedence over every other result.
 
@@ -240,6 +258,8 @@ Choose the execution location independently of the parser. Either delivery mode 
 | --- | --- | --- |
 | Browser | A reviewed game can ship to the player. Run it locally and save on the device. | Assume a player can inspect the delivered code and alter local progress. Keep credentials out of the bundle. |
 | Function and database | The host needs to control progress, keep unpublished rules off the client or support durable server saves. | The function loads the player's saved session, validates the action, commits the result once and returns only public output. |
+
+Hosts that accept retries give each submission a distinct request ID and reuse it for retries. If a reply is lost, the host returns the original result without running any part of the command again. Two deliberate submissions of WAIT spend two turns. Retrying one submission spends only the original turn.
 
 For Take a Lantern, start with the existing function and database model for reviewed, trusted games that need it. A browser game can use a separate server function just for AI parsing. Keep model credentials, request limits and spending controls on the server. A database alone cannot protect the site from executable game code. Source published in a public catalog is readable regardless of where it runs.
 
@@ -291,16 +311,29 @@ In `tests/brass-key.json`, the player starts in the courtyard with empty hands. 
 }
 ```
 
-Each step sends one line of player input, including compound commands and answers to questions. The runner checks only the fields supplied in `expect`. A step can omit `expect` entirely. An expected refusal or clarification passes the test and the runner proceeds to the next line.
+Each step sends one line of player input, including compound commands and answers to questions. The runner checks only the fields supplied in `expect`. A step without `expect` sends input and makes no assertions. Even a misspelled command can pass unchecked, so assert `status` when success matters. An expected refusal or clarification passes the test and the runner proceeds to the next line.
 
 | Field | What the runner checks after the line |
 | --- | --- |
 | `text`, `textContains` | Exact reply or a substring of the ordered reply, including questions and authored line breaks. Exclude terminal styling, input echo and the `>` prompt. |
-| `status`, `outcome` | Status of the last action attempted and the game outcome, if specified. |
+| `status`, `outcome` | Status of the last action attempted and the game ending, one of `victory`, `defeat` or `quit`. |
 | `turn`, `turnsSpent` | Total completed turns and turns spent on this input line, respectively. |
 | `location`, `inventory` | Current location ID and the complete set of carried object IDs, in any order. |
-| `placements` | Placement of each named object by ID, including objects carried or nowhere. |
+| `placements` | Placement of each named object by ID. Use `"carried"`, `"nowhere"` or a room reference such as `{"location": "courtyard"}`. |
 | `state` | Only the named author variables, preserving integer and boolean types. |
+
+In this example, the winning shot uses up the last arrow. The player keeps the bow.
+
+```json
+{
+  "command": "shoot arrow",
+  "expect": {
+    "status": "ended",
+    "outcome": "victory",
+    "placements": { "bow": "carried", "arrow": "nowhere" }
+  }
+}
+```
 
 Report malformed files and unknown assertion names. On a mismatch, show the file, step number, command, failed field, expected value and actual value. Stop that walkthrough, run the remaining files and report totals. Return a nonzero exit status if any test fails.
 
@@ -329,11 +362,13 @@ Test a clean installation of the packed npm artifact before release. These check
 - Run the same example through a pipe, the ANSI terminal and a browser using the core library. Starting from the same snapshot, equivalent actions produce the same authored text, outcomes and state. The browser test must work without Node.js APIs.
 - Run the bundled JSON walkthrough alone and with the whole folder. Verify repeatable results and confirm a deliberately wrong expectation reports the failing step, returns a nonzero exit status and leaves other tests independent.
 - Display the title, start, resize or refresh and resume. Confirm one opening, no time spent and no lost input. Switch shells using the same save.
-- Display the ANSI title in color and verify the opening returns to normal styling. Check the text fallback, unsupported control codes and that piped input reaches the first command.
+- Try a title alone and a title with ANSI art. Check color, the title-only fallback, unsupported control codes and normal styling in the opening. Verify that piped input reaches the first command.
+- Read `getPlayerView()` repeatedly during a pending question and after restoring a save. Check public details, stable references and unchanged state, even when INVENTORY would spend a turn.
 - At 80×24 and 40×12, try a long inventory and a partial answer to “Which hive?” Resize, inspect the scene and scroll back. Verify the draft, question, cursor, turn count and game state are unchanged.
 - Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects.
 - EXAMINE works on both the fountain and the key. TAKE always fails for the fountain and succeeds for the key only after the gate opens. Confirm identical results for typed input, a direct action with a public reference and a simulated AI tool call.
-- Check the briefing for hidden information. Reject a stale reference and replay a duplicate request without applying it twice.
+- Check the briefing for hidden information. Reject an initially stale reference for free. If a turn-start hook removes the target of TAKE, verify a refusal, an unchanged inventory and exactly one turn spent.
+- Check that a custom unknown-verb reply returns `unknown` without changing state. Try `ENTER 0015` in three-letter mode and `SAY "Wait THEN run"` in full mode. Verify the exact string reaches the handler once.
 - Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in a turn-start hook during a compound command and confirm one counted turn, one ending and no further actions.
 - Try a compound command that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo.
 - Save with a burning lamp, a carried key and a bow nowhere. Introduce the bow, drop the key and wait until the lamp goes out. Restore and verify placements, timers, integer and boolean values and the next random outcome.
@@ -343,5 +378,6 @@ Test a clean installation of the packed npm artifact before release. These check
 
 These checks belong to the projects using the kit. They are independent of the npm package release.
 
+- **Hosts that accept retries.** Deliver the same WAIT request twice and verify one turn and the same reply. Submit WAIT again as a new request and verify a second turn.
 - **Take a Lantern.** In the website repository, check catalog links, begin and resume, clicks versus typed commands, saves and the responsive layout. Compare the same ANSI title on desktop and in the terminal. Check the narrow-screen fallback and Start button on a phone. Compare browser and server play with both shells. Test live AI parsing and spending controls separately when the site uses a paid provider.
 - **Historical adventures.** Compare a TypeScript edition of *Ruins at Time's Edge* with the 214 historical cases, distinguishing parser differences from game behavior. Check the *Germany 1942* clock at a boundary where WAIT and a periodic event both advance it.
