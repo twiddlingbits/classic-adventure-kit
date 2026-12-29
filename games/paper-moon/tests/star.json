@@ -12,6 +12,6 @@
     {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth"}},
     {"action":{"verb":"turn-mask","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":true,"seam":0}}},
     {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"wings"}},
-    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":10,"textContains":"cat quietly"}}
+    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":10,"textContains":["cat quietly","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat."]}}
   ]
 }

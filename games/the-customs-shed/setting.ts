@@ -43,7 +43,7 @@ export default {
     {
       id: "ruby",
       name: "Ruby",
-      at: "nowhere",
+      at: "in:chest",
       portable: true,
       aliases: ["jewel", "gem"],
       description: "The red jewel is cut with many small facets."

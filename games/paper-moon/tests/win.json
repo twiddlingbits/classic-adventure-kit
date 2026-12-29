@@ -7,6 +7,6 @@
     {"action":{"verb":"wind","noun":"orchestra"},"expect":{"status":"ok","state":{"wound":true,"raised":false,"open":false,"focused":false,"round":false,"seam":3}}},
     {"action":{"verb":"examine","noun":"moon"},"expect":{"status":"ok","state":{"wound":true,"raised":false,"open":false,"focused":false,"round":false,"seam":4}}},
     {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"ok","state":{"wound":true,"raised":true,"open":false,"focused":false,"round":false,"seam":4}}},
-    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":15,"textContains":"smallest swan"}}
+    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":15,"textContains":["smallest swan","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. At the encore the smallest swan skates out alone. She has saved you a bow."]}}
   ]
 }

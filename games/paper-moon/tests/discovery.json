@@ -2,12 +2,12 @@
   "name": "Paper Moon / discovery",
   "seed": 0,
   "steps": [
-    {"action":{"verb":"look"},"expect":{"status":"ok"}},
+    {"action":{"verb":"look"},"expect":{"status":"ok","textExcludes":["Wait for clear paste"]}},
     {"action":{"verb":"examine","noun":"sheet"},"expect":{"status":"ok","textContains":"Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."}},
     {"action":{"verb":"examine","noun":"sheet"},"expect":{"status":"ok"}},
     {"action":{"verb":"look"},"expect":{"status":"ok","textContains":"familiar pencil scrawl"}},
     {"control":"undo","expect":{"status":"ok"}},
-    {"action":{"verb":"look"},"expect":{"status":"ok"}},
+    {"action":{"verb":"look"},"expect":{"status":"ok","textExcludes":["familiar pencil scrawl"]}},
     {"action":{"verb":"examine","noun":"sheet"},"expect":{"status":"ok","textContains":"Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."}}
   ]
 }

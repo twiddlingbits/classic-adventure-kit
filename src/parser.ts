@@ -39,6 +39,18 @@ export class Parser<S extends Variables> {
         this.longest = Math.max(this.longest,words(name).length)
       }
     }
+    if (world.game.parser?.threeLetters) {
+      for (const room of world.game.rooms) {
+        const seen = new Map<string,string>()
+        for (const e of room.exits??[]) {
+          for (const name of [e.id,...e.aliases??[]]) {
+            const key = this.key(name)
+            if (seen.has(key) && seen.get(key)!==e.id) throw Error('Conflicting exit '+name+' in '+room.id)
+            seen.set(key,e.id)
+          }
+        }
+      }
+    }
   }
 
   private key(name: string) {
@@ -151,7 +163,7 @@ export class Parser<S extends Variables> {
     return true
   }
 
-  resolve(request: Action, typed = false): Action | Question | string {
+  resolve(request: Action, typed: boolean | 'target' = false): Action | Question | string {
     const w = this.world
     const a = {...request}
     for (const field of ['noun','target'] as const) {
@@ -172,12 +184,13 @@ export class Parser<S extends Variables> {
         continue
       }
       const options = field==='noun' && this.verb(a.verb)?.inventoryOnly ? w.inventory : [...w.visible,...w.inventory,...w.packed]
-      const matches = !typed && Object.hasOwn(w.objects,word) && !adj
+      const typedField = typed===true || typed===field
+      const matches = !typedField && Object.hasOwn(w.objects,word) && !adj
         ? options.filter(o=>o.id===word)
         : options.filter(o => this.matches(o,name))
       if (!matches.length) return 'You can’t see that here.'
       if (matches.length > 1) return {
-        field, action:a, prompt:'Which '+name+'?', choices:matches.map(({id,name})=>({id,name}))
+        field, typedTarget:typed===true && field==='noun' && !!a.target, action:a, prompt:'Which '+name+'?', choices:matches.map(({id,name})=>({id,name}))
       }
       a[field] = matches[0].id
     }

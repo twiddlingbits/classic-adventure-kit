@@ -1,0 +1,13 @@
+{
+  "name": "Recover the brass key",
+  "seed": 42,
+  "steps": [
+    { "action": {"verb":"take","noun":"brass-key"}, "expect":{"status":"blocked","textContains":"through the bars","turn":0,"inventory":[]} },
+    { "action": {"verb":"open","noun":"gate"}, "expect":{"status":"ok","state":{"gateOpen":true},"turn":1} },
+    { "action": {"verb":"take","noun":"brass-key"}, "expect":{"inventory":["brass-key"],"turn":2} },
+    { "action": {"verb":"go","noun":"east"}, "expect":{"location":"orchard","turn":3} },
+    { "command":"examine hive", "expect":{"status":"clarify","text":"Which hive?","turn":3} },
+    { "command":"white", "expect":{"status":"ok","textContains":"steady humming","turn":3} },
+    { "action": {"verb":"go","noun":"south"}, "expect":{"status":"ended","outcome":"victory","turn":4} }
+  ]
+}

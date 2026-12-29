@@ -1,0 +1,70 @@
+import { mkdtempSync, mkdirSync, rmSync } from 'node:fs'
+import { test } from 'node:test'
+import { stripVTControlCharacters as strip } from 'node:util'
+import { spawnSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { render, titleScreen } from '../cli/ansi.ts'
+import { widthOf, wrap } from '../cli/text.ts'
+import { createSession } from '../src/index.ts'
+import moon from '../games/paper-moon/game.ts'
+
+test('normal prose wraps on word boundaries in both panels and the text shell',()=>{
+  const s=createSession(moon)
+  const lines=s.start().text
+  for (const width of [39,78,90,119]) {
+    const rows=wrap(lines,width)
+    assert.ok(rows.every(row=>widthOf(row)<=width))
+    assert.equal(rows.join(' '),lines.replaceAll('\n',' '))
+    const frame=strip(render(s.getPlayerView(),[moon.opening!],{draft:'look',cursor:4,offset:0},width+1,30))
+    assert.ok(frame.split('\r\n').every(row=>widthOf(row)<=width))
+    assert.ok(frame.includes('You see'))
+    assert.match(frame,/> look$/)
+  }
+})
+test('title preserves safe colors and skips artwork when it cannot fit',()=>{
+  const view=createSession(moon).getPlayerView()
+  view.titleArt='  \x1b[31m★\x1b[0m\x1b[5J'
+  const main=titleScreen(view,80,24)
+  assert.match(main,/\x1b\[31m★/)
+  assert.doesNotMatch(main,/\x1b\[5J/)
+  assert.doesNotMatch(titleScreen(view,40,4),/★/)
+})
+test('a terminal restores a pending reply, resizes, scrolls and edits before answering',t=>{
+  mkdirSync('.local',{recursive:true})
+  const saves=mkdtempSync('.local/ansi-layout-')
+  t.after(()=>rmSync(saves,{recursive:true,force:true}))
+  const code=String.raw`
+    import {PassThrough} from 'node:stream'
+    import {host} from './cli/host.ts'
+    import {playAnsi} from './cli/ansi.ts'
+    import {createSession} from './src/index.ts'
+    import game from './examples/orchard/game.ts'
+    import assert from 'node:assert/strict'
+    const input=new PassThrough()
+    input.isRaw=false
+    input.setRawMode=raw=>{input.isRaw=raw}
+    Object.defineProperty(process,'stdin',{value:input})
+    Object.assign(process.stdout,{columns:80,rows:24})
+    const s=createSession(game)
+    const shell=host(s,process.argv[1])
+    playAnsi(shell)
+    const type=text=>{for(const key of text) input.write(key)}
+    type('\ropen gate then take key then east then examine hive\rsave\rrestart\rrestore\rwhte')
+    Object.assign(process.stdout,{columns:40,rows:12})
+    process.stdout.emit('resize')
+    for(const key of ['\x1bOQ','\x1b[5~','\x1b[6~','\x1b[D','\x1b[D']) input.write(key)
+    type('i\r')
+    assert.equal(s.getPlayerView().turn,3)
+    assert.equal(s.snapshot().focus,'white')
+    type('south\r')
+    assert.equal(s.getPlayerView().outcome,'victory')
+    type('quit\r')
+    assert.equal(input.isRaw,false)
+  `
+  const r=spawnSync(process.execPath,['--input-type=module','-e',code,saves],
+    {encoding:'utf8',windowsHide:true,timeout:10000})
+  assert.equal(r.status,0,r.stderr)
+  assert.match(r.stdout,/steady humming/)
+  assert.match(r.stdout,/VICTORY/)
+})
+

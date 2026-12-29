@@ -4,8 +4,13 @@ import setting from './setting.ts'
 export default defineGame({
   ...setting,
   initial: { lit:false, knockCount:0, calm:false, open:false },
+  containers: {
+    basket: {accepts:['swarm']},
+    'straw-hive': {accepts:['swarm'],depositOnly:true},
+    'painted-hive': {accepts:['swarm'],depositOnly:true}
+  },
   register(g) {
-    const housed = (hive:string) => g.objects.swarm.at==='in:'+hive
+    const housed = (hive:string) => g.inside('swarm',hive)
     function scene() {
       g.rooms.yard.description = setting.rooms[1].description +
         (housed('straw-hive') ? ' A crowd of bees fills the straw hive’s doorway.' : housed('painted-hive') ?
@@ -62,13 +67,11 @@ export default defineGame({
       m => ({verb:'put',noun:'swarm',target:m[1],preposition:'in'}))
     g.action('put|house', a => {
       g.place('swarm','in:'+a.target)
-      g.objects.swarm.hidden = true
       g.say(housed('straw-hive') ? 'The bees pour through the straw doorway like dark water going home.' :
         "The bees go in, slowly. They walk about inside the painted box like guests in a stranger's parlour. The hum is thin and unconvinced.")
     }, {check:a => a.noun!=='swarm' || !g.held('basket') || !housed('basket') ? 'You need the swarm in your basket.' :
       !['straw-hive','painted-hive'].includes(a.target ?? '') && 'Which hive?'})
     g.action('empty-box|empty', () => {
-      g.objects.swarm.hidden = false
       g.place('swarm','in:basket')
       g.say('You lift the painted hive and shake. The cluster drops back into the basket, grumbling but whole.')
     }, {check:a => a.noun!=='painted-hive' || !housed('painted-hive') ? 'The painted hive is empty.' :

@@ -27,8 +27,9 @@ export default defineGame({
       if (a.verb==='examine' && a.noun==='tram') g.say(g.state.ringCount>=2 ?
         'The tram is at the platform, its doors open.' : 'The tram is stationary on the far side of the gorge.')
     })
+    g.phrase(/^sit on bench$/i, () => ({verb:'go',noun:'sit'}))
     g.phrase(/^head out to (?:the )?platform$/i, () => ({verb:'go',noun:'east'}))
-    g.phrase(/^(?:pay|insert|put)(?: with)?(?: the)?(?: (?:brass )?token)?(?: (?:in|into) (?:the )?(?:slot|box))?$/i,
+    g.phrase(/^(?:pay|insert|put)(?: with)?(?: the)?(?: (?:brass )?token)?(?: (?:in|into) (?:the )?(?:brass |signal )?(?:slot|box))?$/i,
       () => ({verb:'insert-fare',noun:'token',target:'box',preposition:'in'}))
     g.action('insert-fare', () => {
       g.state.paid = true
@@ -44,7 +45,7 @@ export default defineGame({
         'The bell rings. The tram stays at the platform. Its doors stay open.')
     }, {check:a => a.noun!=='bell' ? 'Ring what?' :
       !g.state.paid && 'The bell gives a dry click. Beside it, the round brass slot is empty.'})
-    g.action('board', () => {
+    g.action('board|ride|enter|get on', () => {
       g.end('victory',"You're aboard. The doors fold shut and the tram carries you out over the ravine toward home.")
     }, {check:a => a.noun!=='tram' ? 'Board what?' : g.state.ringCount<2 && 'The tram is still across the ravine.'})
   }

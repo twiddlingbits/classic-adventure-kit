@@ -30,11 +30,11 @@ export default defineGame({
     }
     g.on('turnEnd',dry)
     g.on('after', a => { if (a.verb==='look' || a.verb==='examine') dry() })
-    g.action('paste|glue', () => {
+    g.action('paste|glue|mend|fix', () => {
       g.state.seam = 1
       g.say('You brush paste along the tear and press the edges together. The seam glistens white.')
     }, {check:a => a.noun!=='moon' ? 'Paste what?' : g.state.seam>0 && 'The halves are already joined.'})
-    g.action('hoist|raise', () => {
+    g.action('hoist|raise|lift|fly', () => {
       if (g.state.seam<4) {
         g.state.seam = 0
         return g.block('The wet seam peels apart. Both halves fall back on the board beside the paste.')
@@ -49,7 +49,8 @@ export default defineGame({
       g.state.wound = true
       g.say('The key turns. A single polite cymbal confirms the encore.')
     }, {check:a => a.noun!=='orchestra' ? 'Wind what?' : g.state.wound && 'The key has reached its stop.'})
-    g.phrase(/^open (?:the )?(shutter|curtain)$/i, m => m[1].toLowerCase()==='shutter'
+    g.phrase(/^turn (?:the )?focus ring$/i, () => ({verb:'focus',noun:'lantern'}))
+    g.phrase(/^open (?:the )?(?:brass )?(shutter|curtain)$/i, m => m[1].toLowerCase()==='shutter'
       ? {verb:'open-shutter',noun:'lantern'} : {verb:'open-curtain',noun:'cord'})
     g.action('open-shutter', () => {
       g.state.open = true
@@ -67,7 +68,7 @@ export default defineGame({
       g.say(g.state.focused && !g.state.raised ? 'The wheel clicks over. A silver disc takes the place of the star.' :
         'The wheel clicks into the round setting.')
     }, {check:a => a.noun!=='lantern' ? 'Turn what?' : g.state.round && 'The wheel is already set to the circle.'})
-    g.action('open-curtain|pull', () => {
+    g.action('open-curtain|pull|tug', () => {
       g.data.score = g.state.wound ? 15 : 10
       g.end('victory','The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. ' +
         (g.state.wound ? 'At the encore the smallest swan skates out alone. She has saved you a bow.' :

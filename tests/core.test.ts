@@ -1,0 +1,188 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createSession, defineGame, type World } from '../src/index.ts'
+import orchard from '../examples/orchard/game.ts'
+
+function fixture(register:(g:World<{ticks:number}>)=>void, parser={}) {
+  const s=createSession(defineGame({
+    id:'trial',title:'Trial',start:'hall',initial:{ticks:0},parser,
+    rooms:[{id:'hall',name:'Hall',description:'A door.',exits:[{id:'north',to:'court'}]},
+      {id:'court',name:'Court',description:'Garden.'}],
+    objects:[
+      {id:'lamp',name:'red lamp',at:'hall',portable:true},
+      {id:'light',name:'green lamp',at:'hall',portable:true},
+      {id:'gloves',name:'soft gloves',at:'hall',portable:true},
+      {id:'bow',name:'hidden bow',at:'nowhere',portable:true},
+      {id:'sign',name:'wood sign',at:'hall',description:'Walk.',distant:true}
+    ],register
+  }),{seed:123})
+  s.start()
+  return s
+}
+
+test('ordered hooks, one counted turn per action and no events on an initial stale target',()=>{
+  const events:string[]=[]
+  const s=fixture(g=>{
+    for (const e of ['start','turnStart','before','leave','enter','after','turnEnd'] as const)
+      g.on(e,()=>events.push(e+'/'+g.turn+'/'+g.room))
+  })
+  assert.equal(s.execute({verb:'take',noun:'bow'}).status,'blocked')
+  assert.equal(s.execute({verb:'go',noun:'north'}).status,'ok')
+  assert.deepEqual(events,['start/0/hall','turnStart/0/hall','before/0/hall','leave/0/hall','enter/0/court','after/0/court','turnEnd/1/court'])
+  s.reset()
+  assert.equal(events.filter(e=>e.startsWith('start')).length,2)
+})
+
+test('an early end suppresses later events and commands, undo covers the whole line',()=>{
+  const s=fixture(g=>{
+    g.on('turnStart',()=>g.end('defeat','Fall.'))
+    g.on('turnStart',()=>assert.fail())
+    g.on('turnEnd',()=>assert.fail())
+    g.on('end',()=>g.say('End.'))
+  })
+  const line=s.executeLine([{verb:'wait'},{verb:'wait'}])
+  assert.equal(line.turnsSpent,1)
+  assert.equal(line.results.length,1)
+  assert.equal(line.text,'Fall.\nEnd.')
+  s.undo()
+  assert.equal(s.getPlayerView().turn,0)
+  assert.equal(s.getPlayerView().outcome,undefined)
+})
+
+test('a vanished object can’t be taken, a timed refusal ticks and attention halts repeated WAIT',()=>{
+  const s=fixture(g=>{
+    g.on('turnStart',()=>g.place('lamp','nowhere'))
+    g.timing('inventory',{free:false})
+    g.action('climb',()=>assert.fail(),{check:()=> 'No grip.',timedRefusal:true})
+    g.on('turnEnd',()=>{ if (++g.state.ticks===4) g.attention('A bell sounds.') })
+  })
+  assert.equal(s.execute({verb:'take',noun:'lamp'}).status,'blocked')
+  assert.equal(s.snapshot().objects.lamp.at,'nowhere')
+  assert.equal(s.execute({verb:'inventory'}).turnsSpent,1)
+  assert.equal(s.execute({verb:'climb'}).turnsSpent,1)
+  assert.equal(s.executeLine([{verb:'wait'},{verb:'wait'}]).status,'attention')
+  assert.equal(s.getPlayerView().turn,4)
+})
+
+test('same checks for text, direct selection and host interpreter',async()=>{
+  for (const noun of ['brass-key','fountain']) {
+    const s=createSession(orchard)
+    s.start()
+    const action={verb:'take',noun}
+    const get=()=>s.submitWithParser('could you please fetch this',async()=>action)
+    assert.equal(s.execute(action).status,'blocked')
+    assert.equal(s.submit('take '+noun).status,'blocked')
+    assert.equal((await get()).status,'blocked')
+    s.execute({verb:'open',noun:'gate'})
+    assert.equal((await get()).status,noun==='fountain'?'blocked':'ok')
+  }
+})
+
+test('look, stale selections, pending view reads and independent games',()=>{
+  const a=createSession(orchard), b=createSession(orchard)
+  assert.equal(a.getPlayerView().screen,'title')
+  a.start()
+  b.start()
+  const first=b.snapshot()
+  a.submit('open gate then east then x hive')
+  const saved=a.snapshot()
+  for(let i=0;i<10;i++) {
+    const view=a.getPlayerView()
+    view.location.id='fake'
+    view.choices.pop()
+    assert.equal(a.getPlayerView().choices.length,2)
+  }
+  assert.deepEqual(a.snapshot(),saved)
+  assert.equal(a.execute({verb:'take',noun:'brass-key'}).turnsSpent,0)
+  a.reset()
+  assert.deepEqual(b.snapshot(),first)
+})
+
+test('parser resolves adjectives, pronouns, prepositions and quoted literals',()=>{
+  const s=fixture(g=>{
+    g.action('put',a=>g.say(a.noun+' '+a.preposition+' '+a.target))
+    g.action('say',a=>g.say(a.literal!),{literal:true})
+  })
+  assert.equal(s.submit('take red lamp and gloves').turnsSpent,0)
+  assert.equal(s.submit('get gloves then drop them').turnsSpent,2)
+  assert.equal(s.submit('take red lamp then put it on the green lamp').text,'Taken.\nlamp on light')
+  assert.equal(s.execute({verb:'put',noun:'lamp',adjective:'green',target:'lamp',targetAdjective:'red',preposition:'in'}).text,'light in lamp')
+  assert.equal(s.submit('say "Wait THEN run, now."').text,'Wait THEN run, now.')
+  assert.equal(s.submit('take sign').status,'blocked')
+  assert.equal(s.submit('look sign').text,'Walk.')
+})
+
+test('retro vocabulary conflicts and clarifications',()=>{
+  const s=fixture(g=>g.action('enter',a=>g.say(a.literal!),{literal:true}),{threeLetters:true,twoWords:true})
+  assert.equal(s.submit('get red lamp').status,'unknown')
+  assert.equal(s.submit('GET LAM').status,'clarify')
+  assert.equal(s.submit('gre').status,'ok')
+  assert.equal(s.submit('dro it').status,'ok')
+  assert.equal(s.submit('ENT 0015').text,'0015')
+  assert.throws(()=>fixture(g=>g.action('taken',()=>{}),{threeLetters:true}),/conflicting/)
+})
+
+test('local recognition, private vocabulary, explicit spells and untrusted proposals',async()=>{
+  const s=fixture(g=>{
+    for (const word of ['plugh','xyzzy']) g.action(word,()=>{g.state.ticks++},{magic:true})
+    g.action('enter',a=>g.say(a.literal!),{literal:true})
+  })
+  let called=0
+  const suggest=async()=>{called++;return {verb:'plugh'}}
+  for(const command of ['take sign','get lamp','plugh','say XYZZY']) await s.submitWithParser(command,suggest)
+  assert.equal(called,0)
+  assert.equal(s.snapshot().state.ticks,2)
+  assert.doesNotMatch(JSON.stringify(s.getPlayerView()),/plugh|xyzzy|bow/i)
+  const info=JSON.stringify(s.getBriefing())
+  assert.match(info,/xyzzy/)
+  assert.doesNotMatch(info,/hidden bow|ticks|Garden/)
+  for (const text of ['plugh?','pluhg','What does plugh mean?', 'don’t say plugh','say the magic word'])
+    assert.equal((await s.submitWithParser(text,suggest)).turnsSpent,0)
+  for (const a of [{verb:'enter',literal:'0015'}, {verb:'take',noun:'bow'}, {verb:'save'}, {verb:'wait',extra:true}])
+    assert.equal((await s.submitWithParser('try 15',async()=>a)).turnsSpent,0)
+  assert.equal(s.snapshot().state.ticks,2)
+})
+
+test('model sees updated scene, a failed provider cannot repeat committed actions',async()=>{
+  const s=fixture(()=>{})
+  const line=await s.submitWithParser('north then please pause then unknown then wait',async (text,info)=>{
+    assert.equal(info.location.id,'court')
+    if (text==='unknown') throw Error('offline')
+    return {verb:'wait'}
+  })
+  assert.equal(line.status,'unknown')
+  assert.equal(line.turnsSpent,2)
+  assert.equal(s.snapshot().turn,2)
+  s.undo()
+  assert.equal(s.snapshot().turn,0)
+})
+
+test('restore and rollback preserve placements, author data and deterministic random sequence',()=>{
+  const s=fixture(g=>{
+    g.action('discover',()=>{g.place('bow',g.room);g.state.ticks++;g.say(String(g.random(1000)))})
+    g.action('bad',()=>{g.state.ticks=0.5})
+    g.unknown=w=>'No '+w
+  })
+  s.execute({verb:'take',noun:'lamp'})
+  const save=s.snapshot()
+  assert.equal(s.submit('typo').text,'No typo')
+  const expected=s.execute({verb:'discover'})
+  s.execute({verb:'drop',noun:'lamp'})
+  s.restore(JSON.parse(JSON.stringify(save)))
+  assert.deepEqual(s.snapshot(),save)
+  assert.deepEqual(s.execute({verb:'discover'}),expected)
+  const before=s.snapshot()
+  assert.throws(()=>s.execute({verb:'bad'}))
+  for (const bad of [{version:2},{game:'other'},{state:{ticks:false}},{state:{typo:1}},{turn:-1}])
+    assert.throws(()=>s.restore({...save,...bad} as typeof save))
+  assert.deepEqual(s.snapshot(),before)
+})
+
+test('empty, duplicate and invalid worlds fail before play',()=>{
+  const base={id:'test',title:'T',start:'r',initial:{},register(){}}
+  const r={id:'r',name:'Room',description:'A room.'}
+  for(const rooms of [[],[r,r],[{...r,exits:[{id:'south',to:'missing'}]}]])
+    assert.throws(()=>createSession({...base,rooms}))
+  assert.throws(()=>createSession({...base,rooms:[r],objects:[{id:'lamp',name:'Lamp',at:'void'}]}))
+})
+

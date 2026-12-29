@@ -1,3 +1,4 @@
+import { accessible, inScope } from './containers.ts'
 import type {
   Action, Adventure, Briefing, Choice, Condition, EventName, Handler, Outcome, PlayerView,
   Snapshot, Status, Thing, Variables, Verb, VerbOptions
@@ -33,17 +34,19 @@ export class World<S extends Variables> {
   get inventory() { return Object.values(this.objects).filter(o => o.at === 'carried' && !o.hidden) }
   get visible() { return Object.values(this.objects).filter(o => this.here(o.id) && !o.hidden) }
 
+  contents(id:string) { return Object.values(this.objects).filter(o=>o.at==='in:'+id) }
+  inside(id:string, box:string) { return this.objects[id]?.at==='in:'+box }
   held(id: string) { return this.objects[id]?.at === 'carried' }
   here(id: string) {
     const at = this.objects[id]?.at
-    return at === this.room || !!at?.startsWith('in:') && this.objects[at.slice(3)]?.at === this.room && !this.objects[at.slice(3)].hidden
+    return at === this.room || !!at?.startsWith('in:') && this.objects[at.slice(3)]?.at === this.room && accessible(this.game,this.data,at.slice(3))
   }
   get packed() {
     return Object.values(this.objects).filter(o => !o.hidden && o.at.startsWith('in:') &&
-      this.held(o.at.slice(3)) && !this.objects[o.at.slice(3)].hidden)
+      this.held(o.at.slice(3)) && accessible(this.game,this.data,o.at.slice(3)))
   }
   inScope(id: string) {
-    return Object.hasOwn(this.objects, id) && !this.objects[id].hidden && (this.here(id) || this.held(id) || this.packed.some(o=>o.id===id))
+    return inScope(this.game,this.data,id)
   }
   place(id: string, at: string) {
     if (!Object.hasOwn(this.objects, id) ||
@@ -129,6 +132,7 @@ export class World<S extends Variables> {
       title: this.game.title, ...(!started && this.game.titleArt ? {titleArt:this.game.titleArt} : {}),
       screen: !started ? 'title' : outcome ? 'end' : 'play',
       location: {id, name, description},
+      packed: this.packed.map(o=>({...choice(o), inside:o.at.slice(3)})),
       inventory: this.inventory.map(choice), objects: this.visible.map(choice),
       exits: this.exits.map(e => ({id:e.id, name:e.name ?? e.id})),
       turn, score, objective, outcome, prompt: pending?.prompt ?? '>',
@@ -136,8 +140,8 @@ export class World<S extends Variables> {
     }
   }
   vocabulary() {
-    return Array.from(this.verbs.values(), ({name, aliases, meaning, literal, magic}) =>
-      ({name, aliases:[...aliases], meaning, literal, magic}))
+    return Array.from(this.verbs.values(), ({name, aliases, meaning, literal, magic, inventoryOnly}) =>
+      ({name, aliases:[...aliases], meaning, literal, magic, inventoryOnly}))
   }
   briefing(): Briefing {
     const {location, exits} = this.view()
@@ -145,7 +149,8 @@ export class World<S extends Variables> {
     return {
       location, exits, verbs: this.vocabulary(),
       objects: [...this.visible,...this.inventory,...this.packed].map((o: Thing) => ({
-        ...choice(o), aliases:[...(o.aliases ?? [])], carried:this.held(o.id)
+        ...choice(o), aliases:[...(o.aliases ?? [])], carried:this.held(o.id),
+        ...(o.at.startsWith('in:') ? {inside:o.at.slice(3)} : {})
       })),
       focus: focus && this.inScope(focus) ? focus : undefined,
       question: pending && {prompt:pending.prompt, choices:pending.choices.map(choice)}

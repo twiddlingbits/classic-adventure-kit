@@ -22,11 +22,15 @@ export type Adventure<S extends Variables> = {
   id: string
   title: string
   titleArt?: string
+  saveVersion?: number
   opening?: string
   start: string
   rooms: Room[]
   objects?: Thing[]
   initial: S
+  containers?: Record<string, {
+    open?: keyof S & string; capacity?: number; accepts?: string[]; depositOnly?: boolean; onPut?: string
+  }>
   parser?: { twoWords?: boolean; threeLetters?: boolean }
   register: (world: World<S>) => void
 }
@@ -37,16 +41,17 @@ export function defineGame<S extends Variables>(definition: Omit<Adventure<Widen
   return definition as unknown as Adventure<Widen<S>>
 }
 export type Choice = { id: string; name: string }
-export type Question = { prompt: string; choices: Choice[]; action: Action; field: 'noun' | 'target' }
+export type Question = { typedTarget?: boolean; prompt: string; choices: Choice[]; action: Action; field: 'noun' | 'target' }
 export type PlayerView = {
   screen: 'title' | 'play' | 'end'; title: string; titleArt?: string
   location: { id: string; name: string; description: string }
+  packed: (Choice & {inside:string})[]
   objects: Choice[]; inventory: Choice[]; exits: Choice[]
   turn: number; score?: number; objective?: string; outcome?: Outcome
   prompt: string; choices: Choice[]
 }
 export type Snapshot<S extends Variables> = {
-  version: 1; game: string; state: S; room: string; turn: number; random: number
+  version: 1; saveVersion: number; game: string; state: S; room: string; turn: number; random: number
   rooms: Record<string, Room>; objects: Record<string, Thing>
   started: boolean; score?: number; objective?: string; outcome?: Outcome
   focus?: string; pending?: Question
@@ -65,9 +70,9 @@ export type VerbOptions = {
 }
 export type Verb = VerbOptions & { name: string; aliases: string[]; run: Handler }
 export type Briefing = {
-  verbs: Pick<Verb, 'name' | 'aliases' | 'meaning' | 'literal' | 'magic'>[]
+  verbs: Pick<Verb, 'name' | 'aliases' | 'meaning' | 'literal' | 'magic' | 'inventoryOnly'>[]
   location: PlayerView['location']; exits: Choice[]
-  objects: (Choice & { aliases: string[]; carried: boolean })[]
+  objects: (Choice & { aliases: string[]; carried: boolean; inside?:string })[]
   focus?: string; question?: { prompt: string; choices: Choice[] }
 }
 export type Interpreter = (command: string, briefing: Briefing) => Promise<Action | null>

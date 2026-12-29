@@ -7,6 +7,6 @@
     {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":4}}},
     {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"wings"}},
     {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":true,"open":false,"focused":false,"round":false,"seam":4}}},
-    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":10,"textContains":"cat quietly"}}
+    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":10,"textContains":["cat quietly","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat."]}}
   ]
 }

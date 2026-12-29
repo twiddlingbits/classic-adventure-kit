@@ -65,7 +65,7 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
         else {
           const a = local ?? (yield command)
           result = validAction(a) && (answer || engine.parser.permits(command,a))
-            ? engine.execute(a,!!local && !answer) : engine.unknown(command.split(/\s/)[0])
+            ? engine.execute(a,answer ? (engine.world.data.pending?.typedTarget ? 'target' : false) : !!local) : engine.unknown(command.split(/\s/)[0])
         }
       }
       results.push(result)

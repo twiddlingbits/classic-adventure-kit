@@ -1,3 +1,4 @@
+import { inScope, checkContainers } from './containers.ts'
 import type { Adventure, Snapshot, Variables } from './types.ts'
 
 const validId = (id: unknown) => typeof id === 'string' && /^[a-z0-9][a-z0-9_-]*$/i.test(id)
@@ -13,7 +14,7 @@ function byId<T extends { id: string }>(items: T[]) {
 export function initial<S extends Variables>(game: Adventure<S>, seed: number): Snapshot<S> {
   assert(validId(game.id) && game.title.trim(), 'Invalid game ID or title')
   const data: Snapshot<S> = {
-    version: 1, game: game.id, started: false, room: game.start, turn: 0, random: seed,
+    version: 1, saveVersion: game.saveVersion ?? 1, game: game.id, started: false, room: game.start, turn: 0, random: seed,
     rooms: byId(game.rooms), objects: byId(game.objects ?? []), state: structuredClone(game.initial)
   }
   validate(game, data)
@@ -21,7 +22,8 @@ export function initial<S extends Variables>(game: Adventure<S>, seed: number): 
 }
 
 export function validate<S extends Variables>(game: Adventure<S>, data: Snapshot<S>) {
-  assert(data?.version === 1 && data.game === game.id, 'Incompatible save')
+  assert(data?.version === 1 && data.game === game.id && Number.isSafeInteger(data.saveVersion) &&
+    data.saveVersion>0 && data.saveVersion===(game.saveVersion??1), 'Incompatible save')
   assert(typeof data.started === 'boolean' && Number.isSafeInteger(data.turn) && data.turn >= 0, 'Invalid turn')
   assert(Number.isSafeInteger(data.random) && data.random >= 0 && data.random <= 0xffffffff, 'Invalid random seed')
   assert(data.score === undefined || Number.isSafeInteger(data.score), 'Invalid score')
@@ -59,16 +61,14 @@ export function validate<S extends Variables>(game: Adventure<S>, data: Snapshot
       (rooms.has(o.at) || (o.at.startsWith('in:') && objects.has(o.at.slice(3)) &&
         !data.objects[o.at.slice(3)].at.startsWith('in:')) || o.at === 'carried' || o.at === 'nowhere'), 'Invalid object or placement ' + id)
   }
+  checkContainers(game,data)
   if (data.focus !== undefined) assert(objects.has(data.focus), 'Unknown focus')
   const q = data.pending
   if (q !== undefined) {
-    assert(['noun','target'].includes(q.field) && typeof q.prompt === 'string' &&
+    assert((q.typedTarget===undefined || typeof q.typedTarget==='boolean') && ['noun','target'].includes(q.field) && typeof q.prompt === 'string' &&
       typeof q.action.verb === 'string' && Object.values(q.action).every(x => typeof x === 'string') &&
       Array.isArray(q.choices) && q.choices.length > 1 &&
-      q.choices.every(c => objects.has(c.id) && !data.objects[c.id].hidden &&
-        ([data.room,'carried'].includes(data.objects[c.id].at) ||
-          data.objects[c.id].at.startsWith('in:') && !data.objects[data.objects[c.id].at.slice(3)].hidden &&
-          [data.room,'carried'].includes(data.objects[data.objects[c.id].at.slice(3)].at)) && data.objects[c.id].name === c.name), 'Invalid pending question')
+      q.choices.every(c => inScope(game,data,c.id) && data.objects[c.id].name===c.name), 'Invalid pending question')
   }
 }
 

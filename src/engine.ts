@@ -1,3 +1,4 @@
+import { containers } from './containers.ts'
 import { World } from './world.ts'
 import { Parser, validAction } from './parser.ts'
 import type { Action, Adventure, Result, Status, Variables, Verb } from './types.ts'
@@ -5,7 +6,8 @@ import type { Action, Adventure, Result, Status, Variables, Verb } from './types
 function defaults<S extends Variables>(g: World<S>) {
   g.action('look|l', () => g.say(g.describe()), {free:true})
   g.action('inventory|i|inv', () => g.say('Carrying: ' +
-    (g.inventory.map(o => o.name).join(', ') || 'nothing')), {free:true})
+    (g.inventory.map(o => o.name).join(', ') || 'nothing') +
+    (g.packed.length ? '\nInside: '+g.packed.map(o=>o.name).join(', ') : '')), {free:true})
   g.action('examine|x|look at|read', a => g.say(g.objects[a.noun!].description ?? 'Nothing special.'), {
     free:true, check:a => !a.noun && 'Examine what?'
   })
@@ -39,6 +41,7 @@ export class Engine<S extends Variables> {
   constructor(game: Adventure<S>, seed: number) {
     this.world = new World(game,seed)
     defaults(this.world)
+    containers(this.world)
     game.register(this.world)
     this.parser = new Parser(this.world)
   }
@@ -72,7 +75,9 @@ export class Engine<S extends Variables> {
     for (const id of [a.verb==='go' ? undefined : a.noun, a.target]) {
       if (!id) continue
       if ((v.inventoryOnly && id===a.noun && !g.held(id)) || !g.inScope(id)) return 'That is no longer here.'
-      if (g.objects[id].distant && a.verb!=='examine') return 'That is out of reach.'
+      const item = g.objects[id]
+      const container = item.at.startsWith('in:') && g.objects[item.at.slice(3)]
+      if ((item.distant || container && container.distant) && a.verb!=='examine') return 'That is out of reach.'
     }
     const count = g.messages.length
     const before = JSON.stringify(g.data)
@@ -81,7 +86,7 @@ export class Engine<S extends Variables> {
     return refusal
   }
 
-  execute(action: Action, typed = false): Result {
+  execute(action: Action, typed: boolean | 'target' = false): Result {
     const g = this.world
     if (!g.data.started) return reply('blocked','Start the adventure first.')
     if (g.data.outcome) return {...reply('ended','The adventure has ended.'),outcome:g.data.outcome}
