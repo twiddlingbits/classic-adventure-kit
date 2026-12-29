@@ -16,7 +16,15 @@ The same adventure can run unchanged in a browser or on a server such as the one
 
 A scrolling terminal needs just three things. Start the game, display the returned text and send the player's next line. The kit supplies a default parser and handles the conversation, including follow-up questions. A host can replace the parser or send a structured action directly.
 
-Distribute `classic-adventure-kit` on npm with types, an author guide, a small example adventure and two Node.js shell hosts. A game can fit in one TypeScript file. The author can use ordinary modules to organize a larger game. The game and core library require no particular interface, filesystem, network, AI model or hosting service.
+### One adventure, any host
+
+Distribute `classic-adventure-kit` on npm with TypeScript types, an author guide, a one-file example adventure, its tests and two Node.js shell hosts.
+
+An adventure’s entry file exports a single typed adventure definition as its default export. It supplies a stable game ID, title, starting location ID, locations, objects, initial author variables and a function that registers actions and events. A larger game can split these across ordinary TypeScript modules.
+
+Loading the definition starts no game and performs no input or output. Each host uses the same definition to start independent sessions. The adventure and core library run without a terminal, Node.js APIs, a network connection or an AI service.
+
+Both shells accept the path to the same TypeScript entry file. The guide must show the exact commands to install the kit, play the example in either shell, pipe a walkthrough into the plain text shell and run the tests. Authors need no wrapper or custom build script for these steps.
 
 ### Three initial hosts
 
@@ -52,7 +60,7 @@ One possible terminal layout, with the middle section scrolling independently
 
 **Take a Lantern.** Implement this host in the website repository. It owns catalog integration, the responsive player, session storage, access controls and any paid parser service. Support direct links, begin or resume, a title screen, typed commands, selectable objects and exits, undo, restart and a return to the catalog. Keep the transcript readable alongside the current scene and inventory. A click and its equivalent typed command must produce the same result. Reuse the current Classic presentation where practical.
 
-The same adventure and saves must work in both shell hosts. Test that the core also runs entirely in a browser. A separate standalone web player is outside the initial three hosts.
+The two shells must exchange saves. Verify browser compatibility by running the example entirely in a browser. A standalone web player is outside the initial three hosts.
 
 ## 2. Title, text and structured display
 
@@ -77,7 +85,9 @@ The engine accepts **one action per call**. Only the verb is required. A preposi
 | USE SWORD ON RED DRAGON | use | | sword | on | red | dragon |
 | PUT GOLD COIN IN BOX | put | gold | coin | in | | box |
 
-The parser identifies the words and their roles. The kit resolves names, adjectives, aliases and public references against the current world. The game checks visibility, reach and the rules for the attempted action. Typed commands, UI selections and AI tool calls all use these checks.
+The parser identifies the words and their roles. The kit resolves names, adjectives, aliases and public references against the current world. Typed commands, UI selections and AI tool calls all go through the same checks and action handlers. Supplying an object ID never bypasses a check.
+
+The kit determines which objects the player can name from the visible scene and inventory. It checks reach and possession as required by the action. A visible object can be examined even when the player cannot reach it. Hidden objects and objects placed nowhere are unavailable to the player. Recheck both the noun and the target on every action.
 
 ### Default parser
 
@@ -100,7 +110,7 @@ Give a host two ways to discover vocabulary. It can enumerate all registered ver
 
 Keep stable vocabulary reusable across calls. Send only the facts needed to resolve the request. Exclude hidden objects, secret verbs, puzzle conditions, private variables and predictions of which actions will succeed.
 
-Expose one small action tool using the same fields as the default parser. The model interprets the player's words. It can propose an action or request clarification. It never writes game state, invents additional moves, decides success or rewrites the author's response. The host validates each proposal before execution.
+Expose one small action tool using the same fields as the default parser. The model interprets the player's words. It can propose an action or request clarification. It never writes game state, invents additional moves, decides success or rewrites the author's response. The host checks the proposal’s format and sends it through the kit’s usual action checks.
 
 A clear simple command should need at most one model response and no second narration call. A host can handle recognized commands locally for zero model calls. For compound input, a host may accept several ordered tool calls from one response and resolve each against the updated view. A rejected call or a retried request must never spend an extra turn.
 
@@ -137,22 +147,47 @@ Supply a small set of actions that work from the world definitions alone. Author
 | DROP | Put a carried object in the current room. | 1 |
 | WAIT, Z | Let one turn pass without moving. | 1 |
 
-The author controls whether a particular action or blocked attempt spends a turn. In *Ruins at Time's Edge*, typing INVENTORY can use up the player's chance to act. Rendering the inventory panel is always free. Puzzle verbs such as USE, GIVE or UNLOCK have author-defined behavior. HELP, SAVE, RESTORE, UNDO, RESTART and QUIT are host controls and take no game time.
+Puzzle verbs such as USE, GIVE or UNLOCK have author-defined behavior. HELP, SAVE, RESTORE, UNDO, RESTART and QUIT are host controls and take no game time.
+
+### Adding a rule to a standard action
+
+An author can add a condition to a standard action without reimplementing it. The condition reads the current state and either refuses the attempt with an explanation or lets the standard action proceed. Checking a condition never changes the world or spends a turn.
+
+A stone fountain can be examined but has `portable = false`. The standard TAKE action refuses it without any author code.
+
+A brass key behind a barred gate has `portable = true`. EXAMINE KEY works. While the gate is shut, the author’s condition on TAKE KEY returns “You can’t reach through the bars.” Once the gate opens, the condition lets the kit perform its usual checks and move the key into inventory exactly once.
+
+An author can also replace the action handler entirely. The kit still resolves references, checks which objects the player can name and manages the turn. Only one handler performs the action.
 
 ### The clock
 
-Expose the current turn count to handlers and hosts. It starts at zero. Each timed action advances it once. Two timed actions on one input line cost two turns. There is no extra charge for the line. A host or game can request a single idle turn through the same time progression as WAIT. A longer wait repeats idle turns, stopping at the first event that needs attention or ends play.
+Expose the number of completed turns to handlers and hosts. It starts at zero. Each action costs zero or one turn. Two timed actions on one line cost two turns. Reading or refreshing the display is always free.
 
-Provide hooks for game start and end, before and after an action, entering and leaving a room, and the start and end of each timed turn. Resolve references and decide the time cost before starting a timed turn. Run the action and its consequences, advance the clock if time was spent and run the turn-end events once. Free actions skip both clock hooks. Report the final status after consequences, including any ending or unexpected event. Time never advances merely because a player is reading.
+The table gives the default costs for successful actions. Blocked attempts are free by default. An author can set a different cost for either outcome before the turn starts. In *Ruins at Time's Edge*, typing INVENTORY can use up the player’s chance to act. Displaying the inventory panel still costs nothing.
+
+A host or game can request a single idle turn through the same time progression as WAIT. A longer wait repeats idle turns, stopping at the first event that needs attention or ends play.
 
 An author can maintain a separate story clock. In *Germany 1942*, WAIT advances the day/night counter directly and a periodic clock can advance it again. A single WAIT can therefore change the story clock twice while consuming one game turn. Save both clocks and any partial interval.
 
+### Order of events
+
+Run the game-start hook once per new game. Hooks for the same event run in registration order. Resolve each action in this order.
+
+1. **Resolve the request.** Check the verb and references. Return `unknown` for an unrecognized verb, `clarify` for an ambiguity or `blocked` for a stale or unavailable reference. These results spend no time and run no gameplay hooks.
+2. **Decide whether the attempt is allowed and what it costs.** Evaluate the author’s conditions and applicable standard checks without side effects. Fix the cost before running any hooks.
+3. **Start the turn** if the attempt costs time. Run the turn-start hook with the count of previously completed turns.
+4. **Resolve the attempt.** For an allowed action, run the before-action hook, the handler and the after-action hook in that order. During movement, run the leave hook in the old room, change the player’s location and run the enter hook in the new room. For a refusal, record the explanation and skip the handler and action hooks.
+5. **Finish the turn** if it started. Increment the count once, then run the turn-end hook with the new count. A timed refusal therefore advances the world even though the attempted action failed.
+6. **Report the result.** Return the ordered messages, elapsed turns and final status. An event that calls for `attention` lets the current action finish and stops the runner from starting the next one.
+
+If an action or hook ends play, stop immediately. Count any turn already started exactly once, skip remaining gameplay hooks, run the game-end hook once and return `ended`. An ending takes precedence over every other result.
+
 ## 6. Writing an adventure
 
-Define locations and objects as plain JSON-compatible records, inline or in files. Give each its own stable ID. Report duplicate IDs, missing exit destinations and invalid starting placements before play.
+Define locations and objects as plain JSON-compatible records, inline or in files. Give each its own stable ID. Report duplicate IDs, an unknown starting location, missing exit destinations and invalid starting placements before play.
 
 - **Locations.** Define descriptions and exits. Query the current room, move the player, change descriptions or exits, and enumerate objects present.
-- **Objects.** Define names, adjectives, aliases, descriptions, portability and starting placement. An object can be in a room, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
+- **Objects.** Define names, adjectives, aliases, descriptions, a boolean `portable` flag and starting placement. An object can be in a room, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
 - **Inventory.** Support starting equipment, taking, giving, dropping and checking possession. Moving an object updates its placement once. Authors never synchronize separate room and inventory lists.
 - **Handlers.** Use ordinary TypeScript functions for actions, puzzles and events. Emit messages in order, preserve intentional wording and line breaks, and support victory, defeat and quit.
 
@@ -160,7 +195,7 @@ Define locations and objects as plain JSON-compatible records, inline or in file
 
 **Framework state** includes placements, player location, changes to rooms, exits and objects, turn count, prompts, outcome and the random sequence needed to resume play.
 
-**Author variables** are named integers. Define them once with starting values, such as `oil = 27`, `doorUnlocked = 0` and `wormAttacks = 0`. Flags use 0 and 1. Infer the names from the initial values so TypeScript catches misspellings. An unknown name is an error. An explicit zero is a valid value.
+**Author variables** hold integers and native TypeScript booleans. Declare them once with initial values such as `oil = 27`, `gateOpen = false` and `wormAttacks = 0`. Infer names and types so TypeScript catches misspellings and attempts to assign a number to a boolean. Reject unknown names, fractional numbers and mismatched types, including on restore. Preserve both `0` and `false` through saves and undo.
 
 Use normal TypeScript property access, assignment, arithmetic, conditions, loops, functions and modules. The kit handles session isolation, validation, persistence and reproducible randomness. It needs no separate rule language, variable registry, arithmetic helpers or general event framework. A handler can decrement `state.oil` directly. Keep changing game data in session state so saves and undo are complete.
 
@@ -181,11 +216,39 @@ Authors may submit TypeScript adventures alongside AI Adventure modules in the s
 
 ## 8. Acceptance examples
 
-- Play the same adventure through a pipe, the ANSI terminal and Take a Lantern. Starting from the same snapshot, equivalent actions produce the same authored text, outcomes and state. Exercise both browser and server execution.
+### A test an author can copy
+
+Ship ordinary TypeScript tests alongside the one-file adventure. Start a session with a fixed random seed, send commands and use standard assertions on the returned messages, status and session state. An author can run these tests without starting a terminal or parsing its display.
+
+For the barred gate example, begin in the courtyard at turn zero with empty inventory, the gate closed and a visible brass key beyond the bars. The author supplies OPEN GATE and the condition on TAKE KEY. Run these commands in sequence.
+
+| Input | Expected reply | Status | Turn count | Location | Inventory |
+| --- | --- | --- | --- | --- | --- |
+| EXAMINE KEY | A brass key hangs on a hook. | `ok` | 0 | Courtyard | Empty |
+| TAKE KEY THEN GO EAST | You can’t reach through the bars. | `blocked` | 0 | Courtyard | Empty |
+| OPEN GATE | The gate swings open. | `ok` | 1 | Courtyard | Empty |
+| TAKE KEY | You pick up the brass key. | `ok` | 2 | Courtyard | Brass key |
+| GO EAST | You enter the orchard. | `ok` | 3 | Orchard | Brass key |
+
+Also assert that the blocked attempt leaves the key on its hook, OPEN GATE changes `gateOpen` to `true` and the successful TAKE removes the key from the room. Repeating the test in a fresh session with the same seed must give the same results.
+
+### Kit acceptance
+
+Test a clean installation of the packed npm artifact before release. These checks run offline without the website repository, a model account or historical game files.
+
+- Run the same example through a pipe, the ANSI terminal and a browser using the core library. Starting from the same snapshot, equivalent actions produce the same authored text, outcomes and state. The browser test must work without Node.js APIs.
 - Display the title, start, resize or refresh and resume. Confirm one opening, no time spent and no lost input. Switch shells using the same save.
 - Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects.
-- Compare a direct action, a default parser command and an AI tool call. Check the briefing for hidden information. Reject a stale reference and replay a duplicate request without applying it twice.
+- EXAMINE works on both the fountain and the key. TAKE always fails for the fountain and succeeds for the key only after the gate opens. Confirm identical results for typed input, a direct action with a public reference and a simulated AI tool call.
+- Check the briefing for hidden information. Reject a stale reference and replay a duplicate request without applying it twice.
+- Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in a turn-start hook during a compound command and confirm one counted turn, one ending and no further actions.
 - Try a compound command that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo.
-- Save with a burning lamp, a carried key and a bow nowhere. Introduce the bow, drop the key and wait until the lamp goes out. Restore and verify placements, timers, variables and the next random outcome.
+- Save with a burning lamp, a carried key and a bow nowhere. Introduce the bow, drop the key and wait until the lamp goes out. Restore and verify placements, timers, integer and boolean values and the next random outcome.
 - Play two sessions side by side. Reset one and try an incompatible save. The other session must remain unchanged.
-- Compare a TypeScript edition of *Ruins at Time's Edge* with the 214 historical cases, distinguishing parser differences from game behavior. Check the *Germany 1942* clock at a boundary where WAIT and a periodic event both advance it.
+
+### Checks for hosts and individual adventures
+
+These checks belong to the projects using the kit. They are independent of the npm package release.
+
+- **Take a Lantern.** In the website repository, check catalog links, begin and resume, clicks versus typed commands, saves and the responsive layout. Compare browser and server play with both shells. Test live AI parsing and spending controls separately when the site uses a paid provider.
+- **Historical adventures.** Compare a TypeScript edition of *Ruins at Time's Edge* with the 214 historical cases, distinguishing parser differences from game behavior. Check the *Germany 1942* clock at a boundary where WAIT and a periodic event both advance it.
