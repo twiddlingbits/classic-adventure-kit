@@ -1,0 +1,60 @@
+export type Status = 'ok' | 'blocked' | 'clarify' | 'unknown' | 'attention' | 'ended'
+export type Outcome = 'victory' | 'defeat' | 'quit'
+export type Action = {
+  verb: string
+  noun?: string
+  adjective?: string
+  preposition?: string
+  target?: string
+  targetAdjective?: string
+  literal?: string
+}
+export type Choice = { id: string; name: string }
+export type PlayerView = {
+  screen: 'title' | 'play' | 'end'; title: string; titleArt?: string
+  location: { id: string; name: string; description: string }
+  packed: (Choice & {inside:string})[]
+  objects: Choice[]; inventory: Choice[]; exits: Choice[]
+  turn: number; score?: number; objective?: string; outcome?: Outcome
+  prompt: string; choices: Choice[]
+}
+export type Result = {
+  messages: string[]; text: string; status: Status; turnsSpent: number
+  outcome?: Outcome; choices?: Choice[]
+}
+export type LineResult = Result & { results: Result[] }
+export type Briefing = {
+  verbs: {
+    name: string; aliases: string[]; meaning?: string
+    literal?: boolean; magic?: boolean; inventoryOnly?: boolean
+  }[]
+  location: PlayerView['location']; exits: Choice[]
+  objects: (Choice & { aliases: string[]; carried: boolean; inside?:string })[]
+  focus?: string; question?: { prompt: string; choices: Choice[] }
+}
+export type Interpreter = (command: string, briefing: Briefing) => Promise<Action | null>
+
+/** Keep the pre-input save for undo when true. Always persist the new save,
+ * including after a free clarification or a change of pronoun focus. */
+export type InputResult<T extends Result = Result> = T & { createsUndoPoint: boolean }
+
+/** One playthrough. Save is engine-specific, detached and JSON-serializable.
+ * Finish an input before reading or persisting the session. */
+export interface GameSession<Save> {
+  readonly gameId: string
+  start(options?: { describeRoom?: boolean }): Result
+  getPlayerView(): PlayerView
+  getBriefing(): Briefing
+  verbs(): Briefing['verbs']
+
+  execute(action: Action): InputResult
+  executeLine(actions: Action[]): InputResult<LineResult>
+  submit(text: string): InputResult<LineResult>
+  submitWithParser(text: string, interpret: Interpreter): Promise<InputResult<LineResult>>
+
+  snapshot(): Save
+  /** Validate before replacing the current playthrough. Clears local undo history. */
+  restore(save: Save): Result
+  reset(): Result
+  undo(): Result
+}

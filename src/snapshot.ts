@@ -72,3 +72,13 @@ export function validate<S extends Variables>(game: Adventure<S>, data: Snapshot
   }
 }
 
+/** Object keys may arrive in a different order from a database. Restore
+ * declaration order so inventory, object lists and numbered choices stay stable. */
+export function readSave<S extends Variables>(game: Adventure<S>, data: Snapshot<S>) {
+  const next = structuredClone(data)
+  validate(game,next)
+  next.objects = Object.fromEntries((game.objects ?? []).map(({id}) => [id,next.objects[id]]))
+  next.rooms = Object.fromEntries(game.rooms.map(({id}) => [id,next.rooms[id]]))
+  next.state = {...game.initial,...next.state}
+  return next
+}

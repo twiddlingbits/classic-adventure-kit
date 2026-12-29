@@ -1,11 +1,12 @@
+import type { GameSession, InputResult } from './host-interface.ts'
 import type { Action, Adventure, Interpreter, LineResult, Result, Snapshot, Variables } from './types.ts'
 import { Engine, reply } from './engine.ts'
 import { validAction } from './parser.ts'
-import { validate } from './snapshot.ts'
+import { readSave, validate } from './snapshot.ts'
 export * from './types.ts'
 export type { World } from './world.ts'
 
-function changesWorld({focus, pending, ...world}: Snapshot<Variables>) {
+function undoState({focus, pending, ...world}: Snapshot<Variables>) {
   return JSON.stringify(world)
 }
 
@@ -17,7 +18,7 @@ function summary(results: Result[]): LineResult {
 }
 
 /** A convenient host runner. Undo boundaries belong to lines, outside the action engine. */
-export function createSession<S extends Variables>(game: Adventure<S>, options: {seed?:number; undoLimit?:number} = {}) {
+export function createSession<S extends Variables>(game: Adventure<S>, options: {seed?:number; undoLimit?:number} = {}): Session<S> {
   const seed = options.seed ?? Math.floor(Math.random()*0x100000000)
   const history: Snapshot<S>[] = []
   let engine = new Engine(game,seed)
@@ -30,27 +31,31 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     engine.world.data = {...next,state:current}
   }
   const snapshot = () => structuredClone(engine.world.data)
-  function commit(before: Snapshot<S>, remember = true) {
+  function commit<T extends Result>(before: Snapshot<S>, result: T, remember = true): InputResult<T> {
     validate(game,engine.world.data)
-    if (remember && changesWorld(before)!==changesWorld(engine.world.data)) {
+    const createsUndoPoint = remember && undoState(before) !== undoState(engine.world.data)
+    if (createsUndoPoint && options.undoLimit !== 0) {
       history.push(before)
       if (history.length > (options.undoLimit ?? 100)) history.shift()
     }
+    return { ...result, createsUndoPoint }
   }
-  function transaction<T>(operation:()=>T, remember = true) {
+  function transaction<T extends Result>(operation:()=>T, remember = true) {
     available()
     const before = snapshot()
     busy = true
     try {
-      const result = operation()
-      commit(before,remember)
-      return result
+      return commit(before,operation(),remember)
     } catch (error) {
       replace(before)
       throw error
     } finally { busy = false }
   }
 
+  function textInput(text: string) {
+    if (typeof text !== 'string') throw TypeError('Expected a command string')
+    return text
+  }
   function* line(input: string | Action[]): Generator<string, LineResult, Action | null> {
     const results: Result[] = []
     const commands = typeof input === 'string' ? engine.parser.split(input) : input
@@ -86,7 +91,7 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     const before = snapshot()
     busy = true
     try {
-      const it = line(text)
+      const it = line(textInput(text))
       let r = it.next()
       while (!r.done) {
         let action: Action | null
@@ -94,21 +99,27 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
         catch { action = null }
         r = it.next(action)
       }
-      commit(before)
-      return r.value
+      return commit(before,r.value)
     } catch (error) {
       replace(before)
       throw error
     } finally { busy = false }
   }
   return {
-    start: () => transaction(()=>engine.start(),false),
+    gameId: game.id,
+    start: options => transaction(()=>engine.start(options?.describeRoom),false),
     getPlayerView: () => engine.world.view(),
     getBriefing: () => engine.world.briefing(),
     verbs: () => engine.world.vocabulary(),
     execute: (a: Action) => transaction(()=>engine.execute(a)),
-    executeLine: (actions: Action[]) => run(actions),
-    submit: (text: string) => run(text),
+    executeLine(actions) {
+      if (!Array.isArray(actions)) throw TypeError('Expected an array of actions')
+      for (const action of actions) {
+        if (!validAction(action)) throw TypeError('Invalid structured action')
+      }
+      return run(actions)
+    },
+    submit: text => run(textInput(text)),
     submitWithParser, snapshot,
     undo() {
       available()
@@ -119,8 +130,7 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     },
     restore(data: Snapshot<S>) {
       available()
-      const next = structuredClone(data)
-      validate(game,next)
+      const next = readSave(game,data)
       replace(next)
       history.length = 0
       return reply('ok','Restored.',engine.world.describe(),...(next.pending ? [next.pending.prompt] : []))
@@ -136,5 +146,4 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     }
   }
 }
-export type Session<S extends Variables = Variables> = ReturnType<typeof createSession<S>>
-
+export type Session<S extends Variables = Variables> = GameSession<Snapshot<S>>

@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { render, titleScreen } from '../cli/ansi.ts'
 import { widthOf, wrap } from '../cli/text.ts'
+import { host } from '../cli/host.ts'
 import { createSession } from '../src/index.ts'
 import moon from '../games/paper-moon/game.ts'
 
@@ -68,3 +69,13 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
   assert.match(r.stdout,/VICTORY/)
 })
 
+test('an ending during the opening shows the result and score on both start and restart',()=>{
+  const game = host(createSession({...moon, register(g) {
+    g.on('start',()=>{
+      g.data.score = 5
+      g.end('victory','The audience cheers.')
+    })
+  }}),'.local')
+  assert.match(game.start(true),/The audience cheers\.\nVICTORY\nScore 5/)
+  assert.match(game.input('restart')!,/VICTORY\nScore 5/)
+})

@@ -51,7 +51,7 @@ export class Engine<S extends Variables> {
     if (g.data.outcome) g.emit('end',action)
     return {...reply(g.data.outcome ? 'ended' : g.status,...g.messages), outcome:g.data.outcome, turnsSpent}
   }
-  start() {
+  start(describeRoom = true) {
     const g = this.world
     if (g.data.started) return reply('blocked','Already started.')
     g.data.started = true
@@ -59,7 +59,7 @@ export class Engine<S extends Variables> {
     g.messages = []
     g.say(g.game.opening ?? '')
     g.emit('start',{verb:'start'})
-    if (!g.data.outcome) g.say(g.describe())
+    if (describeRoom && !g.data.outcome) g.say(g.describe())
     return this.finish({verb:'start'},0)
   }
   unknown(word: string) {
@@ -136,4 +136,3 @@ export class Engine<S extends Variables> {
     return this.finish(a,cost)
   }
 }
-

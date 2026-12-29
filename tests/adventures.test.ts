@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
+import { createSession } from '../src/index.ts'
 import { walkthrough } from '../cli/walkthrough.ts'
 
 // A typed solution is an integration check. Keep puzzle branches in the JSON files.
@@ -31,6 +32,21 @@ for (const id of readdirSync('games')) {
       try { walkthrough(game,data) } catch (error) { assert.fail(file+' '+String(error)) }
     }
   })
+  test(id+' survives a change of replica between every command', async()=>{
+    const {default:game}=await import('../'+dir+'/game.ts')
+    const local=createSession(game,{seed:11})
+    local.start()
+    let stored=JSON.stringify(local.snapshot())
+    for (const command of solutions[id].split('|')) {
+      const replica=createSession(game,{seed:99,undoLimit:0})
+      replica.restore(JSON.parse(stored))
+      assert.deepEqual(replica.submit(command),local.submit(command),command)
+      assert.deepEqual(replica.getPlayerView(),local.getPlayerView(),command)
+      stored=JSON.stringify(replica.snapshot())
+      assert.deepEqual(JSON.parse(stored),JSON.parse(JSON.stringify(local.snapshot())),command)
+    }
+    assert.equal(local.getPlayerView().outcome,'victory')
+  })
   test(id+' is winnable through the plain shell',()=>{
     const input=solutions[id].split('|').join('\n')+'\n'
     const child=spawnSync(process.execPath,['dist/cli/main.js','p',dir+'/game.ts'],{input,encoding:'utf8',timeout:15000,windowsHide:true})
@@ -39,4 +55,3 @@ for (const id of readdirSync('games')) {
     assert.doesNotMatch(child.stdout,/I don’t understand|DEFEAT|\x1b/)
   })
 }
-
