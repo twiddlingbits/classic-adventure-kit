@@ -31,7 +31,7 @@ for (const hook of ['turnStart', 'before', 'leave'] as const) {
     assert.equal(r.status, 'blocked')
     assert.equal(r.turnsSpent, 1)
     assert.equal(s.snapshot().room, 'hall')
-    assert.equal(s.snapshot().rooms.hall.exits![0].to, 'cellar')
+    assert.equal(s.inspectWorld().rooms.hall.exits![0].to, 'cellar')
   })
 }
 
@@ -40,7 +40,7 @@ test('an object ID matching the typed noun does not settle ambiguity', () => {
   assert.equal(s.submit('take key').status, 'clarify')
   assert.equal(s.getPlayerView().turn, 0)
   assert.equal(s.submit('gold').status, 'ok')
-  assert.equal(s.snapshot().objects.key.at, 'carried')
+  assert.equal(s.inspectWorld().objects.key.at, 'carried')
 })
 
 test('quoted prepositions and separators both belong to the literal', () => {
@@ -84,7 +84,7 @@ test('restore rejects a hidden pending choice without changing the session', () 
 test('a malformed exit list cannot replace the game or erase undo history', () => {
   const s = play()
   const bad = s.snapshot()
-  Object.assign(bad.rooms.hall, { exits: '' })
+  Object.assign(bad.rooms, { hall: { exits: '' } })
   s.submit('wait')
   assert.throws(() => s.restore(bad))
   assert.deepEqual(s.snapshot().turn, 1)
@@ -96,7 +96,7 @@ test('a before hook that blocks TAKE prevents the transfer', () => {
   const r = s.submit('take gold')
   assert.equal(r.status, 'blocked')
   assert.equal(r.turnsSpent, 1)
-  assert.equal(s.snapshot().objects.key.at, 'hall')
+  assert.equal(s.inspectWorld().objects.key.at, 'hall')
 })
 
 test('author variables captured during registration still work after restore', () => {

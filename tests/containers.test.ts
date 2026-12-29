@@ -46,7 +46,8 @@ test('capacity, deposit-only and closed containers constrain every access path',
   const save=s.snapshot()
   assert.throws(()=>s.restore({...save,saveVersion:99}))
   const invalid=s.snapshot()
-  invalid.objects.round.at='in:silver'
+  assert.equal(invalid.objects.round,undefined)
+  invalid.objects.round={at:'in:silver'}
   assert.throws(()=>s.restore(invalid))
   assert.deepEqual(s.snapshot(),save)
 })

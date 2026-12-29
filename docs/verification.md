@@ -17,7 +17,7 @@ The verification run used Windows and Node.js 24.18. The package and browser che
 
 | Check | Observed result |
 | --- | --- |
-| TypeScript, core, hosts, sample, branches and ports | 102 tests passed with no skips or failures. |
+| TypeScript, core, hosts, sample, branches and ports | 106 tests passed with no skips or failures. |
 | [Adjacent game walkthroughs](ports.md) | 41 files. 315 single actions, seven action lists, nine controls and one typed answer. |
 | [Original case comparison](../tests/comparison/stories/README.md) | All 43 cases passed once as actions and again through the parser. Each run covered 344 entries, 32 victories, four defeats during play and nine undos. |
 | Plain shell | All 13 games reached victory from typed input in separate CLI processes. |
@@ -27,6 +27,18 @@ The verification run used Windows and Node.js 24.18. The package and browser che
 | [Browser execution](../tests/browser.mjs) | Chrome played The Orchard, stored a question in local storage, resumed in another session, answered it, won and undid the win. |
 
 The original comparisons use 207 recorded player inputs and 128 commands reconstructed from mechanics, plus the nine undo operations. The two runs exercise the same cases. The original cases visit 36 of 37 rooms. Sixteen additional branch checks include the remaining tram bench, alternative solutions and recovery. The comparisons cover state, selected text and outcomes. They do not measure general language understanding or require every line of narration to match.
+
+## Compact save verification
+
+Across all 332 steps in the 41 port walkthroughs, a JSON round trip through version 2 restored the same full world and player view. Restoring the corresponding version 1 save produced the same compact snapshot. The test summed UTF-8 bytes of serialized snapshots after each step. These are uncompressed save sizes. Database metadata, transcripts, receipts and indexes are separate.
+
+| Measure | Version 1 | Version 2 |
+| --- | ---: | ---: |
+| Total | 980,815 B | 249,763 B |
+| Median | 2,222.5 B | 831 B |
+| Largest | 6,048 B | 1,778 B |
+
+An independent review loaded the previous engine at `309e69b` directly from Git and compared all 79 commands on the 13 winning routes, including reloads, undo and replay. The [snapshot tests](../tests/snapshots.test.ts) also cover removal of overrides, nested exit and alias edits, optional field deletion, rollback and malformed saves. See the [storage design](architecture.md#compact-typescript-saves).
 
 ## What changed from the requirements
 

@@ -32,7 +32,7 @@ export function walkthrough<S extends Variables>(game: Adventure<S>, data: unkno
     if (!Object.hasOwn(step,'expect')) continue
     if (!record(step.expect)) fail('Expected an assertion object')
     const view = session.getPlayerView()
-    const world = session.snapshot()
+    const world = session.inspectWorld()
     const actual = {
       status:result.status, text:result.text, turn:view.turn, turnsSpent:result.turnsSpent,
       location:view.location.id, outcome:view.outcome ?? null, score:view.score ?? null,

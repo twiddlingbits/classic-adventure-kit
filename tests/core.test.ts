@@ -173,7 +173,7 @@ test('restore and rollback preserve placements, author data and deterministic ra
   assert.deepEqual(s.execute({verb:'discover'}),expected)
   const before=s.snapshot()
   assert.throws(()=>s.execute({verb:'bad'}))
-  for (const bad of [{version:2},{game:'other'},{state:{ticks:false}},{state:{typo:1}},{turn:-1}])
+  for (const bad of [{version:3},{game:'other'},{state:{ticks:false}},{state:{typo:1}},{turn:-1}])
     assert.throws(()=>s.restore({...save,...bad} as typeof save))
   assert.deepEqual(s.snapshot(),before)
 })

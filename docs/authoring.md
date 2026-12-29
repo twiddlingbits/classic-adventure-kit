@@ -100,6 +100,8 @@ A human author can use the same brief as a checklist. See [fair puzzles](puzzle-
 
 Declare integer and boolean variables in `initial`. Keep changing facts there or in the kit's rooms and objects. Use `g.state`, `g.objects` and `g.rooms` inside each handler so you read the restored world. Use a fresh `id` for a different game. Increase `saveVersion` when a new build cannot continue an older save safely.
 
+The kit saves changes relative to the original rooms and objects. Change `g.location.description` or `g.objects.bell.at` inside a handler. Treat the exported definition and imported setting data as read-only. If you change the starting map, an old save will inherit your new defaults wherever it had no changes. See [compact saves](architecture.md#compact-typescript-saves).
+
 ### Containers
 
 For a hinged box, declare a portable object with `at: 'in:chest'`, the chest itself in a room, and the following two fields on the definition.

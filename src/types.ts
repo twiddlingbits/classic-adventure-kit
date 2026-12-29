@@ -32,11 +32,19 @@ export function defineGame<S extends Variables>(definition: Omit<Adventure<Widen
   return definition as unknown as Adventure<Widen<S>>
 }
 export type Question = { typedTarget?: boolean; prompt: string; choices: Choice[]; action: Action; field: 'noun' | 'target' }
-export type Snapshot<S extends Variables> = {
+/** Full in-memory world, also the version 1 save format. */
+export type WorldData<S extends Variables> = {
   version: 1; saveVersion: number; game: string; state: S; room: string; turn: number; random: number
   rooms: Record<string, Room>; objects: Record<string, Thing>
   started: boolean; score?: number; objective?: string; outcome?: Outcome
   focus?: string; pending?: Question
+}
+/** Missing fields inherit their definition. Null clears an optional field. */
+export type Changes<T> = Partial<{ [K in Exclude<keyof T, 'id'>]: T[K] | null }>
+export type Snapshot<S extends Variables> = Omit<WorldData<S>, 'version' | 'rooms' | 'objects'> & {
+  version: 2
+  rooms: Record<string, Changes<Room>>
+  objects: Record<string, Changes<Thing>>
 }
 export type EventName = 'start' | 'turnStart' | 'before' | 'leave' | 'enter' | 'after' | 'turnEnd' | 'end'
 export type Handler = (action: Action) => void

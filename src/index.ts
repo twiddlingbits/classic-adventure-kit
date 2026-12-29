@@ -1,8 +1,8 @@
 import type { GameSession, InputResult } from './host-interface.ts'
-import type { Action, Adventure, Interpreter, LineResult, Result, Snapshot, Variables } from './types.ts'
+import type { Action, Adventure, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
 import { Engine, reply } from './engine.ts'
 import { validAction } from './parser.ts'
-import { readSave, validate } from './snapshot.ts'
+import { readSave, validate, writeSave } from './snapshot.ts'
 export * from './types.ts'
 export type { World } from './world.ts'
 
@@ -22,32 +22,35 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
   const seed = options.seed ?? Math.floor(Math.random()*0x100000000)
   const history: Snapshot<S>[] = []
   let engine = new Engine(game,seed)
+  let currentSave = writeSave(game,engine.world.data)
   let busy = false
   function available() { if (busy) throw Error('A command is already in progress') }
-  function replace(next: Snapshot<S>) {
+  function replace(next: WorldData<S>) {
     const current = engine.world.state
     for (const key of Object.keys(current)) delete current[key]
     Object.assign(current,next.state)
     engine.world.data = {...next,state:current}
   }
-  const snapshot = () => structuredClone(engine.world.data)
+  const snapshot = () => structuredClone(currentSave)
   function commit<T extends Result>(before: Snapshot<S>, result: T, remember = true): InputResult<T> {
     validate(game,engine.world.data)
-    const createsUndoPoint = remember && undoState(before) !== undoState(engine.world.data)
+    const after = writeSave(game,engine.world.data)
+    const createsUndoPoint = remember && undoState(before) !== undoState(after)
     if (createsUndoPoint && options.undoLimit !== 0) {
       history.push(before)
       if (history.length > (options.undoLimit ?? 100)) history.shift()
     }
+    currentSave = after
     return { ...result, createsUndoPoint }
   }
   function transaction<T extends Result>(operation:()=>T, remember = true) {
     available()
-    const before = snapshot()
+    const before = currentSave
     busy = true
     try {
       return commit(before,operation(),remember)
     } catch (error) {
-      replace(before)
+      replace(readSave(game,before))
       throw error
     } finally { busy = false }
   }
@@ -88,7 +91,7 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
   }
   async function submitWithParser(text: string, interpret: Interpreter) {
     available()
-    const before = snapshot()
+    const before = currentSave
     busy = true
     try {
       const it = line(textInput(text))
@@ -101,7 +104,7 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
       }
       return commit(before,r.value)
     } catch (error) {
-      replace(before)
+      replace(readSave(game,before))
       throw error
     } finally { busy = false }
   }
@@ -121,16 +124,20 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     },
     submit: text => run(textInput(text)),
     submitWithParser, snapshot,
+    inspectWorld: () => structuredClone(engine.world.data),
     undo() {
       available()
-      const prev = history.pop()
+      const prev = history.at(-1)
       if (!prev) return reply('blocked','Nothing to undo.')
-      replace(prev)
+      replace(readSave(game,prev))
+      history.pop()
+      currentSave = prev
       return reply('ok','Undone.',engine.world.describe(),...(prev.pending ? [prev.pending.prompt] : []))
     },
-    restore(data: Snapshot<S>) {
+    restore(data: Snapshot<S> | WorldData<S>) {
       available()
       const next = readSave(game,data)
+      currentSave = writeSave(game,next)
       replace(next)
       history.length = 0
       return reply('ok','Restored.',engine.world.describe(),...(next.pending ? [next.pending.prompt] : []))
@@ -140,10 +147,16 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
       const fresh = new Engine(game,seed)
       const result = fresh.start()
       validate(game,fresh.world.data)
+      currentSave = writeSave(game,fresh.world.data)
       engine = fresh
       history.length = 0
       return result
     }
   }
 }
-export type Session<S extends Variables = Variables> = GameSession<Snapshot<S>>
+export type Session<S extends Variables = Variables> = GameSession<Snapshot<S>> & {
+  /** Full detached world for author tests. Keep private and use snapshot() for storage. */
+  inspectWorld(): WorldData<S>
+  /** Legacy version 1 saves contain the complete world. */
+  restore(data: Snapshot<S> | WorldData<S>): Result
+}

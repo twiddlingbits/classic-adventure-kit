@@ -280,6 +280,10 @@ Use normal TypeScript property access, assignment, arithmetic, conditions, loops
 
 Every playthrough has its own state. The host can capture an independent, serializable snapshot, restore one or reset to a new game. A snapshot includes both kinds of state, game identity, format version, author-controlled positive integer `saveVersion` (default 1) and any parser context needed to resume a question or pronoun. Reject incompatible saves without altering the current game. Restore and undo never replay opening or timed events. The host owns save slots, the transcript and undo history. Keep one undo snapshot per game-changing input line.
 
+### TypeScript save format
+
+The TypeScript engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. Accept version 1 saves and write version 2 compact saves. See [compact saves](docs/architecture.md#compact-typescript-saves).
+
 ## 7. Hosting and trust
 
 Choose the execution location independently of the parser. Either delivery mode can use the default parser without any AI calls.

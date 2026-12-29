@@ -40,6 +40,7 @@ for (const id of readdirSync('games')) {
     for (const command of solutions[id].split('|')) {
       const replica=createSession(game,{seed:99,undoLimit:0})
       replica.restore(JSON.parse(stored))
+      assert.deepEqual(replica.inspectWorld(),local.inspectWorld(),command)
       assert.deepEqual(replica.submit(command),local.submit(command),command)
       assert.deepEqual(replica.getPlayerView(),local.getPlayerView(),command)
       stored=JSON.stringify(replica.snapshot())

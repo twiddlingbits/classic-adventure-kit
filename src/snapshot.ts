@@ -1,5 +1,5 @@
 import { inScope, checkContainers } from './containers.ts'
-import type { Adventure, Snapshot, Variables } from './types.ts'
+import type { Adventure, Changes, Room, Snapshot, Thing, Variables, WorldData } from './types.ts'
 
 const validId = (id: unknown) => typeof id === 'string' && /^[a-z0-9][a-z0-9_-]*$/i.test(id)
 const assert: (condition: unknown, message: string) => asserts condition = (condition, message) => {
@@ -11,9 +11,9 @@ function byId<T extends { id: string }>(items: T[]) {
   return structuredClone(entries)
 }
 
-export function initial<S extends Variables>(game: Adventure<S>, seed: number): Snapshot<S> {
+export function initial<S extends Variables>(game: Adventure<S>, seed: number): WorldData<S> {
   assert(validId(game.id) && game.title.trim(), 'Invalid game ID or title')
-  const data: Snapshot<S> = {
+  const data: WorldData<S> = {
     version: 1, saveVersion: game.saveVersion ?? 1, game: game.id, started: false, room: game.start, turn: 0, random: seed,
     rooms: byId(game.rooms), objects: byId(game.objects ?? []), state: structuredClone(game.initial)
   }
@@ -21,7 +21,7 @@ export function initial<S extends Variables>(game: Adventure<S>, seed: number): 
   return data
 }
 
-export function validate<S extends Variables>(game: Adventure<S>, data: Snapshot<S>) {
+export function validate<S extends Variables>(game: Adventure<S>, data: WorldData<S>) {
   assert(data?.version === 1 && data.game === game.id && Number.isSafeInteger(data.saveVersion) &&
     data.saveVersion>0 && data.saveVersion===(game.saveVersion??1), 'Incompatible save')
   assert(typeof data.started === 'boolean' && Number.isSafeInteger(data.turn) && data.turn >= 0, 'Invalid turn')
@@ -72,13 +72,78 @@ export function validate<S extends Variables>(game: Adventure<S>, data: Snapshot
   }
 }
 
-/** Object keys may arrive in a different order from a database. Restore
- * declaration order so inventory, object lists and numbered choices stay stable. */
-export function readSave<S extends Variables>(game: Adventure<S>, data: Snapshot<S>) {
-  const next = structuredClone(data)
+const roomFields = ['name','description','exits'] as const
+const objectFields = ['name','at','description','aliases','portable','hidden','distant'] as const
+
+// Exit and alias lists are small. Treat each list as one field, ignoring object key order.
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (!a || typeof a !== 'object' || !b || typeof b !== 'object' || Array.isArray(a)!==Array.isArray(b)) return false
+  const entries = Object.entries(a)
+  return entries.length === Object.keys(b).length && entries.every(([key,value]) =>
+    Object.hasOwn(b,key) && same(value,Reflect.get(b,key)))
+}
+
+function differences<T extends {id:string}>(definitions: T[], live: Record<string,T>,
+    fields: readonly Exclude<keyof T,'id'>[]) {
+  const changes: Record<string,Changes<T>> = {}
+  for (const original of definitions) {
+    const item = live[original.id]
+    let patch: Changes<T> | undefined
+    for (const field of fields) {
+      if (same(original[field],item[field])) continue
+      patch ??= {}
+      patch[field] = item[field] ?? null
+    }
+    if (patch) changes[item.id] = patch
+  }
+  return changes
+}
+
+/** Each save stands on its own against the same version of the adventure. */
+export function writeSave<S extends Variables>(game: Adventure<S>, data: WorldData<S>): Snapshot<S> {
+  const {rooms, objects, ...rest} = data
+  return structuredClone({
+    ...rest, version: 2,
+    rooms: differences<Room>(game.rooms,rooms,roomFields),
+    objects: differences<Thing>(game.objects ?? [],objects,objectFields)
+  })
+}
+
+function applyChanges<T extends {id:string}>(definitions: T[], changes: Record<string,Changes<T>>,
+    fields: readonly Exclude<keyof T,'id'>[]) {
+  assert(changes && typeof changes === 'object' && !Array.isArray(changes), 'Invalid change list')
+  const items = byId(definitions)
+  for (const [id,patch] of Object.entries(changes)) {
+    assert(Object.hasOwn(items,id) && patch && typeof patch === 'object' && !Array.isArray(patch),
+      'Invalid saved changes for ' + id)
+    for (const [key,value] of Object.entries(patch)) {
+      assert(fields.some(field => field === key), 'Invalid saved field ' + key)
+      if (value === null) Reflect.deleteProperty(items[id],key)
+      else Reflect.set(items[id],key,value)
+    }
+  }
+  return items
+}
+
+/** Rebuild in declaration order so a database reordering keys cannot change numbered choices. */
+export function readSave<S extends Variables>(game: Adventure<S>, data: Snapshot<S> | WorldData<S>): WorldData<S> {
+  assert(data?.game === game.id && data.saveVersion === (game.saveVersion ?? 1), 'Incompatible save')
+  const saved = structuredClone(data)
+  if (saved.version === 1) {
+    validate(game,saved)
+    saved.objects = Object.fromEntries((game.objects ?? []).map(({id}) => [id,saved.objects[id]]))
+    saved.rooms = Object.fromEntries(game.rooms.map(({id}) => [id,saved.rooms[id]]))
+    saved.state = {...game.initial,...saved.state}
+    return saved
+  }
+  assert(saved.version === 2, 'Incompatible save')
+  const next: WorldData<S> = {
+    ...saved, version: 1,
+    rooms: applyChanges<Room>(game.rooms,saved.rooms,roomFields),
+    objects: applyChanges<Thing>(game.objects ?? [],saved.objects,objectFields)
+  }
   validate(game,next)
-  next.objects = Object.fromEntries((game.objects ?? []).map(({id}) => [id,next.objects[id]]))
-  next.rooms = Object.fromEntries(game.rooms.map(({id}) => [id,next.rooms[id]]))
   next.state = {...game.initial,...next.state}
   return next
 }

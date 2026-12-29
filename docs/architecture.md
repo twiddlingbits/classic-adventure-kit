@@ -77,6 +77,16 @@ Concurrent replicas can compute the same input twice even though only one result
 
 The kit tests this protocol against a simulated store. The kit ships without a database, a web service or a platform-specific adapter.
 
+## Compact TypeScript saves
+
+The game module supplies the starting rooms, exits and objects. Each replica can reuse the same module for all its players. Treat the definition as read-only. The engine gives each session its own mutable working copy in memory. Unchanged descriptions, names and placements never need to travel to or from the database.
+
+For example, if a player picks up the bell, the `objects` part of the save can be as small as `{"bell":{"at":"carried"}}`. The name, description and aliases still come from the game. Put the bell back where it started and that change disappears. If the player opens a door, only the changed room fields are saved. A changed list of exits or aliases replaces the entire list. A null field clears an optional value.
+
+The engine compares the working world with the original definition after each submitted line and keeps the resulting snapshot for the next save or undo. The save contains all author variables, the clock and the other session facts needed to resume. Each save stands alone against its game build, so loading one requires no transcript, history or previous saves. The comparison still visits the rooms and objects in memory. There are no database lookups in game handlers.
+
+Version 2 is the compact storage format. The engine accepts version 1 full-world saves and writes version 2 on the next save. The author's `saveVersion` is separate. Pin the adventure build for a continuing game and raise `saveVersion` when changes to the defaults or rules would invalidate progress. For private TypeScript tests, `session.inspectWorld()` returns a detached full world, including hidden objects. Keep that out of host responses.
+
 ## Inside the TypeScript engine
 
 The following files live under `src/`. The npm entry point exports the supported types and functions.
@@ -90,7 +100,7 @@ The following files live under `src/`. The npm entry point exports the supported
 | `engine.ts` | Standard actions and the lifecycle of one action. |
 | `world.ts` | Per-session state, registrations, queries, public view and briefing. |
 | `containers.ts` | Contents, capacity, reach and visibility for one level of storage. |
-| `snapshot.ts` | Initial state and save validation. Restore uses declaration order so a database reordering object keys cannot change numbered choices. |
+| `snapshot.ts` | Initial state, compact saves and validation. Restore uses declaration order so a database reordering object keys cannot change numbered choices. |
 
 Register handlers once per new session. Read changing data through the world inside each handler. A mutable module variable or closure counter would disappear on the next replica. The TypeScript save includes mutable rooms and objects, placements, author variables, clock, random sequence, score, ending, focus and pending question. A change to the save format or an incompatible game revision should fail explicitly. Increase the game's `saveVersion` when old progress no longer makes sense.
 

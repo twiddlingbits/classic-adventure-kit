@@ -61,6 +61,8 @@ Keep an action test when a synonym changes. Add a separate command test for the 
 4. Try a deadline, loss and undo. Check the turn count on each side of the deadline. Verify that looking at a panel has no cost.
 5. Run a short winning route with ordinary words in both shells. A transcript with the right outcome can still contain a misleading clue or an awkward command.
 
+Use `session.inspectWorld()` for direct TypeScript assertions about placements or other private facts. The JSON walkthrough runner does this for you. A compact save can omit an unchanged item even though that item is visible in the room. Use `session.snapshot()` to test save and restore.
+
 ## Ask for a blind playtest
 
 Give the player the game and ordinary instructions only. Keep walkthroughs and source out of sight. Ask where they first felt stuck, what they expected and what the game actually said. For an AI player, start a fresh session without the solution and expose only the play interface.

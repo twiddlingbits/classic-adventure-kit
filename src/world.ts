@@ -1,7 +1,7 @@
 import { accessible, inScope } from './containers.ts'
 import type {
   Action, Adventure, Briefing, Choice, Condition, EventName, Handler, Outcome, PlayerView,
-  Snapshot, Status, Thing, Variables, Verb, VerbOptions
+  WorldData, Status, Thing, Variables, Verb, VerbOptions
 } from './types.ts'
 import { initial } from './snapshot.ts'
 
@@ -11,7 +11,7 @@ const choice = ({id, name}: Choice): Choice => ({id, name})
 /** One world per session. Handlers read current data through the world even after restore. */
 export class World<S extends Variables> {
   readonly game: Adventure<S>
-  data: Snapshot<S>
+  data: WorldData<S>
   readonly verbs = new Map<string, Verb>()
   readonly conditions: Condition[] = []
   readonly hooks = new Map<EventName, Handler[]>()

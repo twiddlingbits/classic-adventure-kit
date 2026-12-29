@@ -27,7 +27,7 @@ function perform(session, step) {
 
 function inspect(session, expected, step, result) {
   const view = session.getPlayerView();
-  const data = session.snapshot();
+  const data = session.inspectWorld();
   const diffs = [];
   function check(key, wanted, actual) {
     if (!isDeepStrictEqual(actual, wanted))

@@ -22,8 +22,8 @@ test('a snack offered without naming it comes from inventory', async () => {
   assert.equal(s.submit('offer snack').status, 'blocked');
   act(s, 'take', 'pear');
   assert.equal(s.submit('offer snack to ferryman').status, 'ok');
-  assert.equal(s.snapshot().objects.pear.at, 'nowhere');
-  assert.equal(s.snapshot().objects.bun.at, 'landing');
+  assert.equal(s.inspectWorld().objects.pear.at, 'nowhere');
+  assert.equal(s.inspectWorld().objects.bun.at, 'landing');
 });
 
 test('the complete showtime works without first examining the poster', async () => {
@@ -40,7 +40,7 @@ test('dropping the kite after opening the gate leaves the return route playable'
   act(s, 'open', 'gate');
   act(s, 'drop', 'kite');
   act(s, 'go', 'south');
-  assert.equal(s.snapshot().objects.kite.at, 'dunes');
+  assert.equal(s.inspectWorld().objects.kite.at, 'dunes');
   act(s, 'go', 'north');
   act(s, 'take', 'kite');
   assert.equal(act(s, 'go', 'south', 'ended').outcome, 'victory');
@@ -75,7 +75,7 @@ test('the gap blocks a carried swarm but allows a return to a dropped basket', a
   act(s, 'go', 'gap');
   act(s, 'take', 'basket');
   act(s, 'go', 'gap', 'blocked');
-  assert.equal(s.snapshot().objects.swarm.at, 'in:basket');
+  assert.equal(s.inspectWorld().objects.swarm.at, 'in:basket');
 });
 
 test('a replaced jewel stays in the closed chest through save and restore', async () => {
@@ -121,7 +121,7 @@ test('the seated traveler can reach the token and walk straight to the platform'
   act(s, 'go', 'sit');
   act(s, 'go', 'east');
   assert.equal(s.snapshot().room, 'platform');
-  assert.equal(s.snapshot().objects.token.at, 'carried');
+  assert.equal(s.inspectWorld().objects.token.at, 'carried');
 });
 
 test('spoiled sheets stop at the printed maximum', async () => {

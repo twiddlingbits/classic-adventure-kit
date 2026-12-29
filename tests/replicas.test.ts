@@ -140,7 +140,9 @@ test('a database reordering JSON keys cannot change the meaning of a numbered ch
   live.start()
   live.submit('open gate then east')
   const saved = live.snapshot()
-  saved.objects = Object.fromEntries(Object.entries(saved.objects).reverse())
+  saved.objects = {red:{description:'Soft buzzing.'},white:{description:'A steady humming in the hive.'}}
+  saved.rooms.orchard = {name:'Bee garden'}
+  live.restore(saved)
   saved.rooms = Object.fromEntries(Object.entries(saved.rooms).reverse())
   const resumed = replica()
   resumed.restore(saved)
