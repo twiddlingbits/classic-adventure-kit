@@ -1,0 +1,9 @@
+# Two ways to write a Classic adventure
+
+The author chooses TypeScript handlers or JSON rules. Each game exposes the same host interface. Both use the same action vocabulary, parser, timing, compact saves and tests. The goal is a small language that fits ordinary games. Complicated simulations can stay in TypeScript.
+
+1. Separate static world data and action metadata from executable TypeScript. Keep common state, standard actions, lifecycle and host utilities in the portable layer. Give each format its own action and event dispatch. JSON is validated data, with no arbitrary expressions, registered code or TypeScript game generation. Evaluate an implementation on top of the TypeScript engine separately after this work.
+2. Use the existing single-action lifecycle. Only `ok` allows the host to run the next step. Retain earlier results and undo a whole line. Handle literal answers and optional public `meaning` in both formats. No GM narration, parameter dictionary or legacy loader.
+3. Implement a closed, path-checked rules vocabulary and a tiny paired Orchard example. Exercise invalid data, hidden information, visibility, timing, ambiguity, randomness, replay, compact restore, isolation and endings. Keep the two shells free of story logic. Separate persistent saves by format.
+4. Put the two sources together with each game's shared walkthroughs. Port the thirteen non-Cave games using the same published expectations. Compare both against the pre-cut evidence and investigate exceptions. Preserve the reference revisions. Leave both Cave games and the web host outside this step.
+5. Document the shared contract, format-specific requirements, parser and timing, rules reference and migration decisions. Run tests, installed package and offline browser checks. Independently review the plan, code and game differences. Record results and remaining risks before handoff.
