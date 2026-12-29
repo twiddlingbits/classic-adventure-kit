@@ -13,7 +13,9 @@ const npm=(args,where=cwd,input='')=>execFileSync(process.execPath,[process.env.
 try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',cwd],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
-  assert.ok(shipped.includes('dist/cli/main.js'))
+  for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md',
+    'docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/architecture.md'])
+    assert.ok(shipped.includes(path), 'Missing '+path)
   assert.ok(!shipped.some(f=>f.startsWith('games/')||f.startsWith('tests/')||f.includes('.local/')))
   writeFileSync(join(cwd,'package.json'),JSON.stringify({private:true,type:'module',scripts:{cak:'cak'}}))
   npm(['install','--offline','--ignore-scripts','--no-audit','--no-fund','./'+pack.filename])
@@ -26,7 +28,22 @@ try {
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
   for (const op of ['t','test']) assert.match(run(op),/1\/1 walkthroughs passed/)
   execFileSync(process.execPath,['--test','orchard/game.test.ts'],{cwd,windowsHide:true})
-  console.log('Installed '+pack.filename+' offline. cak play, p, test, t and example TypeScript tests passed.')
+  function example(page,lang) {
+    const guide=readFileSync(join(kit,'docs',page+'.md'),'utf8').replaceAll('\r','')
+    return guide.split('```'+lang+'\n')[1].split('```')[0]
+  }
+  writeFileSync(join(cwd,'game.ts'),example('authoring','ts'))
+  writeFileSync(join(cwd,'host.ts'),example('architecture','ts'))
+  writeFileSync(join(cwd,'orchard','tests','recovery.json'),example('testing','json'))
+  assert.match(run('test'),/2\/2 walkthroughs passed/)
+  const output=execFileSync(process.execPath,['host.ts'],{cwd,encoding:'utf8',windowsHide:true})
+  assert.match(output,/jar of honey/)
+  execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
+    '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
+    'host.ts','game.ts','orchard/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
+  const parcel=npm(['run','--silent','cak','--','p','game.ts'],cwd,'open door\nget parcel\nnorth\n')
+  assert.match(parcel,/VICTORY/)
+  console.log('Installed '+pack.filename+' offline. cak play, p, test, t and both the guide and example tests passed.')
 } finally {
   if (dirname(cwd)===root && cwd.startsWith(join(root,'consumer-'))) rmSync(cwd,{recursive:true,force:true})
 }

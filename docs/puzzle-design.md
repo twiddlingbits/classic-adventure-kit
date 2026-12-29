@@ -1,0 +1,43 @@
+# Design a fair puzzle
+
+Before revising a puzzle, write down what you want the player to experience. Turn that intent into a few checks in plain language. Keep the answers separate from the game. Deriving all expectations from the implementation can make the same mistake twice.
+
+## Give the player a reason to act
+
+The brass bell clicks when you pull it. Do you need to pull harder, mend it or pay the fare? Each explanation suggests a different next move. What can the player see or hear that would help them choose?
+
+A good description gives the player a goal and enough evidence to try something. A good refusal changes what they know. If a key is behind bars, let the player see it and examine it. When they reach for it, explain what stops them. Use a check on TAKE. Marking the key invisible would erase the reason to open the gate.
+
+A cinema keypad needs a four-digit screening time. A beep alone says only that the guess failed. Four empty windows blinking beneath SHOWTIME give the player a reason to look at the poster again. Try a short code, a wrong four-digit code and the right code. Check that mistakes leave the lock shut, that players can return to the poster and that the reminder never supplies the answer.
+
+## Walk through The Last Tram
+
+**Solution below.** The player has missed the last tram. A token and the words “One fare. Two rings.” connect the objects to the goal.
+
+| Attempt | Visible result | Rule to test |
+| --- | --- | --- |
+| Ring before paying | A dry click beside an empty slot. | No ring is counted. |
+| Insert the token | The mechanism clicks free. | The token leaves inventory and payment is recorded once. |
+| Ring once | The bell sounds. The tram stays across the ravine. | Boarding is still blocked. |
+| Ring again | The tram approaches and opens its doors. | The platform description changes. |
+| Leave and come back | The tram is waiting. | Arrival persists until the player boards. |
+| Board | The doors close and the player wins. | Undo returns to the open tram. |
+
+The rule uses a boolean for payment and a counter for rings. The room description and boarding check both read the same counter. A second flag for arrival could disagree with it. Try dropping the token, paying again, ringing a third time and boarding too early. Decide which failures should consume time.
+
+## Respect the words you put on screen
+
+When a call sheet mentions “one tug,” a player may type TUG CORD. If the only accepted phrase is OPEN CURTAIN, the player solved the puzzle and still got stuck. Add an alias or an anchored phrase that reaches the same handler. Give two similar objects useful distinguishing names. Let the parser ask which one the player means.
+
+Use literal input for a combination such as `0015`. Leading zeroes can matter. A magic word belongs in the parser vocabulary so the player can say it. Keep the word's effect and solution out of parser hints. Test that a request for advice cannot perform the action for the player.
+
+## Give mistakes consequences the player can understand
+
+- Warn before a last chance. Use `attention` when the player needs to see a changed situation before a queued action can continue.
+- Put a recoverable object somewhere the player can reach again. Check the path back after a fall, a closed gate or a lamp going out.
+- If a mistake is fatal, signal the danger in advance. Test the loss, then undo it and try the winning move.
+- Keep optional feats separate from the win condition. A difficult encore can reward exploration without requiring every player to discover it.
+
+Try the puzzle with someone who has seen only the opening. Write down their first reasonable command that failed. Turn the smallest useful reproduction into a [walkthrough](testing.md).
+
+Adapted from [Design puzzles](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/classic/PRINCIPLES.md) and [The Last Tram](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/classic/TRAM.md) in AI Adventure. See [the license](../LICENSE).

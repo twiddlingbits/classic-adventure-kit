@@ -21,7 +21,10 @@ The baseline is [the reviewed requirements](REQUIREMENTS.md) at ee77102. The goa
 6. Use structured actions for most walkthrough steps and check the resulting game state directly. Keep a shorter set of player-input tests for the parser and a typed winning route per game to verify the vocabulary. Exercise refusals, hazards, loss, recovery and restore where applicable. Independent reviewers compare against the original case files and state transitions separately from the walkthroughs. Record command substitutions, uncovered cases and observed mismatches. Fix the causes and rerun the checks.
 7. Review code independently for correctness, API clarity, architecture and unnecessary complexity. Update requirements and guides from the tested implementation. Record outcomes, limitations and changes relative to the baseline. Keep commits local.
 
+## Addition during playtesting
+
+Formalize the host-facing interface independently of the TypeScript engine. Keep the current loader and add a test with an opaque save format. Simulate a different replica on every move. Verify questions, undo, repeat requests and concurrent writers. Document the storage contract without building a service or importing the JSON engine. See the [host guide](docs/architecture.md), [port inventory](docs/ports.md) and [test results](docs/verification.md).
+
 ## Phase two after personal playtesting
 
 Apply the same port and review process to Colossal Cave Original and 350. Consider separate specifications for their maps, special commands, clocks, encounters and scoring before implementation.
-
