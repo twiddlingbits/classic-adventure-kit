@@ -2,37 +2,68 @@
 
 **Draft requirements for review**
 
-An author writes a classic text adventure in TypeScript. The same adventure runs in a terminal, on a Node.js server or entirely in a web browser. The author decides what happens and what the player reads. A host supplies the parser and the user interface.
+Classic Adventure Kit is a proposed TypeScript library for creating text adventures in the tradition of *Colossal Cave Adventure*, *Zork* and Scott Adams’s *Adventureland*. Players explore by typing commands, collecting objects and working out how to use them to solve puzzles.
 
-## 1. What the kit provides
+The design draws on the Micro Adventure Language for the TRS-80. The goal is to make a small adventure easy to write while giving authors the full range of TypeScript for more complicated games. Authors describe rooms and objects as data and write ordinary functions for the parts that make their game unique.
 
-Distribute `classic-adventure-kit` as an npm package with TypeScript types, an author guide, a small example adventure and examples of all three hosts. An author can start with a single TypeScript file. A larger game can separate its world definitions, actions and events.
+For example, the kit knows how to take a brass key, carry it to another room and list it in the player’s inventory. The author decides which lock it fits, what happens when the gate opens and what the player reads. The kit keeps track of those changes so the player can save, restore or undo a move.
 
-| Host | Where the adventure runs | What the host does |
+The game is independent of the program that presents it, called the **host**. The same adventure can run in a scrolling terminal, in a browser or on a server such as the one behind Take a Lantern. A host can use the supplied parser or ask an AI model to translate everyday language into game commands. In either case, the author’s TypeScript determines the outcome.
+
+## 1. A simple host
+
+A scrolling terminal needs just three things. Start the game, display the returned text and send the player's next line. The kit supplies a default parser and handles the conversation, including follow-up questions. A host can replace the parser or send a structured action directly.
+
+Distribute `classic-adventure-kit` on npm with types, an author guide, a small example adventure and two Node.js shell hosts. A game can fit in one TypeScript file. The author can use ordinary modules to organize a larger game. The game and core library require no particular interface, filesystem, network, AI model or hosting service.
+
+### Three initial hosts
+
+| Host | Implementation owner | Purpose |
 | --- | --- | --- |
-| Command line | Local Node.js process | Reads commands from standard input, prints replies and saves games locally. |
-| Web server | Node.js server | Accepts requests from a web client, isolates player sessions and stores saves. |
-| Web page | Player's browser | Handles input, displays replies and keeps saves on the device. |
+| Plain text shell | Classic Adventure Kit | Play in a scrolling terminal or pipe commands and replies through another program. |
+| ANSI terminal | Classic Adventure Kit | Play with a persistent room display and command area, inspired by Micro Adventure. |
+| Take a Lantern | Take a Lantern website | Play from the catalog on desktop or phone, with the site's navigation, saves and optional AI parsing. |
 
-The game library and the adventure must work without a particular user interface, filesystem, network, AI service or hosting provider. Include a simple traditional parser that each host can use or replace. An AI parser is one possible replacement.
+**Plain text shell.** Run a game with Node.js. Send player input one line at a time through standard input. Print the title, opening, replies and prompts to standard output in order. Use no escape sequences, cursor positioning or screen clearing. Accept piped input without requiring a keypress, send diagnostics to standard error and exit cleanly at end of input. A script must be able to play a complete game.
 
-## 2. What a host can do
+**ANSI terminal.** Use the same Node.js command handling, parser, save files and undo behavior. Keep the current room and description at the top, with visible objects, exits and inventory clearly grouped. Show the conversation below, with a command line at the bottom. Use restrained color and clear labels. Support command history, scrollback and resizing without losing a draft or repeating a turn. Stack or collapse panels at narrow widths. Fall back to the text stream when cursor control is unavailable. Allow the player to select plain text explicitly.
 
-| Operation | Required behavior |
-| --- | --- |
-| Create a session | Start an independent playthrough and return the opening text. Multiple sessions can share the same adventure definition. |
-| Execute an action | Accept a structured action and return the author's output in order, the outcome, whether time passed and any request for clarification. |
-| Read the player's view | Return the public information needed for the interface and parser without revealing hidden objects, answers or private variables. |
-| Enumerate vocabulary | List registered verbs and synonyms. Supply the vocabulary needed to refer to objects the player can identify. |
-| Get state | Return a complete, independent, serializable snapshot for saving or undo. |
-| Restore state | Resume from a compatible snapshot without replaying events or spending a turn. Reject an incompatible save without changing the session. |
-| Reset | Start the same adventure over, including its opening events and text. |
+One possible terminal layout, with the middle section scrolling independently
 
-The host owns the transcript, save slots and undo history. Saving or opening a menu must never advance the game clock. A server host keeps the complete snapshot private and sends the browser only the player's view.
+```text
+  THE ORCHARD                                         Turn 12
+  Two hives stand under a pear tree. A gate leads east.
 
-## 3. Actions and parsing
+  HERE       White hive · Red hive          EXITS   East · South
+  CARRYING   Brass key · Lantern
+  ────────────────────────────────────────────────────────────
+  › take key
+  You pick up the brass key.
 
-Only the verb is required. The host can supply a noun, a noun adjective, a target, a target adjective and a preposition. The preposition lets a game distinguish PUT COIN IN BOX from PUT COIN ON BOX.
+  › examine white hive
+  A steady humming comes from inside.
+  ────────────────────────────────────────────────────────────
+  › _
+```
+
+**Take a Lantern.** Implement this host in the website repository. It owns catalog integration, the responsive player, session storage, access controls and any paid parser service. Support direct links, begin or resume, a title screen, typed commands, selectable objects and exits, undo, restart and a return to the catalog. Keep the transcript readable alongside the current scene and inventory. A click and its equivalent typed command must produce the same result. Reuse the current Classic presentation where practical.
+
+The same adventure and saves must work in both shell hosts. Test that the core also runs entirely in a browser. A separate standalone web player is outside the initial three hosts.
+
+## 2. Title, text and structured display
+
+An adventure supplies a title and can include credits, instructions, a title picture and a prompt to begin. Supply a text equivalent for a picture. A terminal can print a title and wait for Enter. A graphical host can display the picture and a Start button. Starting or dismissing the title costs no time. Run the opening once per new game. Restoring a game returns directly to its saved point.
+
+Produce both kinds of display from the same playthrough.
+
+- **Scrolling text.** Return the complete reply in reading order, including prompts and deliberate line breaks. A host can print it as received.
+- **Structured display.** Return ordered messages and the outcome of each action. Let the host query the current player view at any time. Include the screen or prompt, location name and description, visible objects, known exits, inventory, turn count, any public score or objective, pending choices and game outcome. Keep stable public references for selecting things.
+
+The host can refresh a panel without extracting facts from prose or issuing LOOK or INVENTORY. Reading the view never runs game events, changes pronoun references or advances time.
+
+## 3. What the parser sends
+
+The engine accepts **one action per call**. Only the verb is required. A preposition distinguishes PUT COIN IN BOX from PUT COIN ON BOX.
 
 | Command | Verb | Noun adjective | Noun | Preposition | Target adjective | Target |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -42,48 +73,115 @@ Only the verb is required. The host can supply a noun, a noun adjective, a targe
 | USE SWORD ON RED DRAGON | use | | sword | on | red | dragon |
 | PUT GOLD COIN IN BOX | put | gold | coin | in | | box |
 
-The parser identifies the words and their roles. The kit helps the game match them to objects by ID, name, adjective, synonym, location and visibility. The game checks whether the action is possible. If two visible hives match, the player can be asked which one they meant before any time or resources are spent.
+The parser identifies the words and their roles. The kit resolves names, adjectives, aliases and public references against the current world. The game checks visibility, reach and the rules for the attempted action. Typed commands, UI selections and AI tool calls all use these checks.
 
-## 4. Writing an adventure
+### Default parser
 
-Authors register rooms and objects as plain JSON-compatible definitions, either inline or loaded from JSON files. Each definition includes its own stable ID. The kit reports duplicate IDs, missing destinations and invalid starting locations before play.
+- Accept one-word commands, two-word commands and longer phrases. Ignore case and ordinary articles. Recognize synonyms, direction abbreviations and prepositions.
+- Support a traditional two-word setting that accepts a verb and at most one noun per action. Ask the player to rephrase if a command exceeds that form.
+- Support matching by the first three letters of each vocabulary word. Shorter words retain their full spelling. With both settings enabled, GET LAMP and GET LAM match. Flag conflicting vocabulary at authoring time. If several visible objects still match, ask which one.
+- Support compound commands and pronouns from the first release. Recognize THEN, punctuation and unambiguous AND between commands. Distinguish a list of objects from a new verb. Resolve IT, THEM and other supported pronouns against recent, still identifiable objects. Ask when the reference is unclear.
+- A clarification such as “Which hive?” accepts a short reply such as WHITE. Preserve the pending action until answered or superseded by a new command. No time passes while asking.
 
-| Feature | What an author can do |
+### Low-cost AI parser
+
+Give a host two ways to discover vocabulary. It can enumerate all registered verbs and synonyms for author tools, or request a compact public briefing for one move. Keep these separate so a parser never needs the adventure source or solution.
+
+| Include in the briefing | Purpose |
 | --- | --- |
-| Locations | Define descriptions and exits. Query the current location, move the player, change an exit or description and list the objects present. |
-| Objects | Define names, adjectives, aliases, descriptions, portability and initial placement. Introduce, move, remove, inspect or change an object. |
-| Inventory | Start with carried objects. Take, give, drop and query items. Moving an item updates its former and new locations together. |
-| Actions | Register TypeScript handlers and synonyms. Use, extend or override standard actions such as LOOK, EXAMINE, TAKE, DROP, INVENTORY and movement. Register an unknown-verb handler. |
-| Events | Register handlers for game start, turn start and end, before and after an action, entering or leaving a room and game end. |
-| Output and endings | Emit text in order, preserve intentional wording and formatting, and end play with a win, loss or quit. |
+| Public verbs, aliases, short meanings and accepted word patterns | Map “pick up” to TAKE and distinguish the object being used from the target. |
+| Visible and carried objects with short references, names and distinguishing adjectives | Identify “the red one” and distinguish two keys. |
+| Current location, known routes and directions | Match “head back up the path” to a known exit. |
+| Recent referents and any outstanding question or choices | Interpret IT or an answer such as WHITE without sending the transcript. |
 
-## 5. Two kinds of state, one save
+Keep stable vocabulary reusable across calls. Send only the facts needed to resolve the request. Exclude hidden objects, secret verbs, puzzle conditions, private variables and predictions of which actions will succeed.
 
-**The framework maintains the world.** It tracks the player's location, each object's whereabouts, inventory, changes to rooms, exits and objects, the turn count, the outcome and any random sequence needed to resume play. An object has one placement at a time. The author never has to synchronize a room list with an inventory list.
+Expose one small action tool using the same fields as the default parser. The model interprets the player's words. It can propose an action or request clarification. It never writes game state, invents additional moves, decides success or rewrites the author's response. The host validates each proposal before execution.
 
-**The author maintains game variables.** TypeScript handlers can read, set, increment and decrement named integer values. A flag uses 0 or 1. Examples include `oil = 27`, `doorUnlocked = 1` and `wormAttacks = 2`. An author can check whether the player carries the key directly through the inventory functions.
+A clear simple command should need at most one model response and no second narration call. A host can handle recognized commands locally for zero model calls. For compound input, a host may accept several ordered tool calls from one response and resolve each against the updated view. A rejected call or a retried request must never spend an extra turn.
 
-Both kinds of state belong to the session and travel in the same snapshot, along with game identity and save format information. Writing a puzzle must never require a custom save routine.
+## 4. Compound commands and action results
 
-## 6. Time and consequences
+The **host** owns the sequence. The kit supplies a reusable command runner so each host can send a whole line without writing its own loop. The **engine** sees only the current action. It has no queue, count of remaining actions or interrupt flag.
 
-A turn represents a player's command. A step represents one resolved action. Start the turn once, process steps in order and end the turn once. A handler can interrupt the remaining steps. A final outcome stops further play. Document the order of events and what happens when an action is blocked.
+Each action returns its text, a status, the number of turns spent and any choices or final outcome. Success and elapsed time are independent.
 
-An author must be able to distinguish a free interface operation from an in-world action. For example, opening a save menu is always free. Typing INVENTORY while a worm attacks can cost a step if the game says so. A failed attempt to open a door can also cost time. Asking which door the player meant is free.
+| Status | Meaning | Example |
+| --- | --- | --- |
+| `ok` | Completed normally. The runner may continue. | The player takes a key. |
+| `blocked` | The game understood the attempt and refused it. It can still cost time. | The door is locked. |
+| `clarify` | The player must resolve an ambiguity. Free. | Which key? |
+| `unknown` | The game could not interpret the action. Free. | An unrecognized verb. |
+| `attention` | The action completed but the situation calls for a fresh decision. | A bridge collapses and the player lands in a river. |
+| `ended` | Play finished. Report victory, defeat or quit. | The player escaped. |
 
-## 7. How we will judge the kit
+**Continue only after `ok`.** Keep completed actions and their messages. Discard the unused remainder on any other status. A clarification retains just the action in question. Recheck every reference after each action. A final outcome takes priority over any other status.
 
-- Run the same adventure unchanged in all three hosts. Given the same initial state and actions, its replies, outcomes and resulting state agree.
-- Save with a lamp burning and an object in hand. Drop the object, consume the last oil, undo and restore. The lamp, inventory, location and author variables must all agree with the saved moment.
-- Run two sessions side by side. Actions and resets in one must leave the other untouched.
-- Exercise an original puzzle and a faithful port. Compare a TypeScript edition of *Ruins at Time's Edge* with the 214 historical cases, reporting parser differences separately from changes to game behavior.
+For TAKE KEY THEN UNLOCK DOOR WITH IT THEN GO EAST, resolve IT after taking the key. If the lock jams, the player keeps the key and stays outside. The runner displays both replies and skips GO EAST. If the first action triggers a trap, return `attention` or `ended` and skip both later actions.
 
-## 8. Project boundaries
+## 5. Standard actions and time
 
-The kit owns reusable authoring tools, examples and documentation. Authors can distribute games independently or submit TypeScript adventures to the shared Take a Lantern catalog alongside AI Adventure modules. A submission contains executable code and needs code review before it can run on the site. Historical programs and their interpreters belong in the [Classic Adventure Collection](https://github.com/twiddlingbits/classic-adventure-collection).
+Supply a small set of actions that work from the world definitions alone. Authors can extend or replace them, register new verbs and aliases, and supply an unknown-verb handler.
 
-## Questions for review
+| Standard action | Default behavior | Turns |
+| --- | --- | --- |
+| LOOK, L | Describe the current location, visible objects and known exits. | 0 |
+| EXAMINE, X, LOOK AT | Describe an identified object. LOOK HIVE is shorthand. | 0 |
+| INVENTORY, I | List carried objects. | 0 |
+| GO, named directions and their abbreviations | Follow an exit, including compass directions, UP, DOWN, IN and OUT. | 1 |
+| TAKE, GET, PICK UP | Carry a reachable portable object. | 1 |
+| DROP | Put a carried object in the current room. | 1 |
+| WAIT, Z | Let one turn pass without moving. | 1 |
 
-- Should the supplied parser support compound commands and pronouns in its first release?
-- Should authors declare variables before use, or should reading an undeclared variable return zero?
-- Which standard actions should an author get automatically when creating a game?
+The author controls whether a particular action or blocked attempt spends a turn. In *Ruins at Time's Edge*, typing INVENTORY can use up the player's chance to act. Rendering the inventory panel is always free. Puzzle verbs such as USE, GIVE or UNLOCK have author-defined behavior. HELP, SAVE, RESTORE, UNDO, RESTART and QUIT are host controls and take no game time.
+
+### The clock
+
+Expose the current turn count to handlers and hosts. It starts at zero. Each timed action advances it once. Two timed actions on one input line cost two turns. There is no extra charge for the line. A host or game can request a single idle turn through the same time progression as WAIT. A longer wait repeats idle turns, stopping at the first event that needs attention or ends play.
+
+Provide hooks for game start and end, before and after an action, entering and leaving a room, and the start and end of each timed turn. Resolve references and decide the time cost before starting a timed turn. Run the action and its consequences, advance the clock if time was spent and run the turn-end events once. Free actions skip both clock hooks. Report the final status after consequences, including any ending or unexpected event. Time never advances merely because a player is reading.
+
+An author can maintain a separate story clock. In *Germany 1942*, WAIT advances the day/night counter directly and a periodic clock can advance it again. A single WAIT can therefore change the story clock twice while consuming one game turn. Save both clocks and any partial interval.
+
+## 6. Writing an adventure
+
+Define locations and objects as plain JSON-compatible records, inline or in files. Give each its own stable ID. Report duplicate IDs, missing exit destinations and invalid starting placements before play.
+
+- **Locations.** Define descriptions and exits. Query the current room, move the player, change descriptions or exits, and enumerate objects present.
+- **Objects.** Define names, adjectives, aliases, descriptions, portability and starting placement. An object can be in a room, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
+- **Inventory.** Support starting equipment, taking, giving, dropping and checking possession. Moving an object updates its placement once. Authors never synchronize separate room and inventory lists.
+- **Handlers.** Use ordinary TypeScript functions for actions, puzzles and events. Emit messages in order, preserve intentional wording and line breaks, and support victory, defeat and quit.
+
+### Two kinds of state, one save
+
+**Framework state** includes placements, player location, changes to rooms, exits and objects, turn count, prompts, outcome and the random sequence needed to resume play.
+
+**Author variables** are named integers. Define them once with starting values, such as `oil = 27`, `doorUnlocked = 0` and `wormAttacks = 0`. Flags use 0 and 1. Infer the names from the initial values so TypeScript catches misspellings. An unknown name is an error. An explicit zero is a valid value.
+
+Use normal TypeScript property access, assignment, arithmetic, conditions, loops, functions and modules. The kit handles session isolation, validation, persistence and reproducible randomness. It needs no separate rule language, variable registry, arithmetic helpers or general event framework. A handler can decrement `state.oil` directly. Keep changing game data in session state so saves and undo are complete.
+
+Every playthrough has its own state. The host can capture an independent, serializable snapshot, restore one or reset to a new game. A snapshot includes both kinds of state, game identity, format version and any parser context needed to resume a question or pronoun. Reject incompatible saves without altering the current game. Restore and undo never replay opening or timed events. Hosts own save slots, transcript and undo history. By default one undo reverses the completed portion of the last game-changing input line.
+
+## 7. Hosting and trust
+
+Choose the execution location independently of the parser. Either delivery mode can use the default parser without any AI calls.
+
+| Delivery mode | When to choose it | What stays private |
+| --- | --- | --- |
+| Browser | A reviewed game can ship to the player. Run it locally and save on the device. | Assume a player can inspect the delivered code and alter local progress. Keep credentials out of the bundle. |
+| Function and database | The host needs to control progress, keep unpublished rules off the client or support durable server saves. | The function loads the player's saved session, validates the action, commits the result once and returns only public output. |
+
+For Take a Lantern, start with the existing function and database model for reviewed, trusted games that need it. A browser game can use a separate server function just for AI parsing. Keep model credentials, request limits and spending controls on the server. A database alone cannot protect the site from executable game code. Source published in a public catalog is readable regardless of where it runs.
+
+Authors may submit TypeScript adventures alongside AI Adventure modules in the shared Take a Lantern catalog. Review source and dependencies before publishing. Never run arbitrary submissions with the site's authority or secrets. If the site accepts third-party browser code outside its trust boundary, isolate it on a separate origin with a restricted interface. Historical programs and interpreters belong in the [Classic Adventure Collection](https://github.com/twiddlingbits/classic-adventure-collection).
+
+## 8. Acceptance examples
+
+- Play the same adventure through a pipe, the ANSI terminal and Take a Lantern. Starting from the same snapshot, equivalent actions produce the same authored text, outcomes and state. Exercise both browser and server execution.
+- Display the title, start, resize or refresh and resume. Confirm one opening, no time spent and no lost input. Switch shells using the same save.
+- Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects.
+- Compare a direct action, a default parser command and an AI tool call. Check the briefing for hidden information. Reject a stale reference and replay a duplicate request without applying it twice.
+- Try a compound command that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo.
+- Save with a burning lamp, a carried key and a bow nowhere. Introduce the bow, drop the key and wait until the lamp goes out. Restore and verify placements, timers, variables and the next random outcome.
+- Play two sessions side by side. Reset one and try an incompatible save. The other session must remain unchanged.
+- Compare a TypeScript edition of *Ruins at Time's Edge* with the 214 historical cases, distinguishing parser differences from game behavior. Check the *Germany 1942* clock at a boundary where WAIT and a periodic event both advance it.
