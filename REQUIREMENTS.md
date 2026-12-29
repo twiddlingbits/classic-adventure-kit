@@ -10,11 +10,11 @@ For example, when a player takes a brass key, the kit moves it from the room to 
 
 The program that runs the adventure and presents it to the player is the **host**. Two included Node.js hosts let authors play their game as they write it. The plain text shell accepts piped commands. The ANSI terminal keeps the room and inventory in view above the conversation. Authors can save walkthroughs as JSON and run them automatically to catch changes in the game’s behavior.
 
-The same adventure can run unchanged in a browser or on a server such as the one behind Take a Lantern. A host can use the supplied parser or ask an AI model to translate everyday language into game commands. In either case, the author’s TypeScript determines the outcome.
+The same adventure can run unchanged in a browser or on a server such as the one behind Take a Lantern. The supplied parser handles familiar commands locally. A host can ask an AI model to interpret unfamiliar phrasing. The author’s TypeScript determines the outcome.
 
 ## 1. A simple host
 
-A scrolling terminal needs just three things. Start the game, display the returned text and send the player's next line. The kit supplies a default parser and handles the conversation, including follow-up questions. A host can replace the parser or send a structured action directly.
+A scrolling terminal starts the game, displays the returned text and sends the player’s next line to the kit’s command runner. The runner handles parsing, compound commands and follow-up questions. A host can also submit a structured action directly.
 
 ### One adventure, any host
 
@@ -137,44 +137,54 @@ Use double quotes around a phrase. Strip the enclosing quotes and treat everythi
 - Accept one-word commands, two-word commands and longer phrases. Ignore case and ordinary articles outside literal text. Recognize synonyms, direction abbreviations and prepositions.
 - Support a traditional two-word setting that accepts a verb and at most one noun or single-word literal per action. Ask the player to rephrase if a command exceeds that form.
 - Support matching by the first three letters of each vocabulary word. Shorter words retain their full spelling. With both settings enabled, GET LAMP and GET LAM match. Flag conflicting vocabulary at authoring time. If several visible objects still match, ask which one.
-- Support compound commands and pronouns from the first release. Recognize THEN, punctuation and unambiguous AND between commands. Distinguish a list of objects from a new verb. Resolve IT, THEM and other supported pronouns against recent, still identifiable objects. Ask when the reference is unclear.
+- Support compound commands from the first release. Recognize THEN, commas, periods and an unambiguous AND between commands outside quoted text. Require an explicit verb for each action. For a list such as TAKE KEY AND LAMP, ask the player to use TAKE KEY THEN TAKE LAMP before moving either object.
+- Resolve pronouns against recent objects the player can still identify. In TAKE KEY THEN DROP IT, IT refers to the key. In TAKE GLOVES THEN WEAR THEM, THEM refers to the pair of gloves. Ask when the reference is unclear.
 - A clarification such as “Which hive?” accepts a short reply such as WHITE. Preserve the pending action until answered or superseded by a new command. No time passes while asking.
 
 ### Low-cost AI parser
 
-Give a host two ways to discover vocabulary. It can enumerate all registered verbs and synonyms for author tools, or request a compact public briefing for one move. Keep these separate so a parser never needs the adventure source or solution.
+Try the default parser first for each command. If it recognizes an action, let the kit resolve it, including any ambiguity or refusal. Use the optional AI parser only for unfamiliar phrasing. For example, TAKE KEY works locally. “Please pick up that little brass key for me” can use the model.
+
+The kit lets hosts and author tools enumerate registered verbs and synonyms. For each AI request, combine reusable vocabulary with relevant facts from the latest `getPlayerView()` and the current command. Keep this briefing separate from the player’s display, hints and suggestions.
 
 | Include in the briefing | Purpose |
 | --- | --- |
-| Public verbs, aliases, short meanings and accepted word patterns | Map “pick up” to TAKE, distinguish objects from targets and identify verbs that accept literal text. |
+| Registered verbs, including magic words, aliases, short meanings and accepted arguments | Recognize a player’s intent and distinguish an object, a target and literal text. |
 | Visible and carried objects with short references, names and distinguishing adjectives | Identify “the red one” and distinguish two keys. |
 | Current location, known routes and directions | Match “head back up the path” to a known exit. |
 | Recent referents and any outstanding question or choices | Interpret IT or an answer such as WHITE without sending the transcript. |
 
-Keep stable vocabulary reusable across calls. Send only the facts needed to resolve the request. Exclude hidden objects, secret verbs, puzzle conditions, private variables and predictions of which actions will succeed.
+Use descriptive verb names such as `insert-fare`. Keep hidden objects and locations, puzzle conditions, private variables, solution instructions and predicted results out of the briefing.
 
-Expose one small action tool using the same fields as the default parser. The model interprets the player's words. It can propose an action or request clarification. It never writes game state, invents additional moves, decides success or rewrites the author's response. The host checks the proposal’s format and sends it through the kit’s usual action checks.
+Expose one action tool with the same fields as the default parser. The model can propose one action for the current command or decline to choose. The kit validates the proposal against the current world and handles any clarification. If neither parser recognizes the request, return `unknown`. The model cannot invoke host controls, add moves, change state, decide success or write the reply. No narration call is needed.
 
-A clear simple command should need at most one model response and no second narration call. A host can handle recognized commands locally for zero model calls. For compound input, a host may accept several ordered tool calls from one response and resolve each against the updated view. Reject malformed proposals before execution.
+### Magic words and puzzle answers
+
+If an author registers PLUGH and XYZZY as verbs, the parser can recognize both by name. The briefing explains how to recognize an attempt and leaves out where each word works and what it does. The player must supply the word. The kit verifies it against the original text of the current command before accepting the action. Apply the same check to literal puzzle answers, preserving spelling and leading zeros.
+
+- PLUGH and SAY PLUGH are explicit attempts. A question such as “What does PLUGH mean?” or a negation such as “Don’t say PLUGH” never invokes the spell.
+- For SAY THE MAGIC WORD, ask which word. Never fill it in from the briefing, an earlier move or another command on the same line.
+- To keep a password out of the vocabulary, register a neutral verb such as CHANT and check its literal argument in the game.
 
 ## 4. Compound commands and action results
 
-The **host** owns the sequence. The kit supplies a reusable command runner so each host can send a whole line without writing its own loop. The **engine** sees only the current action. It has no queue, count of remaining actions or interrupt flag.
+The kit’s command runner handles one line of input. The engine handles one action per call.
 
-Each action returns its text, a status, the number of turns spent and any choices or final outcome. Success and elapsed time are independent.
+- **After `ok`**, the runner takes the next command on the same line, if any, resolves it against the updated game and executes it.
+- **After any other status**, the runner keeps the results so far and discards all remaining commands on that line. For `clarify`, it retains just the action awaiting an answer. Answering the question never restarts the discarded commands.
 
 | Status | Meaning | Example |
 | --- | --- | --- |
-| `ok` | Completed normally. The runner may continue. | The player takes a key. |
+| `ok` | Completed normally. | The player takes a key. |
 | `blocked` | The game understood the attempt and refused it. It can still cost time. | The door is locked. |
 | `clarify` | The player must resolve an ambiguity. Free. | Which key? |
 | `unknown` | The game could not interpret the action. Free. | An unrecognized verb. |
 | `attention` | The action completed but the situation calls for a fresh decision. | A bridge collapses and the player lands in a river. |
 | `ended` | Play finished. Report victory, defeat or quit. | The player escaped. |
 
-**Continue only after `ok`.** Keep completed actions and their messages. Discard the unused remainder on any other status. A clarification retains just the action in question. Recheck every reference after each action. A final outcome takes priority over any other status.
+The runner returns the results in order. The line’s reply combines their messages, its status is the last result’s status and its cost is the sum of the turns spent. One undo reverses all changes from that line.
 
-For TAKE KEY THEN UNLOCK DOOR WITH IT THEN GO EAST, resolve IT after taking the key. If the lock jams, the player keeps the key and stays outside. The runner displays both replies and skips GO EAST. If the first action triggers a trap, return `attention` or `ended` and skip both later actions.
+For TAKE KEY THEN UNLOCK DOOR WITH IT THEN GO EAST, resolve IT after taking the key. If the lock jams, the player keeps the key, sees both replies and stays outside. GO EAST never runs.
 
 ## 5. Standard actions and time
 
@@ -190,9 +200,15 @@ Supply a small set of actions that work from the world definitions alone. Author
 | DROP | Put a carried object in the current room. | 1 |
 | WAIT, Z | Let one turn pass without moving. | 1 |
 
-Puzzle verbs such as USE, GIVE or UNLOCK have author-defined behavior. HELP, SAVE, RESTORE, UNDO, RESTART and QUIT are host controls and take no game time.
+Puzzle verbs such as USE, GIVE or UNLOCK have author-defined behavior.
 
 Authors may customize the reply to an unrecognized verb. This only changes the message. The result remains `unknown`, no time passes and the world stays unchanged. Register any verb that can change the world as an action.
+
+### Host controls
+
+The host recognizes HELP, SAVE, RESTORE, LOAD, UNDO, RESTART and QUIT before sending gameplay input to the parser. Both shells share this handling. These controls take no game time.
+
+SAVE asks the session for a [snapshot](#two-kinds-of-state-one-save) and stores it in a host-managed slot. RESTORE and LOAD are synonyms. The host retrieves the snapshot and asks the session to restore it. Saving and restoring require no adventure handlers and trigger no gameplay events.
 
 ### Adding a rule to a standard action
 
@@ -210,7 +226,7 @@ Expose the number of completed turns to handlers and hosts. It starts at zero. E
 
 The table gives the default costs for successful actions. Blocked attempts are free by default. An author can set a different cost for either outcome before the turn starts. In *Ruins at Time's Edge*, typing INVENTORY can use up the player’s chance to act. Displaying the inventory panel still costs nothing.
 
-A host or game can request a single idle turn through the same time progression as WAIT. A longer wait repeats idle turns, stopping at the first event that needs attention or ends play.
+Use the standard WAIT action to advance time without moving. For a longer wait, repeat WAIT one turn at a time under the [compound command rules](#4-compound-commands-and-action-results). A warning that returns `attention` stops the wait immediately after that turn.
 
 An author can maintain a separate story clock. In *Germany 1942*, WAIT advances the day/night counter directly and a periodic clock can advance it again. A single WAIT can therefore change the story clock twice while consuming one game turn. Save both clocks and any partial interval.
 
@@ -246,9 +262,9 @@ Define locations and objects as plain JSON-compatible records, inline or in file
 
 **Author variables** hold integers and native TypeScript booleans. Declare them once with initial values such as `oil = 27`, `gateOpen = false` and `wormAttacks = 0`. Infer names and types so TypeScript catches misspellings and attempts to assign a number to a boolean. Reject unknown names, fractional numbers and mismatched types, including on restore. Preserve both `0` and `false` through saves and undo.
 
-Use normal TypeScript property access, assignment, arithmetic, conditions, loops, functions and modules. The kit handles session isolation, validation, persistence and reproducible randomness. It needs no separate rule language, variable registry, arithmetic helpers or general event framework. A handler can decrement `state.oil` directly. Keep changing game data in session state so saves and undo are complete.
+Use normal TypeScript property access, assignment, arithmetic, conditions, loops, functions and modules. The kit handles session isolation, validation, snapshots and reproducible randomness. It needs no separate rule language, variable registry, arithmetic helpers or general event framework. A handler can decrement `state.oil` directly. Keep changing game data in session state so saves and undo are complete.
 
-Every playthrough has its own state. The host can capture an independent, serializable snapshot, restore one or reset to a new game. A snapshot includes both kinds of state, game identity, format version and any parser context needed to resume a question or pronoun. Reject incompatible saves without altering the current game. Restore and undo never replay opening or timed events. Hosts own save slots, transcript and undo history. By default one undo reverses the completed portion of the last game-changing input line.
+Every playthrough has its own state. The host can capture an independent, serializable snapshot, restore one or reset to a new game. A snapshot includes both kinds of state, game identity, format version and any parser context needed to resume a question or pronoun. Reject incompatible saves without altering the current game. Restore and undo never replay opening or timed events. The host owns save slots, the transcript and undo history. Keep one undo snapshot per game-changing input line.
 
 ## 7. Hosting and trust
 
@@ -341,17 +357,12 @@ Report malformed files and unknown assertion names. On a mismatch, show the file
 
 Ship both JSON and TypeScript tests with the one-file example. For more complex checks, authors can start a session with a fixed random seed and use ordinary TypeScript assertions on messages, status and session state without starting a terminal.
 
-For the barred gate example, begin in the courtyard at turn zero with empty inventory, the gate closed and a visible brass key beyond the bars. The author supplies OPEN GATE and the condition on TAKE KEY. Run these commands in sequence.
+Use a TypeScript test to check that restoring a save also restores a pending question and the random sequence. In the orchard, let WAIT choose a sound at random using the session’s random generator.
 
-| Input | Expected reply | Status | Turn count | Location | Inventory |
-| --- | --- | --- | --- | --- | --- |
-| EXAMINE KEY | A brass key hangs on a hook. | `ok` | 0 | Courtyard | Empty |
-| TAKE KEY THEN GO EAST | You can’t reach through the bars. | `blocked` | 0 | Courtyard | Empty |
-| OPEN GATE | The gate swings open. | `ok` | 1 | Courtyard | Empty |
-| TAKE KEY | You pick up the brass key. | `ok` | 2 | Courtyard | Brass key |
-| GO EAST | You enter the orchard. | `ok` | 3 | Orchard | Brass key |
-
-Also assert that the blocked attempt leaves the key on its hook, OPEN GATE changes `gateOpen` to `true` and the successful TAKE removes the key from the room. Repeating the test in a fresh session with the same seed must give the same results.
+1. Enter the orchard on turn three. Type EXAMINE HIVE and capture a snapshot while “Which hive?” is pending.
+2. Answer WHITE, then WAIT. Record both replies and the resulting state.
+3. Restore the snapshot. Check that the question and both choices are back, the clock reads three and the opening has not replayed.
+4. Answer WHITE and WAIT again. Check that both replies match the originals, including the randomly chosen sound, and that both runs finish in the same state on turn four.
 
 ## 9. Acceptance checks
 
@@ -365,12 +376,16 @@ Test a clean installation of the packed npm artifact before release. These check
 - Try a title alone and a title with ANSI art. Check color, the title-only fallback, unsupported control codes and normal styling in the opening. Verify that piped input reaches the first command.
 - Read `getPlayerView()` repeatedly during a pending question and after restoring a save. Check public details, stable references and unchanged state, even when INVENTORY would spend a turn.
 - At 80×24 and 40×12, try a long inventory and a partial answer to “Which hive?” Resize, inspect the scene and scroll back. Verify the draft, question, cursor, turn count and game state are unchanged.
-- Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects.
+- Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects. Ask for explicit verbs on a noun list before moving anything.
 - EXAMINE works on both the fountain and the key. TAKE always fails for the fountain and succeeds for the key only after the gate opens. Confirm identical results for typed input, a direct action with a public reference and a simulated AI tool call.
-- Check the briefing for hidden information. Reject an initially stale reference for free. If a turn-start hook removes the target of TAKE, verify a refusal, an unchanged inventory and exactly one turn spent.
+- Check that a recognized command needs no model call. Simulate unfamiliar wording after a move. Give the parser the new scene and verify the first move runs only once.
+- Register PLUGH and XYZZY. Verify both appear in the parser briefing without revealing their effects or adding them to the player’s display. Test a bare word, explicit speech, a typo, a negation and a question. After success, SAY THE MAGIC WORD must still ask which word. Reject a simulated tool call that supplies a word the player omitted.
+- Reject an initially stale reference for free. If a turn-start hook removes the target of TAKE, verify a refusal, an unchanged inventory and exactly one turn spent.
 - Check that a custom unknown-verb reply returns `unknown` without changing state. Try `ENTER 0015` in three-letter mode and `SAY "Wait THEN run"` in full mode. Verify the exact string reaches the handler once.
 - Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in a turn-start hook during a compound command and confirm one counted turn, one ending and no further actions.
-- Try a compound command that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo.
+- Try a compound command that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo. Repeat WAIT until a warning interrupts the sequence.
+- From the open gate, try GO EAST THEN EXAMINE HIVE THEN GO SOUTH. Confirm the player reaches the orchard, spends one turn and gets “Which hive?” Answer WHITE. The player examines the white hive and stays in the orchard.
+- In both shells, check SAVE, RESTORE and LOAD without invoking the AI parser, spending time or running gameplay hooks.
 - Save with a burning lamp, a carried key and a bow nowhere. Introduce the bow, drop the key and wait until the lamp goes out. Restore and verify placements, timers, integer and boolean values and the next random outcome.
 - Play two sessions side by side. Reset one and try an incompatible save. The other session must remain unchanged.
 
