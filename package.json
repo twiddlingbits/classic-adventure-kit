@@ -1,0 +1,41 @@
+{
+  "name": "classic-adventure-kit",
+  "version": "0.1.0",
+  "description": "Write, play and test portable TypeScript text adventures.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "bin": {
+    "cak": "dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "examples/orchard",
+    "docs/authoring.md",
+    "docs/puzzle-design.md",
+    "docs/testing.md",
+    "docs/architecture.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "npm run build && tsc --noEmit",
+    "test": "npm run check && node --test tests/*.test.ts tests/comparison/stories/branches.test.mjs examples/orchard/*.test.ts && npm run compare",
+    "play": "node cli/main.ts play",
+    "compare": "node tests/comparison/stories/compare.mjs && node tests/comparison/stories/compare.mjs --commands",
+    "walk": "node cli/main.ts test",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

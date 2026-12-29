@@ -1,0 +1,140 @@
+import type { Action, Adventure, Interpreter, LineResult, Result, Snapshot, Variables } from './types.ts'
+import { Engine, reply } from './engine.ts'
+import { validAction } from './parser.ts'
+import { validate } from './snapshot.ts'
+export * from './types.ts'
+export type { World } from './world.ts'
+
+function changesWorld({focus, pending, ...world}: Snapshot<Variables>) {
+  return JSON.stringify(world)
+}
+
+function summary(results: Result[]): LineResult {
+  const last = results.at(-1) ?? reply('unknown','Try a command.')
+  const messages = results.flatMap(r=>r.messages)
+  return {...last,results,messages,text:messages.join('\n'),
+    turnsSpent:results.reduce((n,r)=>n+r.turnsSpent,0)}
+}
+
+/** A convenient host runner. Undo boundaries belong to lines, outside the action engine. */
+export function createSession<S extends Variables>(game: Adventure<S>, options: {seed?:number; undoLimit?:number} = {}) {
+  const seed = options.seed ?? Math.floor(Math.random()*0x100000000)
+  const history: Snapshot<S>[] = []
+  let engine = new Engine(game,seed)
+  let busy = false
+  function available() { if (busy) throw Error('A command is already in progress') }
+  function replace(next: Snapshot<S>) {
+    const current = engine.world.state
+    for (const key of Object.keys(current)) delete current[key]
+    Object.assign(current,next.state)
+    engine.world.data = {...next,state:current}
+  }
+  const snapshot = () => structuredClone(engine.world.data)
+  function commit(before: Snapshot<S>, remember = true) {
+    validate(game,engine.world.data)
+    if (remember && changesWorld(before)!==changesWorld(engine.world.data)) {
+      history.push(before)
+      if (history.length > (options.undoLimit ?? 100)) history.shift()
+    }
+  }
+  function transaction<T>(operation:()=>T, remember = true) {
+    available()
+    const before = snapshot()
+    busy = true
+    try {
+      const result = operation()
+      commit(before,remember)
+      return result
+    } catch (error) {
+      replace(before)
+      throw error
+    } finally { busy = false }
+  }
+
+  function* line(input: string | Action[]): Generator<string, LineResult, Action | null> {
+    const results: Result[] = []
+    const commands = typeof input === 'string' ? engine.parser.split(input) : input
+    if (!commands) return summary([reply('unknown','Check quotation marks and use a verb for each action.')])
+    for (const command of commands) {
+      let result: Result
+      if (typeof command !== 'string') result = engine.execute(command)
+      else {
+        const answer = engine.parser.answer(command)
+        const local = answer ?? engine.parser.parse(command)
+        if (typeof local==='string') result = reply('unknown',local)
+        else {
+          const a = local ?? (yield command)
+          result = validAction(a) && (answer || engine.parser.permits(command,a))
+            ? engine.execute(a,!!local && !answer) : engine.unknown(command.split(/\s/)[0])
+        }
+      }
+      results.push(result)
+      if (result.status!=='ok') break
+    }
+    return summary(results)
+  }
+  function run(input: string | Action[]) {
+    return transaction(() => {
+      const it = line(input)
+      let r = it.next()
+      while (!r.done) r = it.next(null)
+      return r.value
+    })
+  }
+  async function submitWithParser(text: string, interpret: Interpreter) {
+    available()
+    const before = snapshot()
+    busy = true
+    try {
+      const it = line(text)
+      let r = it.next()
+      while (!r.done) {
+        let action: Action | null
+        try { action = await interpret(r.value, engine.world.briefing()) }
+        catch { action = null }
+        r = it.next(action)
+      }
+      commit(before)
+      return r.value
+    } catch (error) {
+      replace(before)
+      throw error
+    } finally { busy = false }
+  }
+  return {
+    start: () => transaction(()=>engine.start(),false),
+    getPlayerView: () => engine.world.view(),
+    getBriefing: () => engine.world.briefing(),
+    verbs: () => engine.world.vocabulary(),
+    execute: (a: Action) => transaction(()=>engine.execute(a)),
+    executeLine: (actions: Action[]) => run(actions),
+    submit: (text: string) => run(text),
+    submitWithParser, snapshot,
+    undo() {
+      available()
+      const prev = history.pop()
+      if (!prev) return reply('blocked','Nothing to undo.')
+      replace(prev)
+      return reply('ok','Undone.',engine.world.describe(),...(prev.pending ? [prev.pending.prompt] : []))
+    },
+    restore(data: Snapshot<S>) {
+      available()
+      const next = structuredClone(data)
+      validate(game,next)
+      replace(next)
+      history.length = 0
+      return reply('ok','Restored.',engine.world.describe(),...(next.pending ? [next.pending.prompt] : []))
+    },
+    reset() {
+      available()
+      const fresh = new Engine(game,seed)
+      const result = fresh.start()
+      validate(game,fresh.world.data)
+      engine = fresh
+      history.length = 0
+      return result
+    }
+  }
+}
+export type Session<S extends Variables = Variables> = ReturnType<typeof createSession<S>>
+
