@@ -8,7 +8,7 @@ The kit gives programmers and AI coding assistants a set of tested building bloc
 
 For example, when a player takes a brass key, the kit moves it from the room to the player’s inventory. The author decides which lock it fits and what happens when the gate opens. Reusing the same tested code for taking, dropping, saving and restoring objects helps prevent mistakes such as a key appearing in two places after an undo.
 
-The program that runs the adventure and presents it to the player is the **host**. Two included Node.js hosts let authors play their game as they write it. The plain text shell can also run a scripted walkthrough. The ANSI terminal keeps the room and inventory in view above the conversation.
+The program that runs the adventure and presents it to the player is the **host**. Two included Node.js hosts let authors play their game as they write it. The plain text shell accepts piped commands. The ANSI terminal keeps the room and inventory in view above the conversation. Authors can save walkthroughs as JSON and run them automatically to catch changes in the game’s behavior.
 
 The same adventure can run unchanged in a browser or on a server such as the one behind Take a Lantern. A host can use the supplied parser or ask an AI model to translate everyday language into game commands. In either case, the author’s TypeScript determines the outcome.
 
@@ -18,13 +18,13 @@ A scrolling terminal needs just three things. Start the game, display the return
 
 ### One adventure, any host
 
-Distribute `classic-adventure-kit` on npm with TypeScript types, an author guide, a one-file example adventure, its tests and two Node.js shell hosts.
+Distribute `classic-adventure-kit` on npm with TypeScript types, an author guide, a one-file example adventure, its tests, a command-line walkthrough runner and two Node.js shell hosts.
 
 An adventure’s entry file exports a single typed adventure definition as its default export. It supplies a stable game ID, title, starting location ID, locations, objects, initial author variables and a function that registers actions and events. A larger game can split these across ordinary TypeScript modules.
 
 Loading the definition starts no game and performs no input or output. Each host uses the same definition to start independent sessions. The adventure and core library run without a terminal, Node.js APIs, a network connection or an AI service.
 
-Both shells accept the path to the same TypeScript entry file. The guide must show the exact commands to install the kit, play the example in either shell, pipe a walkthrough into the plain text shell and run the tests. Authors need no wrapper or custom build script for these steps.
+Both shells and the test runner accept the path to the same TypeScript entry file. The guide must show the exact commands to install the kit, play the example in either shell, pipe commands into the plain text shell and run the JSON walkthroughs and TypeScript tests. Authors need no wrapper or custom build script for these steps.
 
 ### Three initial hosts
 
@@ -34,37 +34,68 @@ Both shells accept the path to the same TypeScript entry file. The guide must sh
 | ANSI terminal | Classic Adventure Kit | Play with a persistent room display and command area. |
 | Take a Lantern | Take a Lantern website | Play from the catalog on desktop or phone, with the site's navigation, saves and optional AI parsing. |
 
-**Plain text shell.** Run a game with Node.js. Send player input one line at a time through standard input. Print the title, opening, replies and prompts to standard output in order. Use no escape sequences, cursor positioning or screen clearing. Accept piped input without requiring a keypress, send diagnostics to standard error and exit cleanly at end of input. A script must be able to play a complete game.
+The two shells must exchange saves. Verify browser compatibility by running the example entirely in a browser. A standalone web player is outside the initial three hosts.
 
-**ANSI terminal.** The layout takes inspiration from the Micro Adventure games on the TRS-80. Keep the current room and description at the top, with visible objects, exits and inventory clearly grouped. Show the conversation below, with a command line at the bottom. Use restrained color and clear labels. Support command history, scrollback and resizing without losing a draft or repeating a turn. Stack or collapse panels at narrow widths.
+#### Plain text shell
+
+Run a game with Node.js. Send player input one line at a time through standard input. Print the title, opening, replies and prompts to standard output in order. Use no escape sequences, cursor positioning or screen clearing. Accept piped input without requiring a keypress, send diagnostics to standard error and exit cleanly at end of input. A script must be able to play a complete game.
+
+#### ANSI terminal
+
+The layout takes inspiration from the Micro Adventure games on the TRS-80. Keep the current scene above a single divider. Only the conversation scrolls. Keep the command line and any question awaiting an answer visible together.
+
+The [brass key walkthrough](#json-walkthrough-tests) brings the player to this scene after three turns. Answering “Which hive?” and examining the hive cost no time.
+
+```text
+The orchard                                      Turns 3
+
+You stand beneath a pear tree. Beyond the hives, a
+path winds south. An open gate leads back west.
+
+You see     White hive, red hive
+Exits       West, south
+Carrying    Brass key
+────────────────────────────────────────────────────────
+> go east
+You enter the orchard.
+
+> examine hive
+Which hive?
+
+> white
+A steady humming comes from inside.
+
+> _
+```
+
+- Preserve the author’s capitalization and point of view. Lead with the room name and description. Show completed turns discreetly at the right. Use restrained color.
+- Give visible objects, known exits and inventory separate rows. Omit an empty **You see** row. Use **Exits** with “none known” and **Carrying** with “nothing” when appropriate.
+- Use a simple `>` prompt. Support command history and scrollback. Preserve the draft, cursor and pending question through scrolling and resizing.
+- Wrap each list independently on narrow screens. Keep distinguishing words such as “white” and “red” visible. If space runs out, prioritize the latest reply and input. Let the player inspect the full scene and inventory from the public view without issuing a command or spending a turn.
 
 Share command handling, the parser, save files and undo behavior with the plain text shell. Fall back to the text stream when cursor control is unavailable. Allow the player to select plain text explicitly.
 
-One possible terminal layout, with the middle section scrolling independently
+#### Take a Lantern
 
-```text
-  THE ORCHARD                                         Turn 12
-  Two hives stand under a pear tree. A gate leads east.
-
-  HERE       White hive · Red hive          EXITS   East · South
-  CARRYING   Brass key · Lantern
-  ────────────────────────────────────────────────────────────
-  › take key
-  You pick up the brass key.
-
-  › examine white hive
-  A steady humming comes from inside.
-  ────────────────────────────────────────────────────────────
-  › _
-```
-
-**Take a Lantern.** Implement this host in the website repository. It owns catalog integration, the responsive player, session storage, access controls and any paid parser service. Support direct links, begin or resume, a title screen, typed commands, selectable objects and exits, undo, restart and a return to the catalog. Keep the transcript readable alongside the current scene and inventory. A click and its equivalent typed command must produce the same result. Reuse the current Classic presentation where practical.
-
-The two shells must exchange saves. Verify browser compatibility by running the example entirely in a browser. A standalone web player is outside the initial three hosts.
+Implement this host in the website repository. It owns catalog integration, the responsive player, session storage, access controls and any paid parser service. Support direct links, begin or resume, a title screen, typed commands, selectable objects and exits, undo, restart and a return to the catalog. Keep the transcript readable alongside the current scene and inventory. A click and its equivalent typed command must produce the same result. Reuse the current Classic presentation where practical.
 
 ## 2. Title, text and structured display
 
-An adventure supplies a title and can include credits, instructions, a title picture and a prompt to begin. Supply a text equivalent for a picture. A terminal can print a title and wait for Enter. A graphical host can display the picture and a Start button. Starting or dismissing the title costs no time. Run the opening once per new game. Restoring a game returns directly to its saved point.
+### Title screen
+
+An adventure supplies a text title and can include credits, instructions, a picture, ANSI art and a prompt to begin. Include a plain-text equivalent for any title artwork. Keep essential instructions readable without graphics or color.
+
+Authors can supply one piece of ANSI art for both the terminal and Take a Lantern. Use fixed-width Unicode characters, spaces and line breaks with ANSI color and style codes. The kit exposes the styled text through the structured view so hosts can preserve the same layout.
+
+- **ANSI terminal.** Display the art in color and reset the styling before the opening text.
+- **Take a Lantern.** Render the same characters and styles as preformatted, selectable text in a monospace font. Fit the art to the available width while it remains legible. Keep the Start button accessible.
+- **Plain text and small screens.** Show the text equivalent when the host lacks styling support or the art cannot fit legibly. Never wrap individual lines of artwork.
+
+Support color, emphasis and reset codes. Ignore other terminal controls and treat all artwork as text, including characters that resemble HTML.
+
+An interactive host can wait for Enter or a Start button. Piped input and automated tests start without consuming the first command. Dismissing the title costs no time. Run the opening once per new game. Restoring a game returns directly to its saved point.
+
+### Play display
 
 Produce both kinds of display from the same playthrough.
 
@@ -214,11 +245,68 @@ For Take a Lantern, start with the existing function and database model for revi
 
 Authors may submit TypeScript adventures alongside AI Adventure modules in the shared Take a Lantern catalog. Review source and dependencies before publishing. Never run arbitrary submissions with the site's authority or secrets. If the site accepts third-party browser code outside its trust boundary, isolate it on a separate origin with a restricted interface. Historical programs and interpreters belong in the [Classic Adventure Collection](https://github.com/twiddlingbits/classic-adventure-collection).
 
-## 8. Acceptance examples
+## 8. Testing an adventure
 
-### A test an author can copy
+### JSON walkthrough tests
 
-Ship ordinary TypeScript tests alongside the one-file adventure. Start a session with a fixed random seed, send commands and use standard assertions on the returned messages, status and session state. An author can run these tests without starting a terminal or parsing its display.
+The kit includes a command-line runner for complete games and short puzzle tests. Keep one walkthrough per JSON file in the adventure’s `tests/` folder. Authors can run one file or the whole folder. The runner starts a fresh game for each file with a reproducible random seed and uses the same default parser and command runner as the shells. Tests run offline.
+
+In `tests/brass-key.json`, the player starts in the courtyard with empty hands. The first attempt to take the key fails. Opening the gate makes the key reachable. After three turns the player reaches the orchard shown in the [ANSI terminal](#ansi-terminal). The last two commands check that the clock stays at three while the player clarifies which hive to examine.
+
+```json
+{
+  "name": "Recover the brass key",
+  "seed": 42,
+  "steps": [
+    {
+      "command": "take key",
+      "expect": {
+        "status": "blocked",
+        "textContains": "through the bars",
+        "turn": 0,
+        "inventory": []
+      }
+    },
+    {
+      "command": "open gate",
+      "expect": { "state": { "gateOpen": true }, "turn": 1 }
+    },
+    {
+      "command": "take key",
+      "expect": { "inventory": ["brass-key"], "turn": 2 }
+    },
+    {
+      "command": "go east",
+      "expect": { "location": "orchard", "turn": 3 }
+    },
+    {
+      "command": "examine hive",
+      "expect": { "status": "clarify", "text": "Which hive?", "turn": 3 }
+    },
+    {
+      "command": "white",
+      "expect": { "status": "ok", "textContains": "steady humming", "turn": 3 }
+    }
+  ]
+}
+```
+
+Each step sends one line of player input, including compound commands and answers to questions. The runner checks only the fields supplied in `expect`. A step can omit `expect` entirely. An expected refusal or clarification passes the test and the runner proceeds to the next line.
+
+| Field | What the runner checks after the line |
+| --- | --- |
+| `text`, `textContains` | Exact reply or a substring of the ordered reply, including questions and authored line breaks. Exclude terminal styling, input echo and the `>` prompt. |
+| `status`, `outcome` | Status of the last action attempted and the game outcome, if specified. |
+| `turn`, `turnsSpent` | Total completed turns and turns spent on this input line, respectively. |
+| `location`, `inventory` | Current location ID and the complete set of carried object IDs, in any order. |
+| `placements` | Placement of each named object by ID, including objects carried or nowhere. |
+| `state` | Only the named author variables, preserving integer and boolean types. |
+
+Report malformed files and unknown assertion names. On a mismatch, show the file, step number, command, failed field, expected value and actual value. Stop that walkthrough, run the remaining files and report totals. Return a nonzero exit status if any test fails.
+
+### Ordinary TypeScript tests
+
+Ship both JSON and TypeScript tests with the one-file example. For more complex checks, authors can start a session with a fixed random seed and use ordinary TypeScript assertions on messages, status and session state without starting a terminal.
 
 For the barred gate example, begin in the courtyard at turn zero with empty inventory, the gate closed and a visible brass key beyond the bars. The author supplies OPEN GATE and the condition on TAKE KEY. Run these commands in sequence.
 
@@ -232,12 +320,17 @@ For the barred gate example, begin in the courtyard at turn zero with empty inve
 
 Also assert that the blocked attempt leaves the key on its hook, OPEN GATE changes `gateOpen` to `true` and the successful TAKE removes the key from the room. Repeating the test in a fresh session with the same seed must give the same results.
 
+## 9. Acceptance checks
+
 ### Kit acceptance
 
 Test a clean installation of the packed npm artifact before release. These checks run offline without the website repository, a model account or historical game files.
 
 - Run the same example through a pipe, the ANSI terminal and a browser using the core library. Starting from the same snapshot, equivalent actions produce the same authored text, outcomes and state. The browser test must work without Node.js APIs.
+- Run the bundled JSON walkthrough alone and with the whole folder. Verify repeatable results and confirm a deliberately wrong expectation reports the failing step, returns a nonzero exit status and leaves other tests independent.
 - Display the title, start, resize or refresh and resume. Confirm one opening, no time spent and no lost input. Switch shells using the same save.
+- Display the ANSI title in color and verify the opening returns to normal styling. Check the text fallback, unsupported control codes and that piped input reaches the first command.
+- At 80×24 and 40×12, try a long inventory and a partial answer to “Which hive?” Resize, inspect the scene and scroll back. Verify the draft, question, cursor, turn count and game state are unchanged.
 - Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects.
 - EXAMINE works on both the fountain and the key. TAKE always fails for the fountain and succeeds for the key only after the gate opens. Confirm identical results for typed input, a direct action with a public reference and a simulated AI tool call.
 - Check the briefing for hidden information. Reject a stale reference and replay a duplicate request without applying it twice.
@@ -250,5 +343,5 @@ Test a clean installation of the packed npm artifact before release. These check
 
 These checks belong to the projects using the kit. They are independent of the npm package release.
 
-- **Take a Lantern.** In the website repository, check catalog links, begin and resume, clicks versus typed commands, saves and the responsive layout. Compare browser and server play with both shells. Test live AI parsing and spending controls separately when the site uses a paid provider.
+- **Take a Lantern.** In the website repository, check catalog links, begin and resume, clicks versus typed commands, saves and the responsive layout. Compare the same ANSI title on desktop and in the terminal. Check the narrow-screen fallback and Start button on a phone. Compare browser and server play with both shells. Test live AI parsing and spending controls separately when the site uses a paid provider.
 - **Historical adventures.** Compare a TypeScript edition of *Ruins at Time's Edge* with the 214 historical cases, distinguishing parser differences from game behavior. Check the *Germany 1942* clock at a boundary where WAIT and a periodic event both advance it.
