@@ -1,0 +1,14 @@
+{
+  "name": "One Night at the Cat Cinema / rewind",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"poster"},"expect":{"status":"ok","textContains":"THE CHASE. One screening only at 00:15."}},
+    {"action":{"verb":"journal"},"expect":{"status":"ok","textContains":"THE CHASE. One screening only at 00:15."}},
+    {"control":"undo","expect":{"status":"ok"}},
+    {"action":{"verb":"journal"},"expect":{"status":"ok"}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"enter","literal":"0015"},"expect":{"status":"ok","state":{"unlocked":true}}},
+    {"control":"undo","expect":{"status":"ok","state":{"unlocked":false}}},
+    {"action":{"verb":"start","noun":"projector"},"expect":{"status":"blocked"}}
+  ]
+}

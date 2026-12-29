@@ -1,0 +1,7 @@
+{
+  "name": "The Night Ferry / blocked",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked"}}
+  ]
+}

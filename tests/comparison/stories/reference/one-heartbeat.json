@@ -1,0 +1,29 @@
+{
+  "id": "one-heartbeat",
+  "title": "The Dragon's Small Lair",
+  "sourceSHA256": "8554aa6fafc9607cc71c856bfaee3b5bc77da514ef2b451580c8e48eac461e48",
+  "opening": {"location":"lair","inventory":[],"objects":["dragon","gold","sword"],"exits":["climb"],"properties":{"dragon.stirring":false,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "second-chance", "seed": 0, "steps": [
+      {"mechanics":"take sword","proposals":[{"verb":"take","targetId":"sword"}],"status":"ok","inventory":["sword"],"objects":["dragon","gold"]},
+      {"mechanics":"strike dragon","proposals":[{"verb":"strike","targetId":"sword","parameters":{"aim":"other"}}],"status":"ended","properties":{"dragon.stirring":false,"dragon.awake":false,"player.caught":false,"player.exposed":true,"player.struck":false,"ledge.timeLeft":0},"outcome":"defeat","visible":["The dragon answers with fire."]},
+      {"control":"undo","properties":{"dragon.stirring":false,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0},"outcome":null},
+      {"mechanics":"climb","proposals":[{"verb":"move","targetId":"climb"}],"status":"ok","location":"path","exits":["down","up"],"properties":{"dragon.stirring":true,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0}},
+      {"mechanics":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"ledge","exits":["jump"],"properties":{"dragon.stirring":true,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":2}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ok","properties":{"dragon.stirring":true,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":1}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ended","properties":{"dragon.stirring":true,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0},"outcome":"defeat","visible":["The dragon looks up. The ledge disappears in a sheet of fire."]},
+      {"control":"undo","properties":{"dragon.stirring":true,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":1},"outcome":null},
+      {"mechanics":"jump","proposals":[{"verb":"move","targetId":"jump"}],"status":"attention","location":"air","objects":["dragon","eye","gold"],"exits":[],"properties":{"dragon.stirring":true,"dragon.awake":true,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ended","location":"lair","objects":["dragon","gold"],"exits":["climb"],"properties":{"dragon.stirring":true,"dragon.awake":true,"player.caught":true,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0},"outcome":"defeat","visible":["The dragon eats you in one gulp."]},
+      {"control":"undo","location":"air","objects":["dragon","eye","gold"],"exits":[],"properties":{"dragon.stirring":true,"dragon.awake":true,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0},"outcome":null},
+      {"mechanics":"stab the dragon in the eye","proposals":[{"verb":"strike","targetId":"sword","parameters":{"aim":"eye"}}],"status":"ended","location":"lair","objects":["dragon","gold"],"exits":["climb"],"properties":{"dragon.stirring":true,"dragon.awake":true,"player.caught":false,"player.exposed":false,"player.struck":true,"ledge.timeLeft":0},"outcome":"victory","visible":["The great heart beats once more, then stops. Somewhere in all this gold there must be a pair of trousers."]}
+    ] },
+    { "name": "win", "seed": 0, "steps": [
+      {"text":"take sword","proposals":[{"verb":"take","targetId":"sword"}],"status":"ok","inventory":["sword"],"objects":["dragon","gold"]},
+      {"text":"climb the rocky path","proposals":[{"verb":"move","targetId":"climb"}],"status":"ok","location":"path","exits":["down","up"],"properties":{"dragon.stirring":true,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":0}},
+      {"text":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"ledge","exits":["jump"],"properties":{"dragon.stirring":true,"dragon.awake":false,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":2}},
+      {"text":"jump","proposals":[{"verb":"move","targetId":"jump"}],"status":"attention","location":"air","objects":["dragon","eye","gold"],"exits":[],"properties":{"dragon.stirring":true,"dragon.awake":true,"player.caught":false,"player.exposed":false,"player.struck":false,"ledge.timeLeft":1}},
+      {"text":"stab the dragon in the eye","proposals":[{"verb":"strike","targetId":"sword","parameters":{"aim":"eye"}}],"status":"ended","location":"lair","objects":["dragon","gold"],"exits":["climb"],"properties":{"dragon.stirring":true,"dragon.awake":true,"player.caught":false,"player.exposed":false,"player.struck":true,"ledge.timeLeft":1},"outcome":"victory","visible":["The great heart beats once more, then stops. Somewhere in all this gold there must be a pair of trousers."]}
+    ] }
+  ]
+}

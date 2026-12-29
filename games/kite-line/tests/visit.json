@@ -1,0 +1,8 @@
+{
+  "name": "The Kite Line / visit",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"open","noun":"gate"},"expect":{"status":"ok","state":{"open":true}}},
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"garden"}}
+  ]
+}

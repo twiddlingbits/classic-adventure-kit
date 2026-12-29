@@ -1,0 +1,9 @@
+{
+  "name": "The Kite Line / win",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"kite"},"expect":{"status":"ok","inventory":["kite"]}},
+    {"action":{"verb":"open","noun":"gate"},"expect":{"status":"ok","state":{"open":true}}},
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ended","location":"garden","outcome":"victory","textContains":"You bring the kite into the garden. A small hand reaches for the string."}}
+  ]
+}

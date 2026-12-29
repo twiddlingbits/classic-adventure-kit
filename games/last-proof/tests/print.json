@@ -1,0 +1,15 @@
+{
+  "name": "A Whale in Blue / print",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"print","noun":"press"},"expect":{"status":"blocked","state":{"aligned":false,"spoiled":1,"inked":false}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"bench"}},
+    {"action":{"verb":"take","noun":"roller"},"expect":{"status":"ok","inventory":["roller"]}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"shop"}},
+    {"action":{"verb":"ink","noun":"block"},"expect":{"status":"ok","state":{"aligned":false,"spoiled":1,"inked":true}}},
+    {"action":{"verb":"ink","noun":"block"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"print","noun":"press"},"expect":{"status":"blocked","state":{"aligned":false,"spoiled":2,"inked":true}}},
+    {"action":{"verb":"align","noun":"guide"},"expect":{"status":"ok","state":{"aligned":true,"spoiled":2,"inked":true}}},
+    {"action":{"verb":"print","noun":"press"},"expect":{"status":"ended","outcome":"victory","textContains":"Out slips a whale the color of the deep sea. Even the tiny eye has come through."}}
+  ]
+}

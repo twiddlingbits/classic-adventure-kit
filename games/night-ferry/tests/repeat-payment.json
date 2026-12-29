@@ -1,0 +1,10 @@
+{
+  "name": "The Night Ferry / repeat-payment",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"pear"},"expect":{"status":"ok","inventory":["pear"]}},
+    {"action":{"verb":"take","noun":"bun"},"expect":{"status":"ok","inventory":["bun","pear"]}},
+    {"action":{"verb":"give","noun":"pear","preposition":"to","target":"ferryman"},"expect":{"status":"ok","inventory":["bun"],"state":{"paid":true}}},
+    {"action":{"verb":"give","noun":"bun","preposition":"to","target":"ferryman"},"expect":{"status":"blocked"}}
+  ]
+}

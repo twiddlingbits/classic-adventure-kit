@@ -1,0 +1,44 @@
+{
+  "id": "night-ferry",
+  "title": "The Night Ferry",
+  "sourceSHA256": "6ac2b5c8dd7d974952b2dea058598d1aef9b6db89971201f0826ea25aef93884",
+  "opening": {"location":"landing","inventory":[],"objects":["bun","ferryman","pear"],"exits":["east"],"properties":{"ferryman.paid":false},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "ambiguous", "seed": 0, "steps": [
+      {"text":"take pear","proposals":[{"verb":"take","targetId":"pear"}],"status":"ok","inventory":["pear"],"objects":["bun","ferryman"]},
+      {"text":"take bun","proposals":[{"verb":"take","targetId":"bun"}],"status":"ok","inventory":["bun","pear"],"objects":["ferryman"]},
+      {"text":"offer snack","proposals":[{"verb":"pay","targetId":"ferryman"}],"status":"clarify"},
+      {"text":"1","proposals":[],"status":"ok","inventory":["bun"],"properties":{"ferryman.paid":true},"removed":["pear"]}
+    ] },
+    { "name": "blocked", "seed": 0, "steps": [
+      {"text":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"blocked"}
+    ] },
+    { "name": "direct_bun", "seed": 0, "steps": [
+      {"text":"take bun","proposals":[{"verb":"take","targetId":"bun"}],"status":"ok","inventory":["bun"],"objects":["ferryman","pear"]},
+      {"text":"give bun to ferryman","proposals":[{"verb":"pay","targetId":"ferryman","parameters":{"item":"bun"}}],"status":"ok","inventory":[],"properties":{"ferryman.paid":true},"removed":["bun"]},
+      {"text":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"deck","objects":["bell","chart"],"exits":["west"]},
+      {"text":"ring bell","proposals":[{"verb":"depart","targetId":"bell"}],"status":"ended","outcome":"victory","visible":["The bell rings. The ferryman casts off, and the night ferry noses into the mist. His first official act is to check for crumbs."]}
+    ] },
+    { "name": "direct_pear", "seed": 0, "steps": [
+      {"text":"take pear","proposals":[{"verb":"take","targetId":"pear"}],"status":"ok","inventory":["pear"],"objects":["bun","ferryman"]},
+      {"text":"give pear to ferryman","proposals":[{"verb":"pay","targetId":"ferryman","parameters":{"item":"pear"}}],"status":"ok","inventory":[],"properties":{"ferryman.paid":true},"removed":["pear"]},
+      {"text":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"deck","objects":["bell","chart"],"exits":["west"]},
+      {"text":"ring bell","proposals":[{"verb":"depart","targetId":"bell"}],"status":"ended","outcome":"victory","visible":["The bell rings. The ferryman casts off, and the night ferry noses into the mist. His first official act is to check for crumbs."]}
+    ] },
+    { "name": "discovery_return", "seed": 0, "steps": [
+      {"text":"take pear","proposals":[{"verb":"take","targetId":"pear"}],"status":"ok","inventory":["pear"],"objects":["bun","ferryman"]},
+      {"text":"give pear to ferryman","proposals":[{"verb":"pay","targetId":"ferryman","parameters":{"item":"pear"}}],"status":"ok","inventory":[],"properties":{"ferryman.paid":true},"removed":["pear"]},
+      {"text":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"deck","objects":["bell","chart"],"exits":["west"]},
+      {"text":"examine chart","proposals":[{"verb":"examine","targetId":"chart"}],"status":"ok","exits":["shortcut","west"],"visible":["A pencilled arrow marks service steps from the deck down to the landing."]},
+      {"text":"down","proposals":[{"verb":"move","targetId":"shortcut"}],"status":"ok","location":"landing","objects":["bun","ferryman"],"exits":["east"]},
+      {"text":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"deck","objects":["bell","chart"],"exits":["shortcut","west"]},
+      {"text":"ring bell","proposals":[{"verb":"depart","targetId":"bell"}],"status":"ended","outcome":"victory","visible":["The bell rings. The ferryman casts off, and the night ferry noses into the mist. His first official act is to check for crumbs."]}
+    ] },
+    { "name": "repeat_payment", "seed": 0, "steps": [
+      {"text":"take pear","proposals":[{"verb":"take","targetId":"pear"}],"status":"ok","inventory":["pear"],"objects":["bun","ferryman"]},
+      {"text":"take bun","proposals":[{"verb":"take","targetId":"bun"}],"status":"ok","inventory":["bun","pear"],"objects":["ferryman"]},
+      {"text":"give pear to ferryman","proposals":[{"verb":"pay","targetId":"ferryman","parameters":{"item":"pear"}}],"status":"ok","inventory":["bun"],"properties":{"ferryman.paid":true},"removed":["pear"]},
+      {"text":"give bun to ferryman","proposals":[{"verb":"pay","targetId":"ferryman","parameters":{"item":"bun"}}],"status":"blocked"}
+    ] }
+  ]
+}

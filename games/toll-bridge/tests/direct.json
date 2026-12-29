@@ -1,0 +1,13 @@
+{
+  "name": "The Toll Bridge / direct",
+  "seed": 0,
+  "steps": [
+    {"actions":[{"verb":"take","noun":"meat"},{"verb":"feed","noun":"dog"}],"expect":{"status":"ok","state":{"fed":true,"defeated":false,"drunk":false,"strength":1}}},
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"bridge"}},
+    {"action":{"verb":"throw","noun":"boulder","preposition":"at","target":"troll"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"examine","noun":"potion"},"expect":{"status":"ok","textContains":"Strength potion. One dose. Lift a ton before lunch!"}},
+    {"actions":[{"verb":"take","noun":"potion"},{"verb":"drink","noun":"potion"}],"expect":{"status":"ok","inventory":["potion"],"state":{"fed":true,"defeated":false,"drunk":true,"strength":2}}},
+    {"action":{"verb":"throw","noun":"boulder","preposition":"at","target":"troll"},"expect":{"status":"ok","state":{"fed":true,"defeated":true,"drunk":true,"strength":2}}},
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ended","location":"bank","outcome":"victory","textContains":"You cross just in time. The judges are one fork short, and you look qualified."}}
+  ]
+}

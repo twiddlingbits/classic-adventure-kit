@@ -1,0 +1,37 @@
+{
+  "id": "cat-cinema",
+  "title": "One Night at the Cat Cinema",
+  "sourceSHA256": "8a0f219d085a3c46309be6cd505c1d6a9852010376089ad3d514bf391074ca2b",
+  "opening": {"location":"stalls","inventory":[],"objects":["poster"],"exits":["up"],"properties":{"keypad.unlocked":false},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "direct", "seed": 0, "steps": [
+      {"text":"examine poster","proposals":[{"verb":"examine","targetId":"poster"}],"status":"ok","visible":["THE CHASE. One screening only at 00:15."]},
+      {"text":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"booth","objects":["keypad","projector"],"exits":["down"]},
+      {"text":"examine keypad","proposals":[{"verb":"examine","targetId":"keypad"}],"status":"ok"},
+      {"text":"enter 0015","proposals":[{"verb":"unlock","targetId":"keypad","parameters":{"answer":"0015"}}],"status":"ok","properties":{"keypad.unlocked":true}},
+      {"text":"start projector","proposals":[{"verb":"start","targetId":"projector"}],"status":"ended","outcome":"victory","visible":["A red dot skitters across the silver screen. A hundred velvet seats flip up at once."]}
+    ] },
+    { "name": "recover", "seed": 0, "steps": [
+      {"text":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"booth","objects":["keypad","projector"],"exits":["down"]},
+      {"text":"press button","proposals":[{"verb":"start","targetId":"projector"}],"status":"blocked"},
+      {"text":"enter 15","proposals":[{"verb":"unlock","targetId":"keypad","parameters":{"answer":"15"}}],"status":"blocked"},
+      {"text":"down","proposals":[{"verb":"move","targetId":"down"}],"status":"ok","location":"stalls","objects":["poster"],"exits":["up"]},
+      {"text":"examine poster","proposals":[{"verb":"examine","targetId":"poster"}],"status":"ok","visible":["THE CHASE. One screening only at 00:15."]},
+      {"text":"journal","proposals":[],"status":"ok","visible":["THE CHASE. One screening only at 00:15."]},
+      {"text":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"booth","objects":["keypad","projector"],"exits":["down"]},
+      {"text":"enter 0015","proposals":[{"verb":"unlock","targetId":"keypad","parameters":{"answer":"0015"}}],"status":"ok","properties":{"keypad.unlocked":true}},
+      {"text":"enter 0015","proposals":[{"verb":"unlock","targetId":"keypad","parameters":{"answer":"0015"}}],"status":"blocked"},
+      {"text":"press button","proposals":[{"verb":"start","targetId":"projector"}],"status":"ended","outcome":"victory","visible":["A red dot skitters across the silver screen. A hundred velvet seats flip up at once."]}
+    ] },
+    { "name": "rewind", "seed": 0, "steps": [
+      {"text":"examine poster","proposals":[{"verb":"examine","targetId":"poster"}],"status":"ok","visible":["THE CHASE. One screening only at 00:15."]},
+      {"text":"journal","proposals":[],"status":"ok","visible":["THE CHASE. One screening only at 00:15."]},
+      {"control":"undo"},
+      {"text":"journal","proposals":[],"status":"ok","absent":["THE CHASE. One screening only at 00:15."]},
+      {"text":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"booth","objects":["keypad","projector"],"exits":["down"]},
+      {"text":"enter 0015","proposals":[{"verb":"unlock","targetId":"keypad","parameters":{"answer":"0015"}}],"status":"ok","properties":{"keypad.unlocked":true}},
+      {"control":"undo","properties":{"keypad.unlocked":false}},
+      {"text":"start projector","proposals":[{"verb":"start","targetId":"projector"}],"status":"blocked"}
+    ] }
+  ]
+}

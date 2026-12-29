@@ -1,0 +1,24 @@
+{
+  "id": "kite-line",
+  "title": "The Kite Line",
+  "sourceSHA256": "8b8f9d3910642a1048205b09ff6d37f1aaa22ca4b1ef42aaf6ce73bdccd28abd",
+  "opening": {"location":"dunes","inventory":[],"objects":["gate","kite"],"exits":[],"properties":{"gate.open":false},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "return", "seed": 0, "steps": [
+      {"text":"slide bolt","proposals":[{"verb":"open","targetId":"gate"}],"status":"ok","exits":["south"],"properties":{"gate.open":true}},
+      {"text":"south","proposals":[{"verb":"move","targetId":"south"}],"status":"ok","location":"garden","objects":[],"exits":["north"]},
+      {"text":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"dunes","objects":["gate","kite"],"exits":["south"]},
+      {"text":"take kite","proposals":[{"verb":"take","targetId":"kite"}],"status":"ok","inventory":["kite"],"objects":["gate"]},
+      {"text":"south","proposals":[{"verb":"move","targetId":"south"}],"status":"ended","location":"garden","objects":[],"exits":["north"],"outcome":"victory","visible":["You bring the kite into the garden. A small hand reaches for the string."]}
+    ] },
+    { "name": "visit", "seed": 0, "steps": [
+      {"text":"slide bolt","proposals":[{"verb":"open","targetId":"gate"}],"status":"ok","exits":["south"],"properties":{"gate.open":true}},
+      {"text":"south","proposals":[{"verb":"move","targetId":"south"}],"status":"ok","location":"garden","objects":[],"exits":["north"]}
+    ] },
+    { "name": "win", "seed": 0, "steps": [
+      {"text":"take kite","proposals":[{"verb":"take","targetId":"kite"}],"status":"ok","inventory":["kite"],"objects":["gate"]},
+      {"text":"slide bolt","proposals":[{"verb":"open","targetId":"gate"}],"status":"ok","exits":["south"],"properties":{"gate.open":true}},
+      {"text":"south","proposals":[{"verb":"move","targetId":"south"}],"status":"ended","location":"garden","objects":[],"exits":["north"],"outcome":"victory","visible":["You bring the kite into the garden. A small hand reaches for the string."]}
+    ] }
+  ]
+}

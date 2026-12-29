@@ -1,0 +1,88 @@
+{
+  "id": "paper-moon",
+  "title": "Paper Moon",
+  "sourceSHA256": "409d206d6634d2d538f08924684f1120ce5a4fdf772533ba504bd214e9948332",
+  "opening": {"location":"wings","inventory":[],"objects":["cord","moon","orchestra","sheet"],"exits":["east"],"properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":0},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "alternative", "seed": 0, "steps": [
+      {"mechanics":"examine sheet","proposals":[{"verb":"examine","targetId":"sheet"}],"status":"ok","visible":["Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."]},
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"booth","objects":["lantern"],"exits":["west"]},
+      {"mechanics":"examine lantern","proposals":[{"verb":"examine","targetId":"lantern"}],"status":"ok"},
+      {"mechanics":"open shutter","proposals":[{"verb":"open-shutter","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":false,"lantern.round":false,"wings.seam":0}},
+      {"mechanics":"turn mask","proposals":[{"verb":"turn-mask","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":false,"lantern.round":true,"wings.seam":0}},
+      {"mechanics":"focus lantern","proposals":[{"verb":"focus","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":true,"lantern.round":true,"wings.seam":0}},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"wings","objects":["cord","moon","orchestra","sheet"],"exits":["east"]},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"ended","outcome":"victory","score":10,"visible":["cat quietly","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat."]}
+    ] },
+    { "name": "away", "seed": 0, "steps": [
+      {"mechanics":"paste moon","proposals":[{"verb":"paste","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":2}},
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"booth","objects":["lantern"],"exits":["west"],"properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":3}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"wings","objects":["cord","moon","orchestra","sheet"],"exits":["east"]},
+      {"mechanics":"hoist moon","proposals":[{"verb":"hoist","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":true,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"ended","outcome":"victory","score":10,"visible":["cat quietly","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat."]}
+    ] },
+    { "name": "blocked", "seed": 0, "steps": [
+      {"mechanics":"open curtain then wind orchestra","proposals":[{"verb":"open-curtain","targetId":"cord"},{"verb":"wind","targetId":"orchestra"}],"status":"blocked"},
+      {"mechanics":"hoist moon","proposals":[{"verb":"hoist","targetId":"moon"}],"status":"blocked"},
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"booth","objects":["lantern"],"exits":["west"]},
+      {"mechanics":"focus lantern","proposals":[{"verb":"focus","targetId":"lantern"}],"status":"blocked"},
+      {"mechanics":"open shutter","proposals":[{"verb":"open-shutter","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":false,"lantern.round":false,"wings.seam":0}},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"wings","objects":["cord","moon","orchestra","sheet"],"exits":["east"]},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"blocked"}
+    ] },
+    { "name": "discovery", "seed": 0, "steps": [
+      {"mechanics":"look","proposals":[{"verb":"look"}],"status":"ok","absent":["Wait for clear paste"]},
+      {"mechanics":"examine sheet","proposals":[{"verb":"examine","targetId":"sheet"}],"status":"ok","visible":["Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."]},
+      {"mechanics":"examine sheet","proposals":[{"verb":"examine","targetId":"sheet"}],"status":"ok"},
+      {"mechanics":"look","proposals":[{"verb":"look"}],"status":"ok","visible":["familiar pencil scrawl"]},
+      {"control":"undo"},
+      {"mechanics":"look","proposals":[{"verb":"look"}],"status":"ok","absent":["familiar pencil scrawl"]},
+      {"mechanics":"examine sheet","proposals":[{"verb":"examine","targetId":"sheet"}],"status":"ok","visible":["Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."]}
+    ] },
+    { "name": "recovery", "seed": 0, "steps": [
+      {"mechanics":"paste moon","proposals":[{"verb":"paste","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":2}},
+      {"mechanics":"hoist moon then wind orchestra","proposals":[{"verb":"hoist","targetId":"moon"},{"verb":"wind","targetId":"orchestra"}],"status":"blocked","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":0}},
+      {"control":"undo","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":2}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":3}},
+      {"mechanics":"hoist moon","proposals":[{"verb":"hoist","targetId":"moon"}],"status":"blocked","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":0}},
+      {"mechanics":"paste moon","proposals":[{"verb":"paste","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":2}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":3}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"hoist moon","proposals":[{"verb":"hoist","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":true,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"ended","outcome":"victory","score":10,"visible":["cat quietly","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat."]}
+    ] },
+    { "name": "star", "seed": 0, "steps": [
+      {"mechanics":"examine sheet","proposals":[{"verb":"examine","targetId":"sheet"}],"status":"ok","visible":["Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."]},
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"booth","objects":["lantern"],"exits":["west"]},
+      {"mechanics":"examine lantern","proposals":[{"verb":"examine","targetId":"lantern"}],"status":"ok"},
+      {"mechanics":"open shutter","proposals":[{"verb":"open-shutter","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":false,"lantern.round":false,"wings.seam":0}},
+      {"mechanics":"focus lantern","proposals":[{"verb":"focus","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":true,"lantern.round":false,"wings.seam":0},"visible":["five-pointed star"]},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"wings","objects":["cord","moon","orchestra","sheet"],"exits":["east"]},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"blocked"},
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"booth","objects":["lantern"],"exits":["west"]},
+      {"mechanics":"turn mask","proposals":[{"verb":"turn-mask","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":true,"lantern.round":true,"wings.seam":0}},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"wings","objects":["cord","moon","orchestra","sheet"],"exits":["east"]},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"ended","outcome":"victory","score":10,"visible":["cat quietly","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat."]}
+    ] },
+    { "name": "switch", "seed": 0, "steps": [
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"booth","objects":["lantern"],"exits":["west"]},
+      {"mechanics":"open shutter","proposals":[{"verb":"open-shutter","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":false,"lantern.round":false,"wings.seam":0}},
+      {"mechanics":"focus lantern","proposals":[{"verb":"focus","targetId":"lantern"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":true,"lantern.round":false,"wings.seam":0}},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"wings","objects":["cord","moon","orchestra","sheet"],"exits":["east"]},
+      {"mechanics":"paste moon","proposals":[{"verb":"paste","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":true,"lantern.round":false,"wings.seam":2}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":true,"lantern.round":false,"wings.seam":3}},
+      {"mechanics":"wait","proposals":[{"verb":"wait"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":true,"lantern.focused":true,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"hoist moon","proposals":[{"verb":"hoist","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":true,"lantern.open":true,"lantern.focused":true,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"ended","outcome":"victory","score":10,"visible":["cat quietly","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat."]}
+    ] },
+    { "name": "win", "seed": 0, "steps": [
+      {"mechanics":"examine sheet","proposals":[{"verb":"examine","targetId":"sheet"}],"status":"ok","visible":["Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."]},
+      {"mechanics":"paste moon","proposals":[{"verb":"paste","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":false,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":2}},
+      {"mechanics":"wind orchestra","proposals":[{"verb":"wind","targetId":"orchestra"}],"status":"ok","properties":{"orchestra.wound":true,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":3}},
+      {"mechanics":"examine moon","proposals":[{"verb":"examine","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":true,"moon.raised":false,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"hoist moon","proposals":[{"verb":"hoist","targetId":"moon"}],"status":"ok","properties":{"orchestra.wound":true,"moon.raised":true,"lantern.open":false,"lantern.focused":false,"lantern.round":false,"wings.seam":4}},
+      {"mechanics":"open curtain","proposals":[{"verb":"open-curtain","targetId":"cord"}],"status":"ended","outcome":"victory","score":15,"visible":["smallest swan","The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. At the encore the smallest swan skates out alone. She has saved you a bow."]}
+    ] }
+  ]
+}

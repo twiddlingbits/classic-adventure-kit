@@ -1,0 +1,12 @@
+{
+  "name": "The Last Tram / demo",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"token"},"expect":{"status":"ok","inventory":["token"]}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"platform"}},
+    {"action":{"verb":"ring","noun":"bell"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"insert-fare","noun":"token","preposition":"in","target":"box"},"expect":{"status":"ok","inventory":[],"state":{"paid":true,"ringCount":0}}},
+    {"actions":[{"verb":"ring","noun":"bell"},{"verb":"ring","noun":"bell"}],"expect":{"status":"ok","state":{"paid":true,"ringCount":2}}},
+    {"action":{"verb":"board","noun":"tram"},"expect":{"status":"ended","outcome":"victory","textContains":"You're aboard. The doors fold shut and the tram carries you out over the ravine toward home."}}
+  ]
+}

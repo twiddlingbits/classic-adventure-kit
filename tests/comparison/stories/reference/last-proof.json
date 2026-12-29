@@ -1,0 +1,19 @@
+{
+  "id": "last-proof",
+  "title": "A Whale in Blue",
+  "sourceSHA256": "5c596c1ca322e9350e97d87ef234b58de2f82585f081c4fcf8d715b5f6233618",
+  "opening": {"location":"shop","inventory":[],"objects":["block","guide","press"],"exits":["west"],"properties":{"guide.aligned":false,"press.spoiled":0,"block.inked":false},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "print", "seed": 0, "steps": [
+      {"text":"Give that long lever a good yank.","proposals":[{"verb":"print","targetId":"press"}],"status":"blocked","properties":{"guide.aligned":false,"press.spoiled":1,"block.inked":false}},
+      {"text":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"bench","objects":["roller"],"exits":["east"]},
+      {"text":"Grab the roller.","proposals":[{"verb":"take","targetId":"roller"}],"status":"ok","inventory":["roller"],"objects":[]},
+      {"text":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"shop","objects":["block","guide","press"],"exits":["west"]},
+      {"text":"Run the roller across the whale.","proposals":[{"verb":"ink","targetId":"block"}],"status":"ok","properties":{"guide.aligned":false,"press.spoiled":1,"block.inked":true}},
+      {"text":"Give it another coat.","proposals":[{"verb":"ink","targetId":"block"}],"status":"blocked"},
+      {"text":"Pull a proof.","proposals":[{"verb":"print","targetId":"press"}],"status":"blocked","properties":{"guide.aligned":false,"press.spoiled":2,"block.inked":true}},
+      {"text":"Straighten that guide.","proposals":[{"verb":"align","targetId":"guide"}],"status":"ok","properties":{"guide.aligned":true,"press.spoiled":2,"block.inked":true}},
+      {"text":"Try printing again.","proposals":[{"verb":"print","targetId":"press"}],"status":"ended","outcome":"victory","visible":["Out slips a whale the color of the deep sea. Even the tiny eye has come through."]}
+    ] }
+  ]
+}

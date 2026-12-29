@@ -1,0 +1,18 @@
+{
+  "name": "Salt on the Horn / recovery",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"go","noun":"down"},"expect":{"status":"ok","location":"service"}},
+    {"action":{"verb":"take","noun":"reed"},"expect":{"status":"ok","inventory":["reed"]}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"put","noun":"reed","preposition":"in","target":"chamber"},"expect":{"status":"ok","inventory":[],"placements":{"reed":"in:chamber"}}},
+    {"action":{"verb":"take","noun":"reed"},"expect":{"status":"ok","inventory":["reed"]}},
+    {"action":{"verb":"sound","noun":"lever"},"expect":{"status":"blocked","textContains":"The lever is slack."}},
+    {"control":"undo","expect":{"status":"ok","inventory":[],"placements":{"reed":"in:chamber"}}},
+    {"action":{"verb":"take","noun":"reed"},"expect":{"status":"ok","inventory":["reed"]}},
+    {"action":{"verb":"put","noun":"reed","preposition":"in","target":"chamber"},"expect":{"status":"ok","inventory":[],"placements":{"reed":"in:chamber"}}},
+    {"action":{"verb":"close","noun":"chamber"},"expect":{"status":"ok","state":{"recorded":false,"open":false}}},
+    {"action":{"verb":"sound","noun":"lever"},"expect":{"status":"ended","outcome":"victory","textContains":"The horn rolls through the fog. One by one, three boats answer from the channel."}}
+  ]
+}

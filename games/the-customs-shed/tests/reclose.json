@@ -1,0 +1,13 @@
+{
+  "name": "The Customs Shed / reclose",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"open","noun":"chest"},"expect":{"status":"ok","state":{"open":true}}},
+    {"action":{"verb":"close","noun":"chest"},"expect":{"status":"ok","state":{"open":false}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"quay"}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"shed"}},
+    {"action":{"verb":"open","noun":"chest"},"expect":{"status":"ok","state":{"open":true}}},
+    {"action":{"verb":"take","noun":"ruby"},"expect":{"status":"ok","inventory":["ruby"]}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ended","location":"quay","outcome":"victory","textContains":"You return to the quay with the missing jewel. Sunlight catches its red facets."}}
+  ]
+}

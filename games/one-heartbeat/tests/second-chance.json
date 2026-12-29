@@ -1,0 +1,18 @@
+{
+  "name": "The Dragon's Small Lair / second-chance",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"sword"},"expect":{"status":"ok","inventory":["sword"]}},
+    {"action":{"verb":"strike","noun":"dragon"},"expect":{"status":"ended","outcome":"defeat","state":{"stirring":false,"awake":false,"caught":false,"exposed":true,"struck":false,"timeLeft":0},"textContains":"The dragon answers with fire."}},
+    {"control":"undo","expect":{"status":"ok","outcome":null,"state":{"stirring":false,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"go","noun":"climb"},"expect":{"status":"ok","location":"path","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"ledge","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":2}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":1}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ended","outcome":"defeat","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":0},"textContains":"The dragon looks up. The ledge disappears in a sheet of fire."}},
+    {"control":"undo","expect":{"status":"ok","outcome":null,"state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":1}}},
+    {"action":{"verb":"go","noun":"jump"},"expect":{"status":"attention","location":"air","state":{"stirring":true,"awake":true,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ended","location":"lair","outcome":"defeat","state":{"stirring":true,"awake":true,"caught":true,"exposed":false,"struck":false,"timeLeft":0},"textContains":"The dragon eats you in one gulp."}},
+    {"control":"undo","expect":{"status":"ok","location":"air","outcome":null,"state":{"stirring":true,"awake":true,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"strike","noun":"eye"},"expect":{"status":"ended","location":"lair","outcome":"victory","state":{"stirring":true,"awake":true,"caught":false,"exposed":false,"struck":true,"timeLeft":0},"textContains":"The great heart beats once more, then stops. Somewhere in all this gold there must be a pair of trousers."}}
+  ]
+}

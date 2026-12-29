@@ -1,0 +1,11 @@
+{
+  "name": "The Mouse Matinee / old-route",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"loft"}},
+    {"action":{"verb":"play","literal":"long short short"},"expect":{"status":"ok","state":{"phrases":1,"lift":0}}},
+    {"action":{"verb":"go","noun":"down"},"expect":{"status":"ok","location":"stage","textContains":"The velvet pools"}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked","textContains":"The velvet bars your entrance."}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"loft","textContains":"The pawl rests halfway in."}}
+  ]
+}

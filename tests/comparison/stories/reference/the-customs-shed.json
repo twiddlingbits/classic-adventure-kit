@@ -1,0 +1,21 @@
+{
+  "id": "customs-shed",
+  "title": "The Customs Shed",
+  "sourceSHA256": "8bc62a4f9f7c2e7397716da57844b49b6d604cc52ecf38e718e719d7bdcbebc0",
+  "opening": {"location":"shed","inventory":[],"objects":["chest"],"exits":["west"],"properties":{"chest.open":false},"inside":{"ruby":"chest"},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "ordered", "seed": 0, "steps": [
+      {"text":"open chest and take ruby","proposals":[{"verb":"open","targetId":"chest"},{"verb":"take","targetId":"ruby"}],"status":"ok","inventory":["ruby"],"properties":{"chest.open":true},"inside":{}},
+      {"text":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ended","location":"quay","objects":[],"exits":["east"],"outcome":"victory","visible":["You return to the quay with the missing jewel. Sunlight catches its red facets."]}
+    ] },
+    { "name": "reclose", "seed": 0, "steps": [
+      {"mechanics":"open chest","proposals":[{"verb":"open","targetId":"chest"}],"status":"ok","objects":["chest","ruby"],"properties":{"chest.open":true}},
+      {"mechanics":"close chest","proposals":[{"verb":"close","targetId":"chest"}],"status":"ok","objects":["chest"],"properties":{"chest.open":false}},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"quay","objects":[],"exits":["east"]},
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"shed","objects":["chest"],"exits":["west"]},
+      {"mechanics":"open chest","proposals":[{"verb":"open","targetId":"chest"}],"status":"ok","objects":["chest","ruby"],"properties":{"chest.open":true}},
+      {"mechanics":"take ruby","proposals":[{"verb":"take","targetId":"ruby"}],"status":"ok","inventory":["ruby"],"objects":["chest"],"inside":{}},
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ended","location":"quay","objects":[],"exits":["east"],"outcome":"victory","visible":["You return to the quay with the missing jewel. Sunlight catches its red facets."]}
+    ] }
+  ]
+}

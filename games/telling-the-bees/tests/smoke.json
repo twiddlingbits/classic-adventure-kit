@@ -1,0 +1,23 @@
+{
+  "name": "Telling the Bees / smoke",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"almanac"},"expect":{"status":"ok","textContains":"When I die, knock three times with the door key and tell the bees plain that I’m gone. Tell them at the straw hive. They were born in it and will hear news nowhere else."}},
+    {"action":{"verb":"take","noun":"key"},"expect":{"status":"ok","inventory":["key"]}},
+    {"action":{"verb":"take","noun":"smoker"},"expect":{"status":"ok","inventory":["key","smoker"]}},
+    {"action":{"verb":"light","noun":"smoker"},"expect":{"status":"ok","state":{"lit":true,"knockCount":0,"calm":false,"open":false}}},
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"take","noun":"basket"},"expect":{"status":"ok","inventory":["basket","key","smoker"]}},
+    {"action":{"verb":"examine","noun":"straw-hive"},"expect":{"status":"ok","textContains":"From the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."}},
+    {"action":{"verb":"go","noun":"gap"},"expect":{"status":"ok","location":"orchard"}},
+    {"action":{"verb":"smoke","noun":"swarm"},"expect":{"status":"ok","state":{"lit":true,"knockCount":0,"calm":true,"open":false}}},
+    {"action":{"verb":"take","noun":"swarm"},"expect":{"status":"ok","placements":{"swarm":"in:basket"}}},
+    {"action":{"verb":"unbolt","noun":"gate"},"expect":{"status":"ok","state":{"lit":true,"knockCount":0,"calm":true,"open":true}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"put","noun":"swarm","preposition":"in","target":"straw-hive"},"expect":{"status":"ok","placements":{"swarm":"in:straw-hive"}}},
+    {"action":{"verb":"knock","noun":"straw-hive"},"expect":{"status":"ok","state":{"lit":true,"knockCount":1,"calm":true,"open":true}}},
+    {"action":{"verb":"knock","noun":"straw-hive"},"expect":{"status":"ok","state":{"lit":true,"knockCount":2,"calm":true,"open":true}}},
+    {"action":{"verb":"knock","noun":"straw-hive"},"expect":{"status":"ok","state":{"lit":true,"knockCount":3,"calm":true,"open":true}}},
+    {"action":{"verb":"tell","noun":"straw-hive"},"expect":{"status":"ended","outcome":"victory","textContains":"You bend to the straw and tell the bees that Tam Wray has died. For a moment the whole yard is still. Then the hum comes back, low and steady, like a room full of people sitting down. Not one bee leaves. That evening you add a line to Tam’s almanac: Told them. They stayed."}}
+  ]
+}

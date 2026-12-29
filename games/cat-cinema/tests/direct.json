@@ -1,0 +1,11 @@
+{
+  "name": "One Night at the Cat Cinema / direct",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"poster"},"expect":{"status":"ok","textContains":"THE CHASE. One screening only at 00:15."}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"examine","noun":"keypad"},"expect":{"status":"ok"}},
+    {"action":{"verb":"enter","literal":"0015"},"expect":{"status":"ok","state":{"unlocked":true}}},
+    {"action":{"verb":"start","noun":"projector"},"expect":{"status":"ended","outcome":"victory","textContains":"A red dot skitters across the silver screen. A hundred velvet seats flip up at once."}}
+  ]
+}

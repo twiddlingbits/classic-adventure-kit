@@ -1,0 +1,13 @@
+{
+  "name": "Paper Moon / blocked",
+  "seed": 0,
+  "steps": [
+    {"actions":[{"verb":"open-curtain","noun":"cord"},{"verb":"wind","noun":"orchestra"}],"expect":{"status":"blocked"}},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"focus","noun":"lantern"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"open-shutter","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":false,"round":false,"seam":0}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"wings"}},
+    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"blocked"}}
+  ]
+}

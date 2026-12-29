@@ -1,0 +1,10 @@
+{
+  "name": "The Night Ferry / direct-pear",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"pear"},"expect":{"status":"ok","inventory":["pear"]}},
+    {"action":{"verb":"give","noun":"pear","preposition":"to","target":"ferryman"},"expect":{"status":"ok","inventory":[],"state":{"paid":true}}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"depart","noun":"bell"},"expect":{"status":"ended","outcome":"victory","textContains":"The bell rings. The ferryman casts off, and the night ferry noses into the mist. His first official act is to check for crumbs."}}
+  ]
+}

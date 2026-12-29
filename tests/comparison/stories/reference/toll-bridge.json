@@ -1,0 +1,28 @@
+{
+  "id": "toll-bridge",
+  "title": "The Toll Bridge",
+  "sourceSHA256": "48565d0efbcaf920556a1609ac33f9a482b3737b61bb8482bd381782966996ee",
+  "opening": {"location":"approach","inventory":[],"objects":["dog","meat"],"exits":[],"properties":{"dog.fed":false,"troll.defeated":false,"potion.drunk":false,"player.strength":1},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "direct", "seed": 0, "steps": [
+      {"text":"take meat and feed the dog","proposals":[{"verb":"take","targetId":"meat"},{"verb":"feed","targetId":"dog"}],"status":"ok","objects":["dog"],"exits":["north"],"properties":{"dog.fed":true,"troll.defeated":false,"potion.drunk":false,"player.strength":1},"removed":["meat"]},
+      {"text":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"bridge","objects":["boulder","potion","troll"],"exits":["south"]},
+      {"text":"throw the boulder at the troll","proposals":[{"verb":"throw","targetId":"troll","parameters":{"item":"boulder"}}],"status":"blocked"},
+      {"text":"read label","proposals":[{"verb":"examine","targetId":"potion"}],"status":"ok","visible":["Strength potion. One dose. Lift a ton before lunch!"]},
+      {"text":"take bottle and drink it","proposals":[{"verb":"take","targetId":"potion"},{"verb":"drink","targetId":"potion"}],"status":"ok","inventory":["potion"],"objects":["boulder","troll"],"properties":{"dog.fed":true,"troll.defeated":false,"potion.drunk":true,"player.strength":2}},
+      {"text":"throw the boulder at the troll","proposals":[{"verb":"throw","targetId":"troll","parameters":{"item":"boulder"}}],"status":"ok","objects":["troll"],"exits":["north","south"],"properties":{"dog.fed":true,"troll.defeated":true,"potion.drunk":true,"player.strength":2},"removed":["boulder","meat"]},
+      {"text":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ended","location":"bank","objects":[],"exits":[],"outcome":"victory","visible":["You cross just in time. The judges are one fork short, and you look qualified."]}
+    ] },
+    { "name": "explicit", "seed": 0, "steps": [
+      {"text":"take meat","proposals":[{"verb":"take","targetId":"meat"}],"status":"ok","inventory":["meat"],"objects":["dog"]},
+      {"text":"feed the dog","proposals":[{"verb":"feed","targetId":"dog"}],"status":"ok","inventory":[],"exits":["north"],"properties":{"dog.fed":true,"troll.defeated":false,"potion.drunk":false,"player.strength":1},"removed":["meat"]},
+      {"text":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"bridge","objects":["boulder","potion","troll"],"exits":["south"]},
+      {"text":"take boulder","proposals":[{"verb":"take","targetId":"boulder"}],"status":"blocked"},
+      {"text":"examine potion","proposals":[{"verb":"examine","targetId":"potion"}],"status":"ok","visible":["Strength potion. One dose. Lift a ton before lunch!"]},
+      {"text":"take potion","proposals":[{"verb":"take","targetId":"potion"}],"status":"ok","inventory":["potion"],"objects":["boulder","troll"]},
+      {"text":"drink potion","proposals":[{"verb":"drink","targetId":"potion"}],"status":"ok","properties":{"dog.fed":true,"troll.defeated":false,"potion.drunk":true,"player.strength":2}},
+      {"text":"take boulder and throw it at the troll","proposals":[{"verb":"take","targetId":"boulder"},{"verb":"throw","targetId":"troll","parameters":{"item":"boulder"}}],"status":"ok","objects":["troll"],"exits":["north","south"],"properties":{"dog.fed":true,"troll.defeated":true,"potion.drunk":true,"player.strength":2},"removed":["boulder","meat"]},
+      {"text":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ended","location":"bank","objects":[],"exits":[],"outcome":"victory","visible":["You cross just in time. The judges are one fork short, and you look qualified."]}
+    ] }
+  ]
+}

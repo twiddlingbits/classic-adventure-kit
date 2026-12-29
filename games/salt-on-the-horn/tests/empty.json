@@ -1,0 +1,8 @@
+{
+  "name": "Salt on the Horn / empty",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"sound","noun":"lever"},"expect":{"status":"blocked","textContains":"The lever is slack."}}
+  ]
+}

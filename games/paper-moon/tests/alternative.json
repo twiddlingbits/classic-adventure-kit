@@ -1,0 +1,14 @@
+{
+  "name": "Paper Moon / alternative",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"sheet"},"expect":{"status":"ok","textContains":"Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"examine","noun":"lantern"},"expect":{"status":"ok"}},
+    {"action":{"verb":"open-shutter","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":false,"round":false,"seam":0}}},
+    {"action":{"verb":"turn-mask","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":false,"round":true,"seam":0}}},
+    {"action":{"verb":"focus","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":true,"seam":0}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"wings"}},
+    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":10,"textContains":"cat quietly"}}
+  ]
+}

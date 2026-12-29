@@ -1,0 +1,48 @@
+{
+  "id": "salt-on-the-horn",
+  "title": "Salt on the Horn",
+  "sourceSHA256": "0e1ca7e60c355a9752ac0a14e82203aa22e90b127c1653414613820dfc3335da",
+  "opening": {"location":"office","inventory":[],"objects":["log","plate"],"exits":["north","west"],"properties":{"log.recorded":false,"chamber.open":true},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "emergency", "seed": 0, "steps": [
+      {"mechanics":"west","proposals":[{"verb":"move","targetId":"west"}],"status":"ok","location":"rigging","objects":["weight"],"exits":["east"]},
+      {"mechanics":"take weight","proposals":[{"verb":"take","targetId":"weight"}],"status":"ok","inventory":["weight"],"objects":[]},
+      {"mechanics":"east","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"office","objects":["log","plate"],"exits":["north","west"]},
+      {"mechanics":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"deck","objects":["chamber","cradle","lever"],"exits":["down","south"]},
+      {"mechanics":"put weight in cradle","proposals":[{"verb":"put","targetId":"cradle","parameters":{"item":"weight"}}],"status":"ok","inventory":[],"objects":["chamber","cradle","lever","weight"],"inside":{"weight":"cradle"}},
+      {"mechanics":"sound lever","proposals":[{"verb":"sound","targetId":"lever"}],"status":"ended","outcome":"victory","visible":["The horn rolls through the fog. One by one, three boats answer from the channel."]}
+    ] },
+    { "name": "empty", "seed": 0, "steps": [
+      {"mechanics":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"deck","objects":["chamber","cradle","lever"],"exits":["down","south"]},
+      {"mechanics":"sound lever","proposals":[{"verb":"sound","targetId":"lever"}],"status":"blocked","visible":["The lever is slack."]}
+    ] },
+    { "name": "recovery", "seed": 0, "steps": [
+      {"mechanics":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"deck","objects":["chamber","cradle","lever"],"exits":["down","south"]},
+      {"mechanics":"down","proposals":[{"verb":"move","targetId":"down"}],"status":"ok","location":"service","objects":["reed"],"exits":["up"]},
+      {"mechanics":"take reed","proposals":[{"verb":"take","targetId":"reed"}],"status":"ok","inventory":["reed"],"objects":[]},
+      {"mechanics":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"deck","objects":["chamber","cradle","lever"],"exits":["down","south"]},
+      {"mechanics":"put reed in chamber","proposals":[{"verb":"put","targetId":"chamber","parameters":{"item":"reed"}}],"status":"ok","inventory":[],"objects":["chamber","cradle","lever","reed"],"inside":{"reed":"chamber"}},
+      {"mechanics":"take reed","proposals":[{"verb":"take","targetId":"reed"}],"status":"ok","inventory":["reed"],"objects":["chamber","cradle","lever"],"inside":{}},
+      {"mechanics":"sound lever","proposals":[{"verb":"sound","targetId":"lever"}],"status":"blocked","visible":["The lever is slack."]},
+      {"control":"undo","inventory":[],"objects":["chamber","cradle","lever","reed"],"inside":{"reed":"chamber"}},
+      {"mechanics":"take reed","proposals":[{"verb":"take","targetId":"reed"}],"status":"ok","inventory":["reed"],"objects":["chamber","cradle","lever"],"inside":{}},
+      {"mechanics":"put reed in chamber","proposals":[{"verb":"put","targetId":"chamber","parameters":{"item":"reed"}}],"status":"ok","inventory":[],"objects":["chamber","cradle","lever","reed"],"inside":{"reed":"chamber"}},
+      {"mechanics":"close chamber","proposals":[{"verb":"close","targetId":"chamber"}],"status":"ok","objects":["chamber","cradle","lever"],"properties":{"log.recorded":false,"chamber.open":false}},
+      {"mechanics":"sound lever","proposals":[{"verb":"sound","targetId":"lever"}],"status":"ended","outcome":"victory","visible":["The horn rolls through the fog. One by one, three boats answer from the channel."]}
+    ] },
+    { "name": "reed", "seed": 0, "steps": [
+      {"text":"Read the brass plate","proposals":[{"verb":"examine","targetId":"plate"}],"status":"ok","visible":["For air drive, seat the brass reed in the air chamber and close the hatch to build pressure. For emergency drive, seat the iron weight in the cradle. Pull the horn lever to send the warning."]},
+      {"mechanics":"record log","proposals":[{"verb":"record","targetId":"log"}],"status":"ok","properties":{"log.recorded":true,"chamber.open":true}},
+      {"mechanics":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"deck","objects":["chamber","cradle","lever"],"exits":["down","south"]},
+      {"mechanics":"down","proposals":[{"verb":"move","targetId":"down"}],"status":"ok","location":"service","objects":["reed"],"exits":["up"]},
+      {"mechanics":"take reed","proposals":[{"verb":"take","targetId":"reed"}],"status":"ok","inventory":["reed"],"objects":[]},
+      {"mechanics":"up","proposals":[{"verb":"move","targetId":"up"}],"status":"ok","location":"deck","objects":["chamber","cradle","lever"],"exits":["down","south"]},
+      {"mechanics":"put reed in chamber","proposals":[{"verb":"put","targetId":"chamber","parameters":{"item":"reed"}}],"status":"ok","inventory":[],"objects":["chamber","cradle","lever","reed"],"inside":{"reed":"chamber"}},
+      {"mechanics":"south","proposals":[{"verb":"move","targetId":"south"}],"status":"ok","location":"office","objects":["log","plate"],"exits":["north","west"]},
+      {"mechanics":"north","proposals":[{"verb":"move","targetId":"north"}],"status":"ok","location":"deck","objects":["chamber","cradle","lever","reed"],"exits":["down","south"]},
+      {"mechanics":"sound lever","proposals":[{"verb":"sound","targetId":"lever"}],"status":"blocked","visible":["Air escapes through the open hatch."]},
+      {"mechanics":"close chamber","proposals":[{"verb":"close","targetId":"chamber"}],"status":"ok","objects":["chamber","cradle","lever"],"properties":{"log.recorded":true,"chamber.open":false}},
+      {"mechanics":"sound lever","proposals":[{"verb":"sound","targetId":"lever"}],"status":"ended","outcome":"victory","visible":["The horn rolls through the fog. One by one, three boats answer from the channel."]}
+    ] }
+  ]
+}

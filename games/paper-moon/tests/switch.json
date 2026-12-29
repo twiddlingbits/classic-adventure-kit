@@ -1,0 +1,15 @@
+{
+  "name": "Paper Moon / switch",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"open-shutter","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":false,"round":false,"seam":0}}},
+    {"action":{"verb":"focus","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":false,"seam":0}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"wings"}},
+    {"action":{"verb":"paste","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":false,"seam":2}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":false,"seam":3}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":false,"seam":4}}},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":true,"open":true,"focused":true,"round":false,"seam":4}}},
+    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":10,"textContains":"cat quietly"}}
+  ]
+}

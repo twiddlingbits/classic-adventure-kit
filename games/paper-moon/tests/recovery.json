@@ -1,0 +1,16 @@
+{
+  "name": "Paper Moon / recovery",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"paste","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":2}}},
+    {"actions":[{"verb":"hoist","noun":"moon"},{"verb":"wind","noun":"orchestra"}],"expect":{"status":"blocked","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":0}}},
+    {"control":"undo","expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":2}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":3}}},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"blocked","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":0}}},
+    {"action":{"verb":"paste","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":2}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":3}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":4}}},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":true,"open":false,"focused":false,"round":false,"seam":4}}},
+    {"action":{"verb":"open-curtain","noun":"cord"},"expect":{"status":"ended","outcome":"victory","score":10,"textContains":"cat quietly"}}
+  ]
+}

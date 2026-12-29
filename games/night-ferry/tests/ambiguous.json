@@ -1,0 +1,10 @@
+{
+  "name": "The Night Ferry / ambiguous",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"pear"},"expect":{"status":"ok","inventory":["pear"]}},
+    {"action":{"verb":"take","noun":"bun"},"expect":{"status":"ok","inventory":["bun","pear"]}},
+    {"action":{"verb":"give","noun":"snack","preposition":"to","target":"ferryman"},"expect":{"status":"clarify"}},
+    {"command":"1","expect":{"status":"ok","inventory":["bun"],"state":{"paid":true}}}
+  ]
+}

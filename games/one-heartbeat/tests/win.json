@@ -1,0 +1,11 @@
+{
+  "name": "The Dragon's Small Lair / win",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"sword"},"expect":{"status":"ok","inventory":["sword"]}},
+    {"action":{"verb":"go","noun":"climb"},"expect":{"status":"ok","location":"path","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"ledge","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":2}}},
+    {"action":{"verb":"go","noun":"jump"},"expect":{"status":"attention","location":"air","state":{"stirring":true,"awake":true,"caught":false,"exposed":false,"struck":false,"timeLeft":1}}},
+    {"action":{"verb":"strike","noun":"eye"},"expect":{"status":"ended","location":"lair","outcome":"victory","state":{"stirring":true,"awake":true,"caught":false,"exposed":false,"struck":true,"timeLeft":1},"textContains":"The great heart beats once more, then stops. Somewhere in all this gold there must be a pair of trousers."}}
+  ]
+}

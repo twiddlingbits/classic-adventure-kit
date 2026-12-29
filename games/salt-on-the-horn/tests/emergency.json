@@ -1,0 +1,12 @@
+{
+  "name": "Salt on the Horn / emergency",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"rigging"}},
+    {"action":{"verb":"take","noun":"weight"},"expect":{"status":"ok","inventory":["weight"]}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"office"}},
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"put","noun":"weight","preposition":"in","target":"cradle"},"expect":{"status":"ok","inventory":[],"placements":{"weight":"in:cradle"}}},
+    {"action":{"verb":"sound","noun":"lever"},"expect":{"status":"ended","outcome":"victory","textContains":"The horn rolls through the fog. One by one, three boats answer from the channel."}}
+  ]
+}

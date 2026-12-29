@@ -1,0 +1,16 @@
+{
+  "id": "the-last-tram",
+  "title": "The Last Tram",
+  "sourceSHA256": "3f66562af2f6333823f9ce93c54569718cd77505c48b192e4b72d34f4109ebc4",
+  "opening": {"location":"waiting-room","inventory":[],"objects":["bench","notice","token"],"exits":["east","sit"],"properties":{"box.paid":false,"bell.ringCount":0},"inside":{},"removed":[],"outcome":null,"score":null},
+  "cases": [
+    { "name": "demo", "seed": 0, "steps": [
+      {"text":"Take the brass token","proposals":[{"verb":"take","targetId":"token"}],"status":"ok","inventory":["token"],"objects":["bench","notice"]},
+      {"text":"Head out to the platform","proposals":[{"verb":"move","targetId":"east"}],"status":"ok","location":"platform","objects":["bell","box","tram"],"exits":["west"]},
+      {"text":"Ring the bell","proposals":[{"verb":"ring","targetId":"bell"}],"status":"blocked"},
+      {"text":"Pay with the token","proposals":[{"verb":"insert-fare","targetId":"box","parameters":{"item":"token"}}],"status":"ok","inventory":[],"properties":{"box.paid":true,"bell.ringCount":0},"removed":["token"]},
+      {"text":"Ring the bell twice","proposals":[{"verb":"ring","targetId":"bell","parameters":{"count":2}}],"status":"ok","properties":{"box.paid":true,"bell.ringCount":2}},
+      {"text":"Board the tram","proposals":[{"verb":"board","targetId":"tram"}],"status":"ended","outcome":"victory","visible":["You're aboard. The doors fold shut and the tram carries you out over the ravine toward home."]}
+    ] }
+  ]
+}
