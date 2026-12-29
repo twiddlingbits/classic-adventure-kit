@@ -4,7 +4,7 @@
 
 Classic Adventure Kit is a proposed TypeScript library for creating text adventures in the tradition of *Colossal Cave Adventure*, *Zork* and Scott Adams’s *Adventureland*. Players explore by typing commands, collecting objects and working out how to use them to solve puzzles.
 
-The design draws on the Micro Adventure Language for the TRS-80. The goal is to make a small adventure easy to write while giving authors the full range of TypeScript for more complicated games. Authors describe rooms and objects as data and write ordinary functions for the parts that make their game unique.
+The goal is to make a small adventure easy to write while giving authors the full range of TypeScript for more complicated games. Authors describe rooms and objects as data and write ordinary functions for the parts that make their game unique.
 
 For example, the kit knows how to take a brass key, carry it to another room and list it in the player’s inventory. The author decides which lock it fits, what happens when the gate opens and what the player reads. The kit keeps track of those changes so the player can save, restore or undo a move.
 
@@ -21,12 +21,14 @@ Distribute `classic-adventure-kit` on npm with types, an author guide, a small e
 | Host | Implementation owner | Purpose |
 | --- | --- | --- |
 | Plain text shell | Classic Adventure Kit | Play in a scrolling terminal or pipe commands and replies through another program. |
-| ANSI terminal | Classic Adventure Kit | Play with a persistent room display and command area, inspired by Micro Adventure. |
+| ANSI terminal | Classic Adventure Kit | Play with a persistent room display and command area. |
 | Take a Lantern | Take a Lantern website | Play from the catalog on desktop or phone, with the site's navigation, saves and optional AI parsing. |
 
 **Plain text shell.** Run a game with Node.js. Send player input one line at a time through standard input. Print the title, opening, replies and prompts to standard output in order. Use no escape sequences, cursor positioning or screen clearing. Accept piped input without requiring a keypress, send diagnostics to standard error and exit cleanly at end of input. A script must be able to play a complete game.
 
-**ANSI terminal.** Use the same Node.js command handling, parser, save files and undo behavior. Keep the current room and description at the top, with visible objects, exits and inventory clearly grouped. Show the conversation below, with a command line at the bottom. Use restrained color and clear labels. Support command history, scrollback and resizing without losing a draft or repeating a turn. Stack or collapse panels at narrow widths. Fall back to the text stream when cursor control is unavailable. Allow the player to select plain text explicitly.
+**ANSI terminal.** The layout takes inspiration from the Micro Adventure games on the TRS-80. Keep the current room and description at the top, with visible objects, exits and inventory clearly grouped. Show the conversation below, with a command line at the bottom. Use restrained color and clear labels. Support command history, scrollback and resizing without losing a draft or repeating a turn. Stack or collapse panels at narrow widths.
+
+Share command handling, the parser, save files and undo behavior with the plain text shell. Fall back to the text stream when cursor control is unavailable. Allow the player to select plain text explicitly.
 
 One possible terminal layout, with the middle section scrolling independently
 
