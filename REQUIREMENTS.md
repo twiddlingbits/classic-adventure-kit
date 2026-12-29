@@ -2,13 +2,15 @@
 
 **Draft requirements for review**
 
-Classic Adventure Kit is a proposed TypeScript library for creating text adventures in the tradition of *Colossal Cave Adventure*, *Zork* and Scott Adams’s *Adventureland*. Players explore by typing commands, collecting objects and working out how to use them to solve puzzles.
+Classic Adventure Kit is a simple TypeScript framework for writing and testing text adventures in the tradition of *Colossal Cave Adventure*, *Zork* and Scott Adams’s *Adventureland*. Players explore by typing commands, collecting objects and working out how to use them to solve puzzles.
 
-The goal is to make a small adventure easy to write while giving authors the full range of TypeScript for more complicated games. Authors describe rooms and objects as data and write ordinary functions for the parts that make their game unique.
+The kit gives programmers and AI coding assistants a set of tested building blocks for the mechanics that most adventures share. Authors describe rooms and objects as data and write ordinary TypeScript functions for their puzzles and story.
 
-For example, the kit knows how to take a brass key, carry it to another room and list it in the player’s inventory. The author decides which lock it fits, what happens when the gate opens and what the player reads. The kit keeps track of those changes so the player can save, restore or undo a move.
+For example, when a player takes a brass key, the kit moves it from the room to the player’s inventory. The author decides which lock it fits and what happens when the gate opens. Reusing the same tested code for taking, dropping, saving and restoring objects helps prevent mistakes such as a key appearing in two places after an undo.
 
-The game is independent of the program that presents it, called the **host**. The same adventure can run in a scrolling terminal, in a browser or on a server such as the one behind Take a Lantern. A host can use the supplied parser or ask an AI model to translate everyday language into game commands. In either case, the author’s TypeScript determines the outcome.
+The program that runs the adventure and presents it to the player is the **host**. Two included Node.js hosts let authors play their game as they write it. The plain text shell can also run a scripted walkthrough. The ANSI terminal keeps the room and inventory in view above the conversation.
+
+The same adventure can run unchanged in a browser or on a server such as the one behind Take a Lantern. A host can use the supplied parser or ask an AI model to translate everyday language into game commands. In either case, the author’s TypeScript determines the outcome.
 
 ## 1. A simple host
 
