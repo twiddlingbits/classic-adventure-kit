@@ -1,24 +1,39 @@
 # Classic Adventure Kit
 
-Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the world, write the story and decide how the game responds. You can work on your own or ask an AI coding assistant to help you build and test it.
+Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. The kit helps you build it reliably with tested code for common tasks like moving between rooms, managing inventory and counting turns.
 
-Choose **[JSON rules](docs/json-rules.md)** when you can list what happens in each situation. Choose the **[TypeScript framework](docs/typescript.md)** when you want the flexibility to write your own functions. Both formats share a game engine that processes actions, moves the player between rooms, tracks inventory and counts turns.
+The kit includes two engines. Choose one for your adventure.
 
-The **host** handles the user interface. The two [terminal hosts](docs/terminal.md) use the kit’s built-in command parser, so you can play without an internet connection. Run [automated walkthroughs](docs/testing.md) to catch mistakes as you make changes.
+- Choose the **[JSON rules engine](docs/json-rules.md)** when you can list what must be true for each action, what changes and what the player reads.
+- Choose the **[TypeScript engine](docs/typescript.md)** when you want the flexibility to write your own functions. Its framework gives you standard actions you can reuse or replace.
 
-You can also [embed the same adventure](docs/architecture.md) in a browser or a Node.js app. Your host can use the built-in parser, supply its own or ask an AI model to interpret unfamiliar wording. The engine applies your rules one action at a time.
+Both engines apply your rules one action at a time and track the game state. The **host** handles the user interface. Keeping them separate lets you play in either of the two included [terminal hosts](docs/terminal.md) or [embed the same adventure](docs/architecture.md) in your own app or website without rewriting it.
+
+Both terminals use the kit’s built-in command parser and work offline. A custom host can also supply its own parser or ask an AI model to interpret unfamiliar wording.
 
 ## Play a game
 
-Use Node.js 24 or newer. From the repository root, build the kit, play *The Orchard* in each format and run the same walkthroughs against both. Type `QUIT` to leave each game.
+Start with *The Orchard*, a small sample adventure that lets you try the kit and check your setup. Your goal is to find a brass key and bring it to the beekeeper. There’s no time limit.
+
+With Node.js 24 or newer installed, run these commands from the repository root to build the kit and start the game in the ANSI terminal.
 
 ```sh
 npm ci
 npm run build
 npm run play -- examples/orchard/game.ts --ansi
-npm run play -- examples/orchard/adventure.json
+```
+
+Press Enter to begin. Try `EXAMINE GATE` for a clue about how to reach the key. Watch the room and inventory change as you play. Type `HELP` for more commands or `QUIT` to return to the shell.
+
+The Orchard comes in both TypeScript and JSON. Run the same [automated walkthroughs](docs/testing.md) against both editions to check that they behave as expected.
+
+```sh
 npm run walk -- examples/orchard --both
 ```
+
+To play the JSON edition in the plain text terminal, run `npm run play -- examples/orchard/adventure.json`.
+
+## Command reference
 
 For a separate author workspace, [install the local package](docs/authoring.md#install-a-local-build). Its command is **`cak`**.
 
@@ -33,11 +48,11 @@ For a separate author workspace, [install the local package](docs/authoring.md#i
 
 Substitute `adventure.json` for `game.ts` in either shell or the test runner. See [terminal controls and save slots](docs/terminal.md).
 
-Try `LOOK`, `EXAMINE GATE`, `INVENTORY` and `HELP`. Separate commands with `THEN`. Use `UNDO` to reverse a whole line. Save with `SAVE morning` and continue in either shell with `LOAD morning`. Type `QUIT` to leave.
+Separate commands with `THEN`. Use `UNDO` to reverse a whole line. Save with `SAVE morning` and continue in either shell with `LOAD morning`.
 
 ## Write an adventure
 
-Start with the [shared authoring guide](docs/authoring.md) to choose a format and see how the parser turns words into object IDs.
+You can write and test your adventure yourself or ask an AI coding assistant to help. Start with the [shared authoring guide](docs/authoring.md) to choose a format and see how the parser turns words into object IDs.
 
 For a complete one-room TypeScript game, start with [The Midnight Aviary](examples/aviary/game.ts). Play with `npm run play -- examples/aviary/game.ts` from the checkout. See the [TypeScript reference](docs/typescript-reference.md) for operations and results.
 
