@@ -14,11 +14,15 @@ Classic Adventure Kit gives you two ways to write text adventures. You can defin
 
 ## Longer description
 
-Classic Adventure Kit gives programmers and AI coding assistants a set of tested tools for building turn-based text adventures. Authors define the rooms, objects, vocabulary, clues and outcomes. JSON works well for puzzles built from conditions and effects. TypeScript supports custom calculations, simulations and other game-specific logic.
+Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures. You design the rooms and objects, decide what players can do and write the text they’ll read. There are two ways to write your game.
 
-The built-in parser works offline. A host can also use an AI model as a sophisticated natural-language parser for unfamiliar phrasing. It proposes one action at a time. The game decides whether each action works, what changes and what the player reads.
+Choose **JSON** when you can describe most actions with simple rules. For each action, you list what must be true, what changes and how the game responds. For example, a player can lower a drawbridge only after unlocking the winch.
 
-The plain shell supports scrolling text and piped input. The ANSI terminal keeps the room and inventory in view. The same game can run in a browser or on a Node.js server through the shared host interface.
+Choose the **TypeScript framework** when it’s easier to write a function than to list every case. For example, one function could add up the weight of everything the player carries and compare it with the weight limit of any bridge in the game.
+
+Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move. The built-in parser interprets commands offline. A host can also use an AI model as a sophisticated natural-language parser. Either way, your rules decide what happens.
+
+You can play your game in either of the two included terminals and run automated walkthroughs to check that it still works as you make changes. The same game can also run in a browser or on a Node.js server.
 
 ## Describing play
 
