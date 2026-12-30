@@ -21,30 +21,20 @@ Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adven
 
 Try *The Orchard*, a small adventure with no time limit. A storm is coming. Find the key to Mrs Finch’s tool shed and help her mend the damaged hive. Try [three-letter commands](docs/commands.md#traditional-input-limits) like `EXA FOU` or write in full.
 
-Use Node.js 24 or newer. In an empty folder, [install the kit and copy The Orchard](docs/authoring.md#install-the-kit) to start your own game.
+With Node.js 24 or newer, run these two commands in an empty folder to play the included JSON edition.
 
 ```sh
-npm init -y
-npm pkg set type=module
 npm install classic-adventure-kit
-node -e "require('node:fs').cpSync('node_modules/classic-adventure-kit/examples/orchard','orchard',{recursive:true})"
+npx cak play node_modules/classic-adventure-kit/examples/orchard/adventure.json --ansi
 ```
 
-Choose the command for your edition.
+Press **Enter** to begin. Try `EXAMINE GATE` for a clue. Type `HELP` for more commands or `QUIT` to return to the shell. Omit `--ansi` for a plain scrolling terminal.
 
-**JSON**
+To change the game, [make an editable copy](docs/authoring.md#install-the-kit). The guide shows how to play either edition and run the same [walkthroughs](docs/testing.md) against both.
 
-```sh
-npx cak play orchard/adventure.json --ansi
-```
+### From the source repository
 
-**TypeScript**
-
-```sh
-npx cak play orchard/game.ts --ansi
-```
-
-If you already have the [source repository](https://github.com/twiddlingbits/classic-adventure-kit), run these commands from its root instead.
+If you cloned the [repository](https://github.com/twiddlingbits/classic-adventure-kit), run these commands from its root to play the TypeScript edition.
 
 ```sh
 npm ci
@@ -52,9 +42,7 @@ npm run build
 npm run play -- examples/orchard/game.ts --ansi
 ```
 
-Press **Enter** to begin. Try `EXAMINE GATE` for a clue. Type `HELP` for more commands or `QUIT` to return to the shell.
-
-Run the same [automated walkthroughs](docs/testing.md) against both editions with `npx cak test orchard --both`. From the source repository, test both and play the JSON edition in the plain text terminal.
+To test both editions and play the JSON edition in the plain terminal, run these commands after quitting the game.
 
 ```sh
 npm run walk -- examples/orchard --both

@@ -113,9 +113,13 @@ jobs:
           tar -xOf "$file" package/README.md > expected.md
           curl -fsS "https://registry.npmjs.org/$name" | jq -er .readme > actual.md
           diff -B --strip-trailing-cr expected.md actual.md
-          npm init -y
+          # Run the README quick start without a pre-existing project.
+          export npm_config_ignore_scripts=true
+          npm install classic-adventure-kit
+          test "$(jq -r '.packages["node_modules/classic-adventure-kit"].version' package-lock.json)" = "$VERSION"
+          printf 'examine gate\nquit\n' | npx cak play node_modules/classic-adventure-kit/examples/orchard/adventure.json --ansi | tee opening.txt
+          grep -qi latch opening.txt
           npm pkg set type=module
-          npm install --ignore-scripts --save-exact --no-audit --no-fund "$name@$VERSION"
           cp -r node_modules/$name/examples/orchard .
           cp -r node_modules/$name/examples/aviary .
           npx --no cak test orchard --both

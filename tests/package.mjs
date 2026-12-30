@@ -29,8 +29,12 @@ try {
   assert.equal(manifest.publishConfig.registry,'https://registry.npmjs.org/')
   assert.equal(manifest.publishConfig.access,'public')
   assert.deepEqual(readFileSync(join(kit,'README.md')),readFileSync('README.md'))
-  const intro = readFileSync(join(kit,'README.md'),'utf8').replaceAll('\r','').split('```sh\n')[1].split('```')[0]
-  assert.ok(readFileSync(join(kit,'docs/authoring.md'),'utf8').replaceAll('\r','').includes(intro))
+  const quickStart = readFileSync(join(kit,'README.md'),'utf8').replaceAll('\r','').split('```sh\n')[1].split('```')[0].trim().split('\n')
+  assert.deepEqual(quickStart, ['npm install classic-adventure-kit',
+    'npx cak play node_modules/classic-adventure-kit/examples/orchard/adventure.json --ansi'])
+  const play = quickStart[1].split(' ').slice(1)
+  assert.match(npm(['exec','--offline','--',...play],cwd,'examine gate\nquit\n'),/latch/i)
+  const intro = readFileSync(join(kit,'docs/authoring.md'),'utf8').replaceAll('\r','').split('```sh\n')[1].split('```')[0]
   assert.doesNotMatch(intro,/cak play/)
   for (const guide of ['authoring','terminal','testing','playtesting']) {
     const blocks=readFileSync(join(kit,'docs',guide+'.md'),'utf8').matchAll(/```sh\r?\n([\s\S]*?)```/g)
