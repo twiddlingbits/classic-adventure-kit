@@ -8,41 +8,40 @@ Try `EXAMINE GATE` followed by `OPEN IT`. Then restart and try `RAISE THE GATE L
 
 **For each puzzle, list the different ways a player might describe the same move. Implement those commands as part of the puzzle.** Start with the words in the room, object descriptions, clues and replies. Then imagine what someone who has figured out the solution would type without knowing your verb names.
 
-Suppose a clue says that pinpricks in a notebook are hard to see without light behind the page. These are ways a player might try to see them.
+A ribbon sticks out from under the fallen roof in *The Orchard*. What would a player who spotted it ask to do?
 
-| What changes | Commands to support |
+| What changes | Commands to try |
 | --- | --- |
-| Verb or phrasing | `BACKLIGHT NOTEBOOK`, `HOLD NOTEBOOK UP TO THE LAMP` |
-| Preposition or article | `READ NOTEBOOK WITH LAMP`, `READ THE NOTEBOOK USING THE LAMP` |
-| Order of the objects | `USE LAMP TO READ NOTEBOOK` |
-| Name of an object | `HOLD BOOK TO LAMP`, `HOLD PAGE UP TO LANTERN` |
+| Verb | `LIFT ROOF`, `TAKE ROOF`, `GET ROOF` |
+| Phrasing | `LOOK UNDER ROOF`, `LOOK UNDER THE ROOF` |
+| Name of an object | `RAISE LID`, `LIFT WOODEN ROOF` |
 
-Route equivalent commands to one handler or rule. Use verb and object aliases for synonyms. For different sentence structures, use [TypeScript phrase patterns](typescript-reference.md#register-a-verb) or [JSON phrase lists](json-reference.md#actions-and-time). Handle `READ NOTEBOOK WITH LAMP` specifically so ordinary `READ REGISTER` still works. Both shells use the local parser. Check what it actually accepts.
+Give alternate names to the same object. If different verbs reach the same result, share the part of the rule that changes the world. For sentence structures that aliases cannot express, see [TypeScript phrase patterns](typescript-reference.md#register-a-verb) and [JSON phrase lists](json-reference.md#actions-and-time).
 
-Keep the same puzzle checks, effects and turn cost for every wording. If the lamp is out, explain that. If two lamps match, ask which one. If the player names a candle, don't silently substitute the lamp.
+Keep the same checks, effects and turn cost for every wording. TAKE ROOF should uncover the key. TAKE KEY should pick it up. Repeating either command shouldn’t produce a second key.
 
 Test representative wordings with [typed commands](testing.md#choose-which-paths-to-test). Ask a [blind playtester](playtesting.md#run-a-blind-playtest) to play without a command list. When a log shows the right idea failing because of the wording, add support and a regression test.
 
 ### Test the clue and the wrong object
 
-- **Type what the game suggests.** If the reply says “try calling out,” test CALL OUT. If a ladder appears, try CLIMB LADDER as well as UP. Include HELP, warnings and descriptions that appear only after a puzzle changes.
-- **Check both objects.** For FILL LAMP FROM FLASK, the lamp receives oil. For POUR FLASK INTO LAMP, the flask supplies it. Check the source, destination and direction before changing either object. Choose a default only when the player leaves something out. With both supplies present, try an empty flask, a full drum and a wrong destination. Check which supply changed and how much time passed.
-- **Try a familiar verb with another object.** If HOLD PAGE reveals a clue, try HOLD DOOR too. Avoid replies that assume the player meant to read something.
-- **Test a follow-up on the same line.** If the first action works but leaves the next one unsafe, return `attention` so the player can decide. For example, WAIT THEN EAST should stop after WAIT if the sound meant to cover the crossing was too quiet. Assert the skipped count, time and location.
-- **Read the scene again.** After wrapping a bell, check the item, the cloth, inventory and the description of its sound. Try dropping it, leaving, returning and undoing the move. Clues and warnings should describe the current situation.
+- **Type what the game suggests.** If the reply mentions a latch, try LIFT LATCH as well as OPEN GATE.
+- **Check both objects.** Try OPEN GATE WITH KEY and LIFT LATCH WITH FOUNTAIN. Honor explicit tools and reject an unsuitable one. A default applies only when the player omits the tool.
+- **Try a familiar verb with another object.** TAKE ROOF reveals the key. TAKE HIVE needs its own response.
+- **Test a follow-up on the same line.** TAKE ROOF THEN GET KEY should work. A refusal should stop the line. When a change needs a decision, return `attention` so the player can respond.
+- **Read the scene again.** After lifting the roof, check the ribbon, the glint and the key. Leave, come back and try Undo. No description should point to an object that moved.
 - **Separate wording from difficulty.** Isolate a rejected request with the [playtest log](playtesting.md#read-a-playtest-log). Check the recorded action against the player's intention before changing the parser. Keep world rules and vocabulary in the adventure. Only change the shared parser if the same problem occurs in an unrelated example.
 
 ## How the parser turns words into IDs
 
-**The parser identifies the verb and objects. The game decides what happens.** Suppose the author registers RIDE and defines an object with `{"id":"red-dragon","name":"Red dragon","at":"cave"}`.
+**The parser identifies the verb and objects. The game decides what happens.** In *The Orchard*, two hives are visible. The objects have IDs `red` and `white`.
 
-1. The player types `RIDE THE RED DRAGON`. The parser recognizes RIDE, removes THE and looks for a matching object in the current scene or inventory.
-2. It compares “red dragon” with names, IDs and aliases. If exactly one object matches, the parser uses that object's declared ID. If its ID were `ember`, the parser would return `ember`. A hyphen has no special meaning.
-3. The TypeScript handler or JSON rule receives `{"verb":"ride","noun":"red-dragon"}`. It can check whether the dragon has a saddle and decide what to tell the player.
+1. The player types `EXAMINE THE RED HIVE`. The parser recognizes EXAMINE, removes THE and looks for an object in scope.
+2. It compares “red hive” with names, IDs and aliases. One object matches. The parser uses the declared ID `red`. It doesn’t construct an ID by joining the words.
+3. The TypeScript handler or JSON rule receives `{"verb":"examine","noun":"red"}`. The game decides whether to reveal a glint of brass.
 
-With two visible dragons, `RIDE DRAGON` asks which one. Answer with `RED` or the number of the matching choice, starting at 1. After a successful ride, `EXAMINE IT` can refer to the same dragon if it is still in scope. The game never needs to parse the article, adjective or pronoun.
+With two visible hives, `EXAMINE HIVE` asks which one. Answer with `RED` or the number of the matching choice, starting at 1. Then `EXAMINE IT` can refer to the same hive. The game never needs to parse the article, adjective or pronoun.
 
-For `UNLOCK THE IRON GATE WITH THE BRASS KEY`, the parser resolves both objects. The action is `{"verb":"unlock","noun":"iron-gate","preposition":"with","target":"brass-key"}`. Read the optional preposition only when it changes the action, as in putting something IN a box or ON it.
+At the shed, `UNLOCK SHED WITH KEY` can become `{"verb":"open","noun":"shed","preposition":"with","target":"brass-key"}`. Read the optional preposition only when it changes what happens, as in putting something IN a box or ON it.
 
 The parser can quote an unrecognized verb or missing object in the player's own words. For a missing space or a wrong adjective, it can suggest names already in scope. A failed match is free. A corrected command costs whatever the action normally costs.
 
@@ -77,7 +76,7 @@ The parser compares words without case or extra spaces and strips a leading A, A
 
 A [TypeScript phrase](typescript-reference.md#register-a-verb) or [JSON phrase](json-reference.md#actions-and-time) supplies words for the parser to resolve. If the ID `key` also matches several display names, the phrase can still prompt for a choice. In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
 
-With GO enabled, use an exit ID, name or alias, or a direction alone. Movement phrases can include a leading TO, FOR, TOWARD or TOWARDS, as in GO TO THE VAULT, when the destination is an exit name or alias. An exact exit name or alias takes precedence. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
+With GO enabled, use an exit ID, name or alias, or a direction alone. Movement phrases can include a leading TO, FOR, TOWARD or TOWARDS, as in GO TO THE ORCHARD after opening the gate, when the destination is an exit name or alias. An exact exit name or alias takes precedence. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
 
 ### Traditional input limits
 

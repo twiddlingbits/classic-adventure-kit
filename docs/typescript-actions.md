@@ -41,11 +41,11 @@ Node's built-in TypeScript support runs erasable syntax in your local files. Use
 
 Declare integer and boolean variables in `initial`. Keep changing facts there or in the kit's rooms and objects. Use `g.state`, `g.objects` and `g.rooms` inside each handler so you read the restored world. Use a fresh `id` for a different game. Increase `saveVersion` when a new build cannot continue an older save safely.
 
-The kit saves changes relative to the original rooms and objects. Change `g.location.description` or `g.objects.bell.at` inside a handler. Treat the exported definition and imported setting data as read-only. If you change the starting map, an old save will inherit your new defaults wherever it had no changes. See [compact saves](sessions.md#compact-saves).
+The kit saves changes relative to the original rooms and objects. Change `g.location.description` or call `g.place('pear', 'courtyard')` inside a handler. Treat the exported definition and imported setting data as read-only. If you change the starting map, an old save will inherit your new defaults wherever it had no changes. See [compact saves](sessions.md#compact-saves).
 
 ### Choose your verbs
 
-A TypeScript game starts with no verbs. Call `g.standard()` for all applicable standard verbs, or pass a list as in The Parcel. To write your own TAKE, leave it out of that list and register it once. Put the checks, effects and reply together. For example, [The Orchard](../examples/orchard/game.ts) gives TAKE several special refusals before asking the kit to check reach and portability. Here is a shorter version.
+A TypeScript game starts with no verbs. Call `g.standard()` for all applicable standard verbs, or pass a list as in the [Orchard exercise](typescript-game.md). To write your own TAKE, leave it out of that list and register it once. Put the checks, effects and reply together. For example, [The Orchard](../examples/orchard/game.ts) gives TAKE several special refusals before asking the kit to check reach and portability. Here is a shorter version.
 
 ```ts
 g.action('take|get|pick up', ({noun}) => {
@@ -57,25 +57,21 @@ g.action('take|get|pick up', ({noun}) => {
 
 You can also return `g.drop(noun)`, `g.examine(noun)` or `g.go(action)`. Each operation runs directly and returns a result. Use `g.say(text)` for intermediate lines. Return the final result so the kit can apply it once.
 
-### One handler for two gates
+### One handler for the gate and the roof
 
-[The Midnight Aviary](../examples/aviary/game.ts) uses one action handler for two gates and a clock event for the deadline. Read the entire file, then try EXAMINE GRILLE and OPEN IT WITH THE BRASS KEY. Use [the reference](typescript-reference.md) to look up a call.
+In [The Orchard](../examples/orchard/game.ts), find the handler for `open|pull|push|unlatch|unlock|lift|raise`. The first spelling is the verb ID. The parser resolves the other words before it calls the handler.
 
-In the kit checkout run `npm run play -- examples/aviary/game.ts`. In a separate project copy the installed `examples/aviary` folder as you did for The Orchard and run `npx cak p aviary/game.ts`.
+| Player input | Verb | Noun | Result |
+| --- | --- | --- | --- |
+| OPEN GATE | `open` | `gate` | The latch lifts and the east exit appears. |
+| LIFT LATCH | `open` | `gate` | The latch is an alias of the gate. |
+| RAISE LID | `open` | `roof` | In the orchard, lifting the roof reveals the key. |
 
-Give each verb and object one stable ID. List alternate words once. A verb's first spelling is its ID. An object's ID is independent of its display name. See [how the parser turns words into IDs](commands.md#how-the-parser-turns-words-into-ids).
+The handler checks for a missing noun once. It then branches on the object ID. If the player names a tool, the gate branch can explain that the latch lifts by hand. The shed branch checks whether the player has the right key.
 
-| Declaration | ID | Other words the player can use |
-| --- | --- | --- |
-| `g.action('unlock\|open', handler)` | `unlock` | open |
-| `{id:'iron-gate', name:'Iron gate', aliases:['grille'], at:'aviary'}` | `iron-gate` | iron gate, grille, iron grille |
-| `{id:'wooden-gate', name:'Wooden gate', at:'aviary'}` | `wooden-gate` | wooden gate |
+Try EXAMINE HIVE in the orchard. The parser asks which hive. RED selects the object with ID `red`. EXAMINE IT can then refer to that same object. See [how the parser turns words into IDs](commands.md#how-the-parser-turns-words-into-ids).
 
-The parser uses the adjective to choose the object. If both gates are visible, UNLOCK GATE asks which one. After EXAMINE IRON GATE, UNLOCK IT WITH THE BRASS KEY identifies the same gate. The handler sees the ID each time. The host can also submit `{verb:'unlock', noun:'iron-gate', preposition:'with', target:'brass-key'}` directly.
-
-The [complete handler](../examples/aviary/game.ts) uses TypeScript destructuring to give the IDs local names, `({ noun: gate, target: key })`. Both gates share the same checks and opening code. One line chooses the key. The game can rename a gate on screen without breaking its rules.
-
-**Keep `preposition` optional. Read it only when it changes what the action does.** UNLOCK GATE WITH KEY and UNLOCK GATE USING KEY can share the code above. PUT COIN IN BOX and PUT COIN ON BOX describe different placements. The standard PUT accepts IN and INTO. For other relationships, write a handler that checks the preposition.
+**Keep `preposition` optional. Read it only when it changes what the action does.** OPEN SHED WITH KEY and OPEN SHED USING KEY can share the same check. PUT COIN IN BOX and PUT COIN ON BOX describe different placements. The standard PUT accepts IN and INTO. For other relationships, write a handler that checks the preposition.
 
 ### Decide what has to be carried
 
@@ -106,4 +102,4 @@ Use `parser: { twoWords: true, threeLetters: true }` for a traditional two-word 
 
 See [ANSI controls and title art](terminal.md#ansi-controls-and-title-art) for the optional `titleArt` field and display behavior.
 
-Next, [write your own adventure in TypeScript](typescript-game.md). You’ll build a two-room game and test a player’s way back from a mistake.
+Next, [write your own adventure in TypeScript](typescript-game.md). Build the opening of *The Orchard* from scratch and test the route to the key.

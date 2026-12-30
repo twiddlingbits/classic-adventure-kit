@@ -1,6 +1,6 @@
 # JSON reference
 
-Use this guide to look up fields in `adventure.json`. Start with [your first edit](json-rules.md) or [trace an action](json-actions.md) if you’d like a worked example. The examples with a parcel and latch use the [delivery hatch](json-game.md).
+Use this guide to look up fields in `adventure.json`. Start with [your first edit](json-rules.md) or [trace an action](json-actions.md) if you’d like a worked example. To build the gate and key puzzle from scratch, follow [the opening of The Orchard](json-game.md).
 
 ## Load and validate a game
 
@@ -25,7 +25,7 @@ Optional fields include `opening`, [public `help` text](terminal.md#play-and-sav
 
 ## Actions and time
 
-Start by [listing likely player commands](commands.md#support-the-words-players-will-try). For example, the delivery hatch puzzle accepts both LIFT LATCH and RAISE LATCH because `raise` is an alias of `actions.lift`.
+Start by [listing likely player commands](commands.md#support-the-words-players-will-try). For example, the gate in *The Orchard* accepts LIFT LATCH and RAISE LATCH because `lift` and `raise` are aliases of `actions.open`.
 
 Standards include LOOK, INVENTORY, EXAMINE, TAKE, DROP, WAIT and GO. Containers supply PUT and, for lids, OPEN and CLOSE. LOOK, INVENTORY and EXAMINE start free. A host reading the room or inventory panel costs no time.
 
@@ -61,7 +61,7 @@ To restrict a standard verb, add `blockers` and omit `rules`. Providing `rules` 
 
 Replacing LOOK also removes the standard shortcut that sends `LOOK KEY` to EXAMINE. `LOOK AT` is a separate alias of EXAMINE.
 
-Match `noun` and `target` against object IDs. UNBOLT THE IRON GRILLE WITH THE BRASS KEY can resolve to `{"verb":"unlock","noun":"iron-gate","preposition":"with","target":"brass-key"}`. Declare `unbolt` as a verb alias and `grille` as an alias of Iron gate. The [parser resolves names, adjectives and IT](commands.md#how-the-parser-turns-words-into-ids). Test `preposition` only when it changes the meaning, such as putting something IN a box or ON it.
+Match `noun` and `target` against object IDs. In *The Orchard*, UNLOCK SHED WITH KEY can resolve to `{"verb":"open","noun":"shed","preposition":"with","target":"brass-key"}`. UNLOCK is an alias of OPEN. The [parser resolves names, adjectives and IT](commands.md#how-the-parser-turns-words-into-ids). Test `preposition` only when it changes the meaning, such as putting something IN a box or ON it.
 
 For GIVE, allow an item within reach in the room or in inventory. Put `"inventoryOnly": true` on a verb when the story requires carrying the item. A choice between two snacks remains a question until the player picks one.
 
@@ -93,10 +93,10 @@ Give a row at least one of `effects`, `text` or `result`. A matching row applies
 | --- | --- |
 | `{"set":{"open":true}}` or `{"add":{"oil":-1}}` | Assign a declared variable or adjust a counter. |
 | `{"moveObject":"coin","to":"$here"}` | Place an object in the current room. Other destinations use the same notation as `at`. |
-| `{"movePlayer":"porch"}` | Change rooms, firing departure and arrival events. |
+| `{"movePlayer":"courtyard"}` | Change rooms, firing departure and arrival events. |
 | `{"object":"coin","hidden":false}` | Change `hidden`, `distant`, `name` or `description`. |
-| `{"room":"porch","exit":"north","hidden":false}` | Reveal or hide an existing exit. |
-| `{"room":"porch","description":"The hatch is open."}` | Replace a room description. |
+| `{"room":"courtyard","exit":"east","hidden":false}` | Reveal or hide an existing exit. |
+| `{"room":"courtyard","description":"The gate stands open to the east."}` | Replace a room description. |
 | `{"score":10}` or `{"objective":"Return home."}` | Set a score or current goal in the public view. Include essential goals in prose for the shells. |
 | `{"choose":["A tap.","A knock."]}` | Emit one reply using the session's seeded generator. |
 

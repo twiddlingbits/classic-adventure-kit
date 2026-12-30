@@ -1,10 +1,10 @@
 # Write your own adventure in JSON
 
-Start with a goal you can reach in a few moves. In *The Delivery Hatch*, a parcel has arrived with your name on it. You can see it, but a latch holds the hatch shut. Your job as the author is to give the player a clue, respond to a reasonable first attempt and recognize a win.
+Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/adventure.json), you go on to help Mrs Finch repair the hive.
 
 ## Set up your project
 
-If you played *The Orchard*, use the folder that contains `orchard/`. You already have the kit. Otherwise, open a terminal in an empty folder with Node.js 24 or newer and run these commands once.
+If you already installed the kit for *The Orchard*, use the folder containing `orchard/`. Otherwise, open an empty folder in a terminal with Node.js 24 or newer and run these commands once.
 
 ```sh
 npm init -y
@@ -12,53 +12,60 @@ npm pkg set type=module
 npm install classic-adventure-kit
 ```
 
-Create a folder called `delivery` and a `tests` folder inside it. Keep the terminal in the parent folder, beside `delivery/`, for all the commands below.
+Create `orchard-start/` with a `tests/` folder inside it. Run the commands below from its parent folder. This keeps the exercise separate from the complete game and its saves.
 
 ## Write the game
 
-Save this as `delivery/adventure.json`. Start with the complete game so you can play it before changing a rule.
+Save this as `orchard-start/adventure.json`. Start by finding the gate, the roof and the key. The key begins at `nowhere`, so guessing its name won’t reveal it.
 
 ```json
 {
-  "id": "delivery",
-  "title": "The delivery hatch",
-  "opening": "Collect the parcel.",
-  "start": "porch",
+  "id": "orchard-start",
+  "title": "The Orchard",
+  "opening": "Find Mrs Finch’s shed key. A red ribbon is tied to it.",
+  "start": "courtyard",
+  "initial": {"gateOpen":false},
   "rooms": [
-    {"id":"porch","name":"Front porch","description":"A parcel waits behind a small hatch with a brass latch."}
+    {"id":"courtyard","name":"Courtyard","description":"An iron gate bars the way east.",
+     "exits":[{"id":"east","to":"orchard","hidden":true}]},
+    {"id":"orchard","name":"Orchard","description":"A roof lies beside a red hive. The gate is west.",
+     "exits":[{"id":"west","to":"courtyard"}]}
   ],
   "objects": [
-    {"id":"latch","name":"Brass latch","at":"porch",
-     "aliases":["hatch","small hatch","delivery hatch","hatch latch"],
-     "description":"The brass latch on the hatch lifts straight up."},
-    {"id":"parcel","name":"Parcel","at":"porch","portable":true,
-     "description":"Your name is written across the brown paper."}
+    {"id":"gate","name":"Iron gate","at":"courtyard","aliases":["latch","brass latch"],
+     "description":"A brass latch holds the gate shut."},
+    {"id":"roof","name":"Fallen roof","at":"orchard","aliases":["lid","wooden roof"],
+     "description":"A strand of red ribbon sticks out from under one edge."},
+    {"id":"brass-key","name":"Brass key","at":"nowhere","portable":true,"aliases":["shed key"]}
   ],
-  "initial": {"open":false},
   "actions": {
-    "lift": {
-      "aliases": ["raise","open","unlatch"],
-      "meaning": "Lift a latch or open a hatch.",
-      "args": "noun",
-      "blockers": [
-        {"if":{"not":{"noun":"latch"}},"text":"Lift what?"},
-        {"if":{"state":{"open":true}},"text":"The hatch is already open."}
+    "open": {
+      "aliases":["lift","raise","unlatch"],
+      "args":"noun",
+      "meaning":"Open or lift something by hand.",
+      "blockers":[
+        {"if":{"noun":"gate","state":{"gateOpen":true}},"text":"It is already open."},
+        {"if":{"noun":"roof","not":{"placed":{"brass-key":"nowhere"}}},"text":"You already moved the roof."}
       ],
-      "rules": [
-        {"effects":[{"set":{"open":true}},
-                    {"room":"porch","description":"The hatch stands open."}],"text":"The hatch swings open."}
-      ]
-    },
-    "take": {
-      "blockers": [
-        {"if":{"noun":"parcel","state":{"open":false}},"text":"The latch holds the hatch shut."}
+      "rules":[
+        {"if":{"noun":"gate"},"text":"The latch lifts. The gate swings open.",
+         "effects":[
+           {"set":{"gateOpen":true}},
+           {"room":"courtyard","exit":"east","hidden":false},
+           {"room":"courtyard","description":"The gate stands open to the east."},
+           {"object":"gate","description":"The latch is up."}
+         ]},
+        {"if":{"noun":"roof"},"text":"You lift the roof and uncover a brass key.",
+         "effects":[
+           {"moveObject":"brass-key","to":"orchard"},
+           {"object":"roof","description":"The roof lies on its side."}
+         ]},
+        {"text":"Open what?","result":"blocked"}
       ]
     }
   },
   "events": {
-    "after": [
-      {"if":{"carrying":"parcel"},"text":"The parcel is yours.","result":"victory"}
-    ]
+    "after":[{"if":{"carrying":"brass-key"},"text":"You found Mrs Finch’s key.","result":"victory"}]
   }
 }
 ```
@@ -66,44 +73,46 @@ Save this as `delivery/adventure.json`. Start with the complete game so you can 
 ## Play through the puzzle
 
 ```sh
-npx cak play delivery/adventure.json
+npx cak play orchard-start/adventure.json
 ```
 
-Try `TAKE PARCEL` first. The game should explain what’s in the way. Try `EXAMINE PARCEL`, then `EXAMINE HATCH`. The first tells you who the parcel belongs to. The second gives you a direction to try. Type `OPEN HATCH` and `TAKE PARCEL` to win. Type `QUIT` to return to the terminal.
+Try `EAST` before opening the gate. Then type `EXAMINE GATE`, `LIFT LATCH` and `EAST`. Try `WEST` and `EAST` again. The gate should stay open. Type `EXAMINE ROOF`, `LIFT ROOF` and `TAKE KEY` to finish. Type `QUIT` to leave the terminal.
+
+Use the full commands here. The complete game also accepts abbreviations such as `EXA` and other approaches such as `TAKE ROOF` and `LOOK UNDER ROOF`.
 
 ### How the rules fit together
 
-- **Where is everything?** The `start` field and both objects’ `at` fields point to the room ID `porch`. The parcel is portable. The latch stays put.
-- **What does the player call it?** The hatch and its latch work as one fixture. The object’s aliases let players name either part. The action’s aliases let `OPEN HATCH`, `LIFT HATCH` and `RAISE LATCH` reach the same rule.
-- **What changes?** The `open` flag starts at `false`. Lifting the latch changes it to `true` and updates the room description. TAKE has a blocker while the hatch is closed. Once it’s open, the kit handles the pickup.
-- **When does the player win?** The `after` event checks who carries the parcel. Opening the hatch alone is only part of the solution.
+- **One action handles several commands.** The latch belongs to the gate. The parser turns `LIFT LATCH` into `open` with the noun `gate`. The same action handles `RAISE LID` with the noun `roof`.
+- **The gate controls movement.** The first rule sets `gateOpen`, reveals the east exit and updates the courtyard and gate descriptions. The kit handles travel through the exit.
+- **A clue becomes an object.** The `moveObject` effect brings the key into the orchard. The player can now take it. Checking that the key is still at `nowhere` prevents a second search from moving it out of the player’s hand or another room.
+- **Finding and carrying are different.** The `after` event checks `carrying` after a successful action. Lifting the roof alone won’t win.
 
 ## Test the refusal and the win
 
-Save this as `delivery/tests/win.json`. The test tries a different wording from the one you just played.
+Save this as `orchard-start/tests/key.json`. One command tests the two aliases together. The other steps use [structured actions](testing.md#write-a-walkthrough-step) to check the puzzle. Both editions run the same test.
 
 ```json
 {
-  "name": "Open the hatch and collect the parcel",
+  "name": "Find the missing key",
   "steps": [
-    {"command":"take parcel","expect":{"status":"blocked","inventory":[]}},
-    {"command":"examine hatch","expect":{"textContains":"lifts straight up"}},
-    {"command":"raise latch","expect":{"status":"ok","state":{"open":true}}},
-    {"command":"take parcel","expect":{"outcome":"victory","inventory":["parcel"]}}
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked","turn":0,"exits":[]}},
+    {"command":"lift latch","expect":{"state":{"gateOpen":true}}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"location":"orchard"}},
+    {"action":{"verb":"examine","noun":"roof"},"expect":{"textContains":"red ribbon"}},
+    {"action":{"verb":"open","noun":"roof"},"expect":{"inventory":[],"textContains":"brass key"}},
+    {"action":{"verb":"take","noun":"brass-key"},"expect":{"inventory":["brass-key"],"outcome":"victory","turn":4}}
   ]
 }
 ```
 
 ```sh
-npx cak test delivery/adventure.json
+npx cak test orchard-start/adventure.json
 ```
 
-Expect `1/1 walkthroughs passed`. The kit finds the test in the `tests/` folder beside `adventure.json`. If it can’t find that folder, check the two file paths above.
+Expect `1/1 walkthroughs passed`. Six steps cost four turns because the blocked move and examination are free.
 
 ## Make it yours
 
-Turn the porch into a post office at midnight. Give the game a new `id` and `title` and change the opening. Keep `porch` as the room ID while you change its name and description. Run the walkthrough again. The player sees a different place and the same puzzle still works.
+Give the roof another name a player might use. Add it to the aliases and test it with a command. Then add the path to Mrs Finch. Change the winning condition so she has to receive the key. The old test should now fail on its last step. Extend it to cover the delivery.
 
-Now replace the parcel with a letter. Change its name, description and ID, then update the opening, room description, blocker, victory message and test to match. Remember to change the object ID in the victory condition too. What other word might someone use for the letter? Give it an alias and [test the new command](testing.md#write-a-walkthrough-step).
-
-See the [JSON reference](json-reference.md) for the fields you can use to add your next room or rule.
+See the [JSON reference](json-reference.md) for the fields you can use. Compare the same scene in [TypeScript](typescript-game.md).

@@ -26,4 +26,4 @@ Try going south without the key and talking to Mrs Finch. Come back with the key
 
 Try changing the text of the win and run `npx cak test orchard/adventure.json`. If a test checks the old reply, decide which part of the promise to the player it should still check.
 
-Next, [write your own adventure in JSON](json-game.md). You’ll build a delivery hatch and test the solution.
+Next, [write your own adventure in JSON](json-game.md). Build the opening of *The Orchard* from scratch and test the route to the key.

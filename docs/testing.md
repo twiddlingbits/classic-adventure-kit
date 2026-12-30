@@ -7,7 +7,7 @@ Test the winning path, alternate solutions, refusals, losses and recovery. Check
 - **Structured actions** specify the verb and objects directly. Use them for most game rules and puzzle tests.
 - **Player commands** pass typed text through the parser. Use a smaller set for synonyms, pronouns, ambiguous commands and a complete win.
 
-Use stable IDs in structured actions. For example, `{"action":{"verb":"unlock","noun":"iron-gate","target":"brass-key"},"expect":{"status":"ok","turnsSpent":1}}` tests the lock. A separate `"command":"open iron grille with brass key"` tests [how the parser resolves words](commands.md#how-the-parser-turns-words-into-ids). Specify a preposition when the rule distinguishes placements such as IN and ON. See [The Midnight Aviary](../examples/aviary/tests) for three complete walkthroughs.
+Use stable IDs in structured actions. For example, `{"action":{"verb":"open","noun":"gate"},"expect":{"status":"ok","turnsSpent":1}}` tests the gate. A separate `"command":"lift latch"` tests [how the parser resolves words](commands.md#how-the-parser-turns-words-into-ids). Specify a preposition when the rule distinguishes placements such as IN and ON. See [the complete Orchard walkthroughs](../examples/orchard/tests).
 
 You can mix both in one walkthrough. If a command fails, try the equivalent structured action to isolate a parser problem.
 
@@ -109,7 +109,7 @@ The runner compares only the fields you include in `expect`. For example, `"expe
 | `location` | Current room ID. |
 | `description`, `objective` | Exact current room description or objective. Use `null` for no objective. |
 | `inventory`, `objects`, `exits` | Complete lists of visible directly carried items, visible room items and available exits respectively. Use IDs. Order is ignored. |
-| `placements` | Check named items only. Use `"carried"`, `"nowhere"`, `"in:chest"` or `{"location":"porch"}`. |
+| `placements` | Check named items only. Use `"carried"`, `"nowhere"`, `"in:chest"` or `{"location":"courtyard"}`. |
 | `state` | Check only the named author variables. Booleans and integers are distinct. |
 | `text` | Exact combined engine reply, including line breaks. Terminal styling, victory banners and end controls are excluded. |
 | `textContains`, `textExcludes` | One phrase or a nonempty list. Every phrase must pass the case-sensitive substring check. |
@@ -144,7 +144,7 @@ Use the winning route as a starting point. For each puzzle, add a short test for
 3. Save during a question. Answer it, take a random action, restore and repeat. Compare the choices, next reply and resulting state. See [the TypeScript example](../examples/orchard/game.test.ts).
 4. Try a deadline, loss and undo. Check the turn count on each side of the deadline. Verify that looking at a panel has no cost.
 5. Run a short winning route with ordinary words in both shells. A transcript with the right outcome can still contain a misleading clue or an awkward command.
-6. [Play blind](playtesting.md#run-a-blind-playtest) before calling a puzzle discoverable. For example, if a walkthrough takes a lamp and then lights it, also try lighting it where it stands and walking away. Check that the refusal explains why the tunnel is still dark. Add a command test for the player's wording and keep the structured test for the rule.
+6. [Play blind](playtesting.md#run-a-blind-playtest) before calling a puzzle discoverable. For example, if a walkthrough lifts the roof, try TAKE ROOF instead. Does the game discover the key and leave the roof in the orchard? Add a command test for the player's wording and keep the structured test for the rule.
 
 ## Test saves and other session behavior in TypeScript
 
@@ -162,14 +162,14 @@ The following reports are for contributors running the kit’s own examples and 
 
 Use the TypeScript coverage report to find branches the walkthroughs missed. Add cases for those branches to the shared `tests/` folder and run them against both versions. This checks the corresponding JSON behavior even though code coverage cannot measure individual JSON rules.
 
-For example, in *The Night Ferry* try GIVE PEAR TO FERRYMAN directly from the landing, then again with a carried pear. Each should charge one turn and remove the pear exactly once. OFFER SNACK should ask which snack when two qualify. Check that GIVE IT respects the same rules as a name.
+For example, in *The Orchard*, try LIFT ROOF before and after taking the key. Drop the key on the south path, return and lift the roof again. Verify that there is only one key and it stays where the player left it.
 
 These commands run from the kit source checkout after `npm ci` and `npm run build`.
 
-1. Run `npm run test:walkthrough-coverage`. Node reports line, branch and function coverage for the TypeScript game files under `games/`. Use `npm run test:coverage` for the broader test suite, including engine and CLI code.
-2. Pick a missed branch and find a sequence of moves that reaches it. For example, try a second payment or use the last unit of oil. Keep the route playable from a fresh start.
+1. Run `npm run test:walkthrough-coverage`. Node reports line, branch and function coverage for The Orchard and the TypeScript game files under `games/`. Use `npm run test:coverage` for the broader test suite, including engine and CLI code.
+2. Pick a missed branch and find a sequence of moves that reaches it. For example, try a second search or use the wrong tool on the roof. Keep the route playable from a fresh start.
 3. Write a short walkthrough. Use the puzzle design or the original game to establish the expected result. Copying an implementation’s current reply into the test can preserve a bug.
-4. Run `npm run walk -- games/night-ferry --both`, substituting your game's folder. Investigate disagreements before editing expectations.
+4. Run `npm run walk -- examples/orchard --both`, substituting your game's folder. Investigate disagreements before editing expectations.
 5. Repeat the coverage report. Check JSON-specific conditions separately, especially when several rules produce the same reply.
 
 ### Find messages the walkthroughs missed

@@ -1,10 +1,10 @@
 # Write your own adventure in TypeScript
 
-In *The Parcel*, rain is about to fall and a package is sitting on the porch. Can the player get it indoors? You’ll build two rooms, handle a closed door and make sure a player who forgets the parcel can go back for it.
+Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/game.ts), you go on to help Mrs Finch repair the hive.
 
 ## Set up your project
 
-If you played *The Orchard*, use the folder that contains `orchard/`. You already have the kit. Otherwise, open a terminal in an empty folder with Node.js 24 or newer and run these commands once.
+If you already installed the kit for *The Orchard*, use the folder containing `orchard/`. Otherwise, open an empty folder in a terminal with Node.js 24 or newer and run these commands once.
 
 ```sh
 npm init -y
@@ -12,100 +12,106 @@ npm pkg set type=module
 npm install classic-adventure-kit
 ```
 
-Create a folder called `parcel` and a `tests` folder inside it. Keep the terminal in the parent folder, beside `parcel/`, for all the commands below.
+Create `orchard-start/` with a `tests/` folder inside it. Run the commands below from its parent folder. This keeps the exercise separate from the complete game and its saves.
 
 ## Write the game
 
-Save this as `parcel/game.ts`. The game starts with a map and a single fact that can change, `doorOpen`. In `register(g)` you tell the kit how to use that fact.
+Save this as `orchard-start/game.ts`. Start by finding the gate, the roof and the key. The key begins at `nowhere`, so guessing its name won’t reveal it.
 
 ```ts
 import { defineGame } from 'classic-adventure-kit'
 
 export default defineGame({
-  id: 'the-parcel',
-  title: 'The Parcel',
-  opening: 'Get the parcel indoors before it rains.',
-  start: 'porch',
-  initial: { doorOpen: false },
+  id: 'orchard-start',
+  title: 'The Orchard',
+  opening: 'Find Mrs Finch’s shed key. A red ribbon is tied to it.',
+  start: 'courtyard',
+  initial: { gateOpen: false },
   rooms: [
-    { id: 'porch', name: 'Porch', description: 'A green door leads north.',
-      exits: [{ id: 'north', to: 'hall' }] },
-    { id: 'hall', name: 'Hall', description: 'It is warm and dry.',
-      exits: [{ id: 'south', to: 'porch' }] }
+    { id: 'courtyard', name: 'Courtyard', description: 'An iron gate bars the way east.',
+      exits: [{ id: 'east', to: 'orchard', hidden: true }] },
+    { id: 'orchard', name: 'Orchard', description: 'A roof lies beside a red hive. The gate is west.',
+      exits: [{ id: 'west', to: 'courtyard' }] }
   ],
   objects: [
-    { id: 'parcel', name: 'Brown parcel', at: 'porch', portable: true,
-      description: 'The paper is already damp at the corners.' },
-    { id: 'door', name: 'Green door', aliases: ['latch', 'door latch'], at: 'porch', description: 'The latch lifts.' }
+    { id: 'gate', name: 'Iron gate', at: 'courtyard', aliases: ['latch', 'brass latch'],
+      description: 'A brass latch holds the gate shut.' },
+    { id: 'roof', name: 'Fallen roof', at: 'orchard', aliases: ['lid', 'wooden roof'],
+      description: 'A strand of red ribbon sticks out from under one edge.' },
+    { id: 'brass-key', name: 'Brass key', at: 'nowhere', portable: true, aliases: ['shed key'] }
   ],
   register(g) {
-    g.standard(['look', 'examine', 'inventory', 'take', 'drop', 'wait'])
-    g.action('go|walk', a => {
-      if (a.noun === 'north' && !g.state.doorOpen)
-        return g.fail('The door is closed.')
-      return g.go(a)
-    }, { args: 'noun' })
-    g.action('open|unlatch|lift|raise', ({noun}) => {
-      if (noun !== 'door') return g.fail('Try opening the green door.')
-      if (g.state.doorOpen) return g.fail('The door is already open.')
-      g.state.doorOpen = true
-      g.location.description = 'An open door leads north.'
-      return g.ok('The latch lifts.')
-    }, { args: 'noun', meaning: 'Open a door or lift its latch.' })
+    g.standard(['go', 'look', 'examine', 'inventory', 'take', 'drop', 'wait'])
+    g.action('open|lift|raise|unlatch', ({ noun }) => {
+      if (noun === 'gate') {
+        if (g.state.gateOpen) return g.fail('It is already open.')
+        g.state.gateOpen = true
+        g.exit('east').hidden = false
+        g.location.description = 'The gate stands open to the east.'
+        g.objects.gate.description = 'The latch is up.'
+        return g.ok('The latch lifts. The gate swings open.')
+      }
+      if (noun === 'roof') {
+        if (g.objects['brass-key'].at !== 'nowhere') return g.fail('You already moved the roof.')
+        g.place('brass-key', 'orchard')
+        g.objects.roof.description = 'The roof lies on its side.'
+        return g.ok('You lift the roof and uncover a brass key.')
+      }
+      return g.fail('Open what?')
+    }, { args: 'noun', meaning: 'Open or lift something by hand.' })
     g.on('after', () => {
-      if (g.room === 'hall' && g.held('parcel'))
-        return g.win('The first raindrop hits the porch.')
+      if (g.held('brass-key')) return g.win('You found Mrs Finch’s key.')
     })
   }
 })
 ```
 
-## Play through a mistake
+## Play through the puzzle
 
 ```sh
-npx cak play parcel/game.ts
+npx cak play orchard-start/game.ts
 ```
 
-Try `NORTH` before opening the door. Then `EXAMINE DOOR`, `LIFT LATCH` and go `NORTH` again. You’re in the hall. Where is the parcel? Go `SOUTH`, `TAKE PARCEL` and go `NORTH` to win. Type `QUIT` to return to the terminal.
+Try `EAST` before opening the gate. Then type `EXAMINE GATE`, `LIFT LATCH` and `EAST`. Try `WEST` and `EAST` again. The gate should stay open. Type `EXAMINE ROOF`, `LIFT ROOF` and `TAKE KEY` to finish. Type `QUIT` to leave the terminal.
+
+Use the full commands here. The complete game also accepts abbreviations such as `EXA` and other approaches such as `TAKE ROOF` and `LOOK UNDER ROOF`.
 
 ### How the functions fit together
 
-- **Leave routine actions to the kit.** The standard TAKE handler checks that the parcel is portable and puts it in the inventory.
-- **Handle the exception.** GO refuses a northward move while the door is closed. Every other move goes through `g.go(a)`, including the way back.
-- **Change the world.** OPEN checks the noun, sets `g.state.doorOpen` and rewrites the porch description. The door and its latch share one object ID.
-- **Check the goal.** The `after` handler needs two facts at once. The player must be in the hall and holding the parcel. The rain adds urgency to the story. This first version has no timer.
+- **One action handles several commands.** The latch belongs to the gate. The parser turns `LIFT LATCH` into `open` with the noun `gate`. The same function handles `RAISE LID` with the noun `roof`.
+- **The gate controls movement.** The handler sets `g.state.gateOpen`, reveals the east exit and updates the courtyard and gate descriptions. The kit handles travel through the exit.
+- **A clue becomes an object.** `g.place` brings the key into the orchard. The player can now take it. Checking that the key is still at `nowhere` prevents a second search from moving it out of the player’s hand or another room.
+- **Finding and carrying are different.** The `after` handler calls `g.held` to check that the player has the key. Lifting the roof alone won’t win.
 
-## Test the way back
+## Test the refusal and the win
 
-Save this as `parcel/tests/recovery.json`. Checking the first arrival in the hall catches a game that declares victory too early.
+Save this as `orchard-start/tests/key.json`. One command tests the two aliases together. The other steps use [structured actions](testing.md#write-a-walkthrough-step) to check the puzzle. Both editions run the same test.
 
 ```json
 {
-  "name": "Go back for the forgotten parcel",
+  "name": "Find the missing key",
   "steps": [
-    {"command":"north","expect":{"status":"blocked","location":"porch"}},
-    {"command":"lift latch","expect":{"status":"ok","state":{"doorOpen":true}}},
-    {"command":"north","expect":{"status":"ok","location":"hall","inventory":[]}},
-    {"command":"south","expect":{"status":"ok","location":"porch"}},
-    {"command":"take parcel","expect":{"status":"ok","inventory":["parcel"]}},
-    {"command":"north","expect":{"outcome":"victory","turn":5}}
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked","turn":0,"exits":[]}},
+    {"command":"lift latch","expect":{"state":{"gateOpen":true}}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"location":"orchard"}},
+    {"action":{"verb":"examine","noun":"roof"},"expect":{"textContains":"red ribbon"}},
+    {"action":{"verb":"open","noun":"roof"},"expect":{"inventory":[],"textContains":"brass key"}},
+    {"action":{"verb":"take","noun":"brass-key"},"expect":{"inventory":["brass-key"],"outcome":"victory","turn":4}}
   ]
 }
 ```
 
 ```sh
-npx cak test parcel/game.ts
+npx cak test orchard-start/game.ts
 ```
 
-Expect `1/1 walkthroughs passed`. The kit reads `tests/` beside `game.ts`. Six commands took five turns because the first refusal was free.
+Expect `1/1 walkthroughs passed`. Six steps cost four turns because the blocked move and examination are free.
 
 ## Make it yours
 
-Move the scene to a pier and get a wet parcel into a boathouse. Give the game a new `id` and `title`. Change the public names and descriptions first, including the one OPEN writes. Leave the room IDs alone so the test can still follow the route.
+Give the roof another name a player might use. Add it to the aliases and test it with a command. Then add the path to Mrs Finch. Change the winning condition so she has to receive the key. The old test should now fail on its last step. Extend it to cover the delivery.
 
-For a second puzzle, decide what else needs shelter. Give that object a unique ID, make it portable and update the winning condition. Run the original test. Its final step should now fail. Extend the route to collect both objects before going north and check the new turn count.
-
-Look up [world operations and events](typescript-reference.md) or [write another walkthrough](testing.md#write-a-walkthrough-step).
+See the [TypeScript reference](typescript-reference.md) for the operations you can use. Compare the same scene in [JSON](json-game.md).
 
 ## Give your assistant a brief
 

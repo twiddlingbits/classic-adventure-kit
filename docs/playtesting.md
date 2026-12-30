@@ -20,7 +20,7 @@ npx cak play orchard/game.ts --ansi --log
 npx cak play orchard/adventure.json --log ../private-playtests/first-run.log
 ```
 
-In a kit checkout, try `npm run play -- examples/aviary/game.ts --ansi --log`. The flag also works with piped input. Without a filename the kit creates a separate file in `~/.classic-adventure-kit/playtests/` under your home folder. It prints the full path to standard error. For a custom path, use a fresh `.log` filename in a private folder outside your package. Relative paths start in your current folder. Existing files are never overwritten. Without `--log`, neither shell records a transcript. SAVE works independently.
+In a kit checkout, try `npm run play -- examples/orchard/game.ts --ansi --log`. The flag also works with piped input. Without a filename the kit creates a separate file in `~/.classic-adventure-kit/playtests/` under your home folder. It prints the full path to standard error. For a custom path, use a fresh `.log` filename in a private folder outside your package. Relative paths start in your current folder. Existing files are never overwritten. Without `--log`, neither shell records a transcript. SAVE works independently.
 
 Open the file in a text editor during or after play. The host writes the opening and each nonblank submission immediately. You can quit, undo or restart without losing the earlier conversation. There is no automatic replay. Use [a walkthrough](testing.md#write-a-walkthrough-step) for replayable regression tests. For an example of testing different ways to ask for the same thing, see [three independent AI players](#three-independent-ai-players).
 
@@ -29,9 +29,9 @@ Open the file in a text editor during or after play. The host writes the opening
 While playing with `--log`, type `/note` followed by a comment on its own line. Use it when you know what you meant but the game understood something else, or when a clue, reply or ending worked especially well.
 
 ```text
-> use brass key with iron gate
-I don’t understand 'use'
-> /note I expected USE KEY WITH GATE to work like UNLOCK GATE WITH KEY.
+> east
+You can’t go that way.
+> /note The gate blocks the way. I expected the reply to mention it.
 Note recorded.
 ```
 

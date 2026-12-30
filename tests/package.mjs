@@ -93,26 +93,37 @@ try {
   writeFileSync(join(cwd,'orchard/tests/bee-key.json'),beeKey)
   for (const test of [run,jsonRun]) assert.match(test('test'),/5\/5 walkthroughs passed/)
 
-  // Each starter has its own game and tests directory beside The Orchard.
-  for (const [folder,game,test,page,lang] of [
-    ['delivery','adventure.json','win.json','json-game','json'],
-    ['parcel','game.ts','recovery.json','typescript-game','ts']
-  ]) {
-    mkdirSync(join(cwd,folder,'tests'),{recursive:true})
-    writeFileSync(join(cwd,folder,game),example(page,lang))
-    writeFileSync(join(cwd,folder,'tests',test),example(page,'json',lang==='json' ? 1 : 0))
-    const report=npm(['run','--silent','cak','--','test',folder+'/'+game])
-    assert.match(report,/1\/1 walkthroughs passed/)
+  // Run the scene and the shared test exactly as printed in both chapters.
+  const lesson=join(cwd,'orchard-start')
+  mkdirSync(join(lesson,'tests'),{recursive:true})
+  writeFileSync(join(lesson,'game.ts'),example('typescript-game','ts'))
+  const scene=example('json-game','json')
+  writeFileSync(join(lesson,'adventure.json'),scene)
+  const keyTest=example('json-game','json',1)
+  assert.equal(keyTest,example('typescript-game','json'))
+  writeFileSync(join(lesson,'tests/key.json'),keyTest)
+  const results=npm(['run','--silent','cak','--','test','orchard-start','--both'])
+  assert.equal(results.match(/1\/1 walkthroughs passed/g)?.length,2)
+  const tryScene=file=>npm(['run','--silent','cak','--','p','orchard-start/'+file],cwd,
+    'east\nexamine gate\nlift latch\nopen gate\neast\nwest\neast\nexamine roof\nraise lid\nlift roof\nget key\n')
+  const played=tryScene('game.ts')
+  assert.equal(played,tryScene('adventure.json'))
+  assert.match(played,/can’t go[\s\S]*brass latch[\s\S]*gate swings open[\s\S]*already open[\s\S]*red ribbon sticks[\s\S]*uncover a brass key[\s\S]*already moved[\s\S]*VICTORY/)
+  // The exercise invites moving the win later. Repeating the search must
+  // leave the key in the player's hand, even without the pickup ending.
+  const extended=JSON.parse(scene)
+  delete extended.events
+  writeFileSync(join(cwd,'extended.json'),JSON.stringify(extended))
+  writeFileSync(join(cwd,'extended.ts'),example('typescript-game','ts').replace(
+    "return g.win('You found Mrs Finch’s key.')","return"))
+  for (const file of ['extended.ts','extended.json']) {
+    const transcript=npm(['run','--silent','cak','--','p',file],cwd,
+      'open gate\neast\nlift roof\ntake key\nlift roof\ninventory\nquit\n')
+    assert.match(transcript,/already moved[\s\S]*brass key/i)
   }
-  const delivery=npm(['run','--silent','cak','--','p','delivery/adventure.json'],cwd,
-    'take parcel\nexamine parcel\nexamine hatch\nopen hatch\ntake parcel\n')
-  assert.match(delivery,/latch holds the hatch shut/)
-  assert.match(delivery,/brown paper[\s\S]*lifts straight up[\s\S]*hatch swings open[\s\S]*VICTORY/)
-  const lift=npm(['run','--silent','cak','--','p','delivery/adventure.json'],cwd,'examine small hatch\nopen small hatch\nundo\nlift hatch\ntake parcel\n')
-  assert.match(lift,/lifts straight up[\s\S]*hatch swings open[\s\S]*hatch swings open[\s\S]*VICTORY/)
-  const parcelRules=JSON.parse(example('json-game','json'))
-  parcelRules.actions.examine=JSON.parse(example('json-reference','json')).examine
-  writeFileSync(join(cwd,'fog.json'),JSON.stringify(parcelRules))
+  const fogRules=JSON.parse(scene)
+  fogRules.actions.examine=JSON.parse(example('json-reference','json')).examine
+  writeFileSync(join(cwd,'fog.json'),JSON.stringify(fogRules))
   const fog=npm(['run','--silent','cak','--','p','fog.json'],cwd,'x\nread latch\nquit\n')
   assert.match(fog,/Examine what\?[\s\S]*The fog hides the details\./)
   writeFileSync(join(cwd,'host.ts'),[example('hosting','ts'), example('sessions','ts'),
@@ -123,10 +134,11 @@ try {
     const room = { id:'yard', name:'Yard', description:'An empty yard.' }
     const world = { id:'trial', title:'Trial', start:'yard', rooms:[room] }
     const s = createSession(defineGame({
-      ...world, initial: {gateOpen:false, saddled:false},
+      ...world, initial: {gateOpen:false},
       objects: [
         {id:'red', name:'Red hive', at:'yard'},
-        {id:'red-dragon', name:'Red dragon', at:'yard'}
+        {id:'white', name:'White hive', at:'yard'},
+        {id:'tree', name:'Pear tree', at:'yard'}
       ],
       register(g) {
         ${example('typescript-actions','ts')}
@@ -134,7 +146,7 @@ try {
       }
     }))
     s.start()
-    console.log(s.submit('get red hive').text, s.submit('ride the red dragon').text)
+    console.log(s.submit('get red hive').text, s.submit('rattle the pear tree').text)
     const box = createSession(defineGame({
       ...world,
       ${example('typescript-actions','ts',1)}
@@ -149,7 +161,7 @@ try {
   `)
   const fragments=execFileSync(process.execPath,['fragments.ts'],{cwd,encoding:'utf8',windowsHide:true})
   assert.match(fragments,/thousand bees/)
-  assert.match(fragments,/needs a saddle/)
+  assert.match(fragments,/leaves flutter down/)
   assert.match(fragments,/Ruby ok/)
   writeFileSync(join(cwd,'orchard','tests','recovery.json'),example('testing','json'))
   for (const entry of ['orchard/game.ts','orchard/adventure.json']) {
@@ -164,10 +176,7 @@ try {
   assert.match(output,/latch lifts/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
-    'host.ts','fragments.ts','parcel/game.ts','orchard/game.ts','aviary/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
-  const parcel=npm(['run','--silent','cak','--','p','parcel/game.ts'],cwd,'north\nlift latch\nnorth\nsouth\nget parcel\nnorth\n')
-  assert.match(parcel,/The door is closed/)
-  assert.match(parcel,/VICTORY/)
+    'host.ts','fragments.ts','orchard-start/game.ts','orchard/game.ts','aviary/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
   if (process.argv.includes('--keep-archive')) {
     cpSync(join(cwd,pack.filename),resolve(pack.filename),{errorOnExist:true,force:false})
   }

@@ -72,15 +72,12 @@ In [either terminal](docs/terminal.md), join commands with `THEN` and undo the w
 
 | Choose one format | First edit | Follow an action | Write your own adventure | Look up details |
 | --- | --- | --- | --- | --- |
-| JSON | [Write in JSON](docs/json-rules.md) | [Actions and events](docs/json-actions.md) | [The delivery hatch](docs/json-game.md) | [JSON reference](docs/json-reference.md) |
-| TypeScript | [Write in TypeScript](docs/typescript.md) | [Actions and events](docs/typescript-actions.md) | [The Parcel](docs/typescript-game.md) | [TypeScript reference](docs/typescript-reference.md) |
+| JSON | [Write in JSON](docs/json-rules.md) | [Actions and events](docs/json-actions.md) | [Build the Orchard opening](docs/json-game.md) | [JSON reference](docs/json-reference.md) |
+| TypeScript | [Write in TypeScript](docs/typescript.md) | [Actions and events](docs/typescript-actions.md) | [Build the Orchard opening](docs/typescript-game.md) | [TypeScript reference](docs/typescript-reference.md) |
 
 - Design [rooms, objects and time](docs/world.md), [player commands](docs/commands.md) and [fair puzzles](docs/puzzle-design.md).
 - [Play in a terminal](docs/terminal.md), [test the adventure](docs/testing.md) and [review playtests](docs/playtesting.md).
 - [Build a host](docs/hosting.md), [save sessions](docs/sessions.md) or [explore the engine](docs/architecture.md).
-
-The source checkout includes 13 additional games under `games/`. Try *Paper Moon* for a theater puzzle with two solutions.\
-`npm run play -- games/paper-moon/game.ts --ansi`
 
 Only load games whose code you trust. A TypeScript game has the permissions of the process running it.
 

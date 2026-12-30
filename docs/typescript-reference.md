@@ -1,6 +1,6 @@
 # TypeScript game reference
 
-Use this page to look up an operation while writing `game.ts`. For a complete game see [The Midnight Aviary](../examples/aviary/game.ts). For a step-by-step introduction see [Write a Classic adventure in TypeScript](typescript.md).
+Use this page to look up an operation while writing `game.ts`. For a complete game see [The Orchard](../examples/orchard/game.ts). For a step-by-step introduction see [Write a Classic adventure in TypeScript](typescript.md).
 
 ## Define the world
 
@@ -23,14 +23,15 @@ Use the shared [ID and state rules](world.md#define-stable-ids-and-state). Read 
 Use `g.action(names, handler, options)`. The first name is the verb ID. Names are normalized to lowercase with spaces collapsed. Register each verb once. Handlers are synchronous and receive a read-only action. Separate synonyms with `|`. Return a result on every path. The [parser](commands.md#how-the-parser-turns-words-into-ids) resolves words and pronouns before your handler runs.
 
 ```ts
-g.action('ride|mount', ({ noun }) => {
-  if (noun !== 'red-dragon') return g.fail('Choose the red dragon.')
-  if (!g.state.saddled) return g.fail('The dragon needs a saddle.')
-  return g.win('You fly over the ridge.')
-}, { args: 'noun', meaning: 'Climb onto a mount.' })
+g.action('shake|rattle', ({ noun }) => {
+  if (noun === 'red' || noun === 'white')
+    return g.fail('Several thousand bees would like you to reconsider.')
+  if (noun !== 'tree') return g.fail('You can’t shake that.')
+  return g.ok('A few leaves flutter down.')
+}, { args: 'noun', meaning: 'Shake an object by hand.' })
 ```
 
-This fragment goes inside `register(g)` with a `red-dragon` object and `initial: { saddled: false }`. The action has `verb` and optional `noun`, `preposition`, `target` and `literal`. The noun and target are object IDs, except that GO takes an exit ID. A literal replaces the noun. Check the preposition only when it changes what happens.
+This is a short version of the SHAKE handler in *The Orchard*. It belongs inside `register(g)`. Both hive IDs use the same refusal. The action has `verb` and optional `noun`, `preposition`, `target` and `literal`. The noun and target are object IDs, except that GO takes an exit ID. A literal replaces the noun. Check the preposition only when it changes what happens.
 
 | Option | Behavior |
 | --- | --- |
