@@ -179,7 +179,12 @@ export class Parser<S extends Variables> {
     if (verb.magic) return
     const a: Action = {verb:verb.name}
     if (!rest) return a
-    if (verb.name==='go') return {...a,noun:rest}
+    if (verb.name==='go') {
+      // Keep an exact authored exit name or alias before treating a leading
+      // preposition as part of a natural movement phrase.
+      const noun = this.route(rest) ? rest : rest.replace(/^(?:to|for|towards?)\s+/i,'')
+      return {...a,noun}
+    }
     let pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|using|at|to|from|under|through|over|behind|up to|against|by|down|toward)\s+(.+)$/i)
     if (pair && !verb.literal) {
       // Prefer a complete visible name such as "the key by the door".
