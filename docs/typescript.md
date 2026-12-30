@@ -67,9 +67,9 @@ Run `npx cak p game.ts`. Walk through the door without the parcel. Can you get b
 
 ## Give your assistant a brief
 
-> Write a small Classic Adventure Kit game in TypeScript. Start with two rooms and one puzzle. Tell me what the player can see, which clues suggest the solution, and what happens on a plausible wrong attempt. Show me the plan before coding. Keep the solution out of public hints, aliases and parser meanings. After approval, write the game and tests, play both a win and a recovery, then ask a fresh player to try it without the answers.
+> Write a small Classic Adventure Kit game in TypeScript. Start with two rooms and one puzzle. Tell me what the player can see, which clues suggest the solution, and what happens on a plausible wrong attempt. List the different commands players might use for each move. Show me the plan before coding. Keep the solution out of public hints, aliases and parser meanings. After approval, implement the game and those commands. Test a win and a recovery, then ask a fresh player to try it without the answers.
 
-A human author can use the same brief as a checklist. See [fair puzzles](puzzle-design.md) and [playtesting](testing.md).
+A human author can use the same brief as a checklist. See [player wording](authoring.md#support-the-words-players-will-try), [fair puzzles](puzzle-design.md) and [playtesting](testing.md).
 
 ## Choose the right building block
 

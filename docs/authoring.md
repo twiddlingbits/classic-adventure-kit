@@ -33,6 +33,25 @@ Use distinct IDs for the adventure, rooms and objects. Choose ASCII letters, dig
 
 Declare mutable variables in `initial` as safe integers or booleans. Keep their names and types fixed. Use the kit's room, placement and inventory operations for the rest of the world. Test creating and starting a session as well as loading a file. Registration can uncover conflicts such as two verbs sharing an alias.
 
+## Support the words players will try
+
+**For each puzzle, list the different ways a player might describe the same move. Implement those commands as part of the puzzle.** Start with the words in the room, object descriptions, clues and replies. Then imagine what someone who has figured out the solution would type without knowing your verb names.
+
+Suppose a clue says that pinpricks in a notebook are hard to see without light behind the page. These are ways a player might try to see them.
+
+| What changes | Commands to support |
+| --- | --- |
+| Verb or phrasing | `BACKLIGHT NOTEBOOK`, `HOLD NOTEBOOK UP TO THE LAMP` |
+| Preposition or article | `READ NOTEBOOK WITH LAMP`, `READ THE NOTEBOOK USING THE LAMP` |
+| Order of the objects | `USE LAMP TO READ NOTEBOOK` |
+| Name of an object | `HOLD BOOK TO LAMP`, `HOLD PAGE UP TO LANTERN` |
+
+Route equivalent commands to one handler or rule. Use verb and object aliases for synonyms. For different sentence structures, use [TypeScript phrase patterns](typescript-reference.md#register-a-verb) or [JSON phrase lists](json-rules.md#actions-and-time). Handle `READ NOTEBOOK WITH LAMP` specifically so ordinary `READ REGISTER` still works. Both shells use the local parser. Check what it actually accepts.
+
+Keep the same puzzle checks, effects and turn cost for every wording. If the lamp is out, explain that. If two lamps match, ask which one. If the player names a candle, don't silently substitute the lamp.
+
+Test representative wordings with [typed commands](testing.md#choose-which-paths-to-test). Ask a [blind playtester](testing.md#run-a-blind-playtest) to play without a command list. When a log shows the right idea failing because of the wording, add support and a regression test.
+
 ## How the parser turns words into IDs
 
 **The parser identifies the verb and objects. The game decides what happens.** Suppose the author registers RIDE and defines an object with `{"id":"red-dragon","name":"Red dragon","at":"cave"}`.

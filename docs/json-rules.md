@@ -67,6 +67,8 @@ Use a stable `id`, a `title`, a starting room ID in `start`, a nonempty `rooms` 
 
 ## Actions and time
 
+Start by [listing likely player commands](authoring.md#support-the-words-players-will-try). For example, the delivery hatch puzzle could accept both LIFT LATCH and RAISE LATCH by adding `"aliases":["raise"]` to `actions.lift`.
+
 Standards include LOOK, INVENTORY, EXAMINE, TAKE, DROP, WAIT and GO. Containers supply PUT and, for lids, OPEN and CLOSE. LOOK, INVENTORY and EXAMINE start free. A host reading the room or inventory panel costs no time.
 
 Each key in `actions` is a lowercase verb ID. Supply `aliases`, a short public `meaning`, or flags as needed. An optional AI interpreter sees the meaning. Keep solutions out of it.

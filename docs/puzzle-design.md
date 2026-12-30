@@ -27,6 +27,8 @@ The rule uses a boolean for payment and a counter for rings. The room descriptio
 
 ## Respect the words you put on screen
 
+For each intended solution, [plan the commands a player might type](authoring.md#support-the-words-players-will-try). Include other ways to describe the same move even when the clue never uses those words.
+
 When a call sheet mentions “one tug,” a player may type TUG CORD. If the only accepted phrase is OPEN CURTAIN, the player solved the puzzle and still got stuck. Add an alias or an anchored phrase that reaches the same handler. Give two similar objects useful distinguishing names. Let the parser ask which one the player means.
 
 Use literal input for a combination such as `0015`. Leading zeroes can matter. A magic word belongs in the parser vocabulary so the player can say it. Keep the word's effect and solution out of parser hints. Test that a request for advice cannot perform the action for the player.

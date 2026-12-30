@@ -113,7 +113,7 @@ Assert `turnsSpent` for the current input and `turn` for the total. A refusal ca
 
 ## Choose which paths to test
 
-Use the winning route as a starting point. For each puzzle, add a short test for the most likely mistake and a way to recover.
+Use the winning route as a starting point. For each puzzle, add a short test for the most likely mistake and a way to recover. From the same starting state, try [different wordings of a key move](authoring.md#support-the-words-players-will-try) with `command` steps. Check that each produces the intended reply, state change and turn cost. Try a wrong object too, to catch a phrase pattern that accepts too much.
 
 1. Test every intended solution. Check what disappears from the room as well as what enters inventory.
 2. Try the right verb too early, from the wrong room, with the wrong object and after the puzzle is solved. Test a compound command that fails in the middle.
