@@ -7,7 +7,7 @@ Three independent players won the bonus ending in the TypeScript version. All th
 1. Keep object names, puzzle language, tool choices and reply text in the two game definitions. Route equivalent requests through the same checks. Respect both objects and distinguish an unavailable supply from a wrong destination. Preserve the oil budget, danger, alternate routes and scoring.
 2. Limit kit changes to general command boundaries and object grammar, public game help, actionable input errors and a count of skipped actions. Keep the existing action fields, result statuses, one undo per line and the separation between public help and the parser briefing.
 3. Add shared walkthroughs for the first failed wording, a wrong object, state changes, time, recovery and both endings. Test the shared features independently. Preserve the original comparisons. Review implementation and parity independently.
-4. Repeat the three [blind playtests](testing.md#three-independent-ai-players) with fresh players. Compare their first attempts and recoveries with the original reports. Replay the same lines in the other format and record findings separately from player opinions.
+4. Repeat the three [blind playtests](playtesting.md#three-independent-ai-players) with fresh players. Compare their first attempts and recoveries with the original reports. Replay the same lines in the other format and record findings separately from player opinions.
 
 ## What the first four rounds showed
 
@@ -29,7 +29,7 @@ Both ports inherited the same puzzle assumptions and shared the local parser. Ma
 - **Trace an input before changing the parser.** FILL was already an alias for REFILL. The recorded action named the lamp and flask correctly. The game checked the drum first and ignored the explicit source. Both games now honor the chosen supply. POUR checks the receiving object before spending the oil. The [lamp tests](../games/the-hollow-that-answers/tests/lamp-sources.json) check amounts, failed attempts, both supplies together and undo.
 - **Use the words the player reads.** The games accept common ways to examine the notebook, play a rhythm, call out, throw a pebble and use the ladder. The [trail tests](../games/the-hollow-that-answers/tests/trail-language.json) follow the room and object descriptions. HELP offers verbs without exposing answers.
 - **Keep descriptions current.** The notebook, cricket, inventory and danger messages reflect the cover and bell. Repeating a warning once per relevant turn and reporting skipped commands helps players understand interrupted moves. The oil budget, hazard and two scores remain intact.
-- **Keep shared changes general.** The parser recognizes two-object wording, distinguishes punctuation from literal signals, and can resolve MY against carried objects in a command or a clarification. The game owns the story vocabulary and every puzzle choice. See [authoring checks](authoring.md#test-the-clue-and-the-wrong-object).
+- **Keep shared changes general.** The parser recognizes two-object wording, distinguishes punctuation from literal signals, and can resolve MY against carried objects in a command or a clarification. The game owns the story vocabulary and every puzzle choice. See [authoring checks](commands.md#test-the-clue-and-the-wrong-object).
 
 ## A warning must stop the next move
 

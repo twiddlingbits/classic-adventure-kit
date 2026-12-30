@@ -61,7 +61,7 @@ test('JSON logs show the actual shell, controls, interruptions and recovery with
   const dir=scratch(t)
   const file=join(dir,'a playtest.log')
   const game='examples/orchard/adventure.json'
-  const input='help\n/note Helpful\nload missing\nsave trial\ntake key then east\nopen gate then get key then east\nload trial\nopen gate then get key then east then south\nquit\n'
+  const input='help\n/note Helpful\nload missing\nsave trial\ntake fountain then east\nopen gate then east then move roof then get key\nload trial\nopen gate then east then lift roof then take key then south then give key then north then fix roof\nquit\n'
   const r=play(dir,game,['--saves',dir,'--log',file,'--ansi'],input)
   assert.equal(r.status,1) // missing slot
   const text=readFileSync(file,'utf8')
@@ -73,7 +73,7 @@ test('JSON logs show the actual shell, controls, interruptions and recovery with
   assert.doesNotMatch(text,/ENOENT|slot-missing|stack/)
   assert.ok(!text.includes(dir))
   assert.match(text,/> save trial[\s\S]*Saved\./)
-  assert.match(text,/> take key then east\n  \[blocked \+0\].*"verb":"take"\S*\n  \| You/)
+  assert.match(text,/> take fountain then east\n  \[blocked \+0\].*"verb":"take"\S*\n  \| You/)
   assert.match(text,/#6 .*Turn 0.*\n> load trial/)
   assert.match(text,/Carrying: Brass key/)
   assert.match(text,/Outcome: victory[\s\S]*> quit/)

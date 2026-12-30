@@ -51,7 +51,7 @@ The two shells must exchange saves. Verify browser compatibility by running the 
 
 #### Playtest logs
 
-Provide `--log [file.log]` in both shell hosts and both game formats. When requested, create a fresh local text file and print its path on standard error. Keep ordinary play unrecorded. Capture submitted commands, interpreted actions when resolved, replies, choices, location, changes to the public scene and inventory, timing, controls and endings. Keep logs independent of saves and exclude them from distribution. A write failure during play must warn the player without running a move twice. Recommend [recording and reviewing](docs/testing.md#record-a-playtest) human and AI playtests.
+Provide `--log [file.log]` in both shell hosts and both game formats. When requested, create a fresh local text file and print its path on standard error. Keep ordinary play unrecorded. Capture submitted commands, interpreted actions when resolved, replies, choices, location, changes to the public scene and inventory, timing, controls and endings. Keep logs independent of saves and exclude them from distribution. A write failure during play must warn the player without running a move twice. Recommend [recording and reviewing](docs/playtesting.md#record-a-playtest) human and AI playtests.
 
 During a recorded playtest, `/note <comment>` adds a timestamped player note to the previous command or the opening. Allow notes during a clarification and after an ending. Keep the text out of the parser, game state, turn count and Undo. Retain notes across Undo and Restart. Confirm each successful write and tell the player if logging is off or writing fails.
 
@@ -63,25 +63,25 @@ Run a game with Node.js. Send player input one line at a time through standard i
 
 The layout takes inspiration from the Micro Adventure games on the TRS-80. Keep the current scene above a single divider. Only the conversation scrolls. Keep the command line and any question awaiting an answer visible together.
 
-The [brass key walkthrough](#json-walkthrough-tests) brings the player to this scene after three turns. Answering “Which hive?” and examining the hive cost no time.
+The [brass key walkthrough](#json-walkthrough-tests) brings the player to this scene after two turns. Answering “Which hive?” and examining the hive cost no time.
 
 ```text
-The orchard                                      Turns 3
+The orchard                                      Turns 2
 
-You stand beneath a pear tree. Beyond the hives, a
-path winds south. An open gate leads back west.
+Under a pear tree stand two hives, one white and one
+red. A wooden roof lies upside down in the grass.
+A path winds south to the shed. The gate leads west.
 
-You see     White hive, red hive
-Exits       West, south
-Carrying    Brass key
+You see     White hive, Red hive, Fallen roof,
+            Ribbon end, Old tree, Windfall pear
+Exits       West, South
+Carrying    Nothing
 ────────────────────────────────────────────────────────
-> go east
-You enter the orchard.
-
 > examine hive
 Which hive?
 
 > white
+Two leather straps hold the white lid snug.
 A steady humming comes from inside.
 
 > _
@@ -179,7 +179,7 @@ Use descriptive verb names such as `insert-fare`. Keep hidden objects and locati
 
 The kit’s `submitWithParser` callback accepts one proposed action with the same fields as the default parser, or a decline. The kit validates the proposal against the current world and handles any clarification. If neither parser recognizes the request, return `unknown`. The model cannot invoke host controls, change state, decide success or write the reply. No narration call is needed.
 
-A host can separately ask its AI parser to [plan several actions](docs/architecture.md#plan-several-actions-in-the-host) for one request. For “Go back to the lair,” Take a Lantern supplies recent public observations and the AI suggests a route. The host validates the sequence before submitting it through `executeLine`. The same engine processes one action at a time and the normal stopping and undo rules apply.
+A host can separately ask its AI parser to [plan several actions](docs/hosting.md#plan-several-actions-in-the-host) for one request. For “Go back to the lair,” Take a Lantern supplies recent public observations and the AI suggests a route. The host validates the sequence before submitting it through `executeLine`. The same engine processes one action at a time and the normal stopping and undo rules apply.
 
 ### Magic words and puzzle answers
 
@@ -284,7 +284,7 @@ Every playthrough has its own state. The host can capture an independent, serial
 
 ### Compact save format
 
-Each engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. TypeScript can read the earlier kit’s version 1 saves. Write version 2 compact saves and distinguish JSON rules saves explicitly. See [compact saves](docs/architecture.md#compact-saves).
+Each engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. TypeScript can read the earlier kit’s version 1 saves. Write version 2 compact saves and distinguish JSON rules saves explicitly. See [compact saves](docs/sessions.md#compact-saves).
 
 ## 7. Hosting and trust
 
@@ -299,7 +299,7 @@ Hosts that accept retries give each submission a distinct request ID and reuse i
 
 A request may land on any replica. Open a fresh session for the same engine and game revision, restore its private snapshot and apply one input. Commit the next snapshot, undo change, new revision and reply together only if the stored revision still matches. Reject a stale writer. The revision advances even if the game clock does not. Preserve questions and pronoun focus on free actions. Keep the previous snapshot for undo only when `createsUndoPoint` is true. An undo restores that snapshot and removes it from the host’s history.
 
-A completed request has one stored reply. Concurrent copies may compute more than once, but only one may commit. Reserve a request before a paid parser call to avoid duplicate work. Keep storage and transaction code in the host. See [a replicated host](docs/architecture.md#a-replicated-host).
+A completed request has one stored reply. Concurrent copies may compute more than once, but only one may commit. Reserve a request before a paid parser call to avoid duplicate work. Keep storage and transaction code in the host. See [a replicated host](docs/sessions.md#a-replicated-host).
 
 For Take a Lantern, start with the existing function and database model for reviewed, trusted games that need it. A browser game can use a separate server function just for AI parsing. Keep model credentials, request limits and spending controls on the server. A database alone cannot protect the site from executable game code. Source published in a public catalog is readable regardless of where it runs.
 
@@ -313,19 +313,18 @@ Run the same case against either game format. For paired sources, `cak test <fol
 
 The kit includes a command-line runner for complete games and short puzzle tests. Keep one walkthrough per JSON file in the adventure’s `tests/` folder. Authors can run one file or the whole folder. The runner starts a fresh game for each file with a reproducible random seed and runs offline. Use structured actions for most puzzle and state tests. Reserve typed commands for vocabulary, pronouns, clarification and a short winning route. These use the same parser and command runner as the shells.
 
-In `tests/brass-key.json`, the player starts in the courtyard with empty hands. The first attempt to take the key fails. Opening the gate makes the key reachable. After three turns the player reaches the orchard shown in the [ANSI terminal](#ansi-terminal). The two typed commands check that the clock stays at three while the player clarifies which hive to examine.
+In [the Orchard walkthrough](examples/orchard/tests/brass-key.json), the closed gate blocks the first move east. The player opens it and enters the orchard on turn two. EXAMINE HIVE interrupts the line to ask which hive. Answering WHITE costs nothing and leaves the player in the orchard. The player finds the key beneath the fallen roof, gives it to the beekeeper and returns with the hammer to repair the hive.
+
+The following excerpt tests the question and the interrupted journey.
 
 ```json
 {
-  "name": "Recover the brass key",
+  "name": "Choose a hive",
   "steps": [
-    { "action": {"verb":"take","noun":"brass-key"}, "expect":{"status":"blocked","textContains":"through the bars","turn":0,"inventory":[]} },
-    { "action": {"verb":"open","noun":"gate"}, "expect":{"status":"ok","state":{"gateOpen":true},"turn":1} },
-    { "action": {"verb":"take","noun":"brass-key"}, "expect":{"inventory":["brass-key"],"turn":2} },
-    { "action": {"verb":"go","noun":"east"}, "expect":{"location":"orchard","turn":3} },
-    { "command":"examine hive", "expect":{"status":"clarify","text":"Which hive?","turn":3} },
-    { "command":"white", "expect":{"status":"ok","textContains":"steady humming","turn":3} },
-    { "action": {"verb":"go","noun":"south"}, "expect":{"status":"ended","outcome":"victory","turn":4} }
+    { "action":{"verb":"open","noun":"gate"}, "expect":{"status":"ok","turn":1} },
+    { "action":{"verb":"go","noun":"east"}, "expect":{"location":"orchard","turn":2} },
+    { "command":"examine hive then south", "expect":{"status":"clarify","textContains":"Which hive?","turn":2} },
+    { "command":"white", "expect":{"status":"ok","textContains":"steady humming","location":"orchard","turn":2} }
   ]
 }
 ```
@@ -363,7 +362,7 @@ Ship both JSON and TypeScript tests with the one-file example. For more complex 
 
 Use a TypeScript test to check that restoring a save also restores a pending question and the random sequence. In the orchard, let WAIT select a text reply at random using the session’s random generator.
 
-1. Enter the orchard on turn three. Type EXAMINE HIVE and capture a snapshot while “Which hive?” is pending.
+1. Enter the orchard and lift the roof to reach turn three. Type EXAMINE HIVE and capture a snapshot while “Which hive?” is pending.
 2. Answer WHITE, then WAIT. Record both replies and the resulting state.
 3. Restore the snapshot. Check that the question and both choices are back, the clock reads three and the opening has not replayed.
 4. Answer WHITE and WAIT again. Check that both replies match the originals, including the randomly chosen text, and that both runs finish in the same state on turn four.

@@ -1,6 +1,8 @@
 # Design a fair puzzle
 
-Before revising a puzzle, write down what you want the player to experience. Turn that intent into a few checks in plain language. Keep the answers separate from the game. Deriving all expectations from the implementation can make the same mistake twice.
+A fair puzzle gives the player a reason to act, a clue they can follow and a useful response to a mistake. In *The Orchard*, the white hive shows how the roof should be fastened. The red hive has torn straps. If the player tries to put the roof back by hand, the reply explains why Mrs Finch needs her tools.
+
+Before writing a rule, describe what the player should learn from each attempt. Save those expectations for your tests. A test copied from the game’s current replies can repeat the same mistake.
 
 ## Give the player a reason to act
 
@@ -27,7 +29,7 @@ The rule uses a boolean for payment and a counter for rings. The room descriptio
 
 ## Respect the words you put on screen
 
-For each intended solution, [plan the commands a player might type](authoring.md#support-the-words-players-will-try). Include other ways to describe the same move even when the clue never uses those words.
+For each intended solution, [plan the commands a player might type](commands.md#support-the-words-players-will-try). Include other ways to describe the same move even when the clue never uses those words.
 
 When a call sheet mentions “one tug,” a player may type TUG CORD. If the only accepted phrase is OPEN CURTAIN, the player solved the puzzle and still got stuck. Add an alias or an anchored phrase that reaches the same handler. Give two similar objects useful distinguishing names. Let the parser ask which one the player means.
 
@@ -45,3 +47,6 @@ GIVE PEAR TO FERRYMAN should normally work with a pear on the landing or in the 
 - Keep optional feats separate from the win condition. A difficult encore can reward exploration without requiring every player to discover it.
 
 Try the puzzle with someone who has seen only the opening. Write down their first reasonable command that failed. Turn the smallest useful reproduction into a [walkthrough](testing.md).
+
+
+Ready to implement a puzzle? Follow the gate in [JSON](json-rules.md) or [TypeScript](typescript.md).

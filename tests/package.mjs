@@ -14,8 +14,11 @@ try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',cwd],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
   for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md',
-    'examples/aviary/game.ts','docs/typescript.md','docs/typescript-reference.md','examples/orchard/adventure.json','docs/json-rules.md','docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/terminal.md','docs/architecture.md'])
+    'examples/aviary/game.ts','docs/guides.json'])
     assert.ok(shipped.includes(path), 'Missing '+path)
+  const sections=JSON.parse(readFileSync('docs/guides.json','utf8'))
+  for (const [page] of sections.flatMap(section=>section.pages))
+    assert.ok(shipped.includes('docs/'+page+'.md'), 'Missing guide '+page)
   assert.ok(!shipped.some(f=>f.startsWith('games/')||f.startsWith('tests/')||f.includes('.local/')||f.endsWith('.log')))
   writeFileSync(join(cwd,'package.json'),JSON.stringify({private:true,type:'module',scripts:{cak:'cak'}}))
   npm(['install','--offline','--ignore-scripts','--no-audit','--no-fund','./'+pack.filename])
@@ -28,6 +31,12 @@ try {
   assert.deepEqual(readFileSync(join(kit,'README.md')),readFileSync('README.md'))
   const intro = readFileSync(join(kit,'README.md'),'utf8').replaceAll('\r','').split('```sh\n')[1].split('```')[0]
   assert.ok(readFileSync(join(kit,'docs/authoring.md'),'utf8').replaceAll('\r','').includes(intro))
+  assert.doesNotMatch(intro,/cak play/)
+  for (const guide of ['authoring','terminal','testing','playtesting']) {
+    const blocks=readFileSync(join(kit,'docs',guide+'.md'),'utf8').matchAll(/```sh\r?\n([\s\S]*?)```/g)
+    for (const [,block] of blocks)
+      assert.ok(!block.includes('orchard/game.ts') || !block.includes('orchard/adventure.json'),guide)
+  }
   assert.match(intro,/npm install classic-adventure-kit\n/)
   assert.equal(execFileSync(process.execPath,['-p',"require('classic-adventure-kit/package.json').version"],
     {cwd,encoding:'utf8',windowsHide:true}).trim(),manifest.version)
@@ -46,7 +55,7 @@ try {
   npm(['run','--silent','cak','--','p','aviary/game.ts','--log','round.log'],cwd,'exaine gate\n/note Typo test\nexamine grille\nquit\n')
   assert.match(readFileSync(join(cwd,'round.log'),'utf8'),/exaine gate[\s\S]*unknown[\s\S]*Player note \| #1 .*Typo test[\s\S]*iron-gate/)
   const run=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/game.ts'],cwd,input)
-  const moves='open gate\ntake key\neast\nsouth\n'
+  const moves='open gate\neast\nlook under roof\ntake key\nsouth\ngive key\nnorth\nfix roof\n'
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
   for (const op of ['t','test']) assert.match(run(op),/4\/4 walkthroughs passed/)
   const jsonRun=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/adventure.json'],cwd,input)
@@ -57,17 +66,52 @@ try {
     const guide=readFileSync(join(kit,'docs',page+'.md'),'utf8').replaceAll('\r','')
     return guide.split('```'+lang+'\n')[index+1].split('```')[0]
   }
-  writeFileSync(join(cwd,'adventure.json'),example('json-rules','json'))
-  const delivery=npm(['run','--silent','cak','--','p','adventure.json'],cwd,'take parcel\nexamine latch\nlift latch\ntake parcel\n')
+  // Apply the two object edits exactly as printed in each first tutorial.
+  const jsonFile=join(cwd,'orchard/adventure.json')
+  const tsFile=join(cwd,'orchard/game.ts')
+  const orchard=JSON.parse(readFileSync(jsonFile,'utf8'))
+  let source=readFileSync(tsFile,'utf8')
+  for (const [index,id] of ['gate','brass-key'].entries()) {
+    const entry=JSON.parse(example('json-rules','json',index))
+    assert.equal(entry.id,id)
+    orchard.objects[orchard.objects.findIndex(o=>o.id===id)]=entry
+    source=source.replace(new RegExp("{\\s*id:'"+id+"',[^}]+}"),example('typescript','ts',index).trim())
+  }
+  writeFileSync(jsonFile,JSON.stringify(orchard))
+  writeFileSync(tsFile,source)
+  for (const play of [run,jsonRun]) {
+    const story=play('play','examine gate\nlift latch\neast\ntake bee key\nexamine hive\nred\nlook under roof\ntake bee key\nsouth\ngive key to mrs finch\nnorth\nfix roof\n')
+    assert.match(story,/arrow points up[\s\S]*Which hive\?[\s\S]*brass glints[\s\S]*I got the brass key[\s\S]*VICTORY/)
+    assert.match(play('test'),/4\/4 walkthroughs passed/)
+  }
+  const beeKey=example('json-rules','json',2)
+  assert.equal(example('typescript','json'),beeKey)
+  writeFileSync(join(cwd,'orchard/tests/bee-key.json'),beeKey)
+  for (const test of [run,jsonRun]) assert.match(test('test'),/5\/5 walkthroughs passed/)
+
+  // Each starter has its own game and tests directory beside The Orchard.
+  for (const [folder,game,test,page,lang] of [
+    ['delivery','adventure.json','win.json','json-game','json'],
+    ['parcel','game.ts','recovery.json','typescript-game','ts']
+  ]) {
+    mkdirSync(join(cwd,folder,'tests'),{recursive:true})
+    writeFileSync(join(cwd,folder,game),example(page,lang))
+    writeFileSync(join(cwd,folder,'tests',test),example(page,'json',lang==='json' ? 1 : 0))
+    const report=npm(['run','--silent','cak','--','test',folder+'/'+game])
+    assert.match(report,/1\/1 walkthroughs passed/)
+  }
+  const delivery=npm(['run','--silent','cak','--','p','delivery/adventure.json'],cwd,
+    'take parcel\nexamine parcel\nexamine hatch\nopen hatch\ntake parcel\n')
   assert.match(delivery,/latch holds the hatch shut/)
-  assert.match(delivery,/VICTORY/)
-  const parcelRules=JSON.parse(example('json-rules','json'))
-  parcelRules.actions.examine=JSON.parse(example('json-rules','json',1)).examine
+  assert.match(delivery,/brown paper[\s\S]*lifts straight up[\s\S]*hatch swings open[\s\S]*VICTORY/)
+  const lift=npm(['run','--silent','cak','--','p','delivery/adventure.json'],cwd,'examine small hatch\nopen small hatch\nundo\nlift hatch\ntake parcel\n')
+  assert.match(lift,/lifts straight up[\s\S]*hatch swings open[\s\S]*hatch swings open[\s\S]*VICTORY/)
+  const parcelRules=JSON.parse(example('json-game','json'))
+  parcelRules.actions.examine=JSON.parse(example('json-reference','json')).examine
   writeFileSync(join(cwd,'fog.json'),JSON.stringify(parcelRules))
   const fog=npm(['run','--silent','cak','--','p','fog.json'],cwd,'x\nread latch\nquit\n')
   assert.match(fog,/Examine what\?[\s\S]*The fog hides the details\./)
-  writeFileSync(join(cwd,'game.ts'),example('typescript','ts'))
-  writeFileSync(join(cwd,'host.ts'),[example('architecture','ts'), example('architecture','ts',1),
+  writeFileSync(join(cwd,'host.ts'),[example('hosting','ts'), example('sessions','ts'),
     "const saved = createSession(game)", "saved.start()", "console.log(applyLine(saved, saved.snapshot(), 'open gate').response.text)"].join('\n'))
   // Supply the surrounding world for the three documented TypeScript fragments.
   writeFileSync(join(cwd,'fragments.ts'),`
@@ -77,19 +121,19 @@ try {
     const s = createSession(defineGame({
       ...world, initial: {gateOpen:false, saddled:false},
       objects: [
-        {id:'brass-key', name:'Brass key', at:'yard', portable:true},
+        {id:'red', name:'Red hive', at:'yard'},
         {id:'red-dragon', name:'Red dragon', at:'yard'}
       ],
       register(g) {
-        ${example('typescript','ts',1)}
+        ${example('typescript-actions','ts')}
         ${example('typescript-reference','ts')}
       }
     }))
     s.start()
-    console.log(s.submit('get key').text, s.submit('ride the red dragon').text)
+    console.log(s.submit('get red hive').text, s.submit('ride the red dragon').text)
     const box = createSession(defineGame({
       ...world,
-      ${example('typescript','ts',2)}
+      ${example('typescript-actions','ts',1)}
       objects: [
         {id:'chest', name:'Chest', at:'yard'},
         {id:'ruby', name:'Ruby', at:'in:chest', portable:true}
@@ -100,7 +144,7 @@ try {
     console.log(box.submit('open chest').text, box.submit('take ruby').status)
   `)
   const fragments=execFileSync(process.execPath,['fragments.ts'],{cwd,encoding:'utf8',windowsHide:true})
-  assert.match(fragments,/through the bars/)
+  assert.match(fragments,/thousand bees/)
   assert.match(fragments,/needs a saddle/)
   assert.match(fragments,/Ruby ok/)
   writeFileSync(join(cwd,'orchard','tests','recovery.json'),example('testing','json'))
@@ -108,16 +152,16 @@ try {
     const one=npm(['run','--silent','cak','--','test',entry,'orchard/tests/recovery.json'])
     assert.match(one,/1\/1 walkthroughs passed/)
   }
-  assert.match(run('test'),/5\/5 walkthroughs passed/)
+  assert.match(run('test'),/6\/6 walkthroughs passed/)
   const paired=npm(['run','--silent','cak','--','t','orchard','--both'])
-  assert.equal(paired.match(/5\/5 walkthroughs passed/g)?.length,2)
+  assert.equal(paired.match(/6\/6 walkthroughs passed/g)?.length,2)
   const output=execFileSync(process.execPath,['host.ts'],{cwd,encoding:'utf8',windowsHide:true})
   assert.match(output,/jar of honey/)
   assert.match(output,/latch lifts/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
-    'host.ts','fragments.ts','game.ts','orchard/game.ts','aviary/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
-  const parcel=npm(['run','--silent','cak','--','p','game.ts'],cwd,'north\nunlatch green door\nnorth\nsouth\nget parcel\nnorth\n')
+    'host.ts','fragments.ts','parcel/game.ts','orchard/game.ts','aviary/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
+  const parcel=npm(['run','--silent','cak','--','p','parcel/game.ts'],cwd,'north\nlift latch\nnorth\nsouth\nget parcel\nnorth\n')
   assert.match(parcel,/The door is closed/)
   assert.match(parcel,/VICTORY/)
   if (process.argv.includes('--keep-archive')) {

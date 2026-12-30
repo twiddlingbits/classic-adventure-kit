@@ -78,7 +78,7 @@ test('nested changes and field removals survive JSON, rollback and undo without 
 test('a version 1 save resumes a pending question and is subsequently written compactly',()=>{
   const s=createSession(orchard,{seed:3})
   s.start()
-  s.submit('open gate then take key then east then examine hive')
+  s.submit('open gate then east then lift roof then examine hive')
   const previous = s.inspectWorld()
   assert.equal(previous.version,1)
   previous.objects=Object.fromEntries(Object.entries(previous.objects).reverse())
