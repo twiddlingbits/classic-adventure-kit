@@ -2,7 +2,7 @@
 
 Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. The kit helps you build it reliably with tested code for common tasks like moving between rooms, managing inventory and counting turns.
 
-Many adventures work equally well in either format. Choose the way you prefer to write.
+The kit gives you two ways to write your game — JSON rules or TypeScript functions. Many adventures work equally well in either format. Choose the way you prefer to write.
 
 - With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
 - With the **[TypeScript framework](docs/typescript.md)**, write functions to handle actions. You have the power and flexibility of a full programming language for calculations, branching and reusable puzzle logic.
