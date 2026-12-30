@@ -61,3 +61,13 @@ The Lantern follow-up verifies the named pickup and lamp timing on a compound co
 - The TypeScript walkthroughs cover 100% of Hollow game lines, 96.96% of branches and 97.96% of functions in `game.ts`.
 - The kit passes 221 tests. The 43 historical cases across 13 games pass as structured actions and as commands in both formats. The offline browser and installed package checks pass.
 - Both editions show the same Echo Lantern artwork. The ANSI layout tests check that the title appears once in a normal terminal and falls back to text when the picture is too large.
+
+## Lantern guest follow-up
+
+A new player earned 15 points on turn 45. Replaying all 47 inputs in the other edition produced the same replies. The guest sessions used the local parser with no live interpreter or Game Master feedback.
+
+- In the [roost](../games/the-hollow-that-answers/tests/roost.json), GO EAST ON THE DRIP sounded like a request for a nonexistent exit. The reply now explains when the drop has yet to strike. The attempt costs no oil and stops the line. After WAIT the same words use ordinary movement. A [ringing bell](../games/the-hollow-that-answers/tests/interrupted-crossing.json) still prevents a safe crossing.
+- The [cover](../games/the-hollow-that-answers/tests/muffled-cricket.json) can be examined on the wrapped cricket after leaving the notebook behind. When the player carries the notebook, removing its attached cover no longer suggests picking up the notebook.
+- The [bonus objective](../games/the-hollow-that-answers/tests/treasures.json) explains that the player must carry the cricket when signing. Leaving it on the hut floor still earns 10 points with the sunstone in hand. Carrying both earns 15.
+
+After these changes, both editions passed all 25 shared walkthroughs and reached 129 of 129 tracked messages. A scripted comparison of 480 command and scene combinations matched replies, status, turns spent and player views across the two editions.

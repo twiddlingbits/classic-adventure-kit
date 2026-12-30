@@ -31,7 +31,7 @@ export default defineGame({
     g.on('start',scene)
     g.on('start',()=>{g.data.objective='Bring the sunstone home and sign the survey register.'})
     g.on('enter',()=>{
-      if(g.room==='pool') g.data.objective='Bring the sunstone home and sign the survey register. Optional: Bring back the silver cricket.'
+      if(g.room==='pool') g.data.objective='Bring the sunstone home and sign the survey register. For the bonus, have the silver cricket in hand when you sign.'
     })
     const touch: Record<string,string> = {
       'lamp':'Your fingers find the striker of the brass lamp.',
@@ -41,6 +41,9 @@ export default defineGame({
       'pool-mouth':'A cool draft marks the tunnel to the pool.',
       'cricket':'Your fingertips find a small metal cricket.'
     }
+    const wrappedHere = () => g.state.wrapped && g.inScope('cricket')
+    g.phrase(/^(?:x|examine|look at|look|inspect|check) (?:the )?(cover|cloth|cloth cover|notebook cover)$/i,
+      m => ({verb:'examine',noun:wrappedHere() ? 'cricket' : m[1]}))
     g.action('examine|x|look at|read|inspect|check|look through|look down|peer down|look up|look inside|look in|look closely at|read through', a => {
       const id = a.noun
       if (!id) return g.fail('Examine what?')
@@ -111,6 +114,20 @@ export default defineGame({
         return g.attention(warning)
       }
     })
+    // A timed request uses the ordinary exit only when the player can already cross.
+    g.phrase(/^(?:(?:go|walk|head|run) )?(east|west|south|north) (?:on the drip|on drip|on the drop|with the drip)$/i, m => {
+      const direction = m[1].toLowerCase()
+      if (g.room!=='roost' && g.room!=='pool') return {verb:'time-crossing'}
+      if (g.here('stonewings') && !g.state.covered && g.exits.some(e=>e.id===direction))
+        return {verb:'time-crossing'}
+      return {verb:'go',noun:direction}
+    })
+    g.action('time-crossing', () => {
+      if (!g.here('stonewings')) return g.fail('There is no crossing to time here.')
+      if (g.state.covered) return g.fail('The drop has struck. Which way?')
+      if (noisy()) return g.fail(noise+' Even a booming drip cannot mask the bell.')
+      return g.fail("The next drop hasn't struck yet. The stonewings would hear your boots.")
+    }, {args:'none'})
     g.action('wait|z', () => {
       if (!g.here('stonewings')) return g.ok('A moment passes.')
       if (noisy()) return g.attention(noise+' You wait for a drip, but its echo cannot mask the bell.')
@@ -213,10 +230,17 @@ export default defineGame({
         'The bars are raised. A ladder connects the vault and hut.' : 'Iron bars block the way.')
       if (a.noun==='stone') g.say(g.state.open ? 'Warm light pours from the loose sunstone.' : 'Iron claws grip the sunstone.')
     })
+    g.phrase(/^(?:pull|remove|take|untie) (?:the )?(?:cover|cloth|cloth cover|notebook cover)$/i,
+      () => ({verb:'pull',noun:wrappedHere() ? 'cricket' : 'notebook'}))
     g.phrase(/^(?:remove|take|untie) (?:the )?(?:cloth )?(?:cover|cloth|loop)(?: (?:off|from) (?:the )?notebook| on (?:the )?cover)?$/i,
       () => ({verb:'pull',noun:'notebook'}))
     g.action('pull', a => {
-      if (a.noun==='notebook') return g.fail(g.state.wrapped ? 'The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.' : 'The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you.')
+      if (a.noun==='cricket' && g.state.wrapped) return g.fail('The cover stays wrapped around the cricket to keep the bell silent.')
+      if (a.noun==='notebook') {
+        if (g.state.wrapped) return g.fail('The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.')
+        if (g.held('notebook')) return g.fail('The cover is looped onto the notebook in your hand. You can wrap something in it without taking it off first.')
+        return g.fail('The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you.')
+      }
       if (a.noun!=='lever') return g.fail('Pull what?')
       if (g.state.pulled) return g.fail('The shaft is already open.')
       g.state.pulled=true

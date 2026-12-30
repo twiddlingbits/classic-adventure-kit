@@ -353,6 +353,15 @@
       "turns": 1,
       "aliases": ["head","run","continue","enter"]
     },
+    "time-crossing": {
+      "args": "none",
+      "rules": [
+        {"if":{"not":{"here":"stonewings"}},"text":"There is no crossing to time here.","result":"blocked"},
+        {"if":{"state":{"covered":true}},"text":"The drop has struck. Which way?","result":"blocked"},
+        {"if":{"carrying":"cricket","state":{"wrapped":false}},"text":"The cricket's little bell rattles. The wings overhead follow the sound. Even a booming drip cannot mask the bell.","result":"blocked"},
+        {"text":"The next drop hasn't struck yet. The stonewings would hear your boots.","result":"blocked"}
+      ]
+    },
     "wait": {
       "meaning": "Stand still for one turn.",
       "args": "none",
@@ -547,8 +556,16 @@
       "meaning": "Pull a lever or handle.",
       "blockers": [
         {
+          "if": {"noun":"cricket","state":{"wrapped":true}},
+          "text": "The cover stays wrapped around the cricket to keep the bell silent."
+        },
+        {
           "if": {"noun":"notebook","state":{"wrapped":true}},
           "text": "The pinpricks still run along the page. The cloth cover is now wrapped around the cricket."
+        },
+        {
+          "if": {"noun":"notebook","carrying":"notebook"},
+          "text": "The cover is looped onto the notebook in your hand. You can wrap something in it without taking it off first."
         },
         {
           "if": {"noun":"notebook"},
@@ -711,7 +728,7 @@
         "if": {"at":"pool"},
         "effects": [
           {
-            "objective": "Bring the sunstone home and sign the survey register. Optional: Bring back the silver cricket."
+            "objective": "Bring the sunstone home and sign the survey register. For the bonus, have the silver cricket in hand when you sign."
           }
         ]
       }
@@ -781,6 +798,104 @@
     ]
   },
   "phrases": [
+    {
+      "input": [
+        "x cover", "x the cover", "x cloth", "x the cloth", "x cloth cover", "x the cloth cover", "x notebook cover", "x the notebook cover",
+        "examine cover", "examine the cover", "examine cloth", "examine the cloth", "examine cloth cover", "examine the cloth cover", "examine notebook cover", "examine the notebook cover",
+        "look cover", "look the cover", "look cloth", "look the cloth", "look cloth cover", "look the cloth cover", "look notebook cover", "look the notebook cover",
+        "look at cover", "look at the cover", "look at cloth", "look at the cloth", "look at cloth cover", "look at the cloth cover", "look at notebook cover", "look at the notebook cover",
+        "inspect cover", "inspect the cover", "inspect cloth", "inspect the cloth", "inspect cloth cover", "inspect the cloth cover", "inspect notebook cover", "inspect the notebook cover",
+        "check cover", "check the cover", "check cloth", "check the cloth", "check cloth cover", "check the cloth cover", "check notebook cover", "check the notebook cover"
+      ],
+      "if": {"state":{"wrapped":true},"visible":"cricket"},
+      "action": {"verb":"examine","noun":"cricket"}
+    },
+    {
+      "input": [
+        "pull cover", "pull the cover", "pull cloth", "pull the cloth", "pull cloth cover", "pull the cloth cover", "pull notebook cover", "pull the notebook cover",
+        "remove cover", "remove the cover", "remove cloth", "remove the cloth", "remove cloth cover", "remove the cloth cover", "remove notebook cover", "remove the notebook cover",
+        "take cover", "take the cover", "take cloth", "take the cloth", "take cloth cover", "take the cloth cover", "take notebook cover", "take the notebook cover",
+        "untie cover", "untie the cover", "untie cloth", "untie the cloth", "untie cloth cover", "untie the cloth cover", "untie notebook cover", "untie the notebook cover"
+      ],
+      "if": {"state":{"wrapped":true},"visible":"cricket"},
+      "action": {"verb":"pull","noun":"cricket"}
+    },
+    {
+      "input": [
+        "go east on the drip", "go east on drip", "go east on the drop", "go east with the drip",
+        "walk east on the drip", "walk east on drip", "walk east on the drop", "walk east with the drip",
+        "head east on the drip", "head east on drip", "head east on the drop", "head east with the drip",
+        "run east on the drip", "run east on drip", "run east on the drop", "run east with the drip",
+        "east on the drip", "east on drip", "east on the drop", "east with the drip",
+        "go west on the drip", "go west on drip", "go west on the drop", "go west with the drip",
+        "walk west on the drip", "walk west on drip", "walk west on the drop", "walk west with the drip",
+        "head west on the drip", "head west on drip", "head west on the drop", "head west with the drip",
+        "run west on the drip", "run west on drip", "run west on the drop", "run west with the drip",
+        "west on the drip", "west on drip", "west on the drop", "west with the drip",
+        "go south on the drip", "go south on drip", "go south on the drop", "go south with the drip",
+        "walk south on the drip", "walk south on drip", "walk south on the drop", "walk south with the drip",
+        "head south on the drip", "head south on drip", "head south on the drop", "head south with the drip",
+        "run south on the drip", "run south on drip", "run south on the drop", "run south with the drip",
+        "south on the drip", "south on drip", "south on the drop", "south with the drip"
+      ],
+      "if": {"any":[{"not":{"at":["roost","pool"]}},{"at":"roost","here":"stonewings","state":{"covered":false}}]},
+      "action": {"verb":"time-crossing"}
+    },
+    {
+      "input": [
+        "go north on the drip", "go north on drip", "go north on the drop", "go north with the drip",
+        "walk north on the drip", "walk north on drip", "walk north on the drop", "walk north with the drip",
+        "head north on the drip", "head north on drip", "head north on the drop", "head north with the drip",
+        "run north on the drip", "run north on drip", "run north on the drop", "run north with the drip",
+        "north on the drip", "north on drip", "north on the drop", "north with the drip"
+      ],
+      "if": {"any":[{"not":{"at":["roost","pool"]}},{"at":"pool","here":"stonewings","state":{"covered":false}}]},
+      "action": {"verb":"time-crossing"}
+    },
+    {
+      "input": [
+        "go east on the drip", "go east on drip", "go east on the drop", "go east with the drip",
+        "walk east on the drip", "walk east on drip", "walk east on the drop", "walk east with the drip",
+        "head east on the drip", "head east on drip", "head east on the drop", "head east with the drip",
+        "run east on the drip", "run east on drip", "run east on the drop", "run east with the drip",
+        "east on the drip", "east on drip", "east on the drop", "east with the drip"
+      ],
+      "if": {"at":["roost","pool"]},
+      "action": {"verb":"go","noun":"east"}
+    },
+    {
+      "input": [
+        "go west on the drip", "go west on drip", "go west on the drop", "go west with the drip",
+        "walk west on the drip", "walk west on drip", "walk west on the drop", "walk west with the drip",
+        "head west on the drip", "head west on drip", "head west on the drop", "head west with the drip",
+        "run west on the drip", "run west on drip", "run west on the drop", "run west with the drip",
+        "west on the drip", "west on drip", "west on the drop", "west with the drip"
+      ],
+      "if": {"at":["roost","pool"]},
+      "action": {"verb":"go","noun":"west"}
+    },
+    {
+      "input": [
+        "go south on the drip", "go south on drip", "go south on the drop", "go south with the drip",
+        "walk south on the drip", "walk south on drip", "walk south on the drop", "walk south with the drip",
+        "head south on the drip", "head south on drip", "head south on the drop", "head south with the drip",
+        "run south on the drip", "run south on drip", "run south on the drop", "run south with the drip",
+        "south on the drip", "south on drip", "south on the drop", "south with the drip"
+      ],
+      "if": {"at":["roost","pool"]},
+      "action": {"verb":"go","noun":"south"}
+    },
+    {
+      "input": [
+        "go north on the drip", "go north on drip", "go north on the drop", "go north with the drip",
+        "walk north on the drip", "walk north on drip", "walk north on the drop", "walk north with the drip",
+        "head north on the drip", "head north on drip", "head north on the drop", "head north with the drip",
+        "run north on the drip", "run north on drip", "run north on the drop", "run north with the drip",
+        "north on the drip", "north on drip", "north on the drop", "north with the drip"
+      ],
+      "if": {"at":["roost","pool"]},
+      "action": {"verb":"go","noun":"north"}
+    },
     {"input":["check inventory","check my inventory"],"action":{"verb":"inventory"}},
     {"input":"pick it up","action":{"verb":"take","noun":"it"}},
     {
@@ -816,6 +931,8 @@
         "remove the cover from notebook", "remove cloth cover from notebook", "untie the loop on the cover",
         "untie loop on cover", "untie loop on the cover", "untie the loop on cover",
         "remove cover", "remove the cover", "remove the cloth cover from the notebook",
+        "remove notebook cover", "remove the notebook cover", "take notebook cover", "take the notebook cover",
+        "untie notebook cover", "untie the notebook cover",
         "untie loop", "untie the loop", "take cover",
         "take cloth", "take the cloth cover", "take the cover off the notebook",
         "remove cloth", "remove the cloth", "remove cloth cover",
