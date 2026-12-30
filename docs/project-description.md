@@ -38,6 +38,8 @@ Both formats share a game engine that processes actions, moves objects, tracks i
 
 ### Play and test your adventure
 
+The **game engine** applies your rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the interface without rewriting the adventure.
+
 The kit includes two **terminal hosts** for playing JSON and TypeScript adventures. Both use the kit’s built-in command parser and work without an internet connection or an AI service.
 
 The **plain text host** shows commands and replies as scrolling text. You can also pipe a file of commands into it.
@@ -47,10 +49,6 @@ The **ANSI host** gives your game the look of a classic computer adventure, righ
 You can test either format with **automated walkthroughs**. List the moves and specify which replies or changes to the game state you want to check. After an edit, run the walkthroughs again. The kit reports the first step in each walkthrough that fails one of your checks.
 
 ### How commands become actions
-
-The **engine** applies your rules and keeps track of the game state. For example, it remembers where the player is, what they’re carrying and which doors they’ve unlocked.
-
-The **host** handles player input and displays the results. Keeping the host separate from the engine lets you change the user interface without changing the adventure.
 
 The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
 
@@ -62,6 +60,6 @@ A website can give the same adventure a richer user interface. The Classic playe
 
 Both JSON and TypeScript adventures use the same **application programming interface (API)** for embedding games in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in a browser or as a Node.js app.
 
-The host can store a compact snapshot of the game state in a shared database. Any server running the same edition of the adventure can restore it and handle the next move. This lets you spread the work across multiple copies of your app as more people play.
+The host can store a compact snapshot of the game state in a shared database. For example, it can save where the player is, what they’re carrying and which doors they’ve unlocked. Any server running the same edition of the adventure can restore the snapshot and handle the next move. This lets you spread the work across multiple copies of your app as more people play.
 
 For example, [Take a Lantern](https://www.takealantern.com/) uses [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s snapshot, asks the engine to process the command and saves the updated snapshot. The function can then shut down between moves.
