@@ -53,6 +53,8 @@ Register handlers once per new session. Read changing data through the world ins
 
 ## From one line to one action
 
+The parser can recognize a declared comma phrase before splitting a line. When play reaches the phrase, its current conditions select one action or a list. The line runner applies the usual input checks, timing, interruptions and undo boundary to the entire line.
+
 The line runner resolves each command against the world left by the previous one. It attempts the next command only when the previous result is `ok`. A refusal, ambiguity, unknown verb, warning or ending stops the line. Earlier successful actions stand. An exception from the game or failed state validation rolls back the entire input. [Interpreter failures](hosting.md#use-an-optional-interpreter) count as declines.
 
 The [parser](commands.md#how-the-parser-turns-words-into-ids) maps verb aliases to the registered verb and noun phrases to object IDs. A host can call `session.execute({verb:'open', noun:'shed', preposition:'with', target:'brass-key'})`. The corresponding handler receives the same fields. Adjectives and pronouns are resolved before dispatch. The optional preposition distinguishes IN from ON when a game needs that distinction.

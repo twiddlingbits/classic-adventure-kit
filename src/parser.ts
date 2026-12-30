@@ -16,8 +16,12 @@ const compass = [...Object.values(directions),'in','out']
 
 // Phrases can resolve like typed words but may contain names the player never supplied.
 export type References = { noun?: 'input' | 'phrase'; target?: 'input' | 'phrase' }
-type Parsed = {action:Action; refs:References}
-const fromPhrase = (action:Action):Parsed => ({action,refs:{noun:'phrase',target:'phrase'}})
+type Parsed = {action:Action; following?:Action[]; refs:References}
+function fromPhrase(value:Action | Action[]): Parsed {
+  const [action,...following] = Array.isArray(value) ? value : [value]
+  if (!action) throw Error('A phrase must supply at least one action')
+  return {action,following,refs:{noun:'phrase',target:'phrase'}}
+}
 
 // Suggest public names only. Leave the decision and the next move to the player.
 function missing(name:string, options:Thing[], carried:boolean, twoWords=false) {
@@ -108,6 +112,16 @@ export class Parser<S extends Variables> {
       }
       if (m[0].toLowerCase()==='and' && this.prefix(before)?.verb.literal &&
           !this.prefix(line.slice(m.index+3).trim()) && !this.direction(line.slice(m.index+3).trim())) continue
+      // Only an exact JSON phrase or an opted-in pattern may own a comma.
+      // Check declarations here. Resolve conditions later, after preceding commands run.
+      if (m[0]===',' && before) {
+        const end = m.index+1
+        const length = masked.slice(end).search(/[,\.]|\b(?:then|and)\b/i)
+        const next = line.slice(end,length<0 ? undefined : end+length).trim()
+        const combined = before+', '+next
+        if (next && (this.world.rules?.phrase(combined,true) ||
+            this.world.phrases.some(p=>p.allowComma && p.pattern.test(combined.replace(/\s+/g,' '))))) continue
+      }
       if (before) commands.push(before)
       start = m.index + m[0].length
       if (/^(and|,)$/i.test(m[0])) {
@@ -158,10 +172,11 @@ export class Parser<S extends Variables> {
     if (/^say (?:the )?magic word$/i.test(input)) return 'Which word?'
     const magic = this.verb(unquote(input.replace(speech,'')))
     if (magic?.magic && this.explicit(input,magic)) return {action:{verb:magic.name},refs:{}}
-    const mapped = this.world.rules?.phrase(input)
+    const phrase = input.replace(/\s*,\s*/g,', ')
+    const mapped = this.world.rules?.phrase(phrase)
     if (mapped) return fromPhrase(mapped)
-    for (const {pattern,parse} of phrases) {
-      const m = input.match(pattern)
+    for (const {pattern,parse,allowComma} of phrases) {
+      const m = (allowComma ? phrase.replace(/\s+/g,' ') : input).match(pattern)
       if (m) {
         const action = parse(m)
         if (action) return fromPhrase(action)

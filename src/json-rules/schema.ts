@@ -30,7 +30,8 @@ type ActionRules = VerbOptions & {
 export type Rules = {
   actions?:Record<string,ActionRules>
   events?:Partial<Record<EventName,Rule[]>>
-  phrases?:{ input:Match; if?:Test; action:Action }[]
+  phraseEndings?:Record<string,string[]>
+  phrases?:{ input:Match; ending?:string; if?:Test; action:Action | Action[] }[]
   details?:Record<string,{if:Test; text:string}[]>
   lighting?:{
     darkRooms:string[]; sources:{object:string; active:string}[]

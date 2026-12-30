@@ -70,24 +70,30 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     const results: Result[] = []
     const commands = typeof input === 'string' ? engine.parser.split(input) : input
     if (typeof commands==='string') return summary([reply('unknown',commands)])
+    let count = commands.length
     for (const command of commands) {
-      let result: Result
-      if (typeof command !== 'string') result = engine.execute(command)
+      if (typeof command !== 'string') results.push(engine.execute(command))
       else {
         const answer = engine.parser.answer(command)
         const local = answer ?? engine.parser.parse(command)
-        if (typeof local==='string') result = reply('unknown',local)
+        if (typeof local==='string') results.push(reply('unknown',local))
         else {
-          const a = local?.action ?? (yield command)
-          result = validAction(a) && (answer || engine.parser.permits(command,a))
-            ? engine.execute(a,local?.refs) : engine.unknown(command.split(/\s/)[0])
+          const steps = local ? [local.action,...local.following ?? []] : [yield command]
+          count += steps.length - 1
+          // Keep the original input and phrase references for every step. Resolve
+          // each against the world the preceding action actually left behind.
+          for (const a of steps) {
+            const step = validAction(a) && (answer || engine.parser.permits(command,a))
+              ? engine.execute(a,local?.refs) : engine.unknown(command.split(/\s/)[0])
+            results.push(step)
+            if (step.status!=='ok') break
+          }
         }
       }
-      results.push(result)
-      if (result.status!=='ok') break
+      if (results.at(-1)!.status!=='ok') break
     }
     const result = summary(results)
-    if (commands.length > results.length) result.skipped = commands.length - results.length
+    if (count > results.length) result.skipped = count - results.length
     return result
   }
   function run(input: string | Action[]) {

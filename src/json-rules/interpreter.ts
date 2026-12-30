@@ -29,8 +29,10 @@ export class RuleInterpreter<S extends Variables> {
       })
     }
     for (const phrase of this.rules.phrases ?? []) {
-      const verb = g.verbs.get(phrase.action.verb)
-      if (!verb || verb.magic) throw Error('Invalid phrase verb '+phrase.action.verb)
+      for (const action of [phrase.action].flat()) {
+        const verb = g.verbs.get(action.verb)
+        if (!verb || verb.magic) throw Error('Invalid phrase verb '+action.verb)
+      }
     }
   }
 
@@ -85,8 +87,14 @@ export class RuleInterpreter<S extends Variables> {
   phrase(input: string, declaredOnly=false) {
     const key = normalize(input)
     for (const p of this.rules.phrases ?? []) {
-      if ((Array.isArray(p.input) ? p.input.includes(key) : p.input === key) &&
-          (declaredOnly || this.matches(p.if,p.action))) return {...p.action}
+      const starts = Array.isArray(p.input) ? p.input : [p.input]
+      const endings = p.ending && this.rules.phraseEndings?.[p.ending]
+      const matches = endings
+        ? starts.some(start => key.startsWith(start) && endings.some(end =>
+            key === start + (end.startsWith(',') ? '' : ' ') + end))
+        : starts.includes(key)
+      if (matches && (declaredOnly || this.matches(p.if,Array.isArray(p.action) ? p.action[0] : p.action)))
+        return p.action
     }
   }
   private text(value: string) {

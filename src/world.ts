@@ -18,7 +18,7 @@ export class World<S extends Variables> {
     touch(id:string): string | undefined
     roomText(): string | undefined
     obscured(id:string): boolean
-    phrase(input: string, declaredOnly?:boolean): Action | undefined
+    phrase(input: string, declaredOnly?:boolean): Action | Action[] | undefined
   }
   readonly game: Definition<S>
   data: WorldData<S>
@@ -26,7 +26,7 @@ export class World<S extends Variables> {
   arrival?: string
   interrupted = false
   readonly hooks = new Map<EventName, Hook[]>()
-  readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action | undefined }[] = []
+  readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action | Action[] | undefined; allowComma?: boolean }[] = []
   messages: string[] = []
   private roomMessage = -1
   status: Status = 'ok'
@@ -165,8 +165,8 @@ export class World<S extends Variables> {
     this.verbs.set(name, { ...options, name, aliases, run })
   }
   /** A game can translate its own idioms. Return undefined to continue parsing normally. */
-  phrase(pattern: RegExp, parse: (match: RegExpMatchArray) => Action | undefined) {
-    this.phrases.push({pattern, parse})
+  phrase(pattern: RegExp, parse: (match: RegExpMatchArray) => Action | Action[] | undefined, options: {allowComma?: boolean} = {}) {
+    this.phrases.push({pattern, parse, allowComma:options.allowComma})
   }
   on(event: EventName, handler: Hook) {
     if (!['start','leave','enter','after','turnEnd','end'].includes(event)) throw Error('Unknown event '+event)

@@ -58,9 +58,9 @@ const base:Fields={
 /** Read authored JSON only. Never load a module, expression, callback or regular expression from it. */
 export function loadRules(input:unknown): RulesGame {
   const source=structuredClone(record(input,'game'))
-  const {actions,events,details,phrases,limits,lighting,...definition}=source
+  const {actions,events,details,phrases,phraseEndings,limits,lighting,...definition}=source
   fields(base,['id','title','start','rooms','initial'])(definition,'game')
-  const game={...definition,rules:{actions,events,details,phrases,limits,lighting}} as RulesGame
+  const game={...definition,rules:{actions,events,details,phrases,phraseEndings,limits,lighting}} as RulesGame
   const data=initial(game,0)
   const rooms=Object.keys(data.rooms), objects=Object.keys(data.objects)
   if(objects.some(k=>rooms.includes(k)))fail('game.objects','distinct object and room IDs')
@@ -146,11 +146,13 @@ export function loadRules(input:unknown): RulesGame {
   for(const name of ['leave','enter'] as const)
     if(game.rules.events?.[name]?.some(r=>r.effects?.some(e=>'movePlayer' in e)))fail('events.'+name,'no recursive movement')
   if(details!==undefined)map(oneOf([...objects,...rooms]),list(conditional,true))(details,'details')
-  if(phrases!==undefined)list(fields({input:either(string),if:test,action:(a,p)=>{
+  if(phraseEndings!==undefined)map(id,list(string,true))(phraseEndings,'phraseEndings')
+  const ending=oneOf(Object.keys(game.rules.phraseEndings??{}))
+  if(phrases!==undefined)list(fields({input:either(string),ending,if:test,action:either((a,p)=>{
     if(!validAction(a))fail(p,'a structured action')
     oneOf(verbs)(a.verb,p+'.verb')
     if(a.noun && a.verb==='go')oneOf(exits)(a.noun,p+'.noun')
-  }},['input','action']))(phrases,'phrases')
+  })},['input','action']))(phrases,'phrases')
   if(lighting!==undefined) {
     const switchName=oneOf(Object.keys(game.initial).filter(k=>typeof game.initial[k]==='boolean'))
     const source=fields({object:obj,active:switchName},['object','active'])
@@ -166,9 +168,12 @@ export function loadRules(input:unknown): RulesGame {
     if (name!==name.toLowerCase()) fail('actions.'+name,'a lowercase verb ID')
     if (action.aliases) action.aliases=action.aliases.map(s=>s.trim().toLowerCase().replace(/\s+/g,' '))
   }
+  const clean=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*,\s*/g,', ')
+  for(const [id,words] of Object.entries(game.rules.phraseEndings??{}))
+    game.rules.phraseEndings![id]=words.map(clean)
   for(const phrase of game.rules.phrases??[]) {
     const words=Array.isArray(phrase.input)?phrase.input:[phrase.input]
-    phrase.input=words.map(s=>s.trim().toLowerCase().replace(/\s+/g,' '))
+    phrase.input=words.map(clean)
   }
   return game
 }
