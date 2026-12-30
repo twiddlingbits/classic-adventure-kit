@@ -12,6 +12,8 @@ The engine compares the working world with the original definition after each su
 
 Version 2 is the compact storage format. The session can also read compatible version 1 full-world saves. Room and object IDs must still exist. JSON saves preserve the original exit order, IDs and destinations. Old pending questions without reliable word origins still resolve, but the parser avoids repeating ambiguous saved target names in error messages. JSON rules saves carry an explicit format identifier. The author's `saveVersion` defaults to 1. The kit checks this value, game ID and format. It does not fingerprint the code or data. Pin the adventure build for a continuing game and raise `saveVersion` when changes to the defaults or rules would invalidate progress. For private tests in either format, `session.inspectWorld()` returns a detached full world, including hidden objects. Keep that out of host responses.
 
+If you rename an object while a player is answering a question, the compact save keeps the choices in the original order. The engine uses each object’s ID to display its current name. Removing an object or hiding a choice can still invalidate a saved question.
+
 ## A replicated host
 
 A serverless function can load a compact snapshot from a shared database, process one input and save the updated snapshot. Any server running the same edition can handle the next move. For example, Take a Lantern uses Turn Zero functions and PostgreSQL. A host can store the following records.

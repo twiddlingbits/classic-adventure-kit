@@ -158,6 +158,14 @@ export function readSave<S extends Variables>(game: Definition<S>, data: Snapsho
     rooms: applyChanges<Room>(game.rooms,saved.rooms,roomFields),
     objects: applyChanges<Thing>(game.objects ?? [],saved.objects,objectFields)
   }
+  // A compatible update may rename a choice while the player is answering.
+  // Preserve the order and IDs, using names from the restored world.
+  if (Array.isArray(next.pending?.choices)) {
+    for (const choice of next.pending.choices) {
+      if (typeof choice?.name === 'string' && typeof choice.id === 'string' && Object.hasOwn(next.objects, choice.id))
+        choice.name = next.objects[choice.id].name
+    }
+  }
   validate(game,next)
   next.state = {...game.initial,...next.state}
   return next
