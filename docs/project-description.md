@@ -14,7 +14,9 @@ Classic Adventure Kit gives you two ways to write text adventures. You can defin
 
 ## Longer description
 
-Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures. You design the rooms and objects, decide what players can do and write the text they’ll read. There are two ways to write your game.
+Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures. You design your adventure, and the kit helps you turn it into a playable game.
+
+Both game formats are simple enough to write by hand. You can also describe your design to an AI coding assistant and ask it to help you write and test the game.
 
 Choose **JSON** when you can describe most actions with simple rules. For each action, you list what must be true, what changes and how the game responds. For example, a player can lower a drawbridge only after unlocking the winch.
 
