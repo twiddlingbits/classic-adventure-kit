@@ -59,11 +59,8 @@ In [either terminal](docs/terminal.md), join commands with `THEN` and undo the w
 
 The kit is simple enough that you can write and test your adventure yourself. Or you can ask an AI coding assistant to help. Start with the [shared authoring guide](docs/authoring.md) to choose a format and see how the parser turns words into object IDs.
 
-For a complete one-room TypeScript game, start with [The Midnight Aviary](examples/aviary/game.ts). Run it from the repository root.
-
-```sh
-npm run play -- examples/aviary/game.ts
-```
+For a complete one-room TypeScript game, start with [The Midnight Aviary](examples/aviary/game.ts). Run it from the repository root.\
+`npm run play -- examples/aviary/game.ts`
 
 To compare both formats, try The Orchard. Its [JSON rules](examples/orchard/adventure.json) and [TypeScript source](examples/orchard/game.ts) share one [set of walkthroughs](examples/orchard/tests). Choose one format for your own game.
 
@@ -71,11 +68,8 @@ To compare both formats, try The Orchard. Its [JSON rules](examples/orchard/adve
 - [Design puzzles](docs/puzzle-design.md) and [test the adventure](docs/testing.md).
 - [Record and review playtests](docs/testing.md#record-a-playtest) with human or AI players.
 
-The source checkout includes 13 additional games under `games/`. Try *Paper Moon* for a theater puzzle with two solutions.
-
-```sh
-npm run play -- games/paper-moon/game.ts --ansi
-```
+The source checkout includes 13 additional games under `games/`. Try *Paper Moon* for a theater puzzle with two solutions.\
+`npm run play -- games/paper-moon/game.ts --ansi`
 
 Only load games whose code you trust. A TypeScript game has the permissions of the process running it.
 
