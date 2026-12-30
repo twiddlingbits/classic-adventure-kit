@@ -21,7 +21,7 @@ Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adven
 
 Try *The Orchard*, a small adventure with no time limit. A storm is coming. Find the key to Mrs Finch’s tool shed and help her mend the damaged hive. Try [three-letter commands](docs/commands.md#traditional-input-limits) like `EXA FOU` or write in full.
 
-With Node.js 24 or newer, run these two commands in an empty folder to play the included JSON edition.
+With Node.js 24 or newer, open an empty folder outside any existing npm project. Run these two commands to play the included JSON edition.
 
 ```sh
 npm install classic-adventure-kit
@@ -60,7 +60,7 @@ Run these commands in the folder where you installed the kit. Replace `game.ts` 
 | `npx cak play game.ts --log` | Record a private transcript. Add [notes](docs/playtesting.md#add-a-player-note) with `/note`. |
 | `npx cak test game.ts` | Check the JSON walkthroughs beside the game. |
 | `npx cak test game.ts tests/escape.json` | Run one walkthrough. |
-| `npx cak test orchard --both` | Run the same walkthroughs against both formats. |
+| `npx cak test orchard --both` | Test both editions after [copying The Orchard](docs/authoring.md#install-the-kit). |
 
 Use `p` for `play` and `t` for `test`. For a JSON game, substitute `adventure.json` for `game.ts`.
 

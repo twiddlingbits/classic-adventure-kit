@@ -50,7 +50,7 @@ The **host** handles player input and displays the results. The two terminal hos
 
 ### Commands and aliases
 
-The two formats share these standard verbs and aliases when enabled. In JSON, add aliases to the main verb. Defining a separate `read` action conflicts with EXAMINE. In TypeScript, omit the standard verb when registering your own handler for it.
+The two formats share these standard verbs and aliases when enabled. In JSON, add aliases to the main verb. Standard aliases stay active unless you set [`inheritAliases`](json-reference.md#actions-and-time) to `false`. For example, a separate `read` action would normally conflict with EXAMINE. In TypeScript, omit the standard verb when registering your own handler for it.
 
 | Verb | Other spellings |
 | --- | --- |
@@ -107,8 +107,8 @@ With `threeLetters` on, you can shorten each word separately. The parser reads `
 | What you type | What happens in *The Orchard* |
 | --- | --- |
 | `EXAMINE FOUNTAIN`, `EXA FOUNTAIN` or `EXA FOU` | All three examine the fountain. |
-| `EX FOU` | The parser needs the third letter of `EXAMINE`. |
-| `X FOU` | This works because the author also gave `EXAMINE` the one-letter alias `X`. |
+| `EX FOU` or `X FOU` | Neither works in *The Orchard*. Type at least the first three letters of EXAMINE, as in `EXA FOU`. |
+| `E` | This works once the gate opens. Compass directions have their own shortcuts. |
 | `GETKEY` | The parser reads the first three letters of that single word as `GET` and asks “Take what?” Leave a space between the verb and the object, as in `GET KEY`. |
 
 The two settings are independent. *The Orchard* leaves `twoWords` off, so players can still type `GIVE THE BRASS KEY TO MRS FINCH`.

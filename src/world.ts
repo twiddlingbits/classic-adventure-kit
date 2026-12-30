@@ -26,7 +26,7 @@ export class World<S extends Variables> {
   arrival?: string
   interrupted = false
   readonly hooks = new Map<EventName, Hook[]>()
-  readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action }[] = []
+  readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action | undefined }[] = []
   messages: string[] = []
   private roomMessage = -1
   status: Status = 'ok'
@@ -164,8 +164,8 @@ export class World<S extends Variables> {
     if (options.turns !== undefined) checkTurns(options.turns)
     this.verbs.set(name, { ...options, name, aliases, run })
   }
-  /** A game can translate its own idioms. The result still passes the normal checks. */
-  phrase(pattern: RegExp, parse: (match: RegExpMatchArray) => Action) {
+  /** A game can translate its own idioms. Return undefined to continue parsing normally. */
+  phrase(pattern: RegExp, parse: (match: RegExpMatchArray) => Action | undefined) {
     this.phrases.push({pattern, parse})
   }
   on(event: EventName, handler: Hook) {

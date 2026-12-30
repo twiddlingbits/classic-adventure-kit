@@ -162,7 +162,10 @@ export class Parser<S extends Variables> {
     if (mapped) return fromPhrase(mapped)
     for (const {pattern,parse} of phrases) {
       const m = input.match(pattern)
-      if (m) return fromPhrase(parse(m))
+      if (m) {
+        const action = parse(m)
+        if (action) return fromPhrase(action)
+      }
     }
     const action = this.parseWords(input)
     if (action) return {action,refs:{noun:'input',target:'input'}}

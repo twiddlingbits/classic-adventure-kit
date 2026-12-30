@@ -18,6 +18,20 @@ const yard = {
   ],
   initial:{'iron-gate':false,'wooden-gate':false,count:0}
 }
+test('a declined phrase leaves later phrases and typed noun handling available', () => {
+  const s = createSession(defineGame({...yard, register(g) {
+    g.standard()
+    g.phrase(/^take /, () => undefined)
+    g.phrase(/^take a stroll$/, () => ({verb:'go',noun:'east'}))
+  }}))
+  s.start()
+  assert.equal(s.submit('take missing').text, "You can’t see 'missing' here.")
+  assert.equal(s.submit('take gate').text,'Which gate?')
+  s.submit('iron')
+  assert.equal(s.submit('take a stroll').status,'ok')
+  assert.equal(s.getPlayerView().location?.id,'inside')
+})
+
 test('room paragraphs are spaced at source in both formats, without changing authored lines',()=>{
   const data = {...yard, opening:'North wind.\nCold rain.'}
   for (const session of [createSession(defineGame({...data,register(g){ g.standard() }})),createSession(loadRules(data))]) {

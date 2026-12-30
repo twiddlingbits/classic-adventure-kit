@@ -2,7 +2,7 @@
   "id": "orchard",
   "title": "The Orchard",
   "titleArt": "\u001b[32m   .-^^-.\n  ( o  o )\n   '-||-'\n     ||\u001b[0m",
-  "saveVersion": 3,
+  "saveVersion": 4,
   "parser": {
     "threeLetters": true,
     "twoWords": false
@@ -49,7 +49,8 @@
           "name": "West",
           "aliases": ["gate","iron gate","through gate","through the gate","through the iron gate","through it","courtyard"]
         },
-        {"id":"south","to":"path","name":"South","aliases":["path","south path","shed","to shed","to the shed"]}
+        {"id":"south","to":"path","name":"South","aliases":["path","south path","shed","to shed","to the shed",
+            "tool shed","the tool shed","into shed","into the shed","into tool shed","into the tool shed","to tool shed","to the tool shed"]}
       ]
     },
     {
@@ -78,8 +79,15 @@
       "id": "fountain",
       "name": "Stone fountain",
       "at": "courtyard",
-      "aliases": ["basin","water","ribbon","red ribbon","thread","red thread","scrap","red","scrap of ribbon"],
+      "aliases": ["basin","water"],
       "description": "A scrap of red ribbon floats in the shallow basin."
+    },
+    {
+      "id": "scrap",
+      "name": "Red ribbon scrap",
+      "at": "courtyard",
+      "aliases": ["thread","red thread","scrap of ribbon","red ribbon scrap"],
+      "description": "A frayed scrap floats just beyond the sparrow’s beak."
     },
     {
       "id": "sparrow",
@@ -108,6 +116,13 @@
       "at": "orchard",
       "aliases": ["lid","fallen lid","wooden roof","hive roof","red hive roof","cover","roof down"],
       "description": "A strand of red ribbon sticks out from under one edge."
+    },
+    {
+      "id": "glint",
+      "name": "Brass glint",
+      "at": "nowhere",
+      "aliases": ["key","brass key","shed key"],
+      "description": "A sliver of brass catches the light beneath the roof."
     },
     {
       "id": "brass-key",
@@ -174,12 +189,16 @@
       "aliases": ["enter","cross"]
     },
     "examine": {
-      "aliases": ["watch","look in","look inside","look into","look up into","inspect"]
+      "inheritAliases": false,
+      "aliases": ["look at","read","watch","look in","look inside","look into","look up into","inspect"]
     },
     "take": {
       "aliases": ["catch"],
       "blockers": [
-        {"if":{"noun":"nails"},"text":"The nails are already in position."},
+        {
+          "if": {"noun":"nails"},
+          "text": "Mrs Finch has already started each nail. She holds the roof steady against the wind."
+        },
         {"if":{"noun":"roof","state":{"shedOpen":true}},"text":"Mrs Finch is already holding it in place."},
         {
           "if": {"noun":"roof"},
@@ -187,13 +206,14 @@
         },
         {"if":{"noun":"strand"},"text":"The ribbon is pinned under the roof. You’ll have to lift it first."},
         {
-          "if": {"noun":"fountain","here":"sparrow"},
-          "text": "You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak."
+          "if": {"noun":"fountain"},
+          "text": "The fountain is carved from a single block of stone. Your back votes against it."
         },
         {
-          "if": {"noun":"fountain"},
-          "text": "The sparrow flew off with the scrap. The rest of the ribbon must be somewhere else."
+          "if": {"noun":"scrap"},
+          "text": "You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak."
         },
+        {"if":{"noun":"glint"},"text":"You reach beneath the roof, but your fingers fall just short."},
         {
           "if": {"noun":"sparrow"},
           "text": "The sparrow has considerably more experience at this than you do. It hops out of reach."
@@ -239,7 +259,8 @@
             {"moveObject":"brass-key","to":"orchard"},
             {"object":"roof","description":"Only flattened grass remains beneath the roof."},
             {"object":"red","description":"The straps hang loose. The wind would whip that roof straight off again."},
-            {"moveObject":"strand","to":"nowhere"}
+            {"moveObject":"strand","to":"nowhere"},
+            {"moveObject":"glint","to":"nowhere"}
           ],
           "text": "You lift the roof. In the flattened grass lies a brass key on a frayed red ribbon."
         },
@@ -272,7 +293,8 @@
             {"moveObject":"brass-key","to":"orchard"},
             {"object":"roof","description":"Only flattened grass remains beneath the roof."},
             {"object":"red","description":"The straps hang loose. The wind would whip that roof straight off again."},
-            {"moveObject":"strand","to":"nowhere"}
+            {"moveObject":"strand","to":"nowhere"},
+            {"moveObject":"glint","to":"nowhere"}
           ],
           "text": "You lift the roof. In the flattened grass lies a brass key on a frayed red ribbon."
         },
@@ -288,7 +310,8 @@
         {"text":"You trail a finger through the water.","if":{"noun":"fountain"}},
         {
           "if": {"noun":"shed","state":{"shedOpen":true}},
-          "text": "The shed door stands open. Mrs Finch has gone north to the hives."
+          "text": "You peek inside. Rakes, spades, an empty hammer hook. Nothing else you need.",
+          "turns": 0
         },
         {
           "if": {"noun":"shed","visible":"brass-key"},
@@ -373,7 +396,10 @@
     "use": {
       "aliases": ["put"],
       "blockers": [
-        {"if":{"any":[{"noun":"roof","target":"roof"},{"noun":"red","target":"red"},{"noun":"nails","target":"nails"}]},"text":"That won’t help with the roof."}
+        {
+          "if": {"any":[{"noun":"roof","target":"roof"},{"noun":"red","target":"red"},{"noun":"nails","target":"nails"}]},
+          "text": "That won’t help with the roof."
+        }
       ],
       "rules": [
         {
@@ -451,7 +477,10 @@
         "hit"
       ],
       "blockers": [
-        {"if":{"any":[{"noun":"roof","target":"roof"},{"noun":"red","target":"red"},{"noun":"nails","target":"nails"}]},"text":"That won’t help with the roof."}
+        {
+          "if": {"any":[{"noun":"roof","target":"roof"},{"noun":"red","target":"red"},{"noun":"nails","target":"nails"}]},
+          "text": "That won’t help with the roof."
+        }
       ],
       "rules": [
         {
@@ -502,14 +531,58 @@
       "rules": [
         {"text":"Thunder rolls closer. Under it you can hear the hum of bees."}
       ]
+    },
+    "fish": {
+      "args": "noun",
+      "rules": [
+        {
+          "if": {"noun":"fountain","here":"sparrow"},
+          "text": "You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.",
+          "result": "blocked"
+        },
+        {
+          "if": {"noun":"fountain"},
+          "text": "The sparrow flew off with the scrap. Only ripples remain.",
+          "result": "blocked"
+        },
+        {"if":{"not":{"noun":"fountain"}},"text":"You can’t use that here.","result":"blocked"}
+      ]
+    },
+    "peek": {
+      "aliases": ["peek inside","peek into"],
+      "args": "noun",
+      "turns": 0,
+      "rules": [
+        {"if":{"noun":"shed","state":{"shedOpen":true}},"text":"You peek inside. Rakes, spades, an empty hammer hook. Nothing else you need."},
+        {"if":{"noun":"shed"},"text":"The shed is locked.","result":"blocked"},
+        {"text":"You can’t use that here.","result":"blocked"}
+      ]
+    },
+    "refit": {
+      "aliases": [
+        "fix shed",
+        "fix the shed",
+        "repair shed",
+        "repair the shed",
+        "mend shed",
+        "mend the shed",
+        "fix tool shed",
+        "fix the tool shed"
+      ],
+      "args": "none",
+      "rules": [
+        {"if":{"at":"courtyard"},"text":"You can’t see the shed from here.","result":"blocked"},
+        {"text":"The shed survived the storm considerably better than the hive.","result":"blocked"}
+      ]
     }
   },
   "events": {
     "after": [
       {
-        "if": {"verb":["examine","search"],"noun":["sparrow","fountain"],"here":"sparrow","state":{"gateOpen":false}},
+        "if": {"verb":["examine","search"],"noun":["sparrow","fountain","scrap"],"here":"sparrow","state":{"gateOpen":false}},
         "effects": [
           {"moveObject":"sparrow","to":"nowhere"},
+          {"moveObject":"scrap","to":"nowhere"},
           {"object":"fountain","description":"Only ripples remain. The sparrow took the whole scrap of ribbon."},
           {
             "room": "courtyard",
@@ -519,13 +592,15 @@
         "text": "The sparrow snatches a scrap of red ribbon and flies toward the hives. One end is frayed where it tore from a longer strip."
       },
       {
-        "if": {"verb":["examine","search"],"noun":["sparrow","fountain"],"here":"sparrow","state":{"gateOpen":true}},
+        "if": {"verb":["examine","search"],"noun":["sparrow","fountain","scrap"],"here":"sparrow","state":{"gateOpen":true}},
         "effects": [
           {"moveObject":"sparrow","to":"nowhere"},
+          {"moveObject":"scrap","to":"nowhere"},
           {"object":"fountain","description":"Only ripples remain. The sparrow took the whole scrap of ribbon."}
         ],
         "text": "The sparrow snatches a scrap of red ribbon and flies toward the hives. One end is frayed where it tore from a longer strip."
       },
+      {"if":{"verb":"examine","noun":"red","here":"strand"},"effects":[{"moveObject":"glint","to":"orchard"}]},
       {
         "if": {"verb":"wait","at":"orchard"},
         "effects": [
@@ -544,7 +619,7 @@
           {"room":"path","description":"The shed door stands open. Mrs Finch has gone north to the hives."},
           {
             "room": "orchard",
-            "description": "Mrs Finch holds the roof in place on the red hive. Four nails stick up, ready to be hammered home. The white hive hums beside the pear tree. The gate is west and the shed is south."
+            "description": "Mrs Finch has fitted the roof back onto the red hive and started a nail in each corner. She grips the edges as another gust rattles the pear tree.\n\n“Quickly, before we lose it again!”\n\nThe white hive hums nearby. The gate is west and the shed is south."
           },
           {"object":"roof","name":"Wooden roof","description":"Four nails stand ready in the corners."},
           {"object":"red","description":"Mrs Finch has the roof squarely in place."}
@@ -563,5 +638,44 @@
         "result": "victory"
       }
     ]
-  }
+  },
+  "phrases": [
+    {
+      "input": [
+        "get thread", "get the thread", "get red thread", "get the red thread",
+        "get red", "get the red", "get scrap", "get the scrap",
+        "take thread", "take the thread", "take red thread", "take the red thread",
+        "take red", "take the red", "take scrap", "take the scrap",
+        "pick up thread", "pick up the thread", "pick up red thread", "pick up the red thread",
+        "pick up red", "pick up the red", "pick up scrap", "pick up the scrap"
+      ],
+      "if": {"at":"courtyard","placed":{"scrap":"nowhere"}},
+      "action": {"verb":"fish","noun":"fountain"}
+    },
+    {
+      "input": [
+        "get red ribbon", "get the red ribbon", "get ribbon", "get the ribbon",
+        "get rib", "get the rib", "take red ribbon", "take the red ribbon",
+        "take ribbon", "take the ribbon", "take rib", "take the rib",
+        "pick up red ribbon", "pick up the red ribbon", "pick up ribbon", "pick up the ribbon",
+        "pick up rib", "pick up the rib"
+      ],
+      "if": {"at":"courtyard","placed":{"scrap":"nowhere"},"not":{"visible":"brass-key"}},
+      "action": {"verb":"fish","noun":"fountain"}
+    },
+    {
+      "input": [
+        "go shed", "go tool shed", "go the shed", "go the tool shed",
+        "go to shed", "go to tool shed", "go to the shed", "go to the tool shed",
+        "go into shed", "go into tool shed", "go into the shed", "go into the tool shed",
+        "walk shed", "walk tool shed", "walk the shed", "walk the tool shed",
+        "walk to shed", "walk to tool shed", "walk to the shed", "walk to the tool shed",
+        "walk into shed", "walk into tool shed", "walk into the shed", "walk into the tool shed",
+        "enter shed", "enter tool shed", "enter the shed", "enter the tool shed",
+        "go she", "enter she", "ent she", "ent shed"
+      ],
+      "if": {"at":"path"},
+      "action": {"verb":"peek","noun":"shed"}
+    }
+  ]
 }

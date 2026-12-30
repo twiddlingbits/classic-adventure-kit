@@ -2,6 +2,8 @@
 
 A fair puzzle gives the player a reason to act, a clue they can follow and a useful response to a mistake. In *The Orchard*, the white hive shows how the roof should be fastened. The red hive has torn straps. If the player tries to put the roof back by hand, the reply explains why Mrs Finch needs her tools.
 
+Let the response reflect what the player has discovered. After `EXA RED` reveals a glint of brass, a player can reasonably guess `GET KEY`. A reply about fingertips falling short rewards the deduction and leaves the next move to the player. Once the roof moves, remove the glint and bring the real key into play.
+
 Before writing a rule, describe what the player should learn from each attempt. Save those expectations for your tests. A test copied from the game’s current replies can repeat the same mistake.
 
 ## Give the player a reason to act

@@ -33,6 +33,7 @@ Each key in `actions` is a lowercase verb ID. Supply `aliases`, a short public `
 
 | Field | Behavior |
 | --- | --- |
+| `inheritAliases` | Defaults to `true`. Set it to `false` to use only the verb name and the aliases you list. The standard handler still runs if you omit `rules`. |
 | `blockers` | Try each `if` in order. The first match refuses the action with its `text`. |
 | `rules` | Run the first matching row. A row without `if` is a fallback. Omitting the list retains the standard handler. New verbs need rules. |
 | `turns` | Integer cost from 0 to 10,000. A row or blocker overrides the verb. |
@@ -41,7 +42,9 @@ Each key in `actions` is a lowercase verb ID. Supply `aliases`, a short public `
 | `literal` | Accept a string answer instead of a noun. Keep leading zeros and spelling. |
 | `magic` | Require the player to supply the magic verb explicitly. Its presence in the vocabulary gives the parser no right to guess it. |
 
-To restrict a standard verb, add `blockers` and omit `rules`. Providing `rules` replaces the handler. It keeps the [aliases](commands.md#commands-and-aliases), but you must set argument restrictions and any free timing yourself. For example, this entry inside `actions` keeps a replacement EXAMINE free and rejects a second object.
+In *The Orchard*, `actions.examine` sets `"inheritAliases": false` and lists `look at` and `read` among its aliases. That keeps those spellings while dropping the usual `X` shortcut. `EXA` still works through [three-letter matching](commands.md#traditional-input-limits).
+
+To restrict a standard verb, add `blockers` and omit `rules`. Providing `rules` replaces the handler. By default it keeps the [aliases](commands.md#commands-and-aliases), but you must set argument restrictions and any free timing yourself. For example, this entry inside `actions` keeps a replacement EXAMINE free and rejects a second object.
 
 ```json
 {
