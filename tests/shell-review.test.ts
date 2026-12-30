@@ -50,7 +50,7 @@ test('a piped ANSI fallback can restore a plain-shell ending and shows the outco
   const plain = cli(dir, ['play', game, '--plain', '--saves', dir],
     'take kite\r\nopen gate then south\r\nsave ending\r\n')
   assert.equal(plain.status, 0, plain.stderr)
-  assert.match(plain.stdout, /Taken\.[\s\S]+VICTORY[\s\S]+Saved\./)
+  assert.match(plain.stdout, /I got the kite\.[\s\S]+VICTORY[\s\S]+Saved\./)
   const resumed = cli(dir, ['play', game, '--ansi', '--saves', dir], 'restore ending\n')
   assert.equal(resumed.status, 0, resumed.stderr)
   assert.doesNotMatch(resumed.stdout, /\x1b/)
@@ -73,7 +73,7 @@ test('QUIT exits even when the program driving the shell keeps stdin open', asyn
   child.stdin.write('take kite\nquit\nwait\n')
   const [code] = await once(child, 'close')
   assert.equal(code, 0, 'QUIT should close the shell without waiting for EOF')
-  assert.match(output, /Taken\./)
+  assert.match(output, /I got the kite\./)
   assert.doesNotMatch(output, /Time passes\./)
 })
 

@@ -188,7 +188,7 @@ test('inventoryOnly restricts both a pronoun and an explicit object in either fo
     s.submit('drop brass key')
     assert.equal(s.submit('polish brass key').status,'blocked')
     assert.equal(s.submit('polish it').status,'blocked')
-    assert.equal(s.submit('take it then polish it').text,'Taken.\nShiny.')
+    assert.equal(s.submit('take it then polish it').text,'I got the brass key.\nShiny.')
   }
 })
 
@@ -295,8 +295,8 @@ test('two objects, optional help and a stopped line reach the shell without expo
   const other=host(createSession(game),'.')
   other.start()
   assert.match(other.input('help')!,/Try WAVE or RAISE/)
-  assert.equal(other.input('take all'),'Taken.')
-  assert.equal(other.input('take the poster behind door'),'Taken.')
+  assert.equal(other.input('take all'),'I got the all.')
+  assert.equal(other.input('take the poster behind door'),'I got the poster behind door.')
   assert.throws(()=>loadRules({...yard,help:3}),/game.help/)
 })
 

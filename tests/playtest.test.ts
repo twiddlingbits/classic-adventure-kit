@@ -96,13 +96,13 @@ test('the recorder writes immediately, strips terminal controls and cannot inter
   assert.match(text,/Brass filings/)
   shell.input('oops\x1b[31m')
   assert.doesNotMatch(text,/\x1b/)
-  assert.equal(shell.input('take brass key'),'Taken.')
+  assert.equal(shell.input('take brass key'),'I got the brass key.')
   assert.equal(shell.view().turn,1)
-  assert.equal(shell.input('take silver key'),'Taken.')
+  assert.equal(shell.input('take silver key'),'I got the silver key.')
   assert.equal(shell.view().turn,2)
   assert.equal(shell.input('/note disk full'),'Could not record the note.')
   assert.equal(warn.mock.callCount(),1)
-  assert.doesNotMatch(text,/Taken\./)
+  assert.doesNotMatch(text,/I got the (?:brass|silver) key\./)
 })
 
 test('missing names only suggest public, eligible objects in both formats',()=>{

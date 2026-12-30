@@ -51,7 +51,7 @@ TypeScript starts with no verbs. Use `g.standard()` for all applicable verbs or 
 - Container games also get PUT. When a lid is defined they get OPEN and CLOSE. PUT requires a carried item and IN or INTO.
 - In a custom handler, return `g.take(noun)`, `g.drop(noun)`, `g.examine(noun)` or `g.go(action)` to reuse that operation. The enclosing verb sets the timing.
 
-The standard LOOK with an object delegates to EXAMINE. Enable both for that shorthand. Standard TAKE checks that the named object is in scope, within reach, portable and not already held. On success it places the object at `carried`. DROP requires direct possession and returns the object to the room. See [restricting TAKE](typescript.md#choose-your-verbs). EXAMINE uses the object's description or a generic reply. INVENTORY lists directly carried and accessible packed items separately. WAIT advances the clock.
+The standard LOOK with an object delegates to EXAMINE. Enable both for that shorthand. Standard TAKE checks that the named object is in scope, within reach, portable and not already held. On success it places the object at `carried` and names it in the reply, such as “I got the brass key.” A trailing status in parentheses stays in the inventory label. DROP requires direct possession and returns the object to the room. See [restricting TAKE](typescript.md#choose-your-verbs). EXAMINE uses the object's description or a generic reply. INVENTORY lists directly carried and accessible packed items separately. WAIT advances the clock.
 
 ## Return a result
 

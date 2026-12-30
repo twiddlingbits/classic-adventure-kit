@@ -112,7 +112,11 @@ export class World<S extends Variables> {
     if (this.distant(noun)) return this.fail('That is out of reach.')
     if (!this.objects[noun].portable) return this.fail('You can’t take that.')
     this.place(noun,'carried')
-    return this.ok('Taken.')
+    // Keep distinguishing words from the current label, without a status suffix.
+    const name = this.objects[noun].name.trim()
+      .replace(/\s+\([^()]*\)$/, '').replace(/^(?:the|an?)\s+/i, '')
+      .replace(/^\p{Lu}(?=\p{Ll})/u, first => first.toLowerCase())
+    return this.ok('I got the ' + name + '.')
   }
   distant(id:string) {
     const item = this.objects[id]
