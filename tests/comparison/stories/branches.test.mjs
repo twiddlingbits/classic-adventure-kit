@@ -231,16 +231,17 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
 
   test('the emergency flask adds six units once, and a repeat attempt spends oil', async () => {
     const s = await open('the-hollow-that-answers');
+    const oil = s.snapshot().saveVersion >= 2 ? 'lampOil' : 'oil';
     act(s, 'take', 'lamp');
     act(s, 'light', 'lamp');
     act(s, 'go', 'east');
     act(s, 'take', 'flask');
     for (let i = 0; i < 5; i++) act(s, 'wait');
-    assert.equal(s.snapshot().state.oil, 12);
+    assert.equal(s.snapshot().state[oil], 12);
     act(s, 'pour', 'flask');
-    assert.equal(s.snapshot().state.oil, 17);
+    assert.equal(s.snapshot().state[oil], 17);
     act(s, 'pour', 'flask', 'blocked');
-    assert.equal(s.snapshot().state.oil, 16);
+    assert.equal(s.snapshot().state[oil], 16);
   });
 
 })

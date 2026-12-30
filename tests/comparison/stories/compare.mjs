@@ -6,6 +6,11 @@ import { createSession } from '../../../src/index.ts';
 import { actions } from './actions.mjs';
 
 const fixtures = new URL('./reference/', import.meta.url);
+// The historical recordings use the original game's object properties.
+const hollowVariables = {
+  'lamp.on': 'lampLit', 'lamp.fuel': 'lampOil', 'flask.spent': 'flaskEmpty',
+  'slab.open': 'sunstoneReleased', 'lever.pulled': 'shaftOpen', 'cricket.wrapped': 'cricketMuffled'
+};
 const options = new Set(process.argv.slice(2));
 const commands = options.delete('--commands');
 const json = options.delete('--json');
@@ -72,7 +77,9 @@ function inspect(session, expected, step, result) {
   if (expected.score !== null) check('score', expected.score, view.score);
   for (const id of expected.removed) check(id, 'nowhere', data.objects[id]?.at);
   for (const [key, value] of Object.entries(expected.properties)) {
-    const name = key === 'lamp.fuel' ? 'oil' : key.split('.')[1];
+    const name = data.game === hollowId && data.saveVersion >= 2
+      ? hollowVariables[key]
+      : key === 'lamp.fuel' ? 'oil' : key.split('.')[1];
     check(key, value, data.state[name]);
   }
   if (step.control === 'undo') check('undo', 'ok', result.status);
