@@ -41,7 +41,7 @@ export default defineGame({
       'pool-mouth':'A cool draft marks the tunnel to the pool.',
       'cricket':'Your fingertips find a small metal cricket.'
     }
-    g.action('examine|x|look at|read|inspect|look through|look down|peer down|look up|look inside|look in|look closely at|read through', a => {
+    g.action('examine|x|look at|read|inspect|check|look through|look down|peer down|look up|look inside|look in|look closely at|read through', a => {
       const id = a.noun
       if (!id) return g.fail('Examine what?')
       if (!lit() && touch[id]) return g.ok(touch[id])
@@ -87,7 +87,7 @@ export default defineGame({
       g.say('A rustle overhead. Blind stonewings track the scrape of your boots. Each booming drip drowns out your footsteps and the wings fall still for a heartbeat.')
       return g.attention(noisy() ? noise : '')
     })
-    g.action('take|get|pick up|grab|lift', a => {
+    g.action('take|get|pick up|grab|lift|gather', a => {
       if (a.noun==='stone' && !g.state.open) return g.fail('Iron claws hold the sunstone fast.')
       return g.take(a.noun)
     }, {args:'noun', turns:1})
@@ -112,18 +112,18 @@ export default defineGame({
     })
     g.action('wait|z', () => {
       if (!g.here('stonewings')) return g.ok('A moment passes.')
-      if (noisy()) return g.ok(noise+' You wait for a drip, but its echo cannot mask the bell.')
+      if (noisy()) return g.attention(noise+' You wait for a drip, but its echo cannot mask the bell.')
       g.state.covered=true
       return g.ok('The next drop strikes. Its echo masks footsteps for one immediate crossing.')
     }, {meaning:"Stand still for one turn.", args:'none', turns:1})
-    g.action('light|ignite', a => {
+    g.action('light|ignite|turn on', a => {
       if (a.noun!=='lamp') return g.fail('Light what?')
       if (g.state.on) return g.fail('The lamp is already lit.')
       if (!g.state.oil) return g.fail('The wick is dry. Refill the lamp before lighting it.')
       g.state.on=true
       return g.ok(g.state.oil===1 ? 'The wick flares briefly.' : 'The built-in striker lights the wick. The lamp gives amber light.')
     }, {meaning:"Light a lamp.", turns:1})
-    g.action('extinguish|douse', a => {
+    g.action('extinguish|douse|turn off|put out', a => {
       if (a.noun!=='lamp') return g.fail('Extinguish what?')
       if (!g.state.on) return g.fail('The lamp is already out.')
       g.state.on=false
@@ -138,10 +138,11 @@ export default defineGame({
       g.state.spent=true
       return g.ok('The last drop runs from the flask into the lamp. The flask is empty.')
     }
-    g.action('refill|fill|refuel', ({noun,target,preposition}) => {
+    g.action('refill|fill|refuel|top up', ({noun,target,preposition}) => {
       if (preposition && !['with','from','using'].includes(preposition)) return g.fail('Fill the lamp FROM an oil supply.')
       if (noun==='flask') return g.fail('The flask is a sealed, single-use supply.')
-      if (!['lamp','reservoir'].includes(noun??'') || !g.inScope('lamp'))
+      if (noun && noun!=='lamp' && noun!=='reservoir') return g.fail('Only the lamp takes oil.')
+      if (!noun || !g.inScope('lamp'))
         return g.fail("You can't reach what you want to refill.")
       if (noun==='reservoir' && target) return g.fail('Name the lamp as the item to fill.')
       if (target && target!=='flask' && target!=='reservoir') return g.fail('You need the oil drum or a flask of oil to fill the lamp.')
@@ -191,7 +192,7 @@ export default defineGame({
     g.phrase(/^pick it up$/i, () => ({verb:'take',noun:'it'}))
     g.phrase(/^(?:take|get) (?:the )?stone$/i, () => ({verb:'take',noun:'sunstone'}))
     const rhythms = [
-      'short short long', 'twice quickly and once slowly', 'two short notes and one long note',
+      'short short long', 'twice quickly and once slowly', 'twice briefly and once slowly', 'two short notes and one long note',
       '..-', 'two short and one long', 'two short one long', 'two short taps and one long tap'
     ]
     g.action('perform|tap|tap slab|tap the slab|tap stone slab|tap the stone slab|sing|play|answer|hum|knock|knock on slab|knock on the slab|knock slab|knock the slab', a => {

@@ -22,7 +22,7 @@ export default {
     "            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m"
   ].join('\n'),
   opening: "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
-  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another.",
+  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, use WAIT and a direction as separate commands.",
   start: "hut",
   rooms: [
     {
@@ -34,7 +34,7 @@ export default {
           id: "east",
           to: "ledge",
           name: "East through the tunnel",
-          aliases: ["east", "e", "tunnel", "path"]
+          aliases: ["east", "e", "tunnel", "path", "through the tunnel", "through tunnel"]
         },
         {
           id: "down",
@@ -54,7 +54,7 @@ export default {
           id: "west",
           to: "hut",
           name: "West through the tunnel to the hut",
-          aliases: ["west", "w", "hut", "tunnel", "back"]
+          aliases: ["west", "w", "hut", "tunnel", "back", "through the tunnel", "through tunnel"]
         },
         {
           id: "east",
@@ -144,7 +144,7 @@ export default {
       name: "Oil flask",
       at: "ledge",
       portable: true,
-      aliases: ["flask", "oil", "emergency flask", "bottle"],
+      aliases: ["flask", "oil", "emergency flask", "bottle", "oil from the flask", "oil from my flask", "oil from flask"],
       description: "The label reads SIX UNITS. USE ALL AT ONCE."
     },
     {

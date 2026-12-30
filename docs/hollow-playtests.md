@@ -9,17 +9,18 @@ Three independent players won the bonus ending in the TypeScript version. All th
 3. Add shared walkthroughs for the first failed wording, a wrong object, state changes, time, recovery and both endings. Test the shared features independently. Preserve the original comparisons. Review implementation and parity independently.
 4. Repeat the three [blind playtests](testing.md#three-independent-ai-players) with fresh players. Compare their first attempts and recoveries with the original reports. Replay the same lines in the other format and record findings separately from player opinions.
 
-## What the first three rounds showed
+## What the first four rounds showed
 
 | Round | Shell submissions | Player notes | What we learned |
 | --- | ---: | ---: | --- |
 | Original | 299 | 101 | All three players reached the bonus ending after rephrasing reasonable attempts. The original walkthroughs had missed them. |
 | First revision | 276 | 33 | All three players won the bonus and recovered from a loss. LISTEN suggested calling out, yet CALL OUT failed. A revealed ladder and PICK IT UP also needed more coverage. |
 | Second revision | 253 | 32 | Each player earned both scores. The game still missed phrases such as CLIMB UP THE SHAFT and REFILL THE LAMP FROM MY FLASK. |
+| Third revision | 187 | 33 | All three won the bonus and recovered from defeat. One player saw a queued move run after the bell made a crossing unsafe. |
 
 Each round used three new players in the TypeScript shell, with no source, walkthroughs or prior sessions. Players wrote commands, saw replies and used `/note` to record their intent. Both shells use the kit’s local parser. No AI interpreted commands or narrated the game. A submission can contain several actions or a shell control. These counts describe the sessions. Different players took different routes and wrote notes at their own discretion.
 
-Replaying 240 gameplay inputs from the first revision and 227 from the second revision against their corresponding builds produced matching results in both formats. Comparisons covered status, replies, elapsed turns, location, inventory IDs, score and outcome. The runs also reproduced the recorded location, turn and action statuses. Save slots were recreated in memory.
+Replaying 240 gameplay inputs from the first revision and 227 from the second revision against their corresponding builds produced matching results in both formats. Comparisons covered status, replies, elapsed turns, location, inventory IDs, score and outcome. The runs also reproduced the recorded location, turn and action statuses. Save slots were recreated in memory. For the third revision, replaying the full shell sessions with disposable save directories matched every recorded reply and public view in both editions.
 
 ## What changed and why
 
@@ -30,11 +31,15 @@ Both ports inherited the same puzzle assumptions and shared the local parser. Ma
 - **Keep descriptions current.** The notebook, cricket, inventory and danger messages reflect the cover and bell. Repeating a warning once per relevant turn and reporting skipped commands helps players understand interrupted moves. The oil budget, hazard and two scores remain intact.
 - **Keep shared changes general.** The parser recognizes two-object wording, distinguishes punctuation from literal signals, and can resolve MY against carried objects in a command or a clarification. The game owns the story vocabulary and every puzzle choice. See [authoring checks](authoring.md#test-the-clue-and-the-wrong-object).
 
+## A warning must stop the next move
+
+One player tried WAIT FOR DRIP THEN EAST with the bell ringing. The first action spent a turn and said the echo was insufficient. It returned `ok`, so the game tried EAST anyway and used another turn. The [interrupted crossing test](../games/the-hollow-that-answers/tests/interrupted-crossing.json) now verifies that the wait spends one turn, returns `attention` and skips EAST. The player remains in place with the same alert level. Waiting after muffling the bell still allows the crossing.
+
 ## Verification
 
 Independent reviews covered the plan, the implementation and paired game behavior. Review caught different responses to several pebble commands and a failure to resolve MY in a clarification. Both have regression tests.
 
-- Both editions pass all 23 shared walkthroughs. They reach 121 of 121 tracked Hollow messages in each edition. This measure excludes replies the tracker cannot enumerate and does not establish that every wording works.
-- The TypeScript walkthroughs cover 100% of Hollow game lines, 96.89% of branches and 95.92% of functions in `game.ts`.
+- Both editions pass all 24 shared walkthroughs. They reach 122 of 122 tracked Hollow messages in each edition. This measure excludes replies the tracker cannot enumerate and does not establish that every wording works.
+- The TypeScript walkthroughs cover 100% of Hollow game lines, 96.93% of branches and 95.92% of functions in `game.ts`.
 - The kit passes 220 tests. The 43 historical cases across 13 games pass as structured actions and as commands in both formats. The offline browser and installed package checks pass.
 - Both editions show the same Echo Lantern artwork. The ANSI layout tests check that the title appears once in a normal terminal and falls back to text when the picture is too large.

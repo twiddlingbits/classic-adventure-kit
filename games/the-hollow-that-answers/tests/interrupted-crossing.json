@@ -1,0 +1,20 @@
+{
+  "name": "A failed attempt at cover must not send the player into danger",
+  "steps": [
+    {"action":{"verb":"take","noun":"lamp"},"expect":{"status":"ok"}},
+    {"command":"turn on lamp then turn off lamp then light lamp","expect":{"status":"ok","state":{"oil":18}}},
+    {"command":"top up the lamp from the drum","expect":{"status":"ok","state":{"oil":19}}},
+    {"action":{"verb":"take","noun":"notebook"},"expect":{"status":"ok"}},
+    {"command":"walk through the tunnel","expect":{"location":"ledge"}},
+    {"command":"gather some pebbles","expect":{"status":"ok"}},
+    {"command":"check my lamp","expect":{"status":"ok","textContains":"thumb wheel"}},
+    {"command":"refill notebook with oil","expect":{"status":"blocked","textContains":"Only the lamp"}},
+    {"command":"take flask then fill the lamp with oil from the flask","expect":{"status":"ok","state":{"spent":true}}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"attention"}},
+    {"actions":[{"verb":"wait"},{"verb":"go","noun":"south"},{"verb":"take","noun":"cricket"},{"verb":"go","noun":"north"}],"expect":{"status":"attention","location":"roost","state":{"alerted":false}}},
+    {"command":"wait for drip then east","expect":{"status":"attention","turnsSpent":1,"skipped":1,"location":"roost","textContains":"cannot mask the bell","textExcludes":"screech","state":{"covered":false,"alerted":false}}},
+    {"actions":[{"verb":"wrap","noun":"cricket"},{"verb":"wait"},{"verb":"go","noun":"east"}],"expect":{"location":"vault","status":"ok"}},
+    {"command":"tap twice briefly and once slowly on the slab","expect":{"status":"ok","state":{"open":true}}},
+    {"command":"put out the lamp","expect":{"status":"ok","state":{"on":false}}}
+  ]
+}

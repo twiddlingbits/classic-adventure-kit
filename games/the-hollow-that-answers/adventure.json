@@ -3,7 +3,7 @@
   "title": "The Hollow That Answers",
   "titleArt": "\u001b[33m╒═══════════════╤══════╡ \u001b[93m✦ \u001b[33m╞══════╤═══════════════╕\u001b[0m\n\u001b[33m│               │       \u001b[93m╭─╮       \u001b[33m│               │\u001b[0m\n\u001b[33m│       \u001b[36m·       \u001b[33m◇      \u001b[93m╭╯ ╰╮      \u001b[33m◇      \u001b[36m·        \u001b[33m│\u001b[0m\n\u001b[33m│    \u001b[96m✧                \u001b[33m╱\u001b[93m═════\u001b[33m╲               \u001b[96m✧     \u001b[33m│\u001b[0m\n\u001b[33m│             \u001b[36m·    \u001b[33m▐\u001b[93m▀▀▀▀▀▀▀▀▀▀▀\u001b[33m▌    \u001b[36m·             \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╭  \u001b[36m╭  \u001b[96m╭      \u001b[33m║    \u001b[93m·    \u001b[33m║      \u001b[96m╮  \u001b[36m╮  \u001b[34m╮     \u001b[33m╞╡\u001b[0m\n\u001b[33m│     \u001b[34m╭╯ \u001b[36m╭╯ \u001b[96m╭╯      \u001b[33m║    \u001b[93m▟    \u001b[33m║      \u001b[96m╰╮ \u001b[36m╰╮ \u001b[34m╰╮     \u001b[33m│\u001b[0m\n\u001b[93m◆     \u001b[34m│  \u001b[36m│  \u001b[96m│   \u001b[93m─ ─ \u001b[33m║   \u001b[93m▟\u001b[97m█\u001b[93m▙   \u001b[33m║ \u001b[93m─ ─   \u001b[96m│  \u001b[36m│  \u001b[34m│     \u001b[93m◆\u001b[0m\n\u001b[33m│     \u001b[34m╰╮ \u001b[36m╰╮ \u001b[96m╰╮      \u001b[33m║   \u001b[33m▜\u001b[97m█\u001b[33m▛   \u001b[33m║      \u001b[96m╭╯ \u001b[36m╭╯ \u001b[34m╭╯     \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╰  \u001b[36m╰  \u001b[96m╰      \u001b[33m╚\u001b[93m════╧════\u001b[33m╝      \u001b[96m╯  \u001b[36m╯  \u001b[34m╯     \u001b[33m╞╡\u001b[0m\n\u001b[33m│               \u001b[36m·  \u001b[33m▟\u001b[93m▄▄▄▄▄▄▄▄▄▄▄\u001b[33m▙  \u001b[36m·               \u001b[33m│\u001b[0m\n\u001b[33m╘═══════════════╧═════════════════╧═══════════════╛\u001b[0m\n                         \u001b[0m\n            \u001b[93m·   T H E   H O L L O W   ·\u001b[0m\n                         \u001b[0m\n              \u001b[96mT H A T   A N S W E R S\u001b[0m\n            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m",
   "opening": "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
-  "help": "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another.",
+  "help": "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, use WAIT and a direction as separate commands.",
   "start": "hut",
   "rooms": [
     {
@@ -11,7 +11,7 @@
       "name": "Survey hut",
       "description": "Daylight slips through the survey hut's roof in more places than the surveyor intended.",
       "exits": [
-        {"id":"east","to":"ledge","name":"East through the tunnel","aliases":["east","e","tunnel","path"]},
+        {"id":"east","to":"ledge","name":"East through the tunnel","aliases":["east","e","tunnel","path","through the tunnel","through tunnel"]},
         {
           "id": "down",
           "to": "vault",
@@ -30,7 +30,7 @@
           "id": "west",
           "to": "hut",
           "name": "West through the tunnel to the hut",
-          "aliases": ["west","w","hut","tunnel","back"]
+          "aliases": ["west","w","hut","tunnel","back","through the tunnel","through tunnel"]
         },
         {"id":"east","to":"roost","name":"East through the low passage","aliases":["east","e","passage","low passage","through the low passage"]}
       ]
@@ -88,7 +88,7 @@
       "name": "Oil flask",
       "at": "ledge",
       "portable": true,
-      "aliases": ["flask","oil","emergency flask","bottle"],
+      "aliases": ["flask","oil","emergency flask","bottle","oil from the flask","oil from my flask","oil from flask"],
       "description": "The label reads SIX UNITS. USE ALL AT ONCE."
     },
     {
@@ -236,10 +236,10 @@
   },
   "actions": {
     "look": {"turns":1},
-    "examine": {"turns":1,"aliases":["inspect","look through","look down","peer down","look up","look inside","look in","look closely at","read through"]},
+    "examine": {"turns":1,"aliases":["inspect","check","look through","look down","peer down","look up","look inside","look in","look closely at","read through"]},
     "drop": {"turns":1},
     "take": {
-      "aliases": ["grab","lift"],
+      "aliases": ["grab","lift","gather"],
       "blockers": [{"if":{"noun":"stone","state":{"open":false}},"text":"Iron claws hold the sunstone fast."}],
       "turns": 1
     },
@@ -357,7 +357,8 @@
         {"if":{"not":{"here":"stonewings"}},"text":"A moment passes."},
         {
           "if": {"carrying":"cricket","state":{"wrapped":false}},
-          "text": "The cricket's little bell rattles. The wings overhead follow the sound. You wait for a drip, but its echo cannot mask the bell."
+          "text": "The cricket's little bell rattles. The wings overhead follow the sound. You wait for a drip, but its echo cannot mask the bell.",
+          "result": "attention"
         },
         {
           "effects": [{"set":{"covered":true}}],
@@ -367,7 +368,7 @@
       "turns": 1
     },
     "light": {
-      "aliases": ["ignite"],
+      "aliases": ["ignite","turn on"],
       "meaning": "Light a lamp.",
       "blockers": [
         {"if":{"not":{"noun":"lamp"}},"text":"Light what?"},
@@ -381,7 +382,7 @@
       "turns": 1
     },
     "extinguish": {
-      "aliases": ["douse"],
+      "aliases": ["douse","turn off","put out"],
       "meaning": "Put out a light.",
       "blockers": [
         {"if":{"not":{"noun":"lamp"}},"text":"Extinguish what?"},
@@ -391,11 +392,12 @@
       "turns": 1
     },
     "refill": {
-      "aliases": ["fill","refuel"],
+      "aliases": ["fill","refuel","top up"],
       "meaning": "Refill from an oil supply.",
       "blockers": [
         {"if":{"preposition":true,"not":{"preposition":["from","with","using"]}},"text":"Fill the lamp FROM an oil supply."},
         {"if":{"noun":"flask"},"text":"The flask is a sealed, single-use supply."},
+        {"if":{"noun":true,"not":{"noun":["lamp","reservoir"]}},"text":"Only the lamp takes oil."},
         {
           "if": {"not":{"noun":["lamp","reservoir"],"visible":"lamp"}},
           "text": "You can't reach what you want to refill."
@@ -517,6 +519,7 @@
               "words": [
                 "short short long",
                 "twice quickly and once slowly",
+                "twice briefly and once slowly",
                 "two short notes and one long note",
                 "..-",
                 "two short and one long",
