@@ -20,9 +20,13 @@ Choose **JSON** when you can describe most actions with simple rules. For each a
 
 Choose the **TypeScript framework** when it’s easier to write a function than to list every case. For example, one function could add up the weight of everything the player carries and compare it with the weight limit of any bridge in the game.
 
-Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move. The built-in parser interprets commands offline. A host can also use an AI model as a sophisticated natural-language parser. Either way, your rules decide what happens.
+Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move. The built-in parser interprets commands offline. You can also use an AI model as a sophisticated natural-language parser. Either way, your rules decide what happens.
 
-You can play your game in either of the two included terminals and run automated walkthroughs to check that it still works as you make changes. The same game can also run in a browser or on a Node.js server.
+The kit separates the **engine** from the **host**. The engine applies your rules and keeps track of what changes in the game. The host accepts player input, displays the results and stores saved games.
+
+Both engines use the same interface, so you can embed either kind of adventure in your own app or website without rewriting the game. For a website, you can run the engine in the browser or on a Node.js server.
+
+You can play your adventure in either of the two included terminal hosts and run automated walkthroughs to check that it still works as you make changes.
 
 ## Describing play
 
