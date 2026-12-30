@@ -20,7 +20,7 @@ Both game formats are simple enough to write by hand. Or you can describe your d
 
 Choose **JSON** when you can describe most actions with simple rules. For each action, you list what must be true, what changes and how the game responds. For example, a player can lower a drawbridge only after unlocking the winch.
 
-Choose the **TypeScript framework** when it’s easier to write a function than to list every case. For example, one function could add up the weight of everything the player carries and compare it with the weight limit of any bridge in the game.
+Choose the **TypeScript framework** when you want the power and flexibility of a full programming language or when it’s easier to write a function than to list every case. For example, one function could add up the weight of everything the player carries and compare it with the weight limit of any bridge in the game.
 
 Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move. The built-in parser interprets commands offline. You can also use an AI model as a sophisticated natural-language parser. Either way, your rules decide what happens.
 
