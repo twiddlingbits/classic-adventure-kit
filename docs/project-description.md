@@ -10,7 +10,7 @@ Classic Adventure Kit is an open-source toolkit for writing, testing and playing
 
 ## Short description
 
-Write puzzles as JSON rules or TypeScript functions. Classic Adventure Kit provides the parser, movement, inventory, turn clock, saves and undo. Play in either included terminal and run the same walkthrough tests against both game formats.
+Classic Adventure Kit gives you two ways to write text adventures. You can define the rules in JSON or program the game using the kit’s TypeScript framework. The framework interprets player commands, handles movement between rooms and keeps track of inventory, so you don’t have to build those features yourself.
 
 ## Longer description
 
