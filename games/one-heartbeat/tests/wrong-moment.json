@@ -1,0 +1,10 @@
+{
+  "name": "The Dragon's Small Lair / wrong moment",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"sword"},"expect":{"status":"ok"}},
+    {"command":"climb the rocky path","expect":{"status":"ok"}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"ledge"}},
+    {"action":{"verb":"strike","noun":"dragon"},"expect":{"status":"ended","outcome":"defeat"}}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Salt on the Horn / under the horn",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"log"},"expect":{"status":"ok","textContains":"The reading is fog at the breakwater. You can enter it as a witness for the next watch.","turnsSpent":0}},
+    {"action":{"verb":"record"},"expect":{"status":"blocked","textContains":"Record where?","turnsSpent":0}},
+    {"action":{"verb":"sound"},"expect":{"status":"blocked","textContains":"Which lever?","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"examine","noun":"chamber"},"expect":{"status":"ok","textContains":"A brass channel takes a reed. Only a shut hatch can hold pressure for the air drive.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"cradle"},"expect":{"status":"ok","textContains":"The striker drive has its own weight cradle and needs no air pressure.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"lever"},"expect":{"status":"ok","textContains":"The horn lever releases whichever drive is ready.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"down"},"expect":{"status":"ok","location":"service"}},
+    {"action":{"verb":"examine","noun":"reed"},"expect":{"status":"ok","textContains":"Its square foot fits a narrow brass channel.","turnsSpent":0}}
+  ]
+}

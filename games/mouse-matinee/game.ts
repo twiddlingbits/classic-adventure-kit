@@ -12,11 +12,12 @@ export default defineGame({
         ['', ' The pawl rests halfway in. The moon glows.', ' The pawl is locked in.'][g.state.phrases]
     }
     g.on('start',scene)
+    for (const verb of ['look','examine','take']) g.timing(verb,{free:false,timedRefusal:true})
     g.check(a => a.verb==='go' && a.noun==='east' && g.state.lift<2 && 'The velvet bars your entrance.')
     g.action('play|beat', () => {
       g.state.phrases++
       g.say(g.state.phrases===1 ? 'The pawl clicks halfway in. The moon glows. The winch waits.' : 'The pawl catches. The winch turns.')
-    }, {literal:true,timedRefusal:true,check:a => {
+    }, {meaning:"Play the specified rhythm.", literal:true,timedRefusal:true,check:a => {
       if (!g.here('drum')) return 'There is no drum here.'
       if (g.state.phrases===2) return 'The drum is already turning.'
       const beats = a.literal?.toLowerCase().replace(/ again$/,'')

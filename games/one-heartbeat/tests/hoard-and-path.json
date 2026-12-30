@@ -1,0 +1,16 @@
+{
+  "name": "The Dragon's Small Lair / hoard and path",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"sword"},"expect":{"status":"ok","textContains":"A narrow point, almost a needle. The blade would snap against a scale.","turnsSpent":1}},
+    {"action":{"verb":"examine","noun":"gold"},"expect":{"status":"ok","textContains":"Each coin bears the face of a very worried king.","turnsSpent":1}},
+    {"action":{"verb":"examine","noun":"dragon"},"expect":{"status":"ok","textContains":"Bronze plates overlap from snout to tail. Even the eyelids are armored.","turnsSpent":1}},
+    {"action":{"verb":"strike"},"expect":{"status":"blocked","textContains":"You need the blade in hand.","turnsSpent":1}},
+    {"action":{"verb":"take","noun":"sword"},"expect":{"status":"ok","inventory":["sword"]}},
+    {"action":{"verb":"strike"},"expect":{"status":"blocked","textContains":"Strike what?","turnsSpent":1}},
+    {"action":{"verb":"strike","noun":"dragon"},"expect":{"status":"ended","outcome":"defeat","state":{"stirring":false,"awake":false,"caught":false,"exposed":true,"struck":false,"timeLeft":0},"textContains":"The dragon answers with fire."}},
+    {"control":"undo","expect":{"status":"ok","outcome":null,"state":{"stirring":false,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"go","noun":"climb"},"expect":{"status":"ok","location":"path","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"drop","noun":"sword"},"expect":{"status":"ok","textContains":"It falls to the hoard below.","turnsSpent":1}}
+  ]
+}

@@ -3,7 +3,7 @@ export type Outcome = 'victory' | 'defeat' | 'quit'
 export type Action = {
   verb: string
   noun?: string
-  adjective?: string
+  nounAdjective?: string
   preposition?: string
   target?: string
   targetAdjective?: string
@@ -42,6 +42,7 @@ export type InputResult<T extends Result = Result> = T & { createsUndoPoint: boo
  * Finish an input before reading or persisting the session. */
 export interface GameSession<Save> {
   readonly gameId: string
+  readonly format: 'typescript' | 'json-rules'
   start(options?: { describeRoom?: boolean }): Result
   getPlayerView(): PlayerView
   getBriefing(): Briefing

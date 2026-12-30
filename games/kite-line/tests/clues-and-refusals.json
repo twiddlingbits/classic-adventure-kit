@@ -1,0 +1,11 @@
+{
+  "name": "The Kite Line / clues and refusals",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"kite"},"expect":{"status":"ok","textContains":"One ribbon has come loose.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"gate"},"expect":{"status":"ok","textContains":"The bolt slides sideways.","turnsSpent":0}},
+    {"action":{"verb":"open"},"expect":{"status":"blocked","textContains":"Open the gate?","turnsSpent":0}},
+    {"action":{"verb":"open","noun":"gate"},"expect":{"status":"ok","state":{"open":true}}},
+    {"action":{"verb":"open","noun":"gate"},"expect":{"status":"blocked","textContains":"The gate is already open.","turnsSpent":0}}
+  ]
+}

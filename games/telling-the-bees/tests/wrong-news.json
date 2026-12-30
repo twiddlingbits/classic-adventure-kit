@@ -1,0 +1,27 @@
+{
+  "name": "Telling the Bees / wrong news",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"take","noun":"basket"},"expect":{"status":"ok","inventory":["basket"]}},
+    {"action":{"verb":"take","noun":"balm"},"expect":{"status":"ok","inventory":["balm","basket"]}},
+    {"action":{"verb":"examine","noun":"straw-hive"},"expect":{"status":"ok","textContains":"From the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."}},
+    {"action":{"verb":"go","noun":"gap"},"expect":{"status":"ok","location":"orchard"}},
+    {"action":{"verb":"lure","noun":"swarm"},"expect":{"status":"ok","state":{"lit":false,"knockCount":0,"calm":true,"open":false}}},
+    {"action":{"verb":"take","noun":"swarm"},"expect":{"status":"ok","placements":{"swarm":"in:basket"}}},
+    {"action":{"verb":"unbolt","noun":"gate"},"expect":{"status":"ok","state":{"lit":false,"knockCount":0,"calm":true,"open":true}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"put","noun":"swarm","preposition":"in","target":"straw-hive"},"expect":{"status":"ok","placements":{"swarm":"in:straw-hive"}}},
+    {"action":{"verb":"knock","noun":"straw-hive"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"kitchen"}},
+    {"action":{"verb":"examine","noun":"almanac"},"expect":{"status":"ok","textContains":"When I die, knock three times with the door key and tell the bees plain that I’m gone. Tell them at the straw hive. They were born in it and will hear news nowhere else."}},
+    {"action":{"verb":"take","noun":"key"},"expect":{"status":"ok","inventory":["balm","basket","key"]}},
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"knock","noun":"straw-hive"},"expect":{"status":"ok","state":{"lit":false,"knockCount":1,"calm":true,"open":true}}},
+    {"action":{"verb":"knock","noun":"straw-hive"},"expect":{"status":"ok","state":{"lit":false,"knockCount":2,"calm":true,"open":true}}},
+    {"action":{"verb":"knock","noun":"straw-hive"},"expect":{"status":"ok","state":{"lit":false,"knockCount":3,"calm":true,"open":true}}},
+    {"command":"tell the bees hello","expect":{"status":"blocked","turnsSpent":0,"outcome":null}},
+    {"command":"tell the bees that Tam is alive","expect":{"status":"blocked","turnsSpent":0,"outcome":null}},
+    {"command":"tell the bees Tam died","expect":{"status":"ended","outcome":"victory"}}
+  ]
+}

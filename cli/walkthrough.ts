@@ -1,20 +1,21 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { createSession, type Adventure, type Result, type Snapshot, type Variables } from '../src/index.ts'
+import { createSession, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
 import { validAction } from '../src/parser.ts'
 
 function record(value: unknown): value is Record<string,unknown> {
   return !!value && typeof value==='object' && !Array.isArray(value)
 }
 
-export function walkthrough<S extends Variables>(game: Adventure<S>, data: unknown) {
+export function walkthrough<S extends Variables>(game: Game<S>, data: unknown, observe?: (result: Result, view: PlayerView)=>void) {
   if (!record(data) || typeof data.name!=='string' || !data.name.trim() ||
       !Array.isArray(data.steps) || !data.steps.length || Object.keys(data).some(k=>!['name','seed','steps'].includes(k)))
     throw Error('Expected a name, optional seed and nonempty steps')
   if (data.seed!==undefined && typeof data.seed!=='number') throw Error('Invalid seed')
   const session = createSession(game,{seed:data.seed ?? 0})
-  session.start()
+  const opening=session.start()
+  observe?.(opening,session.getPlayerView())
   let save: Snapshot<S> | undefined
   for (const [index,step] of data.steps.entries()) {
     const fail = (message:string):never => {throw Error('Step '+(index+1)+' '+JSON.stringify(step)+'\n'+message)}
@@ -29,13 +30,14 @@ export function walkthrough<S extends Variables>(game: Adventure<S>, data: unkno
       result = {text:'Saved.',messages:['Saved.'],status:'ok',turnsSpent:0}
     } else if (step.control==='restore' && save) result = session.restore(save)
     else return fail('Invalid input or missing save')
+    observe?.(result,session.getPlayerView())
     if (!Object.hasOwn(step,'expect')) continue
     if (!record(step.expect)) fail('Expected an assertion object')
     const view = session.getPlayerView()
     const world = session.inspectWorld()
     const actual = {
       status:result.status, text:result.text, turn:view.turn, turnsSpent:result.turnsSpent,
-      location:view.location.id, outcome:view.outcome ?? null, score:view.score ?? null,
+      description:view.location.description, objective:view.objective ?? null, location:view.location.id, outcome:view.outcome ?? null, score:view.score ?? null,
       inventory:view.inventory.map(o=>o.id).sort(), objects:view.objects.map(o=>o.id).sort(),
       exits:view.exits.map(e=>e.id).sort()
     }
@@ -70,7 +72,7 @@ export function walkthrough<S extends Variables>(game: Adventure<S>, data: unkno
   return data.steps.length
 }
 
-export function runTests(game: Adventure<Variables>, path: string) {
+export function runTests(game: Game<Variables>, path: string) {
   const files = statSync(path).isDirectory() ? readdirSync(path).filter(s=>s.endsWith('.json')).sort().map(s=>join(path,s)) : [path]
   if (!files.length) throw Error('No walkthroughs found in '+path)
   let passed=0

@@ -1,7 +1,7 @@
 {
   "name": "classic-adventure-kit",
   "version": "0.1.0",
-  "description": "Write, play and test portable TypeScript text adventures.",
+  "description": "Write, play and test classic text adventures with TypeScript or JSON rules.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -22,7 +22,8 @@
     "docs/authoring.md",
     "docs/puzzle-design.md",
     "docs/testing.md",
-    "docs/architecture.md"
+    "docs/architecture.md",
+    "docs/json-rules.md"
   ],
   "scripts": {
     "test:package": "npm run build && node tests/package.mjs",
@@ -31,9 +32,12 @@
     "check": "npm run build && tsc --noEmit",
     "test": "npm run check && node --test tests/*.test.ts tests/comparison/stories/branches.test.mjs examples/orchard/*.test.ts && npm run compare",
     "play": "node cli/main.ts play",
-    "compare": "node tests/comparison/stories/compare.mjs && node tests/comparison/stories/compare.mjs --commands",
+    "compare": "node tests/comparison/stories/compare.mjs && node tests/comparison/stories/compare.mjs --commands && node tests/comparison/stories/compare.mjs --json && node tests/comparison/stories/compare.mjs --json --commands",
     "walk": "node cli/main.ts test",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:coverage": "npm run build && node --experimental-test-coverage --test-coverage-include=\"games/*/game.ts\" --test-coverage-include=\"src/**/*.ts\" --test-coverage-include=\"cli/*.ts\" --test tests/*.test.ts tests/comparison/stories/branches.test.mjs examples/orchard/*.test.ts",
+    "test:messages": "node tests/messages.mjs",
+    "test:walkthrough-coverage": "node --experimental-test-coverage --test-coverage-include=\"games/*/game.ts\" --test tests/walkthroughs.test.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

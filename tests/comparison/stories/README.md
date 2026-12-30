@@ -1,15 +1,17 @@
-# Comparing the TypeScript stories with their Classic originals
+# Comparing the paired games with their Classic originals
 
-Use Node 24 from the kit root. The normal comparison reads only checked-in references and the TypeScript games. Each case starts a fresh, seeded session. No scripts in this folder participate in gameplay.
+Use Node 24 from the kit root. The normal comparison reads only checked-in references and one version of each game at a time. Each case starts a fresh, seeded session. No scripts in this folder participate in gameplay.
 
 ```sh
+npm run compare
 node tests/comparison/stories/compare.mjs
+node tests/comparison/stories/compare.mjs --json
 node tests/comparison/stories/compare.mjs one-heartbeat paper-moon --all
 node tests/comparison/stories/compare.mjs night-ferry --commands
 node --test tests/comparison/stories/branches.test.mjs
 ```
 
-The first command submits structured actions. It sends compound orders through `executeLine` so both actions share an undo point. It submits the ferry passenger's numbered reply to an actual pending question and uses the session's undo operation for each recovery. Use `--all` to see every occurrence of a mismatch. By default each case reports the first failure per field. A mismatch or missing game sets a nonzero exit code.
+The npm script runs all four combinations of format and input. The comparison script defaults to TypeScript and structured actions. Use `--json` to select JSON rules. It sends compound orders through `executeLine` so both actions share an undo point. It submits the ferry passenger's numbered reply to an actual pending question and uses the session's undo operation for each recovery. Use `--all` to see every occurrence of a mismatch. By default each case reports the first failure per field. A mismatch or missing game sets a nonzero exit code.
 
 The optional `--commands` path submits player words through the local parser. Every `text` entry preserves the words from the old case, including phrasing originally paired with simulated Game Master decisions. Entries marked `mechanics` have no recorded player words. The recorder gives those operations simple commands such as `put reed in chamber` or `open curtain then wind orchestra`. A parser miss can affect all subsequent commands in that case. Use the structured run to isolate differences in game behavior.
 

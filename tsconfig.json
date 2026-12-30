@@ -16,7 +16,12 @@
     "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
     "rootDir": ".",
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "classic-adventure-kit": [
+        "./src/index.ts"
+      ]
+    }
   },
   "include": [
     "src",

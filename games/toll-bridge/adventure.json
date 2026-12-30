@@ -1,0 +1,171 @@
+{
+  "id": "toll-bridge",
+  "title": "The Toll Bridge",
+  "opening": "Get to the river fair before the last pie is judged. The bridge collects tolls in kind.",
+  "start": "approach",
+  "rooms": [
+    {
+      "id": "approach",
+      "name": "Tollhouse",
+      "description": "A dog in a peaked cap guards the north turnstile. Pie smoke drifts off the far bank.",
+      "exits": [
+        {
+          "id": "north",
+          "to": "bridge",
+          "name": "North onto the bridge",
+          "aliases": ["north","n","bridge"],
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "Bridge",
+      "description": "The bridge shivers above the current. A toll booth leans over the water.",
+      "exits": [
+        {"id":"south","to":"approach","name":"South to the tollhouse","aliases":["south","s","tollhouse"]},
+        {
+          "id": "north",
+          "to": "bank",
+          "name": "North to the fair",
+          "aliases": ["north","n","cross","fair"],
+          "hidden": true
+        }
+      ]
+    },
+    {"id":"bank","name":"River Fair","description":"The pie tent smells of nutmeg.","exits":[]}
+  ],
+  "objects": [
+    {
+      "id": "dog",
+      "name": "Dog",
+      "at": "approach",
+      "aliases": ["dog","hound"],
+      "description": "There are teeth marks on the toll receipts."
+    },
+    {
+      "id": "meat",
+      "name": "Dried meat",
+      "at": "approach",
+      "portable": true,
+      "aliases": ["meat","scraps"],
+      "description": "A peppery strip of beef."
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "at": "bridge",
+      "aliases": ["troll"],
+      "description": "The troll wears a life jacket and a smug expression."
+    },
+    {
+      "id": "boulder",
+      "name": "Boulder",
+      "at": "bridge",
+      "portable": true,
+      "aliases": ["boulder","rock","stone"],
+      "description": "A ball of river granite, polished smooth by the current."
+    },
+    {
+      "id": "potion",
+      "name": "Red bottle",
+      "at": "bridge",
+      "portable": true,
+      "aliases": ["bottle","potion","label"],
+      "description": "A greasy label is pasted onto the bottle.\nStrength potion. One dose. Lift a ton before lunch!"
+    }
+  ],
+  "initial": {"fed":false,"drunk":false,"defeated":false,"strength":1},
+  "details": {
+    "approach": [
+      {"if":{"state":{"fed":true}},"text":"The friendly dog waves you north with a paw."},
+      {"if":{"state":{"fed":false}},"text":"The dog watches the lunch counter with professional interest."}
+    ],
+    "bridge": [
+      {
+        "if": {"state":{"defeated":true}},
+        "text": "Below, the troll floats on its back. The boulder has sunk. The north end is clear."
+      },
+      {
+        "if": {"state":{"defeated":false}},
+        "text": "A troll blocks the north end, taunting you from the very lip of the bridge."
+      }
+    ]
+  },
+  "actions": {
+    "feed": {
+      "meaning": "Give food to an animal.",
+      "blockers": [
+        {
+          "if": {"any":[{"not":{"noun":"dog"}},{"target":["dog","troll","potion","boulder"]}]},
+          "text": "The dog sniffs the offering and turns away."
+        },
+        {"if":{"not":{"carrying":"meat"}},"text":"You have no food in hand."}
+      ],
+      "rules": [
+        {
+          "effects": [
+            {"moveObject":"meat","to":"nowhere"},
+            {"set":{"fed":true}},
+            {"room":"approach","exit":"north","hidden":false}
+          ],
+          "text": "The dog eats one serving, wags its tail and releases the north turnstile."
+        }
+      ]
+    },
+    "drink": {
+      "meaning": "Drink the contents of a vessel.",
+      "blockers": [
+        {
+          "if": {"any":[{"not":{"noun":"potion"}},{"not":{"carrying":"potion"}}]},
+          "text": "The bottle is not in your hand."
+        },
+        {"if":{"state":{"drunk":true}},"text":"The bottle is empty."}
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"drunk":true,"strength":2}},{"object":"potion","description":"The bottle is empty."}],
+          "text": "You drain the bottle. A great strength surges through your arms."
+        }
+      ]
+    },
+    "take": {
+      "blockers": [
+        {
+          "if": {"noun":"boulder","state":{"strength":{"lt":2}}},
+          "text": "The boulder will not budge. You lack the strength to move it."
+        }
+      ]
+    },
+    "throw": {
+      "aliases": ["hurl","roll"],
+      "meaning": "Throw something at a target.",
+      "blockers": [
+        {
+          "if": {"noun":"boulder","state":{"strength":{"lt":2}}},
+          "text": "The boulder will not budge. You lack the strength to move it."
+        },
+        {"if":{"not":{"noun":"boulder","target":"troll"}},"text":"That cannot reach its mark."}
+      ],
+      "rules": [
+        {
+          "effects": [
+            {"moveObject":"boulder","to":"nowhere"},
+            {"set":{"defeated":true}},
+            {"room":"bridge","exit":"north","hidden":false}
+          ],
+          "text": "The boulder strikes the troll. Both tumble into the river. The way north is clear."
+        }
+      ]
+    }
+  },
+  "events": {
+    "enter": [
+      {
+        "if": {"at":"bank"},
+        "text": "You cross just in time. The judges are one fork short, and you look qualified.",
+        "result": "victory"
+      }
+    ]
+  }
+}

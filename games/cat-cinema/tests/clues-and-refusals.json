@@ -1,0 +1,11 @@
+{
+  "name": "One Night at the Cat Cinema / clues and refusals",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"enter"},"expect":{"status":"blocked","textContains":"There is no keypad here.","turnsSpent":0}},
+    {"action":{"verb":"start"},"expect":{"status":"blocked","textContains":"Start what?","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"examine","noun":"projector"},"expect":{"status":"ok","textContains":"The film is threaded. A small wire links the start button to the keypad.","turnsSpent":0}},
+    {"action":{"verb":"enter"},"expect":{"status":"blocked","textContains":"The keypad needs a single code.","turnsSpent":0}}
+  ]
+}

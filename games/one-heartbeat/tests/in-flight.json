@@ -1,0 +1,11 @@
+{
+  "name": "The Dragon's Small Lair / in flight",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"sword"},"expect":{"status":"ok","inventory":["sword"]}},
+    {"action":{"verb":"go","noun":"climb"},"expect":{"status":"ok","location":"path","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":0}}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"ledge","state":{"stirring":true,"awake":false,"caught":false,"exposed":false,"struck":false,"timeLeft":2}}},
+    {"action":{"verb":"go","noun":"jump"},"expect":{"status":"attention","location":"air","state":{"stirring":true,"awake":true,"caught":false,"exposed":false,"struck":false,"timeLeft":1}}},
+    {"action":{"verb":"examine","noun":"eye"},"expect":{"status":"ended","textContains":"Your reflection rushes up to meet you.","outcome":"defeat","turnsSpent":1}}
+  ]
+}

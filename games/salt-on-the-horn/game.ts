@@ -9,6 +9,8 @@ export default defineGame({
     cradle: {accepts:['weight'], onPut:'The cradle sinks and the striker lifts into place.'}
   },
   register(g) {
+    g.on('start',()=>{g.data.objective='Sound the coastal warning horn. Optional: Enter the fog reading in the station log.'})
+    g.on('after',()=>{if(g.state.recorded) g.data.objective='Sound the coastal warning horn.'})
     function deck() {
       g.rooms.deck.description = setting.rooms[1].description +
         (g.inside('reed','chamber') ? g.state.open ? ' The reed sits square in the chamber.' : ' The hatch seals over the seated reed.' : '') +
@@ -20,10 +22,10 @@ export default defineGame({
       g.state.recorded = true
       g.location.description += ' The station log carries your fog reading.'
       g.say('You date and sign the fog reading.')
-    }, {check:a => a.noun!=='log' ? 'Record where?' : g.state.recorded && 'The fog entry is already in the log.'})
+    }, {meaning:"Make an entry in a log.", check:a => a.noun!=='log' ? 'Record where?' : g.state.recorded && 'The fog entry is already in the log.'})
     g.action('sound|pull', () => {
       g.end('victory','The horn rolls through the fog. One by one, three boats answer from the channel.')
-    }, {check:a => {
+    }, {meaning:"Operate a signal lever.", check:a => {
       if (a.noun!=='lever') return 'Which lever?'
       if (g.inside('weight','cradle')) return
       if (!g.inside('reed','chamber')) return 'The lever is slack. The air chamber and emergency cradle are empty.'

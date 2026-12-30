@@ -1,0 +1,97 @@
+{
+  "id": "cat-cinema",
+  "title": "One Night at the Cat Cinema",
+  "opening": "Every cat in town has bought a ticket. Get tonight's film rolling.",
+  "start": "stalls",
+  "rooms": [
+    {
+      "id": "stalls",
+      "name": "Stalls",
+      "description": "A hundred cats sit bolt upright in red velvet seats. A silver film poster hangs beside the stairs.",
+      "exits": [{"id":"up","to":"booth","name":"Up to the projection booth","aliases":["up","stairs","booth"]}]
+    },
+    {
+      "id": "booth",
+      "name": "Projection booth",
+      "description": "Warm dust tickles your nose. A keypad sits beside the projector's big green start button.",
+      "exits": [{"id":"down","to":"stalls","name":"Down to the stalls","aliases":["down","stairs","stalls"]}]
+    }
+  ],
+  "objects": [
+    {
+      "id": "poster",
+      "name": "Poster",
+      "at": "stalls",
+      "aliases": ["film poster"],
+      "description": "A gold laurel curls around a single red dot.\nTHE CHASE. One screening only at 00:15."
+    },
+    {
+      "id": "keypad",
+      "name": "Keypad",
+      "at": "booth",
+      "aliases": ["lock","padlock"],
+      "description": "Four little windows. The label reads SHOWTIME (HHMM)."
+    },
+    {
+      "id": "projector",
+      "name": "Projector",
+      "at": "booth",
+      "aliases": ["button","start button","film"],
+      "description": "The film is threaded. A small wire links the start button to the keypad."
+    }
+  ],
+  "initial": {"unlocked":false,"readPoster":false},
+  "details": {
+    "booth": [
+      {"if":{"state":{"unlocked":false}},"text":"A red padlock glows on the keypad."},
+      {"if":{"state":{"unlocked":true}},"text":"The padlock is dark. The start button glows."}
+    ]
+  },
+  "events": {"after":[{"if":{"verb":"examine","noun":"poster"},"effects":[{"set":{"readPoster":true}}]}]},
+  "actions": {
+    "journal": {
+      "meaning": "Recall notes from earlier discoveries.",
+      "free": true,
+      "rules": [
+        {
+          "if": {"state":{"readPoster":true}},
+          "text": "A gold laurel curls around a single red dot.\nTHE CHASE. One screening only at 00:15."
+        },
+        {"text":"No notes yet."}
+      ]
+    },
+    "enter": {
+      "aliases": ["type","unlock"],
+      "meaning": "Type a code exactly as written.",
+      "literal": true,
+      "blockers": [
+        {"if":{"not":{"here":"keypad"}},"text":"There is no keypad here."},
+        {"if":{"state":{"unlocked":true}},"text":"The keypad is already unlocked."},
+        {"if":{"literal":false},"text":"The keypad needs a single code."},
+        {
+          "if": {"not":{"literal":"0015"}},
+          "text": "A sharp beep. Four empty digit windows blink beneath the word SHOWTIME."
+        }
+      ],
+      "rules": [{"effects":[{"set":{"unlocked":true}}],"text":"The padlock blinks out. The start button glows."}]
+    },
+    "start": {
+      "aliases": ["press"],
+      "meaning": "Start a machine or press its control.",
+      "blockers": [
+        {"if":{"noun":true,"not":{"noun":"projector"}},"text":"Start what?"},
+        {"if":{"not":{"here":"projector"}},"text":"Start what?"},
+        {
+          "if": {"not":{"state":{"unlocked":true}}},
+          "text": "The button clicks uselessly. A red padlock flashes on the keypad."
+        }
+      ],
+      "rules": [
+        {
+          "text": "A red dot skitters across the silver screen. A hundred velvet seats flip up at once.",
+          "result": "victory"
+        }
+      ]
+    }
+  }
+}

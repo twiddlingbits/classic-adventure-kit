@@ -1,0 +1,12 @@
+{
+  "name": "The Dragon's Small Lair / last heartbeat",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"sword"},"expect":{"status":"ok"}},
+    {"action":{"verb":"go","noun":"climb"},"expect":{"status":"ok","location":"path"}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"ledge"}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"Time passes.\nIts nostrils flare. One more heartbeat and it will have your scent."}},
+    {"expect":{"status":"attention","turnsSpent":1,"location":"air","outcome":null},"actions":[{"verb":"go","noun":"jump"},{"verb":"strike","noun":"eye"}]},
+    {"command":"stab the dragon in its eye","expect":{"status":"ended","outcome":"victory"}}
+  ]
+}

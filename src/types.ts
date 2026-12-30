@@ -1,6 +1,5 @@
 import type { Action, Choice, Outcome } from './host-interface.ts'
 export type * from './host-interface.ts'
-import type { World } from './world.ts'
 
 export type Variables = Record<string, number | boolean>
 export type Exit = { id: string; to: string; name?: string; aliases?: string[]; hidden?: boolean }
@@ -9,7 +8,7 @@ export type Thing = {
   id: string; name: string; at: string; description?: string; aliases?: string[]
   portable?: boolean; hidden?: boolean; distant?: boolean
 }
-export type Adventure<S extends Variables> = {
+export type Definition<S extends Variables> = {
   id: string
   title: string
   titleArt?: string
@@ -23,18 +22,12 @@ export type Adventure<S extends Variables> = {
     open?: keyof S & string; capacity?: number; accepts?: string[]; depositOnly?: boolean; onPut?: string
   }>
   parser?: { twoWords?: boolean; threeLetters?: boolean }
-  register: (world: World<S>) => void
 }
-type Widen<S> = { [K in keyof S]: S[K] extends number ? number : boolean }
-export function defineGame<S extends Variables>(definition: Omit<Adventure<Widen<S>>, 'initial'> & {
-  initial: S
-}): Adventure<Widen<S>> {
-  return definition as unknown as Adventure<Widen<S>>
-}
+export type { Adventure } from './typescript/game.ts'
 export type Question = { typedTarget?: boolean; prompt: string; choices: Choice[]; action: Action; field: 'noun' | 'target' }
 /** Full in-memory world, also the version 1 save format. */
 export type WorldData<S extends Variables> = {
-  version: 1; saveVersion: number; game: string; state: S; room: string; turn: number; random: number
+  version: 1; format?: 'json-rules'; saveVersion: number; game: string; state: S; room: string; turn: number; random: number
   rooms: Record<string, Room>; objects: Record<string, Thing>
   started: boolean; score?: number; objective?: string; outcome?: Outcome
   focus?: string; pending?: Question
@@ -53,4 +46,4 @@ export type VerbOptions = {
   inventoryOnly?: boolean; free?: boolean; timedRefusal?: boolean; literal?: boolean; magic?: boolean
   meaning?: string; check?: Condition
 }
-export type Verb = VerbOptions & { name: string; aliases: string[]; run: Handler }
+export type Verb = VerbOptions & { name: string; aliases: string[]; run?: Handler }

@@ -10,7 +10,7 @@ export default defineGame({
     g.on('after', a => {
       if (a.verb==='examine' && a.noun==='chart') g.rooms.deck.exits![1].hidden = false
     })
-    g.phrase(/^(?:give|pay|offer)(?: (?:a )?snack)?$/i, () => {
+    g.phrase(/^(?:give|pay|offer)(?: (?:(?:a|the) )?snack)?$/i, () => {
       const snacks = g.inventory.filter(o=>o.id==='pear' || o.id==='bun')
       return {verb:'give',target:'ferryman',...(snacks.length ? {noun:snacks.length===1 ? snacks[0].id : 'snack'} : {})}
     })
@@ -22,12 +22,12 @@ export default defineGame({
       g.state.paid = true
       g.location.description = setting.rooms[0].description + ' The chain hangs loose beside the east gangway.'
       g.say('The ferryman accepts the snack with a solemn nod and unhooks the chain.')
-    }, {inventoryOnly:true,check:a => !g.here('ferryman') || a.target!=='ferryman' ? 'Give it to whom?' :
+    }, {meaning:"Offer a carried object to someone.", inventoryOnly:true,check:a => !g.here('ferryman') || a.target!=='ferryman' ? 'Give it to whom?' :
       g.state.paid ? 'The ferryman has already accepted a snack.' :
       !a.noun || !g.held(a.noun) ? 'You have no snack in hand.' :
       !['pear','bun'].includes(a.noun) && 'The ferryman considers it, then shakes his head.'})
     g.action('depart|ring', () => {
       g.end('victory','The bell rings. The ferryman casts off, and the night ferry noses into the mist. His first official act is to check for crumbs.')
-    }, {check:a => (!g.here('bell') || !!a.noun && a.noun!=='bell') && 'There is no bell to ring here.'})
+    }, {meaning:"Signal the ferry to depart.", check:a => (!g.here('bell') || !!a.noun && a.noun!=='bell') && 'There is no bell to ring here.'})
   }
 })

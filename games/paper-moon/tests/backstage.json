@@ -1,0 +1,25 @@
+{
+  "name": "Paper Moon / backstage",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"cord"},"expect":{"status":"ok","textContains":"One tug opens the curtain. The stage manager checks the moon mark first.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"orchestra"},"expect":{"status":"ok","textContains":"The last movement is on a separate spring with a tiny winding key.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"moon"},"expect":{"status":"ok","textContains":"The two halves lie loose.","turnsSpent":0}},
+    {"action":{"verb":"paste"},"expect":{"status":"blocked","textContains":"Paste what?","turnsSpent":1}},
+    {"action":{"verb":"hoist"},"expect":{"status":"blocked","textContains":"Hoist what?","turnsSpent":1}},
+    {"action":{"verb":"wind"},"expect":{"status":"blocked","textContains":"Wind what?","turnsSpent":1}},
+    {"action":{"verb":"open-shutter"},"expect":{"status":"blocked","textContains":"Which shutter?","turnsSpent":1}},
+    {"action":{"verb":"focus"},"expect":{"status":"blocked","textContains":"Focus what?","turnsSpent":1}},
+    {"action":{"verb":"turn-mask"},"expect":{"status":"blocked","textContains":"Turn what?","turnsSpent":1}},
+    {"action":{"verb":"open-curtain"},"expect":{"status":"blocked","textContains":"Where is the curtain cord?","turnsSpent":1}},
+    {"action":{"verb":"examine","noun":"sheet"},"expect":{"status":"ok","textContains":"Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"examine","noun":"lantern"},"expect":{"status":"ok"}},
+    {"action":{"verb":"open-shutter","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":false,"round":false,"seam":0}}},
+    {"action":{"verb":"turn-mask","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":false,"round":true,"seam":0}}},
+    {"action":{"verb":"turn-mask","noun":"lantern"},"expect":{"status":"blocked","textContains":"The wheel is already set to the circle.","turnsSpent":1}},
+    {"action":{"verb":"focus","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":true,"seam":0}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"wings"}},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"blocked","textContains":"The moon mark is already filled with light.","turnsSpent":1}}
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "id": "the-last-tram",
+  "title": "The Last Tram",
+  "opening": "You're a traveler in a mountain tram station trying to get home.",
+  "start": "waiting-room",
+  "rooms": [
+    {
+      "id": "waiting-room",
+      "name": "Waiting room",
+      "description": "You're alone in the waiting room of a mountain tram station. A notice reads OUT OF HOURS — SIGNAL FROM THE PLATFORM.",
+      "exits": [
+        {"id":"east","to":"platform","name":"East to platform","aliases":["east","e","platform","outside"]},
+        {
+          "id": "sit",
+          "to": "bench-seat",
+          "name": "Sit on the bench",
+          "aliases": ["sit","sit down","sit on the bench"]
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "name": "Platform",
+      "description": "The platform hangs over a steep ravine. A signal box is bolted to the railing. Beneath its round brass slot, someone has scratched a line of tiny lettering. A bell hangs beside it.",
+      "exits": [
+        {
+          "id": "west",
+          "to": "waiting-room",
+          "name": "West to waiting room",
+          "aliases": ["west","w","waiting room","inside","back"]
+        }
+      ]
+    },
+    {
+      "id": "bench-seat",
+      "name": "Wooden bench",
+      "description": "You're sitting on the wooden bench.",
+      "exits": [
+        {"id":"stand","to":"waiting-room","name":"Stand up","aliases":["stand","get up"]},
+        {"id":"east","to":"platform","name":"East to platform","aliases":["east","e","platform","outside"]}
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "bench",
+      "name": "Bench",
+      "at": "waiting-room",
+      "aliases": ["seat"],
+      "description": "The slats are worn smooth by people waiting for a ride home."
+    },
+    {
+      "id": "notice",
+      "name": "Notice",
+      "at": "waiting-room",
+      "aliases": ["sign","noticeboard"],
+      "description": "OUT OF HOURS — SIGNAL FROM THE PLATFORM."
+    },
+    {
+      "id": "token",
+      "name": "Brass token",
+      "at": "waiting-room",
+      "portable": true,
+      "aliases": ["token","coin","fare"],
+      "description": "The token is small and round.\nThe brass token bears a tiny tram emblem."
+    },
+    {
+      "id": "box",
+      "name": "Signal box",
+      "at": "platform",
+      "aliases": ["box","slot","brass slot","lettering","writing","inscription","words"],
+      "description": "An inscription sits below the round brass slot.\nA tiny tram emblem is stamped above the slot on the signal box.\nOne fare. Two rings."
+    },
+    {
+      "id": "bell",
+      "name": "Bell",
+      "at": "platform",
+      "aliases": ["chime","mechanism"],
+      "description": "A bell hangs beside the signal box. Its brass handle is worn smooth."
+    },
+    {
+      "id": "tram",
+      "name": "Last tram",
+      "at": "platform",
+      "aliases": ["tram","car","cable car"],
+      "description": "The last tram hangs from a single cable."
+    }
+  ],
+  "initial": {"paid":false,"ringCount":0,"readBox":false,"departed":false},
+  "details": {
+    "waiting-room": [
+      {"if":{"state":{"ringCount":{"min":2}}},"text":"Outside, the last tram waits at the platform."},
+      {"if":{"state":{"ringCount":{"lt":2}}},"text":"Outside, the last tram sits across a ravine."}
+    ],
+    "platform": [
+      {
+        "if": {"state":{"ringCount":{"min":2},"departed":false}},
+        "text": "The last tram waits at the platform with its doors open."
+      },
+      {"if":{"state":{"ringCount":{"lt":2},"departed":false}},"text":"The last tram sits across the gorge."},
+      {
+        "if": {"state":{"paid":true,"departed":false}},
+        "text": "The signal box has accepted the fare and the bell is ready."
+      },
+      {
+        "if": {"state":{"paid":false},"carrying":"token"},
+        "text": "The round slot looks about the size of the brass token."
+      },
+      {"if":{"state":{"departed":true}},"text":"The last tram has left the station."}
+    ]
+  },
+  "events": {
+    "enter": [
+      {
+        "if": {"at":"bench-seat","placed":{"bench":"waiting-room"}},
+        "effects": [{"moveObject":"bench","to":"bench-seat"}]
+      },
+      {
+        "if": {"not":{"at":"bench-seat"},"placed":{"bench":"bench-seat"}},
+        "effects": [{"moveObject":"bench","to":"waiting-room"}]
+      },
+      {
+        "if": {"at":"bench-seat","placed":{"notice":"waiting-room"}},
+        "effects": [{"moveObject":"notice","to":"bench-seat"}]
+      },
+      {
+        "if": {"not":{"at":"bench-seat"},"placed":{"notice":"bench-seat"}},
+        "effects": [{"moveObject":"notice","to":"waiting-room"}]
+      },
+      {
+        "if": {"at":"bench-seat","placed":{"token":"waiting-room"}},
+        "effects": [{"moveObject":"token","to":"bench-seat"}]
+      },
+      {
+        "if": {"not":{"at":"bench-seat"},"placed":{"token":"bench-seat"}},
+        "effects": [{"moveObject":"token","to":"waiting-room"}]
+      }
+    ],
+    "after": [
+      {
+        "if": {"verb":"examine","noun":"tram","state":{"ringCount":{"min":2}}},
+        "text": "The tram is at the platform, its doors open."
+      },
+      {
+        "if": {"verb":"examine","noun":"tram","state":{"ringCount":{"lt":2}}},
+        "text": "The tram is stationary on the far side of the gorge."
+      },
+      {"if":{"verb":"examine","noun":"box"},"effects":[{"set":{"readBox":true}}]},
+      {
+        "if": {"verb":"examine","noun":"bell","state":{"readBox":false,"ringCount":1}},
+        "text": "A glint catches your eye on the tiny lettering beneath the slot."
+      }
+    ]
+  },
+  "phrases": [
+    {"input":"sit on bench","action":{"verb":"go","noun":"sit"}},
+    {"input":["head out to the platform","head out to platform"],"action":{"verb":"go","noun":"east"}},
+    {
+      "input": [
+        "pay",
+        "insert",
+        "put",
+        "pay with the token",
+        "pay with token",
+        "pay with the brass token",
+        "insert token",
+        "insert the token",
+        "put token",
+        "insert the brass token"
+      ],
+      "action": {"verb":"insert-fare","noun":"token","target":"box","preposition":"in"}
+    }
+  ],
+  "actions": {
+    "insert-fare": {
+      "aliases": ["insert","put","pay"],
+      "meaning": "Pay a fare or insert something into a slot.",
+      "blockers": [
+        {"if":{"not":{"target":"box"}},"text":"There is nowhere to pay here."},
+        {"if":{"state":{"paid":true}},"text":"The signal box already holds your fare."},
+        {
+          "if": {"any":[{"not":{"noun":"token"}},{"not":{"carrying":"token"}}]},
+          "text": "You have no fare to put in the slot."
+        }
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"paid":true}},{"moveObject":"token","to":"nowhere"}],
+          "text": "The brass token slides into the slot and drops out of reach. The bell mechanism clicks free."
+        }
+      ]
+    },
+    "ring": {
+      "meaning": "Ring a bell once.",
+      "blockers": [
+        {"if":{"not":{"noun":"bell"}},"text":"Ring what?"},
+        {
+          "if": {"state":{"paid":false}},
+          "text": "The bell gives a dry click. Beside it, the round brass slot is empty."
+        }
+      ],
+      "rules": [
+        {
+          "if": {"state":{"ringCount":0}},
+          "effects": [{"add":{"ringCount":1}}],
+          "text": "The bell rings. Across the gorge, the tram hasn't moved."
+        },
+        {
+          "if": {"state":{"ringCount":1}},
+          "effects": [{"add":{"ringCount":1}}],
+          "text": "The bell rings. The tram glides up to the platform and opens its doors."
+        },
+        {
+          "effects": [{"add":{"ringCount":1}}],
+          "text": "The bell rings. The tram stays at the platform. Its doors stay open."
+        }
+      ]
+    },
+    "board": {
+      "aliases": ["ride","enter","get on"],
+      "meaning": "Get aboard a vehicle.",
+      "blockers": [
+        {"if":{"not":{"noun":"tram"}},"text":"Board what?"},
+        {"if":{"state":{"ringCount":{"lt":2}}},"text":"The tram is still across the ravine."}
+      ],
+      "rules": [
+        {
+          "text": "You're aboard. The doors fold shut and the tram carries you out over the ravine toward home.",
+          "result": "victory",
+          "effects": [{"set":{"departed":true}}]
+        }
+      ]
+    }
+  }
+}

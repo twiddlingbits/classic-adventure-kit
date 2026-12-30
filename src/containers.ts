@@ -1,13 +1,13 @@
-import type { Adventure, WorldData, Variables } from './types.ts'
+import type { Definition, WorldData, Variables } from './types.ts'
 import type { World } from './world.ts'
 
 /** One level only. A container moves with its contents, without a second inventory. */
-export function accessible<S extends Variables>(game:Adventure<S>, data:WorldData<S>, id:string) {
+export function accessible<S extends Variables>(game:Definition<S>, data:WorldData<S>, id:string) {
   const box = game.containers?.[id]
   return !!box && !data.objects[id].hidden && !box.depositOnly && (!box.open || data.state[box.open]===true)
 }
 
-export function inScope<S extends Variables>(game:Adventure<S>, data:WorldData<S>, id:string) {
+export function inScope<S extends Variables>(game:Definition<S>, data:WorldData<S>, id:string) {
   const item = data.objects[id]
   if (!Object.hasOwn(data.objects,id) || item.hidden) return false
   if (!item.at.startsWith('in:')) return item.at===data.room || item.at==='carried'
@@ -15,7 +15,7 @@ export function inScope<S extends Variables>(game:Adventure<S>, data:WorldData<S
   return accessible(game,data,box) && [data.room,'carried'].includes(data.objects[box].at)
 }
 
-export function checkContainers<S extends Variables>(game:Adventure<S>, data:WorldData<S>) {
+export function checkContainers<S extends Variables>(game:Definition<S>, data:WorldData<S>) {
   const counts = new Map<string,number>()
   for (const [id,box] of Object.entries(game.containers ?? {})) {
     if (!Object.hasOwn(data.objects,id) ||
@@ -46,7 +46,7 @@ export function containers<S extends Variables>(g:World<S>) {
         const id=a.noun!
         const state: Variables = g.state
         state[boxes[id].open!] = opening
-        const contents=g.contents(id).filter(o=>!o.hidden).map(o=>o.name)
+        const contents=g.contents(id).filter(o=>g.inScope(o.id)).map(o=>o.name)
         g.say(!opening ? 'Closed.' : contents.length ? 'Inside: '+contents.join(', ') : 'It is empty.')
       }, {check:a=>{
         const key=a.noun && boxes[a.noun]?.open

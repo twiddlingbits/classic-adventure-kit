@@ -1,0 +1,8 @@
+{
+  "name": "Salt on the Horn / counterweight",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"rigging"}},
+    {"action":{"verb":"examine","noun":"weight"},"expect":{"status":"ok","textContains":"The old striker weight has a red stripe and a square hook.","turnsSpent":0}}
+  ]
+}

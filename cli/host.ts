@@ -16,7 +16,7 @@ export function host<Save>(session: GameSession<Save>, saves: string) {
     if (control) {
       const slot = control[2] ?? 'default'
       if (!/^[a-z0-9_-]{1,40}$/i.test(slot)) return 'Use a short slot name with letters, digits, underscores or dashes.'
-      const directory = join(saves,Buffer.from(session.gameId).toString('hex'))
+      const directory = join(saves,session.format==='json-rules'?'json-rules':'',Buffer.from(session.gameId).toString('hex'))
       const file = join(directory,'slot-'+slot.toLowerCase()+'.json')
       if (control[1].toLowerCase()==='save') {
         mkdirSync(directory,{recursive:true})

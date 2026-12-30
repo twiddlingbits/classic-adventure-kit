@@ -1,0 +1,11 @@
+{
+  "name": "Paper Moon / focusing",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"open-shutter","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":false,"round":false,"seam":0}}},
+    {"action":{"verb":"focus","noun":"lantern"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":true,"focused":true,"round":false,"seam":0}}},
+    {"action":{"verb":"open-shutter","noun":"lantern"},"expect":{"status":"blocked","textContains":"The shutter is already open.","turnsSpent":1}},
+    {"action":{"verb":"focus","noun":"lantern"},"expect":{"status":"blocked","textContains":"The edge is already sharp.","turnsSpent":1}}
+  ]
+}

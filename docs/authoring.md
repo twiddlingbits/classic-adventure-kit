@@ -1,4 +1,6 @@
-# Write your first Classic adventure
+# Write a Classic adventure in TypeScript
+
+Use TypeScript for custom behavior, formulas or simulations. For a standalone data file, see [Write a game in JSON](json-rules.md). The same hosts and tests support both formats.
 
 Start with one place, a goal and one reason the player cannot reach it yet. Get the smallest version working in a terminal. Then add alternative solutions, descriptions and complications.
 
@@ -100,7 +102,20 @@ A human author can use the same brief as a checklist. See [fair puzzles](puzzle-
 
 Declare integer and boolean variables in `initial`. Keep changing facts there or in the kit's rooms and objects. Use `g.state`, `g.objects` and `g.rooms` inside each handler so you read the restored world. Use a fresh `id` for a different game. Increase `saveVersion` when a new build cannot continue an older save safely.
 
-The kit saves changes relative to the original rooms and objects. Change `g.location.description` or `g.objects.bell.at` inside a handler. Treat the exported definition and imported setting data as read-only. If you change the starting map, an old save will inherit your new defaults wherever it had no changes. See [compact saves](architecture.md#compact-typescript-saves).
+The kit saves changes relative to the original rooms and objects. Change `g.location.description` or `g.objects.bell.at` inside a handler. Treat the exported definition and imported setting data as read-only. If you change the starting map, an old save will inherit your new defaults wherever it had no changes. See [compact saves](architecture.md#compact-saves).
+
+### Block a standard action
+
+In `register(g)`, call `g.check` to add a condition to the game's standard checks. The engine passes the resolved action to your function. In [The Orchard](../examples/orchard/game.ts), typing `east` produces `{verb:'go', noun:'east'}`. This condition blocks movement until the gate opens.
+
+```ts
+g.check(a => {
+  if (a.verb === 'go' && a.noun === 'east' && !g.state.gateOpen)
+    return 'The gate is closed.'
+})
+```
+
+The first check to return a nonempty string supplies the refusal. Otherwise the engine continues checking the action. The check can run again if events intervene, so leave state changes to the handler. In [JSON rules](json-rules.md#actions-and-time), use `actions.go.blockers` for the same purpose.
 
 ### Containers
 
@@ -116,6 +131,8 @@ The kit supplies PUT, OPEN and CLOSE. Closing the lid hides the ruby. The conten
 ### Vocabulary and time
 
 The supplied commands include LOOK, EXAMINE, INVENTORY, GO, TAKE, DROP and WAIT. A verb usually costs one turn on success. LOOK, EXAMINE and INVENTORY start free. Set `free: true` for another observation or `timedRefusal: true` for a costly attempt. For example, `g.timing('look', { free: false })` makes looking spend a turn. Reading the host's display stays free.
+
+Set a short public `meaning` in the action options, such as `{meaning: "Offer a carried object to someone."}`. An optional AI parser sees that explanation. Keep the solution and outcome in your handler.
 
 Use `parser: { twoWords: true, threeLetters: true }` for a traditional two-word game. The switches are independent. Use `literal: true` for a code such as `ENTER 0015`, `magic: true` for a spoken verb, or `inventoryOnly: true` to restrict the noun to carried items. `g.phrase` can translate a game-specific expression into an action. Anchor its pattern, keep the translation free of side effects and let the action check all permissions.
 

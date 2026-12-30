@@ -1,0 +1,22 @@
+# Classic Adventure Kit project instructions
+
+## Find the relevant source
+
+Read [the requirements](REQUIREMENTS.md), [host and engine architecture](docs/architecture.md) and the [two-format plan](docs/dual-engine-plan.md) before changing the kit. For public copy use [Describing Classic Adventure Kit](docs/project-description.md). Keep shared facts in their owning repository. Link to the source or derive a copy at build time. Review dependent guides, examples and packaging after a change.
+
+For adventure work, read [puzzle design](docs/puzzle-design.md), [testing](docs/testing.md) and the relevant [TypeScript](docs/authoring.md) or [JSON rules](docs/json-rules.md) guide. Read the [port comparison notes](docs/ports.md) before changing a port.
+
+## Boundaries
+
+- Keep the host contract, parser, movement, visibility, timing, save format and line runner common. Put story rules and wording in the game. Keep Node APIs and terminal details in the host.
+- Use the documented single-action lifecycle. Get the owner's agreement before changing the behavior that the requirements specify. Record approved changes and the tests that verify them.
+- The optional AI parser receives public vocabulary, action meanings and visible references. Keep puzzle answers, conditions, saves and tests out of requests. A magic verb can be listed, but the player must supply it.
+- Treat TypeScript games as trusted code. Keep JSON declarative. Keep local builds, saves, private drafts, raw transcripts, credentials and scratch work out of Git. Use ignored project-local scratch space. Avoid creating work folders at the root of a drive.
+
+## Verify the work
+
+- Put walkthroughs in the adventure's own `tests/` folder. Share them between paired versions. Test puzzle mechanics with structured actions. Use commands for language behavior. Check a win, a meaningful failure and recovery. Preserve historical evidence independently of the new implementations.
+- Run `npm test` for type checks, offline tests and original-game comparisons. Use `npm run test:walkthrough-coverage` and `npm run test:messages -- --missing` to find omissions. See the [testing guide](docs/testing.md) for limitations. Run `npm run test:coverage` for broader coverage.
+- For host, engine or package changes, run `npm run test:browser` and `npm run test:package`. Check both shells and both game formats. Edit source files and rebuild generated output.
+- For substantive changes, have the plan, implementation and game parity reviewed independently. Record evidence and unresolved differences. Separate scripted results from player observations, entertainment feedback and optional challenges. Identify any live model use.
+- Commit related work together. Push, publish or deploy only as the owner requests. A push does not authorize a package release or website update.

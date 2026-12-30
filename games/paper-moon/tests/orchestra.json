@@ -1,0 +1,10 @@
+{
+  "name": "Paper Moon / orchestra",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"sheet"},"expect":{"status":"ok","textContains":"Wait for clear paste before flying paper. In a pinch, a sharp circle of light will do."}},
+    {"action":{"verb":"paste","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":2}}},
+    {"action":{"verb":"wind","noun":"orchestra"},"expect":{"status":"ok","state":{"wound":true,"raised":false,"open":false,"focused":false,"round":false,"seam":3}}},
+    {"action":{"verb":"wind","noun":"orchestra"},"expect":{"status":"blocked","textContains":"The key has reached its stop.","turnsSpent":1}}
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "mouse-matinee",
+  "title": "The Mouse Matinee",
+  "opening": "A hundred mice have paid a crumb apiece to see you dance. Raise the curtain and take the floor.",
+  "start": "stage",
+  "rooms": [
+    {
+      "id": "stage",
+      "name": "Backstage",
+      "description": "A ladder leads up to the cue drum. A line of stitching across the curtain hem runs from a star to a moon. One long stitch, two short ones.",
+      "exits": [
+        {"id":"up","to":"loft","name":"Up to the loft","aliases":["up","u","loft"]},
+        {"id":"east","to":"floor","name":"East onto the dance floor","aliases":["east","e","floor"]}
+      ]
+    },
+    {
+      "id": "loft",
+      "name": "Drum Loft",
+      "description": "A cue drum drives the curtain winch. Its rim reads PLAY THE HEM FROM STAR TO MOON, THEN BACK AGAIN. The ladder leads down.",
+      "exits": [{"id":"down","to":"stage","name":"Down to the stage","aliases":["down","d","stage"]}]
+    },
+    {
+      "id": "floor",
+      "name": "Dance Floor",
+      "description": "A coin of light on the boards fits you exactly.",
+      "exits": []
+    }
+  ],
+  "objects": [
+    {
+      "id": "drum",
+      "name": "Cue drum",
+      "at": "loft",
+      "aliases": ["drum"],
+      "description": "Two pedals let you play short and long beats."
+    }
+  ],
+  "initial": {"phrases":0,"lift":0},
+  "details": {
+    "stage": [
+      {"if":{"state":{"lift":0}},"text":"The velvet pools on the boards."},
+      {"if":{"state":{"lift":1}},"text":"The velvet clears your toes."},
+      {"if":{"state":{"lift":2}},"text":"The curtain hangs overhead. The floor to the east is yours."}
+    ],
+    "loft": [
+      {"if":{"state":{"phrases":1}},"text":"The pawl rests halfway in. The moon glows."},
+      {"if":{"state":{"phrases":2}},"text":"The pawl is locked in."}
+    ]
+  },
+  "actions": {
+    "go": {"blockers":[{"if":{"noun":"east","state":{"lift":{"lt":2}}},"text":"The velvet bars your entrance."}]},
+    "play": {
+      "aliases": ["beat"],
+      "meaning": "Play the specified rhythm.",
+      "literal": true,
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"here":"drum"}},"text":"There is no drum here."},
+        {"if":{"state":{"phrases":2}},"text":"The drum is already turning."},
+        {
+          "if": {"state":{"phrases":1},"not":{"words":["short short long","short short long again"]}},
+          "text": "The pawl holds halfway. The moon flashes at the far end of the hem diagram."
+        },
+        {
+          "if": {"state":{"phrases":0},"not":{"words":["long short short","long short short again"]}},
+          "text": "The pawl slips. A needle points to a sketch of the curtain stitches."
+        }
+      ],
+      "rules": [
+        {
+          "if": {"state":{"phrases":0}},
+          "effects": [{"add":{"phrases":1}}],
+          "text": "The pawl clicks halfway in. The moon glows. The winch waits."
+        },
+        {"effects":[{"add":{"phrases":1}}],"text":"The pawl catches. The winch turns."}
+      ]
+    },
+    "look": {"free":false,"timedRefusal":true},
+    "examine": {"free":false,"timedRefusal":true},
+    "take": {"free":false,"timedRefusal":true}
+  },
+  "events": {
+    "turnStart": [
+      {
+        "if": {"state":{"phrases":2,"lift":1}},
+        "effects": [{"add":{"lift":1}}],
+        "text": "The curtain climbs a paw's breadth."
+      }
+    ],
+    "after": [
+      {
+        "if": {"verb":"play","state":{"phrases":2}},
+        "effects": [{"add":{"lift":1}}],
+        "text": "The curtain climbs a paw's breadth."
+      },
+      {
+        "if": {"at":"floor"},
+        "text": "A hundred tails tap the boards in time with your first step.",
+        "result": "victory"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "The Orchard / windfall",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"open","noun":"gate"},"expect":{"status":"ok","textContains":"The latch lifts. The gate swings open."}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"orchard"}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"Time passes.\nA pear drops into the grass."}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"Time passes.\nA pear drops into the grass."}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"Time passes.\nA pear drops into the grass."}}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Salt on the Horn / logging",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"plate"},"expect":{"status":"ok","textContains":"For air drive, seat the brass reed in the air chamber and close the hatch to build pressure. For emergency drive, seat the iron weight in the cradle. Pull the horn lever to send the warning."}},
+    {"action":{"verb":"record","noun":"log"},"expect":{"status":"ok","state":{"recorded":true,"open":true}}},
+    {"action":{"verb":"record","noun":"log"},"expect":{"status":"blocked","textContains":"The fog entry is already in the log.","turnsSpent":0}}
+  ]
+}

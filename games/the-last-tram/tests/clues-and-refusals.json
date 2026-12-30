@@ -1,0 +1,26 @@
+{
+  "name": "The Last Tram / clues and refusals",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"bench"},"expect":{"status":"ok","textContains":"The slats are worn smooth by people waiting for a ride home.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"token"},"expect":{"status":"ok","textContains":"The token is small and round.\nThe brass token bears a tiny tram emblem.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"sit"},"expect":{"status":"ok","textContains":"You're sitting on the wooden bench.","turnsSpent":1}},
+    {"action":{"verb":"insert-fare"},"expect":{"status":"blocked","textContains":"There is nowhere to pay here.","turnsSpent":0}},
+    {"action":{"verb":"ring"},"expect":{"status":"blocked","textContains":"Ring what?","turnsSpent":0}},
+    {"action":{"verb":"board"},"expect":{"status":"blocked","textContains":"Board what?","turnsSpent":0}},
+    {"action":{"verb":"take","noun":"token"},"expect":{"status":"ok","inventory":["token"]}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"platform"}},
+    {"action":{"verb":"examine","noun":"box"},"expect":{"status":"ok","textContains":"An inscription sits below the round brass slot.\nA tiny tram emblem is stamped above the slot on the signal box.\nOne fare. Two rings.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"bell"},"expect":{"status":"ok","textContains":"A bell hangs beside the signal box. Its brass handle is worn smooth.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"tram"},"expect":{"status":"ok","textContains":["The last tram hangs from a single cable.","The tram is stationary on the far side of the gorge."],"turnsSpent":0}},
+    {"action":{"verb":"board","noun":"tram"},"expect":{"status":"blocked","textContains":"The tram is still across the ravine.","turnsSpent":0}},
+    {"action":{"verb":"ring","noun":"bell"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"insert-fare","noun":"token","preposition":"in","target":"box"},"expect":{"status":"ok","inventory":[],"state":{"paid":true,"ringCount":0}}},
+    {"actions":[{"verb":"ring","noun":"bell"},{"verb":"ring","noun":"bell"}],"expect":{"status":"ok","state":{"paid":true,"ringCount":2}}},
+    {"control":"save"},
+    {"action":{"verb":"examine","noun":"tram"},"expect":{"status":"ok","textContains":"The tram is at the platform, its doors open.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","textContains":"Outside, the last tram waits at the platform.","turnsSpent":1}},
+    {"control":"restore"},
+    {"action":{"verb":"ring","noun":"bell"},"expect":{"status":"ok","textContains":"The bell rings. The tram stays at the platform. Its doors stay open.","turnsSpent":1}}
+  ]
+}

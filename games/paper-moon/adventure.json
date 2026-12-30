@@ -1,0 +1,279 @@
+{
+  "id": "paper-moon",
+  "title": "Paper Moon",
+  "opening": "The mice of Box Six have spent all winter rehearsing Swan Lake. A moth has eaten through their moon. Give them a full moon over the lake, then open the curtain.",
+  "start": "wings",
+  "rooms": [
+    {
+      "id": "wings",
+      "name": "Wings",
+      "description": "Behind a velvet curtain, mice in feather skirts stretch beside a tin lake. A call sheet flutters on the curtain cord. The clockwork orchestra occupies a sardine tin. A stair leads east to the lantern booth.",
+      "exits": [{"id":"east","to":"booth","name":"East to the lantern booth","aliases":["east","e","booth"]}]
+    },
+    {
+      "id": "booth",
+      "name": "Lantern Booth",
+      "description": "A magic lantern with a brass shutter and a mask wheel points at the sky cloth. Through a slit you can see the moon mark. The stairs run west to the wings.",
+      "exits": [{"id":"west","to":"wings","name":"West to the wings","aliases":["west","w","wings"]}]
+    }
+  ],
+  "objects": [
+    {
+      "id": "sheet",
+      "name": "Call sheet",
+      "at": "wings",
+      "aliases": ["note","sheet"],
+      "description": "Greasy thumbprints frame the last pencilled line.\nWait for clear paste before flying paper. In a pinch, a sharp circle of light will do."
+    },
+    {
+      "id": "cord",
+      "name": "Curtain cord",
+      "at": "wings",
+      "aliases": ["rope","curtain"],
+      "description": "One tug opens the curtain. The stage manager checks the moon mark first."
+    },
+    {
+      "id": "orchestra",
+      "name": "Clockwork orchestra",
+      "at": "wings",
+      "aliases": ["orchestra","key","tin"],
+      "description": "The last movement is on a separate spring with a tiny winding key."
+    },
+    {
+      "id": "moon",
+      "name": "Paper moon",
+      "at": "wings",
+      "aliases": ["moon","paste","brush","hoist","wire","seam"],
+      "description": "The wire lifts both halves together. A paste brush is chained to the board."
+    },
+    {
+      "id": "lantern",
+      "name": "Magic lantern",
+      "at": "booth",
+      "aliases": ["lantern","lens","shutter","catch","wheel","mask","mask wheel"],
+      "description": "The oil flame is steady. A focus ring turns around the lens. The mask wheel has two stops, a star and a circle."
+    }
+  ],
+  "initial": {"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":0,"readSheet":false},
+  "actions": {
+    "take": {"timedRefusal":true},
+    "go": {"timedRefusal":true},
+    "drop": {"timedRefusal":true},
+    "wait": {"timedRefusal":true},
+    "paste": {
+      "aliases": ["glue","mend","fix"],
+      "meaning": "Mend a tear with glue.",
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"noun":"moon"}},"text":"Paste what?"},
+        {"if":{"state":{"seam":{"gt":0}}},"text":"The halves are already joined."}
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"seam":1}}],
+          "text": "You brush paste along the tear and press the edges together. The seam glistens white."
+        }
+      ]
+    },
+    "hoist": {
+      "aliases": ["raise","lift","fly"],
+      "meaning": "Lift a stage prop into position.",
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"noun":"moon"}},"text":"Hoist what?"},
+        {"if":{"state":{"raised":true}},"text":"The moon is already up."},
+        {"if":{"state":{"focused":true,"round":true}},"text":"The moon mark is already filled with light."},
+        {"if":{"state":{"seam":0}},"text":"The halves slip apart on the board."}
+      ],
+      "rules": [
+        {
+          "if": {"state":{"seam":{"lt":4}}},
+          "effects": [{"set":{"seam":0}}],
+          "text": "The wet seam peels apart. Both halves fall back on the board beside the paste.",
+          "result": "blocked"
+        },
+        {
+          "if": {"state":{"open":true}},
+          "effects": [{"set":{"raised":true}}],
+          "text": "The paper moon rises over the lake and shields the sky cloth from the lantern."
+        },
+        {
+          "effects": [{"set":{"raised":true}}],
+          "text": "The paper moon rises over the lake. A ballerina adjusts her whiskers in its reflection."
+        }
+      ]
+    },
+    "wind": {
+      "meaning": "Wind up a mechanism.",
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"noun":"orchestra"}},"text":"Wind what?"},
+        {"if":{"state":{"wound":true}},"text":"The key has reached its stop."}
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"wound":true}}],
+          "text": "The key turns. A single polite cymbal confirms the encore."
+        }
+      ]
+    },
+    "open-shutter": {
+      "meaning": "Open a light shutter.",
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"noun":"lantern"}},"text":"Which shutter?"},
+        {"if":{"state":{"open":true}},"text":"The shutter is already open."},
+        {"if":{"state":{"raised":true}},"text":"The paper moon fills the mark."}
+      ],
+      "rules": [{"effects":[{"set":{"open":true}}],"text":"Light spills onto the cloth in a pale blur."}]
+    },
+    "focus": {
+      "meaning": "Bring a projection into focus.",
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"noun":"lantern"}},"text":"Focus what?"},
+        {"if":{"state":{"focused":true}},"text":"The edge is already sharp."},
+        {"if":{"state":{"raised":true}},"text":"The paper moon fills the mark."},
+        {"if":{"state":{"open":false}},"text":"There is no image to judge with the shutter closed."}
+      ],
+      "rules": [
+        {
+          "if": {"state":{"round":true}},
+          "effects": [{"set":{"focused":true}}],
+          "text": "The blur sharpens into a perfect silver moon."
+        },
+        {
+          "effects": [{"set":{"focused":true}}],
+          "text": "A sharp five-pointed star lights the cloth. The mice have rehearsed for a full moon."
+        }
+      ]
+    },
+    "turn-mask": {
+      "aliases": ["turn"],
+      "meaning": "Turn a wheel or change a mask.",
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"noun":"lantern"}},"text":"Turn what?"},
+        {"if":{"state":{"round":true}},"text":"The wheel is already set to the circle."}
+      ],
+      "rules": [
+        {
+          "if": {"state":{"focused":true,"raised":false}},
+          "effects": [{"set":{"round":true}}],
+          "text": "The wheel clicks over. A silver disc takes the place of the star."
+        },
+        {"effects":[{"set":{"round":true}}],"text":"The wheel clicks into the round setting."}
+      ]
+    },
+    "open-curtain": {
+      "aliases": ["pull","tug"],
+      "meaning": "Pull a curtain cord.",
+      "timedRefusal": true,
+      "blockers": [
+        {"if":{"not":{"noun":"cord"}},"text":"Where is the curtain cord?"},
+        {
+          "if": {"state":{"raised":false,"focused":true,"round":false}},
+          "text": "The stage manager counts five points on the star, then draws a circle in the air. The curtain stays shut."
+        },
+        {
+          "if": {"state":{"raised":false,"focused":false}},
+          "text": "The stage manager steps on the cord. A pink paw traces a full moon in the air."
+        }
+      ],
+      "rules": [
+        {
+          "if": {"state":{"wound":true}},
+          "effects": [{"score":15}],
+          "text": "The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. At the encore the smallest swan skates out alone. She has saved you a bow.",
+          "result": "victory"
+        },
+        {
+          "effects": [{"score":10}],
+          "text": "The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat.",
+          "result": "victory"
+        }
+      ]
+    }
+  },
+  "details": {
+    "wings": [
+      {"if":{"state":{"raised":true}},"text":"A paper moon hangs on its wire above the lake."},
+      {
+        "if": {"state":{"raised":false}},
+        "text": "The paper moon rests on the hoist board beside a brush in a pot of paste."
+      },
+      {"if":{"state":{"raised":false,"open":false}},"text":"The moon mark above the lake is empty."},
+      {
+        "if": {"state":{"raised":false,"open":true,"focused":false}},
+        "text": "A smudge of light hangs over the lake."
+      },
+      {
+        "if": {"state":{"raised":false,"focused":true,"round":true}},
+        "text": "A crisp disc of lantern light shines over the lake."
+      },
+      {
+        "if": {"state":{"raised":false,"focused":true,"round":false}},
+        "text": "A sharp five-pointed star hangs above the lake."
+      },
+      {
+        "if": {"state":{"readSheet":true}},
+        "text": "You recognize the familiar pencil scrawl of your old teacher."
+      }
+    ],
+    "booth": [
+      {"if":{"state":{"round":true}},"text":"The wheel points at a circle."},
+      {"if":{"state":{"round":false}},"text":"The wheel points at a star."},
+      {"if":{"state":{"raised":true}},"text":"The paper moon already fills the moon mark."},
+      {"if":{"state":{"raised":false,"focused":true,"round":true}},"text":"A full moon shines on the cloth."},
+      {
+        "if": {"state":{"raised":false,"focused":true,"round":false}},
+        "text": "A five-pointed star shines on the cloth."
+      }
+    ],
+    "moon": [
+      {"if":{"state":{"seam":0}},"text":"The two halves lie loose."},
+      {"if":{"state":{"seam":4}},"text":"A clear dry seam joins the halves."},
+      {"if":{"state":{"seam":{"min":1,"max":3}}},"text":"The paste is still milky."}
+    ]
+  },
+  "events": {
+    "after": [
+      {"if":{"verb":"examine","noun":"sheet"},"effects":[{"set":{"readSheet":true}}]},
+      {
+        "if": {"verb":["look","examine"],"state":{"seam":3}},
+        "effects": [{"add":{"seam":1}}],
+        "text": "The last bead of paste dries clear. The seam holds."
+      },
+      {"if":{"verb":["look","examine"],"state":{"seam":{"min":1,"max":2}}},"effects":[{"add":{"seam":1}}]},
+      {
+        "if": {"state":{"wound":true}},
+        "effects": [{"objective":"Put a full moon over the lake and open the curtain."}]
+      }
+    ],
+    "turnEnd": [
+      {
+        "if": {"state":{"seam":3}},
+        "effects": [{"add":{"seam":1}}],
+        "text": "The last bead of paste dries clear. The seam holds."
+      },
+      {"if":{"state":{"seam":{"min":1,"max":2}}},"effects":[{"add":{"seam":1}}]}
+    ],
+    "start": [
+      {
+        "effects": [
+          {
+            "objective": "Put a full moon over the lake and open the curtain. Optional: Wind the orchestra for an encore."
+          }
+        ]
+      }
+    ]
+  },
+  "phrases": [
+    {"input":["turn focus ring","turn the focus ring"],"action":{"verb":"focus","noun":"lantern"}},
+    {
+      "input": ["open shutter","open the shutter","open brass shutter","open the brass shutter"],
+      "action": {"verb":"open-shutter","noun":"lantern"}
+    },
+    {"input":["open curtain","open the curtain"],"action":{"verb":"open-curtain","noun":"cord"}}
+  ]
+}

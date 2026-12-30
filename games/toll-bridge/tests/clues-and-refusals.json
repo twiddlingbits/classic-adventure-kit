@@ -1,0 +1,20 @@
+{
+  "name": "The Toll Bridge / clues and refusals",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"dog"},"expect":{"status":"ok","textContains":"There are teeth marks on the toll receipts.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"meat"},"expect":{"status":"ok","textContains":"A peppery strip of beef.","turnsSpent":0}},
+    {"action":{"verb":"feed"},"expect":{"status":"blocked","textContains":"The dog sniffs the offering and turns away.","turnsSpent":0}},
+    {"action":{"verb":"feed","noun":"dog"},"expect":{"status":"blocked","textContains":"You have no food in hand.","turnsSpent":0}},
+    {"action":{"verb":"drink"},"expect":{"status":"blocked","textContains":"The bottle is not in your hand.","turnsSpent":0}},
+    {"action":{"verb":"throw"},"expect":{"status":"blocked","textContains":"That cannot reach its mark.","turnsSpent":0}},
+    {"actions":[{"verb":"take","noun":"meat"},{"verb":"feed","noun":"dog"}],"expect":{"status":"ok","state":{"fed":true,"defeated":false,"drunk":false,"strength":1}}},
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"bridge"}},
+    {"action":{"verb":"examine","noun":"troll"},"expect":{"status":"ok","textContains":"The troll wears a life jacket and a smug expression.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"boulder"},"expect":{"status":"ok","textContains":"A ball of river granite, polished smooth by the current.","turnsSpent":0}},
+    {"action":{"verb":"throw","noun":"boulder","preposition":"at","target":"troll"},"expect":{"status":"blocked"}},
+    {"action":{"verb":"examine","noun":"potion"},"expect":{"status":"ok","textContains":"Strength potion. One dose. Lift a ton before lunch!"}},
+    {"actions":[{"verb":"take","noun":"potion"},{"verb":"drink","noun":"potion"}],"expect":{"status":"ok","inventory":["potion"],"state":{"fed":true,"defeated":false,"drunk":true,"strength":2}}},
+    {"action":{"verb":"examine","noun":"potion"},"expect":{"status":"ok","textContains":"The bottle is empty.","turnsSpent":0}}
+  ]
+}

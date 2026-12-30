@@ -1,0 +1,10 @@
+{
+  "name": "The Customs Shed / clues and refusals",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"chest"},"expect":{"status":"ok","textContains":["The chest has a hinged lid.","The lid is closed."],"turnsSpent":0}},
+    {"actions":[{"verb":"open","noun":"chest"},{"verb":"take","noun":"ruby"}],"expect":{"status":"ok","inventory":["ruby"],"state":{"open":true}}},
+    {"action":{"verb":"examine","noun":"chest"},"expect":{"status":"ok","textContains":"The lid is open.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"ruby"},"expect":{"status":"ok","textContains":"The red jewel is cut with many small facets.","turnsSpent":0}}
+  ]
+}

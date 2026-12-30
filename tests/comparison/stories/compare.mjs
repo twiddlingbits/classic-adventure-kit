@@ -1,12 +1,13 @@
 // Offline comparison. References come from record.mjs, never from the ports.
 import { readFile, readdir } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { createSession } from '../../../src/index.ts';
+import { createSession, loadRules } from '../../../src/index.ts';
 import { actions } from './actions.mjs';
 
 const fixtures = new URL('./reference/', import.meta.url);
 const options = new Set(process.argv.slice(2));
 const commands = options.delete('--commands');
+const json = options.delete('--json');
 const all = options.delete('--all');
 const ids = choices => choices.map(item => item.id).sort();
 const fields = new Map();
@@ -57,7 +58,10 @@ function inspect(session, expected, step, result) {
 
 async function run(folder) {
   const reference = JSON.parse(await readFile(new URL(folder + '.json', fixtures), 'utf8'));
-  const { default: game } = await import(new URL('../../../games/' + folder + '/game.ts', import.meta.url));
+  const root = new URL('../../../games/' + folder + '/', import.meta.url);
+  const game = json
+    ? loadRules(JSON.parse(await readFile(new URL('adventure.json',root),'utf8')))
+    : (await import(new URL('game.ts',root))).default;
   if (reference.id !== game.id || reference.title !== game.title) throw Error('Unexpected game ID or title');
   totals.games++;
   let failed = 0;
@@ -103,7 +107,7 @@ for (const folder of options.size ? options : folders) {
   try { await run(folder); }
   catch (error) { console.error(folder, error.message); process.exitCode = 1; }
 }
-console.log(commands ? 'Commands' : 'Actions', JSON.stringify(totals));
+console.log(json ? 'JSON' : 'TypeScript', commands ? 'Commands' : 'Actions', JSON.stringify(totals));
 if (fields.size) {
   console.error('Mismatches by field', JSON.stringify(Object.fromEntries(fields)));
   process.exitCode = 1;

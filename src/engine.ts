@@ -1,14 +1,18 @@
+import { RuleInterpreter } from './json-rules/interpreter.ts'
+import type { RulesGame } from './json-rules/schema.ts'
 import { containers } from './containers.ts'
 import { World } from './world.ts'
 import { Parser, validAction } from './parser.ts'
 import type { Action, Adventure, Result, Status, Variables, Verb } from './types.ts'
+
+export type Game<S extends Variables> = Adventure<S> | RulesGame<S>
 
 function defaults<S extends Variables>(g: World<S>) {
   g.action('look|l', () => g.say(g.describe()), {free:true})
   g.action('inventory|i|inv', () => g.say('Carrying: ' +
     (g.inventory.map(o => o.name).join(', ') || 'nothing') +
     (g.packed.length ? '\nInside: '+g.packed.map(o=>o.name).join(', ') : '')), {free:true})
-  g.action('examine|x|look at|read', a => g.say(g.objects[a.noun!].description ?? 'Nothing special.'), {
+  g.action('examine|x|look at|read', a => g.say(g.rules?.touch(a.noun!) ?? g.objects[a.noun!].description ?? 'Nothing special.'), {
     free:true, check:a => !a.noun && 'Examine what?'
   })
   g.action('take|get|pick up', a => {
@@ -25,7 +29,7 @@ function defaults<S extends Variables>(g: World<S>) {
     const route = g.exits.find(e => e.id === a.noun)!
     const destination = route.to
     const from = g.room
-    g.move(destination,a,() => g.room === from && !g.conditions.some(c=>c(a)) && g.exits.some(e => e.id === a.noun && e.to === destination))
+    g.move(destination,a,() => g.room === from && !g.conditions.some(c=>c(a)) && !g.rules?.refusal(a) && g.exits.some(e => e.id === a.noun && e.to === destination))
     if (!g.data.outcome && g.status !== 'blocked') g.say(g.describe())
   }, {check:a => !a.noun && 'Go where?'})
 }
@@ -38,11 +42,12 @@ export class Engine<S extends Variables> {
   readonly world: World<S>
   readonly parser: Parser<S>
 
-  constructor(game: Adventure<S>, seed: number) {
+  constructor(game: Game<S>, seed: number) {
     this.world = new World(game,seed)
     defaults(this.world)
     containers(this.world)
-    game.register(this.world)
+    if ('rules' in game) this.world.rules = new RuleInterpreter(game,this.world)
+    else game.register(this.world)
     this.parser = new Parser(this.world)
   }
 
@@ -81,15 +86,21 @@ export class Engine<S extends Variables> {
     }
     const count = g.messages.length
     const before = JSON.stringify(g.data)
-    const refusal = g.conditions.reduce<string | false | undefined>((why,c)=>why || c(a),undefined) || v.check?.(a)
+    const refusal = g.conditions.reduce<string | false | undefined>((why,c)=>why || c(a),undefined) || g.rules?.refusal(a) || v.check?.(a)
     if (before!==JSON.stringify(g.data) || g.messages.length!==count) throw Error('Action checks must be read-only')
     return refusal
   }
 
-  execute(action: Action, typed: boolean | 'target' = false): Result {
+  unavailable(): Result | undefined {
     const g = this.world
     if (!g.data.started) return reply('blocked','Start the adventure first.')
     if (g.data.outcome) return {...reply('ended','The adventure has ended.'),outcome:g.data.outcome}
+  }
+
+  execute(action: Action, typed: boolean | 'target' = false): Result {
+    const g = this.world
+    const unavailable = this.unavailable()
+    if (unavailable) return unavailable
     if (!validAction(action)) return this.unknown('')
     let v = this.parser.verb(action.verb)
     if (v?.name==='look' && action.noun) v = this.parser.verb('examine')
@@ -125,7 +136,8 @@ export class Engine<S extends Variables> {
         g.say(refusal)
       } else {
         if (a.noun && a.verb!=='go') g.data.focus = a.noun
-        v.run(a)
+        if (v.run) v.run(a)
+        else g.rules!.run(a)
         if (!g.data.outcome && (g.status as Status)!=='blocked') g.emit('after',a)
       }
     }

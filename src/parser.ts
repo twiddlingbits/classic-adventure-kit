@@ -17,10 +17,10 @@ const compass = [...Object.values(directions),'in','out']
 export function validAction(value: unknown): value is Action {
   return !!value && typeof value === 'object' && !Array.isArray(value) &&
     Object.hasOwn(value,'verb') && Object.entries(value).every(([k,v]) =>
-      ['verb','noun','adjective','target','targetAdjective','literal','preposition'].includes(k) &&
+      ['verb','noun','nounAdjective','target','targetAdjective','literal','preposition'].includes(k) &&
       typeof v === 'string' && !!v.trim()) &&
     !(Object.hasOwn(value,'literal') && Object.hasOwn(value,'noun')) &&
-    (!Object.hasOwn(value,'adjective') || Object.hasOwn(value,'noun')) &&
+    (!Object.hasOwn(value,'nounAdjective') || Object.hasOwn(value,'noun')) &&
     (!Object.hasOwn(value,'targetAdjective') || Object.hasOwn(value,'target'))
 }
 
@@ -94,7 +94,7 @@ export class Parser<S extends Variables> {
       if (/^(and|,)$/i.test(m[0])) {
         const next = line.slice(start).trim().split(/[,\.]|\b(?:then|and)\b/i)[0].trim()
         if (next && !this.prefix(next) && !this.route(next) &&
-            !compass.includes(rawDirection(normalize(next))) && !this.world.phrases.some(p => p.pattern.test(next))) return
+            !compass.includes(rawDirection(normalize(next))) && !this.world.rules?.phrase(next,true) && !this.world.phrases.some(p => p.pattern.test(next))) return
       }
     }
     const last = line.slice(start).trim()
@@ -118,7 +118,7 @@ export class Parser<S extends Variables> {
     const matches = q.choices.filter((c,i)=>String(i+1)===input || this.matches(this.world.objects[c.id],input))
     if (matches.length === 1) {
       const action = {...q.action,[q.field]:matches[0].id}
-      delete action[q.field==='noun'?'adjective':'targetAdjective']
+      delete action[q.field==='noun'?'nounAdjective':'targetAdjective']
       return action
     }
   }
@@ -130,6 +130,8 @@ export class Parser<S extends Variables> {
     if (/^say (?:the )?magic word$/i.test(input)) return 'Which word?'
     const magic = this.verb(unquote(input.replace(speech,'')))
     if (magic?.magic && this.explicit(input,magic)) return {verb:magic.name}
+    const mapped = this.world.rules?.phrase(input)
+    if (mapped) return mapped
     for (const {pattern,parse} of phrases) {
       const m = input.match(pattern)
       if (m) return parse(m)
@@ -175,7 +177,7 @@ export class Parser<S extends Variables> {
         a.noun = exit.id
         continue
       }
-      const adj = field === 'noun' ? a.adjective : a.targetAdjective
+      const adj = field === 'noun' ? a.nounAdjective : a.targetAdjective
       const name = clean(adj ? adj+' '+word : word)
       const focus = w.data.focus
       if (['it','them'].includes(name)) {

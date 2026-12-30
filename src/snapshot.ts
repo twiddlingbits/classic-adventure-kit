@@ -1,5 +1,5 @@
 import { inScope, checkContainers } from './containers.ts'
-import type { Adventure, Changes, Room, Snapshot, Thing, Variables, WorldData } from './types.ts'
+import type { Definition, Changes, Room, Snapshot, Thing, Variables, WorldData } from './types.ts'
 
 const validId = (id: unknown) => typeof id === 'string' && /^[a-z0-9][a-z0-9_-]*$/i.test(id)
 const assert: (condition: unknown, message: string) => asserts condition = (condition, message) => {
@@ -11,18 +11,18 @@ function byId<T extends { id: string }>(items: T[]) {
   return structuredClone(entries)
 }
 
-export function initial<S extends Variables>(game: Adventure<S>, seed: number): WorldData<S> {
+export function initial<S extends Variables>(game: Definition<S>, seed: number): WorldData<S> {
   assert(validId(game.id) && game.title.trim(), 'Invalid game ID or title')
   const data: WorldData<S> = {
-    version: 1, saveVersion: game.saveVersion ?? 1, game: game.id, started: false, room: game.start, turn: 0, random: seed,
+    version: 1, ...('rules' in game ? {format:'json-rules' as const} : {}), saveVersion: game.saveVersion ?? 1, game: game.id, started: false, room: game.start, turn: 0, random: seed,
     rooms: byId(game.rooms), objects: byId(game.objects ?? []), state: structuredClone(game.initial)
   }
   validate(game, data)
   return data
 }
 
-export function validate<S extends Variables>(game: Adventure<S>, data: WorldData<S>) {
-  assert(data?.version === 1 && data.game === game.id && Number.isSafeInteger(data.saveVersion) &&
+export function validate<S extends Variables>(game: Definition<S>, data: WorldData<S>) {
+  assert(data?.version === 1 && data.format === ('rules' in game ? 'json-rules' : undefined) && data.game === game.id && Number.isSafeInteger(data.saveVersion) &&
     data.saveVersion>0 && data.saveVersion===(game.saveVersion??1), 'Incompatible save')
   assert(typeof data.started === 'boolean' && Number.isSafeInteger(data.turn) && data.turn >= 0, 'Invalid turn')
   assert(Number.isSafeInteger(data.random) && data.random >= 0 && data.random <= 0xffffffff, 'Invalid random seed')
@@ -45,6 +45,11 @@ export function validate<S extends Variables>(game: Adventure<S>, data: WorldDat
     assert(validId(id) && !['carried','nowhere'].includes(id) && r?.id === id &&
       typeof r.name === 'string' && typeof r.description === 'string', 'Invalid room ' + id)
     assert(r.exits === undefined || Array.isArray(r.exits), 'Invalid exits')
+    if ('rules' in game) {
+      const original=game.rooms.find(room=>room.id===id)!.exits??[]
+      assert(original.length===(r.exits?.length??0) &&
+        original.every((e,i)=>e.id===r.exits![i].id && e.to===r.exits![i].to),'Changed exit layout in '+id)
+    }
     const ids = new Set()
     for (const e of r.exits ?? []) {
       assert(validId(e.id) && !ids.has(e.id) && aliases(e.aliases) && rooms.has(e.to) &&
@@ -101,7 +106,7 @@ function differences<T extends {id:string}>(definitions: T[], live: Record<strin
 }
 
 /** Each save stands on its own against the same version of the adventure. */
-export function writeSave<S extends Variables>(game: Adventure<S>, data: WorldData<S>): Snapshot<S> {
+export function writeSave<S extends Variables>(game: Definition<S>, data: WorldData<S>): Snapshot<S> {
   const {rooms, objects, ...rest} = data
   return structuredClone({
     ...rest, version: 2,
@@ -127,7 +132,7 @@ function applyChanges<T extends {id:string}>(definitions: T[], changes: Record<s
 }
 
 /** Rebuild in declaration order so a database reordering keys cannot change numbered choices. */
-export function readSave<S extends Variables>(game: Adventure<S>, data: Snapshot<S> | WorldData<S>): WorldData<S> {
+export function readSave<S extends Variables>(game: Definition<S>, data: Snapshot<S> | WorldData<S>): WorldData<S> {
   assert(data?.game === game.id && data.saveVersion === (game.saveVersion ?? 1), 'Incompatible save')
   const saved = structuredClone(data)
   if (saved.version === 1) {

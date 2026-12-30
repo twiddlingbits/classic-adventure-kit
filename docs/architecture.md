@@ -23,11 +23,11 @@ function play<Save>(session: GameSession<Save>, commands: string[]) {
 console.log(play(createSession(game), ['open gate', 'take key', 'east', 'south']))
 ```
 
-The caller chooses the game. The two terminal hosts load the file named on the command line and use the same controls. A future JSON rules adapter could implement this interface with its own save format. Only the loading step would have to know which engine to start. The current CLI loads TypeScript adventures.
+The caller chooses the game. To use JSON in the example, import `loadRules` and pass `createSession(loadRules(parsedDocument))` to `play`. A browser can get the document from a fetch response. A Node.js host can read a local file and parse it with `JSON.parse`. Both shells and the walkthrough runner select the loader by file extension. Only import TypeScript and JavaScript modules you trust.
 
 | Call | What the host gets |
 | --- | --- |
-| `gameId` | A stable game identifier. Scope storage by engine, game and player. Use separate save roots for different engines with the same game ID. |
+| `format`, `gameId` | Scope storage by game format, game ID and player. The two formats are `typescript` and `json-rules`. |
 | `getPlayerView()` | A detached public view, including the title, location, exits, visible and carried items, accessible contents, turn, prompt, choices and any ending. Reading it costs no turn. |
 | `start()` | Opening text and the initial room. Use `start({describeRoom:false})` when a panel already shows the room. |
 | `submit(line)` | A parsed line with replies, status and total turns spent. |
@@ -77,24 +77,32 @@ Concurrent replicas can compute the same input twice even though only one result
 
 The kit tests this protocol against a simulated store. The kit ships without a database, a web service or a platform-specific adapter.
 
-## Compact TypeScript saves
+## Compact saves
 
-The game module supplies the starting rooms, exits and objects. Each replica can reuse the same module for all its players. Treat the definition as read-only. The engine gives each session its own mutable working copy in memory. Unchanged descriptions, names and placements never need to travel to or from the database.
+The loaded definition supplies the starting rooms, exits and objects. Each replica can reuse the same module for all its players. Treat the definition as read-only. The engine gives each session its own mutable working copy in memory. Unchanged descriptions, names and placements never need to travel to or from the database.
 
 For example, if a player picks up the bell, the `objects` part of the save can be as small as `{"bell":{"at":"carried"}}`. The name, description and aliases still come from the game. Put the bell back where it started and that change disappears. If the player opens a door, only the changed room fields are saved. A changed list of exits or aliases replaces the entire list. A null field clears an optional value.
 
 The engine compares the working world with the original definition after each submitted line and keeps the resulting snapshot for the next save or undo. The save contains all author variables, the clock and the other session facts needed to resume. Each save stands alone against its game build, so loading one requires no transcript, history or previous saves. The comparison still visits the rooms and objects in memory. There are no database lookups in game handlers.
 
-Version 2 is the compact storage format. The engine accepts version 1 full-world saves and writes version 2 on the next save. The author's `saveVersion` is separate. Pin the adventure build for a continuing game and raise `saveVersion` when changes to the defaults or rules would invalidate progress. For private TypeScript tests, `session.inspectWorld()` returns a detached full world, including hidden objects. Keep that out of host responses.
+Version 2 is the compact storage format. TypeScript also reads version 1 full-world saves from earlier kit builds. JSON rules saves carry an explicit format identifier. The earlier AI Adventure JSON engine used a different game and save format. The author's `saveVersion` is separate. Pin the adventure build for a continuing game and raise `saveVersion` when changes to the defaults or rules would invalidate progress. For private TypeScript tests, `session.inspectWorld()` returns a detached full world, including hidden objects. Keep that out of host responses.
 
-## Inside the TypeScript engine
+## Two ways to define a game
+
+Each port keeps `game.ts` and its TypeScript map in `setting.ts` next to a standalone `adventure.json`. Neither edition imports the other. Both use a shared `tests/` folder. In a normal project, choose just one format.
+
+The shared engine creates the world and installs standard verbs and container behavior. A TypeScript game's `register` function attaches callbacks. A JSON game installs a rule interpreter that evaluates conditions and applies data effects. Both paths use the same reference resolution, permission checks, clock, events, display and persistence. A JSON action can supplement a standard verb with blockers or replace it with ordered rules. Keep custom simulations in TypeScript.
+
+### Source map
 
 The following files live under `src/`. The npm entry point exports the supported types and functions.
 
 | File | Responsibility |
 | --- | --- |
 | `host-interface.ts` | Engine-independent public contract. |
-| `types.ts` | Adventure definitions, author types and TypeScript engine save shape. |
+| `types.ts` | Shared definitions, author types and save shape. |
+| `typescript/game.ts` | Typed adventure definition, variable inference and `defineGame`. |
+| `json-rules/schema.ts`, `load.ts`, `interpreter.ts` | JSON vocabulary, validation and rule evaluation. |
 | `index.ts` | Session creation, line execution, rollback and optional in-memory undo. |
 | `parser.ts` | Commands, phrases, ambiguity, pronouns and checks on interpreted actions. |
 | `engine.ts` | Standard actions and the lifecycle of one action. |
@@ -102,7 +110,7 @@ The following files live under `src/`. The npm entry point exports the supported
 | `containers.ts` | Contents, capacity, reach and visibility for one level of storage. |
 | `snapshot.ts` | Initial state, compact saves and validation. Restore uses declaration order so a database reordering object keys cannot change numbered choices. |
 
-Register handlers once per new session. Read changing data through the world inside each handler. A mutable module variable or closure counter would disappear on the next replica. The TypeScript save includes mutable rooms and objects, placements, author variables, clock, random sequence, score, ending, focus and pending question. A change to the save format or an incompatible game revision should fail explicitly. Increase the game's `saveVersion` when old progress no longer makes sense.
+Register handlers once per new session. Read changing data through the world inside each handler. A mutable module variable or closure counter would disappear on the next replica. A save includes mutable rooms and objects, placements, author variables, clock, random sequence, score, ending, focus and pending question. A change to the save format or an incompatible game revision should fail explicitly. Increase the game's `saveVersion` when old progress no longer makes sense.
 
 ## From one line to one action
 
@@ -110,6 +118,6 @@ The line runner resolves each command against the world left by the previous one
 
 For a recognized action the engine resolves references and checks conditions. An ordinary refusal costs no time. If the action spends time, `turnStart` runs first. Then `before` runs and the engine rechecks permission, including the destination for ordinary movement. A successful handler can trigger `leave` and `enter`. The `after` hook follows a successful handler while the game is active. A paid turn increments the clock, then runs `turnEnd` if play continues. An ending skips remaining ordinary events and runs `end`.
 
-The [AI Adventure Classic engine guide](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/classic/ENGINE.md) describes the earlier JSON engine. Here the handlers are ordinary TypeScript. When a host supplies an AI interpreter, it receives the unresolved command and a fresh briefing, including allowed verbs and referable objects. Return one action or `null`. A magic verb must be explicit in the input. Do not give the interpreter a save, solution or hidden condition. Keep model credentials in the host. The default parser works offline.
+The [AI Adventure Classic engine guide](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/classic/ENGINE.md) describes the earlier JSON engine. In this kit, both formats can attach a short public `meaning` to a verb. Describe what it means without exposing consequences or the solution. When a host supplies an AI interpreter, it receives the unresolved command and a fresh briefing, including allowed verbs and referable objects. Return one action or `null`. A magic verb must be explicit in the input. Do not give the interpreter a save, solution or hidden condition. Keep model credentials in the host. The default parser works offline.
 
 See also [writing a game](authoring.md) and [testing it](testing.md).

@@ -9,7 +9,7 @@ export default defineGame({
       g.location.description += ' You have no clothes, no memory of getting here and a gold coin stuck to your cheek. The dragon snores.'
     })
     g.phrase(/^climb (?:the )?(?:rocky )?path$/i, () => ({verb:'go',noun:'climb'}))
-    g.phrase(/^(?:stab|strike|hit) (?:the )?dragon in (?:the )?(?:eye|pupil)$/i, () => ({verb:'strike',noun:g.room==='air' ? 'eye' : 'dragon'}))
+    g.phrase(/^(?:stab|strike|hit) (?:the )?dragon in (?:(?:the|its) )?(?:eyes?|pupils?)$/i, () => ({verb:'strike',noun:g.room==='air' ? 'eye' : 'dragon'}))
     for (const name of ['look','take','drop','examine','go']) g.timing(name,{free:false,timedRefusal:true})
     g.on('after', a => {
       if (g.room!=='lair' && a.verb==='drop') {
@@ -43,6 +43,7 @@ export default defineGame({
     g.action('strike|stab|hit', a => {
       if (g.room!=='air' || a.noun!=='eye') {
         g.state.exposed = true
+        if (g.room==='ledge') g.state.timeLeft--
         g.say('Steel skids across bronze. The dragon turns on you.')
         if (g.room==='air') g.move('lair')
         g.end('defeat','The dragon answers with fire.')
@@ -50,7 +51,7 @@ export default defineGame({
       }
       g.state.struck = true
       g.say('The point of your sword finds the open eye.')
-    }, {timedRefusal:true,check: a => !g.held('sword') ? 'You need the blade in hand.' :
+    }, {meaning:"Attack the named opponent or body part.", timedRefusal:true,check: a => !g.held('sword') ? 'You need the blade in hand.' :
       !['dragon','eye'].includes(a.noun ?? '') && 'Strike what?'})
     g.on('turnEnd', a => {
       if (a.verb==='go' && g.status!=='blocked') return

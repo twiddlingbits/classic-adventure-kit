@@ -1,5 +1,7 @@
 # First playable version
 
+This is the original TypeScript milestone. For the current two-format suite see [paired engine results](dual-engine-results.md).
+
 The [build plan](../PLAN.md) was committed at `bdb943f` before the first implementation. It was refined at `3f9e536` to emphasize structured tests and the personal playtest before either Cave port. The starting [requirements](../REQUIREMENTS.md) were at `ee77102`.
 
 ## Run the checks
@@ -38,7 +40,7 @@ Across all 332 steps in the 41 port walkthroughs, a JSON round trip through vers
 | Median | 2,222.5 B | 831 B |
 | Largest | 6,048 B | 1,778 B |
 
-An independent review loaded the previous engine at `309e69b` directly from Git and compared all 79 commands on the 13 winning routes, including reloads, undo and replay. The [snapshot tests](../tests/snapshots.test.ts) also cover removal of overrides, nested exit and alias edits, optional field deletion, rollback and malformed saves. See the [storage design](architecture.md#compact-typescript-saves).
+An independent review loaded the previous engine at `309e69b` directly from Git and compared all 79 commands on the 13 winning routes, including reloads, undo and replay. The [snapshot tests](../tests/snapshots.test.ts) also cover removal of overrides, nested exit and alias edits, optional field deletion, rollback and malformed saves. See the [storage design](architecture.md#compact-saves).
 
 ## What changed from the requirements
 

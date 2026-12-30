@@ -1,0 +1,490 @@
+{
+  "id": "telling-the-bees",
+  "title": "Telling the Bees",
+  "opening": "Old Tam Wray died in the night. Around here, when a beekeeper dies, someone must tell the bees or they’ll leave. Nobody told Tam’s. By morning his hive stood empty. Bring them home and break the news.",
+  "start": "kitchen",
+  "rooms": [
+    {
+      "id": "kitchen",
+      "name": "Tam's kitchen",
+      "description": "Tam's kitchen, tidy as he left it. The stove ticks as it cools, a few embers still alive behind the grate. The door to the bee yard stands open to the south.",
+      "exits": [
+        {
+          "id": "south",
+          "to": "yard",
+          "name": "South to the bee yard",
+          "aliases": ["south","s","yard","bee yard","outside"]
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "name": "Bee yard",
+      "description": "A walled yard behind the cottage. Two hives stand under the eaves: an old straw one, dark with age, and a painted wooden one, white as a new tooth. The kitchen door is north.",
+      "exits": [
+        {"id":"north","to":"kitchen","name":"North to the kitchen","aliases":["north","n","kitchen","inside"]},
+        {
+          "id": "east",
+          "to": "orchard",
+          "name": "East through the orchard gate",
+          "aliases": ["east","e","gate","orchard gate"]
+        },
+        {
+          "id": "gap",
+          "to": "orchard",
+          "name": "Through the gap under the hedge",
+          "aliases": ["gap","hedge","crawl","badger gap","through the hedge"],
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "orchard",
+      "name": "Old orchard",
+      "description": "Pear trees gone wild, with grass to the knee. A gap runs under the hawthorn to the west. Beside it, a gate leads back to the bee yard.",
+      "exits": [
+        {
+          "id": "west",
+          "to": "yard",
+          "name": "West through the gate to the bee yard",
+          "aliases": ["west","w","gate","yard","bee yard"]
+        },
+        {
+          "id": "gap",
+          "to": "yard",
+          "name": "Back through the gap under the hedge",
+          "aliases": ["gap","hedge","crawl","through the hedge"]
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "almanac",
+      "name": "Almanac",
+      "at": "kitchen",
+      "portable": true,
+      "aliases": ["almanac","book","page","Tam's almanac"],
+      "description": "Sixty years of weather, honey weights and swarms, in pencil. The last entry is in a shakier hand:\nWhen I die, knock three times with the door key and tell the bees plain that I’m gone. Tell them at the straw hive. They were born in it and will hear news nowhere else."
+    },
+    {
+      "id": "stove",
+      "name": "Stove",
+      "at": "kitchen",
+      "aliases": ["embers","grate","fire","hob"],
+      "description": "Black iron, still warm. Behind the grate a few embers glow, enough to light something from."
+    },
+    {
+      "id": "key",
+      "name": "Door key",
+      "at": "kitchen",
+      "portable": true,
+      "aliases": ["iron key","house key","key"],
+      "description": "A heavy iron key, worn bright where sixty years of thumbs have turned it."
+    },
+    {
+      "id": "smoker",
+      "name": "Bee smoker",
+      "at": "kitchen",
+      "portable": true,
+      "aliases": ["smoker","bellows"],
+      "description": "A tin can with a spout and a small leather bellows. It is packed with dry burlap."
+    },
+    {
+      "id": "straw-hive",
+      "name": "Straw hive",
+      "at": "yard",
+      "aliases": ["hive","old hive","straw","doorway"],
+      "description": "A domed straw hive, dark and shiny with age. T.W. is cut into its wooden stand.\nFrom the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."
+    },
+    {
+      "id": "painted-hive",
+      "name": "Painted hive",
+      "at": "yard",
+      "aliases": ["hive","new hive","wooden hive","white hive","box"],
+      "description": "A wooden box hive in fresh white paint. Tam built it last spring. Pale drips have dried along the bottom board."
+    },
+    {
+      "id": "bars",
+      "name": "Gate bars",
+      "at": "yard",
+      "aliases": ["gate","orchard gate","bars","bolt"],
+      "description": "Iron bars, close set, in a frame older than the wall."
+    },
+    {
+      "id": "basket",
+      "name": "Catching basket",
+      "at": "yard",
+      "portable": true,
+      "aliases": ["basket","swarm basket"],
+      "description": "A deep straw basket, open at the top. A loop of cord makes a handle."
+    },
+    {
+      "id": "balm",
+      "name": "Lemon balm",
+      "at": "yard",
+      "portable": true,
+      "aliases": ["balm","sprig","herb","leaves"],
+      "description": "Soft green leaves. Crushed, they smell of lemon and honey. Bees have always loved it."
+    },
+    {
+      "id": "swarm",
+      "name": "Swarm",
+      "at": "orchard",
+      "portable": true,
+      "aliases": ["bees","cluster","swarm of bees"],
+      "description": "Ten thousand bees holding on to each other."
+    },
+    {
+      "id": "gate",
+      "name": "Orchard gate",
+      "at": "orchard",
+      "aliases": ["gate","bolt"],
+      "description": "An iron gate in the wall. The bolt is on this side."
+    }
+  ],
+  "initial": {"lit":false,"knockCount":0,"calm":false,"open":false,"foundGap":false},
+  "containers": {
+    "basket": {"accepts":["swarm"]},
+    "straw-hive": {"accepts":["swarm"],"depositOnly":true},
+    "painted-hive": {"accepts":["swarm"],"depositOnly":true}
+  },
+  "details": {
+    "yard": [
+      {"if":{"placed":{"swarm":"in:straw-hive"}},"text":"A crowd of bees fills the straw hive’s doorway."},
+      {
+        "if": {"placed":{"swarm":"in:painted-hive"}},
+        "text": "A thin, unsettled hum comes from the painted hive. The straw hive is silent."
+      },
+      {
+        "if": {"not":{"any":[{"placed":{"swarm":"in:straw-hive"}},{"placed":{"swarm":"in:painted-hive"}}]}},
+        "text": "Neither hive makes a sound."
+      },
+      {
+        "if": {"state":{"foundGap":false}},
+        "text": "A few stragglers circle the straw hive's doorway, then peel away over the east hedge, one after another."
+      },
+      {"if":{"state":{"open":true}},"text":"In the east wall the orchard gate stands open."},
+      {
+        "if": {"state":{"open":false}},
+        "text": "In the east wall the orchard gate is shut. Through its bars you can see the bolt, on the far side and well out of reach."
+      },
+      {
+        "if": {"state":{"knockCount":{"min":3}}},
+        "text": "The hum from the straw hive has stopped. Even the bees at the door seem to be waiting."
+      }
+    ],
+    "orchard": [
+      {"if":{"state":{"open":true}},"text":"The gate stands open."},
+      {"if":{"state":{"open":false}},"text":"The gate is bolted. The bolt is on this side, stiff with rust."}
+    ]
+  },
+  "events": {
+    "after": [
+      {
+        "if": {"verb":"examine","noun":"straw-hive"},
+        "effects": [{"room":"yard","exit":"gap","hidden":false},{"set":{"foundGap":true}}]
+      },
+      {"if":{"verb":"take","noun":"swarm"},"effects":[{"moveObject":"swarm","to":"in:basket"}]},
+      {"if":{"placed":{"swarm":"in:basket"}},"effects":[{"object":"basket","name":"Catching basket of bees"}]},
+      {"if":{"not":{"placed":{"swarm":"in:basket"}}},"effects":[{"object":"basket","name":"Catching basket"}]}
+    ]
+  },
+  "actions": {
+    "go": {
+      "blockers": [
+        {
+          "if": {"noun":"east","state":{"open":false}},
+          "text": "The orchard gate is bolted on the far side. You can see the bolt through the bars and cannot reach it."
+        },
+        {"if":{"noun":"west","state":{"open":false}},"text":"The gate is bolted shut."},
+        {
+          "if": {"noun":"gap","carrying":"basket","placed":{"swarm":"in:basket"}},
+          "text": "The gap is barely wide enough for you. You would scrape the swarm against the stones."
+        }
+      ]
+    },
+    "take": {
+      "blockers": [
+        {
+          "if": {"noun":"swarm","state":{"calm":false}},
+          "text": "The cluster roars and bristles as you reach up. Ten thousand opinions, all of them no. They want settling first."
+        },
+        {
+          "if": {"noun":"swarm","not":{"carrying":"basket"}},
+          "text": "You cannot carry a swarm in your bare hands. You need something to shake them into."
+        },
+        {"if":{"noun":"swarm","placed":{"swarm":"in:basket"}},"text":"The swarm is already in the basket."}
+      ]
+    },
+    "light": {
+      "meaning": "Ignite an object.",
+      "blockers": [
+        {"if":{"not":{"noun":"smoker"}},"text":"Light what?"},
+        {"if":{"state":{"lit":true}},"text":"The smoker is already lit."},
+        {"if":{"not":{"here":"stove"}},"text":"There is no fire here to light it from."}
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"lit":true}},{"object":"smoker","name":"Lit bee smoker"}],
+          "text": "You hold the spout to the embers and work the bellows. The burlap catches, and cool white smoke begins to roll."
+        }
+      ]
+    },
+    "smoke": {
+      "meaning": "Direct smoke at something.",
+      "blockers": [
+        {"if":{"not":{"noun":"swarm"}},"text":"Smoke what?"},
+        {"if":{"state":{"calm":true}},"text":"They are quiet already. More smoke would only insult them."},
+        {"if":{"not":{"carrying":"smoker"}},"text":"You have nothing to make smoke with."},
+        {
+          "if": {"not":{"state":{"lit":true}}},
+          "text": "You squeeze the bellows and nothing comes out. The smoker is cold."
+        }
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"calm":true}}],
+          "text": "Cool smoke rolls up through the cluster. The roar drops to a drowsy, well-fed hum."
+        }
+      ]
+    },
+    "lure": {
+      "meaning": "Entice an animal or swarm.",
+      "blockers": [
+        {"if":{"not":{"noun":"swarm"}},"text":"Lure what?"},
+        {"if":{"state":{"calm":true}},"text":"They are quiet already."},
+        {"if":{"not":{"carrying":"balm"}},"text":"You have nothing sweet to tempt them with."},
+        {
+          "if": {"not":{"carrying":"basket"}},
+          "text": "A handful of lemon balm is only a nice smell. It wants rubbing into something they could move into."
+        }
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"calm":true}}],
+          "text": "You crush the balm round the rim of the basket and hold it up. The cluster leans toward the scent, and its roar softens to a hum."
+        }
+      ]
+    },
+    "unbolt": {
+      "aliases": ["open"],
+      "meaning": "Slide a bolt or open a gate.",
+      "blockers": [
+        {
+          "if": {"not":{"noun":"gate"}},
+          "text": "The bolt is on the orchard side of the gate. You cannot reach it from here."
+        },
+        {"if":{"state":{"open":true}},"text":"The gate is already unbolted."}
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"open":true}}],
+          "text": "The bolt grinds back through its rust. The gate swings open toward the bee yard."
+        }
+      ]
+    },
+    "put": {
+      "aliases": ["house"],
+      "meaning": "Put something into a container.",
+      "blockers": [
+        {
+          "if": {"not":{"noun":"swarm","carrying":"basket","placed":{"swarm":"in:basket"}}},
+          "text": "You need the swarm in your basket."
+        },
+        {"if":{"not":{"target":["straw-hive","painted-hive"]}},"text":"Which hive?"}
+      ],
+      "rules": [
+        {
+          "if": {"target":"straw-hive"},
+          "effects": [{"moveObject":"swarm","to":"in:straw-hive"}],
+          "text": "The bees pour through the straw doorway like dark water going home."
+        },
+        {
+          "effects": [{"moveObject":"swarm","to":"in:painted-hive"}],
+          "text": "The bees go in, slowly. They walk about inside the painted box like guests in a stranger's parlour. The hum is thin and unconvinced."
+        }
+      ]
+    },
+    "empty-box": {
+      "aliases": ["empty"],
+      "meaning": "Empty a box or hive.",
+      "blockers": [
+        {
+          "if": {"not":{"noun":"painted-hive","placed":{"swarm":"in:painted-hive"}}},
+          "text": "The painted hive is empty."
+        },
+        {"if":{"not":{"carrying":"basket"}},"text":"You have nothing to catch them in."}
+      ],
+      "rules": [
+        {
+          "effects": [{"moveObject":"swarm","to":"in:basket"}],
+          "text": "You lift the painted hive and shake. The cluster drops back into the basket, grumbling but whole."
+        }
+      ]
+    },
+    "knock": {
+      "meaning": "Knock once on a surface.",
+      "blockers": [
+        {
+          "if": {"not":{"noun":"straw-hive","placed":{"swarm":"in:straw-hive"}}},
+          "text": "You knock. An empty hive answers like an empty house."
+        },
+        {
+          "if": {"not":{"carrying":"key"}},
+          "text": "You rap the straw with your knuckles. It makes no sound worth the name."
+        }
+      ],
+      "rules": [
+        {
+          "if": {"state":{"knockCount":2}},
+          "effects": [{"add":{"knockCount":1}}],
+          "text": "Iron raps on the hive stand. The hive goes utterly silent. They are waiting."
+        },
+        {
+          "if": {"state":{"knockCount":{"min":3}}},
+          "effects": [{"add":{"knockCount":1}}],
+          "text": "Iron raps on the hive stand. The hive is silent and waiting. It has been knocked enough."
+        },
+        {
+          "effects": [{"add":{"knockCount":1}}],
+          "text": "Iron raps on the hive stand. The hum falters, as if every bee were listening for the next knock."
+        }
+      ]
+    },
+    "tell": {
+      "meaning": "Pass on news to a listener.",
+      "blockers": [
+        {
+          "if": {"not":{"noun":"straw-hive","placed":{"swarm":"in:straw-hive"}}},
+          "text": "There is nobody in the straw hive to tell."
+        },
+        {
+          "if": {"state":{"knockCount":{"lt":3}}},
+          "text": "You begin, and the hive hums straight over you, busy with itself. Nobody has asked for their attention."
+        }
+      ],
+      "rules": [
+        {
+          "text": "You bend to the straw and tell the bees that Tam Wray has died. For a moment the whole yard is still. Then the hum comes back, low and steady, like a room full of people sitting down. Not one bee leaves. That evening you add a line to Tam’s almanac: Told them. They stayed.",
+          "result": "victory"
+        }
+      ]
+    }
+  },
+  "phrases": [
+    {
+      "input": ["house the bees in the old straw hive","put the bees in the old straw hive"],
+      "action": {"verb":"put","noun":"swarm","target":"straw-hive","preposition":"in"}
+    },
+    {
+      "input": [
+        "put the bees in straw hive",
+        "put the bees in the straw hive",
+        "put the bees into straw hive",
+        "put the bees into the straw hive",
+        "put bees in straw hive",
+        "put bees in the straw hive",
+        "put bees into straw hive",
+        "put bees into the straw hive",
+        "put the swarm in straw hive",
+        "put the swarm in the straw hive",
+        "put the swarm into straw hive",
+        "put the swarm into the straw hive",
+        "put swarm in straw hive",
+        "put swarm in the straw hive",
+        "put swarm into straw hive",
+        "put swarm into the straw hive",
+        "house the bees in straw hive",
+        "house the bees in the straw hive",
+        "house the bees into straw hive",
+        "house the bees into the straw hive",
+        "house bees in straw hive",
+        "house bees in the straw hive",
+        "house bees into straw hive",
+        "house bees into the straw hive",
+        "house the swarm in straw hive",
+        "house the swarm in the straw hive",
+        "house the swarm into straw hive",
+        "house the swarm into the straw hive",
+        "house swarm in straw hive",
+        "house swarm in the straw hive",
+        "house swarm into straw hive",
+        "house swarm into the straw hive"
+      ],
+      "action": {"verb":"put","noun":"swarm","target":"straw-hive","preposition":"in"}
+    },
+    {
+      "input": [
+        "put the bees in painted hive",
+        "put the bees in the painted hive",
+        "put the bees into painted hive",
+        "put the bees into the painted hive",
+        "put bees in painted hive",
+        "put bees in the painted hive",
+        "put bees into painted hive",
+        "put bees into the painted hive",
+        "put the swarm in painted hive",
+        "put the swarm in the painted hive",
+        "put the swarm into painted hive",
+        "put the swarm into the painted hive",
+        "put swarm in painted hive",
+        "put swarm in the painted hive",
+        "put swarm into painted hive",
+        "put swarm into the painted hive",
+        "house the bees in painted hive",
+        "house the bees in the painted hive",
+        "house the bees into painted hive",
+        "house the bees into the painted hive",
+        "house bees in painted hive",
+        "house bees in the painted hive",
+        "house bees into painted hive",
+        "house bees into the painted hive",
+        "house the swarm in painted hive",
+        "house the swarm in the painted hive",
+        "house the swarm into painted hive",
+        "house the swarm into the painted hive",
+        "house swarm in painted hive",
+        "house swarm in the painted hive",
+        "house swarm into painted hive",
+        "house swarm into the painted hive"
+      ],
+      "action": {"verb":"put","noun":"swarm","target":"painted-hive","preposition":"in"}
+    },
+    {
+      "input": ["knock","knock on straw hive","knock on the straw hive"],
+      "action": {"verb":"knock","noun":"straw-hive"}
+    },
+    {
+      "input": [
+        "tell bees",
+        "tell the bees",
+        "tell bees tam has died",
+        "tell bees tam died",
+        "tell bees tam is dead",
+        "tell bees tam wray has died",
+        "tell bees tam wray died",
+        "tell bees tam wray is dead",
+        "tell bees that tam has died",
+        "tell bees that tam died",
+        "tell bees that tam is dead",
+        "tell bees that tam wray has died",
+        "tell bees that tam wray died",
+        "tell bees that tam wray is dead",
+        "tell the bees tam has died",
+        "tell the bees tam died",
+        "tell the bees tam is dead",
+        "tell the bees tam wray has died",
+        "tell the bees tam wray died",
+        "tell the bees tam wray is dead",
+        "tell the bees that tam has died",
+        "tell the bees that tam died",
+        "tell the bees that tam is dead",
+        "tell the bees that tam wray has died",
+        "tell the bees that tam wray died",
+        "tell the bees that tam wray is dead"
+      ],
+      "action": {"verb":"tell","noun":"straw-hive"}
+    }
+  ]
+}

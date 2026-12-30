@@ -1,0 +1,13 @@
+{
+  "name": "Telling the Bees / bare hands",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"smoker"},"expect":{"status":"ok"}},
+    {"action":{"verb":"light","noun":"smoker"},"expect":{"status":"ok","textContains":"You hold the spout to the embers and work the bellows. The burlap catches, and cool white smoke begins to roll."}},
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"examine","noun":"straw-hive"},"expect":{"status":"ok","turnsSpent":0,"textContains":"A domed straw hive, dark and shiny with age. T.W. is cut into its wooden stand.\nFrom the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."}},
+    {"action":{"verb":"go","noun":"gap"},"expect":{"status":"ok","location":"orchard"}},
+    {"action":{"verb":"smoke","noun":"swarm"},"expect":{"status":"ok","textContains":"Cool smoke rolls up through the cluster. The roar drops to a drowsy, well-fed hum."}},
+    {"action":{"verb":"take","noun":"swarm"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"You cannot carry a swarm in your bare hands. You need something to shake them into."}}
+  ]
+}

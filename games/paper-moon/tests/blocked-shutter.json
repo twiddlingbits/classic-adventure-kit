@@ -1,0 +1,12 @@
+{
+  "name": "Paper Moon / blocked shutter",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"paste","noun":"moon"},"expect":{"status":"ok","textContains":"You brush paste along the tear and press the edges together. The seam glistens white."}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"Time passes."}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"Time passes.\nThe last bead of paste dries clear. The seam holds."}},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"ok","textContains":"The paper moon rises over the lake. A ballerina adjusts her whiskers in its reflection."}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth"}},
+    {"action":{"verb":"open-shutter","noun":"lantern"},"expect":{"status":"blocked","turnsSpent":1,"textContains":"The paper moon fills the mark."}}
+  ]
+}

@@ -1,0 +1,29 @@
+# Describing Classic Adventure Kit
+
+Use this page for README introductions, listings and announcements. Adapt the length and audience. Keep the roles of the author, the parser and the game distinct.
+
+## One sentence
+
+Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures in TypeScript or JSON.
+
+## Short description
+
+Write puzzles as JSON rules or TypeScript functions. Classic Adventure Kit provides the parser, movement, inventory, turn clock, saves and undo. Play in either included terminal and run the same walkthrough tests against both game formats.
+
+## Longer description
+
+Classic Adventure Kit gives programmers and AI coding assistants a set of tested tools for building turn-based text adventures. Authors define the rooms, objects, vocabulary, clues and outcomes. JSON works well for puzzles built from conditions and effects. TypeScript supports custom calculations, simulations and other game-specific logic.
+
+The built-in parser works offline. A host can also use an AI model as a sophisticated natural-language parser for unfamiliar phrasing. It proposes one action at a time. The game decides whether each action works, what changes and what the player reads.
+
+The plain shell supports scrolling text and piped input. The ANSI terminal keeps the room and inventory in view. The same game can run in a browser or on a Node.js server through the shared host interface.
+
+## Describing play
+
+A player might type “Pick up the brass key, unlock the wooden door and go through it.” The host can submit the actions in order. If the key does not fit, the game can refuse the second action and the player stays in the room. The author supplies the lock puzzle and its replies.
+
+## Keep claims precise
+
+- An author can use an AI assistant to write a game. Playing it requires no AI service.
+- AI Adventure runs Thinking adventures from a plain-English module. Classic Adventure Kit runs authored rules. This kit's JSON format replaces the earlier Classic format.
+- Describe Take a Lantern integration and historical ports according to what has actually shipped. The two terminal hosts are included here.

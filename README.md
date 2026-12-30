@@ -1,8 +1,8 @@
 # Classic Adventure Kit
 
-Classic Adventure Kit is a TypeScript library for writing, testing and playing turn-based text adventures. You write the story and decide what happens. The kit handles the parts that recur across games, including movement, inventory, containers, time, ambiguous commands, saves and undo.
+Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures. Write puzzles as **JSON rules** or **TypeScript functions**. The kit handles commands, movement, inventory, containers, time, saves and undo.
 
-A game is one TypeScript entry point. You can play it in either included terminal, use it in a browser or put it behind your own server. The default parser works offline. A host can optionally ask an AI to interpret unfamiliar phrasing. The game code always decides the outcome.
+Both formats run in the included terminals, a browser or a Node.js server. The parser works offline. A host can also use an AI model as a sophisticated natural-language parser for unfamiliar phrasing. Your game decides what happens and what the player reads.
 
 ## Play a game
 
@@ -12,7 +12,8 @@ Use Node.js 24 or newer. In a checkout, run these commands from the repository r
 npm ci
 npm run build
 npm run play -- examples/orchard/game.ts --ansi
-npm run walk -- examples/orchard/game.ts
+npm run play -- examples/orchard/adventure.json
+npm run walk -- examples/orchard --both
 ```
 
 For a separate author workspace, [install the local package](docs/authoring.md#install-a-local-build). Its command is **`cak`**.
@@ -23,12 +24,20 @@ For a separate author workspace, [install the local package](docs/authoring.md#i
 | `cak play game.ts --ansi` | Keep the room and inventory on screen while you play. |
 | `cak test game.ts` or `cak t game.ts` | Check the JSON walkthroughs beside the game. |
 | `cak test game.ts tests/escape.json` | Run one walkthrough. |
+| `cak test orchard --both` | Run the same walkthroughs against both formats. |
+
+Substitute `adventure.json` for `game.ts` in either shell or the test runner.
 
 Try `LOOK`, `EXAMINE GATE`, `INVENTORY` and `HELP`. Separate commands with `THEN`. Use `UNDO` to reverse a whole line. Save with `SAVE morning` and continue in either shell with `LOAD morning`. Type `QUIT` to leave.
 
 ## Write an adventure
 
-Start with [The Orchard](examples/orchard/game.ts), a complete one-file adventure. Read the [author guide](docs/authoring.md) for your first change, [puzzle design](docs/puzzle-design.md) for clues and pacing, and [testing](docs/testing.md) for structured walkthroughs and blind playtests. The [architecture guide](docs/architecture.md) explains what belongs in a game, the library and a host.
+Start with The Orchard. Its [JSON rules](examples/orchard/adventure.json) and [TypeScript source](examples/orchard/game.ts) share one [set of walkthroughs](examples/orchard/tests). Choose one format for your own game.
+
+- [Write a JSON game](docs/json-rules.md) for puzzles with conditions, actions and consequences.
+- [Write a TypeScript game](docs/authoring.md) for custom mechanics or simulations.
+- [Design puzzles](docs/puzzle-design.md) and [test the adventure](docs/testing.md).
+- [Write a host](docs/architecture.md) that runs either format.
 
 The source checkout includes 13 additional games under `games/`. Try `npm run play -- games/paper-moon/game.ts --ansi` for a theater puzzle with two solutions. Run `npm test` for the full offline suite, `npm run test:package` for the packed installation and `npm run test:browser` for a local Chrome check.
 
@@ -36,4 +45,4 @@ Only load games whose code you trust. A TypeScript game has the permissions of t
 
 ## Credits
 
-The ported games and parts of the writing guides are adapted from [AI Adventure](https://github.com/twiddlingbits/ai-adventure) and its [adventure catalog](https://github.com/twiddlingbits/ai-adventure-catalog). The games use the TypeScript library directly. The older JSON interpreter is only needed to regenerate the original comparison data. [MIT license](LICENSE).
+The ported games and parts of the writing guides are adapted from [AI Adventure](https://github.com/twiddlingbits/ai-adventure) and its [adventure catalog](https://github.com/twiddlingbits/ai-adventure-catalog). The current JSON format is a fresh design. The historical interpreter is only needed to regenerate the original comparison data. [MIT license](LICENSE).

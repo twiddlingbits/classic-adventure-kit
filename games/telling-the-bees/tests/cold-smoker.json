@@ -1,0 +1,14 @@
+{
+  "name": "Telling the Bees / cold smoker",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"take","noun":"smoker"},"expect":{"status":"ok"}},
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"light","noun":"smoker"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"There is no fire here to light it from."}},
+    {"action":{"verb":"take","noun":"balm"},"expect":{"status":"ok"}},
+    {"action":{"verb":"examine","noun":"straw-hive"},"expect":{"status":"ok","turnsSpent":0,"textContains":"A domed straw hive, dark and shiny with age. T.W. is cut into its wooden stand.\nFrom the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."}},
+    {"action":{"verb":"go","noun":"gap"},"expect":{"status":"ok","location":"orchard"}},
+    {"action":{"verb":"smoke","noun":"swarm"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"You squeeze the bellows and nothing comes out. The smoker is cold."}},
+    {"action":{"verb":"lure","noun":"swarm"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"A handful of lemon balm is only a nice smell. It wants rubbing into something they could move into."}}
+  ]
+}

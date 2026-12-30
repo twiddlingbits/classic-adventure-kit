@@ -1,0 +1,17 @@
+{
+  "name": "The Last Tram / second fare",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"examine","noun":"notice"},"expect":{"status":"ok","text":"OUT OF HOURS — SIGNAL FROM THE PLATFORM."}},
+    {"action":{"verb":"take","noun":"token"},"expect":{"status":"ok"}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"platform"}},
+    {"action":{"verb":"insert-fare","target":"box"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"You have no fare to put in the slot.","state":{"paid":false}}},
+    {"action":{"verb":"insert-fare","noun":"token","target":"box"},"expect":{"status":"ok","textContains":"The brass token slides into the slot and drops out of reach. The bell mechanism clicks free.","state":{"paid":true}}},
+    {"action":{"verb":"insert-fare","target":"box"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"The signal box already holds your fare.","state":{"paid":true}}},
+    {"action":{"verb":"ring","noun":"bell"},"expect":{"status":"ok","textContains":"The bell rings. Across the gorge, the tram hasn't moved."}},
+    {"action":{"verb":"examine","noun":"bell"},"expect":{"status":"ok","turnsSpent":0,"textContains":"A bell hangs beside the signal box. Its brass handle is worn smooth.\nA glint catches your eye on the tiny lettering beneath the slot."}},
+    {"action":{"verb":"examine","noun":"box"},"expect":{"status":"ok","turnsSpent":0,"textContains":"An inscription sits below the round brass slot.\nA tiny tram emblem is stamped above the slot on the signal box.\nOne fare. Two rings."}},
+    {"action":{"verb":"ring","noun":"bell"},"expect":{"status":"ok","textContains":"The bell rings. The tram glides up to the platform and opens its doors."}},
+    {"action":{"verb":"board","noun":"tram"},"expect":{"status":"ended","outcome":"victory"}}
+  ]
+}

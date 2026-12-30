@@ -1,0 +1,33 @@
+{
+  "name": "Telling the Bees / yard and hives",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"examine","noun":"painted-hive"},"expect":{"status":"ok","textContains":"A wooden box hive in fresh white paint. Tam built it last spring. Pale drips have dried along the bottom board.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"bars"},"expect":{"status":"ok","textContains":"Iron bars, close set, in a frame older than the wall.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"basket"},"expect":{"status":"ok","textContains":"A deep straw basket, open at the top. A loop of cord makes a handle.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"balm"},"expect":{"status":"ok","textContains":"Soft green leaves. Crushed, they smell of lemon and honey. Bees have always loved it.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked","textContains":"The orchard gate is bolted on the far side. You can see the bolt through the bars and cannot reach it.","turnsSpent":0}},
+    {"action":{"verb":"take","noun":"basket"},"expect":{"status":"ok","inventory":["basket"]}},
+    {"action":{"verb":"take","noun":"balm"},"expect":{"status":"ok","inventory":["balm","basket"]}},
+    {"action":{"verb":"examine","noun":"straw-hive"},"expect":{"status":"ok","textContains":"From the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."}},
+    {"action":{"verb":"go","noun":"gap"},"expect":{"status":"ok","location":"orchard"}},
+    {"action":{"verb":"examine","noun":"swarm"},"expect":{"status":"ok","textContains":"Ten thousand bees holding on to each other.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"gate"},"expect":{"status":"ok","textContains":"An iron gate in the wall. The bolt is on this side.","turnsSpent":0}},
+    {"action":{"verb":"take","noun":"swarm"},"expect":{"status":"blocked","textContains":"The cluster roars and bristles as you reach up. Ten thousand opinions, all of them no. They want settling first.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"blocked","textContains":"The gate is bolted shut.","turnsSpent":0}},
+    {"action":{"verb":"smoke","noun":"swarm"},"expect":{"status":"blocked","textContains":"You have nothing to make smoke with.","turnsSpent":0}},
+    {"action":{"verb":"lure","noun":"swarm"},"expect":{"status":"ok","state":{"lit":false,"knockCount":0,"calm":true,"open":false}}},
+    {"action":{"verb":"lure","noun":"swarm"},"expect":{"status":"blocked","text":"They are quiet already.","turnsSpent":0}},
+    {"action":{"verb":"smoke","noun":"swarm"},"expect":{"status":"blocked","textContains":"They are quiet already. More smoke would only insult them.","turnsSpent":0}},
+    {"action":{"verb":"take","noun":"swarm"},"expect":{"status":"ok","placements":{"swarm":"in:basket"}}},
+    {"action":{"verb":"take","noun":"swarm"},"expect":{"status":"blocked","textContains":"The swarm is already in the basket.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"gap"},"expect":{"status":"blocked","textContains":"The gap is barely wide enough for you. You would scrape the swarm against the stones.","turnsSpent":0}},
+    {"action":{"verb":"put","noun":"swarm"},"expect":{"status":"blocked","textContains":"Which hive?","turnsSpent":0}},
+    {"action":{"verb":"unbolt","noun":"gate"},"expect":{"status":"ok","state":{"lit":false,"knockCount":0,"calm":true,"open":true}}},
+    {"action":{"verb":"unbolt","noun":"gate"},"expect":{"status":"blocked","textContains":"The gate is already unbolted.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"yard"}},
+    {"action":{"verb":"put","noun":"swarm","preposition":"in","target":"straw-hive"},"expect":{"status":"ok","placements":{"swarm":"in:straw-hive"}}},
+    {"action":{"verb":"tell","noun":"straw-hive"},"expect":{"status":"blocked","textContains":"You begin, and the hive hums straight over you, busy with itself. Nobody has asked for their attention.","turnsSpent":0}}
+  ]
+}

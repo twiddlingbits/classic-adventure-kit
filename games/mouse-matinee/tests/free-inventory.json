@@ -1,0 +1,11 @@
+{
+  "name": "The Mouse Matinee / free inventory",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"loft","state":{"phrases":0,"lift":0}}},
+    {"command":"play LONG SHORT SHORT","expect":{"status":"ok","textContains":"The pawl clicks halfway in. The moon glows. The winch waits.","state":{"phrases":1,"lift":0}}},
+    {"command":"play short short long","expect":{"status":"ok","textContains":"The pawl catches. The winch turns.\nThe curtain climbs a paw's breadth.","state":{"phrases":2,"lift":1}}},
+    {"action":{"verb":"inventory"},"expect":{"status":"ok","turnsSpent":0,"textContains":"Carrying: nothing","state":{"phrases":2,"lift":1}}},
+    {"action":{"verb":"take","noun":"drum"},"expect":{"status":"blocked","turnsSpent":1,"textContains":"The curtain climbs a paw's breadth.\nYou can’t take that.","state":{"phrases":2,"lift":2}}}
+  ]
+}

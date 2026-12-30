@@ -1,0 +1,18 @@
+{
+  "name": "The Orchard / gate and hives",
+  "seed": 42,
+  "steps": [
+    {"action":{"verb":"examine","noun":"gate"},"expect":{"status":"ok","textContains":"A latch sits on your side.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"fountain"},"expect":{"status":"ok","textContains":"A sparrow drinks from the basin.","turnsSpent":0}},
+    {"action":{"verb":"examine","noun":"brass-key"},"expect":{"status":"ok","textContains":"A bee is stamped into the brass.","turnsSpent":0}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked","textContains":"The gate is closed.","turnsSpent":0}},
+    {"action":{"verb":"open"},"expect":{"status":"blocked","textContains":"Open what?","turnsSpent":0}},
+    {"action":{"verb":"take","noun":"brass-key"},"expect":{"status":"blocked","textContains":"through the bars","turn":0,"inventory":[]}},
+    {"action":{"verb":"open","noun":"gate"},"expect":{"status":"ok","state":{"gateOpen":true},"turn":1}},
+    {"action":{"verb":"open","noun":"gate"},"expect":{"status":"blocked","textContains":"It is already open.","turnsSpent":0}},
+    {"action":{"verb":"take","noun":"brass-key"},"expect":{"inventory":["brass-key"],"turn":2}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"location":"orchard","turn":3}},
+    {"action":{"verb":"examine","noun":"red"},"expect":{"status":"ok","textContains":"A worker bee slips past your ear.","turnsSpent":0}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"A branch taps the fence.","turnsSpent":1}}
+  ]
+}

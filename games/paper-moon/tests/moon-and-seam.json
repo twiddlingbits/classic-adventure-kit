@@ -1,0 +1,19 @@
+{
+  "name": "Paper Moon / moon and seam",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"paste","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":2}}},
+    {"control":"save"},
+    {"action":{"verb":"paste","noun":"moon"},"expect":{"status":"blocked","textContains":"The halves are already joined.","turnsSpent":1}},
+    {"control":"restore"},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"booth","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":3}}},
+    {"action":{"verb":"wait"},"expect":{"status":"ok","state":{"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":4}}},
+    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ok","location":"wings"}},
+    {"action":{"verb":"examine","noun":"moon"},"expect":{"status":"ok","textContains":"A clear dry seam joins the halves.","turnsSpent":0}},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"ok","state":{"wound":false,"raised":true,"open":false,"focused":false,"round":false,"seam":4}}},
+    {"control":"save"},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","textContains":"The paper moon already fills the moon mark.","turnsSpent":1}},
+    {"control":"restore"},
+    {"action":{"verb":"hoist","noun":"moon"},"expect":{"status":"blocked","textContains":"The moon is already up.","turnsSpent":1}}
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "kite-line",
+  "title": "The Kite Line",
+  "opening": "A kite has landed on the dunes. Get it back to the garden before the wind picks up.",
+  "start": "dunes",
+  "rooms": [
+    {
+      "id": "dunes",
+      "name": "Dunes",
+      "description": "A garden gate rattles at the foot of the dunes.",
+      "exits": [
+        {
+          "id": "south",
+          "to": "garden",
+          "name": "South to the garden",
+          "aliases": ["south","s","garden"],
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "Garden",
+      "description": "Wild mint lines the path north to the dunes.",
+      "exits": [{"id":"north","to":"dunes","name":"North to the dunes","aliases":["north","n","dunes"]}]
+    }
+  ],
+  "objects": [
+    {
+      "id": "kite",
+      "name": "Kite",
+      "at": "dunes",
+      "portable": true,
+      "aliases": ["string"],
+      "description": "One ribbon has come loose."
+    },
+    {"id":"gate","name":"Gate","at":"dunes","aliases":["bolt"],"description":"The bolt slides sideways."}
+  ],
+  "initial": {"open":false},
+  "actions": {
+    "open": {
+      "aliases": ["slide","unbolt"],
+      "meaning": "Open a door or slide a bolt.",
+      "blockers": [
+        {"if":{"not":{"noun":"gate"}},"text":"Open the gate?"},
+        {"if":{"state":{"open":true}},"text":"The gate is already open."}
+      ],
+      "rules": [
+        {
+          "effects": [{"set":{"open":true}},{"room":"dunes","exit":"south","hidden":false}],
+          "text": "The bolt slides back. The gate swings open to the south."
+        }
+      ]
+    }
+  },
+  "details": {
+    "dunes": [
+      {"if":{"state":{"open":false}},"text":"A rusty bolt holds the gate shut."},
+      {"if":{"state":{"open":true}},"text":"The gate stands open to the south."}
+    ]
+  },
+  "events": {
+    "after": [
+      {
+        "if": {"at":"garden","carrying":"kite"},
+        "text": "You bring the kite into the garden. A small hand reaches for the string.",
+        "result": "victory"
+      }
+    ]
+  }
+}

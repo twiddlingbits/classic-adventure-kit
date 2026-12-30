@@ -1,6 +1,6 @@
 import { accessible, inScope } from './containers.ts'
 import type {
-  Action, Adventure, Briefing, Choice, Condition, EventName, Handler, Outcome, PlayerView,
+  Action, Definition, Briefing, Choice, Condition, EventName, Handler, Outcome, PlayerView,
   WorldData, Status, Thing, Variables, Verb, VerbOptions
 } from './types.ts'
 import { initial } from './snapshot.ts'
@@ -10,7 +10,18 @@ const choice = ({id, name}: Choice): Choice => ({id, name})
 
 /** One world per session. Handlers read current data through the world even after restore. */
 export class World<S extends Variables> {
-  readonly game: Adventure<S>
+  // Data-driven actions and events have their own dispatcher. Built-ins and
+  // TypeScript actions supply direct handlers.
+  rules?: {
+    run(action: Action): void
+    emit(event: EventName, action: Action): void
+    refusal(action: Action): string | undefined
+    touch(id:string): string | undefined
+    roomText(): string | undefined
+    obscured(id:string): boolean
+    phrase(input: string, declaredOnly?:boolean): Action | undefined
+  }
+  readonly game: Definition<S>
   data: WorldData<S>
   readonly verbs = new Map<string, Verb>()
   readonly conditions: Condition[] = []
@@ -20,7 +31,7 @@ export class World<S extends Variables> {
   status: Status = 'ok'
   unknown = (_verb: string) => 'I don’t understand that verb.'
 
-  constructor(game: Adventure<S>, seed: number) {
+  constructor(game: Definition<S>, seed: number) {
     this.game = game
     this.data = initial(game, seed)
   }
@@ -32,7 +43,8 @@ export class World<S extends Variables> {
   get location() { return this.rooms[this.room] }
   get exits() { return this.location.exits?.filter(e => !e.hidden) ?? [] }
   get inventory() { return Object.values(this.objects).filter(o => o.at === 'carried' && !o.hidden) }
-  get visible() { return Object.values(this.objects).filter(o => this.here(o.id) && !o.hidden) }
+  private get roomText() { return this.rules?.roomText() ?? this.location.description }
+  get visible() { return Object.values(this.objects).filter(o => this.here(o.id) && this.inScope(o.id)) }
 
   contents(id:string) { return Object.values(this.objects).filter(o=>o.at==='in:'+id) }
   inside(id:string, box:string) { return this.objects[id]?.at==='in:'+box }
@@ -46,7 +58,7 @@ export class World<S extends Variables> {
       this.held(o.at.slice(3)) && accessible(this.game,this.data,o.at.slice(3)))
   }
   inScope(id: string) {
-    return inScope(this.game,this.data,id)
+    return inScope(this.game,this.data,id) && !this.rules?.obscured(id)
   }
   place(id: string, at: string) {
     if (!Object.hasOwn(this.objects, id) ||
@@ -100,6 +112,7 @@ export class World<S extends Variables> {
     this.hooks.set(event, hooks)
   }
   emit(event: EventName, action: Action) {
+    this.rules?.emit(event,action)
     for (const hook of this.hooks.get(event) ?? []) {
       if (this.data.outcome && event !== 'end') break
       hook(action)
@@ -122,16 +135,16 @@ export class World<S extends Variables> {
   }
   describe() {
     const here = this.visible.map(o => o.name)
-    return [this.location.description, here.length ? 'You see ' + here.join(', ') + '.' : '',
+    return [this.roomText, here.length ? 'You see ' + here.join(', ') + '.' : '',
       this.exits.length ? 'Exits: ' + this.exits.map(e => e.name ?? e.id).join(', ') : ''].filter(Boolean).join('\n')
   }
   view(): PlayerView {
     const {turn, score, objective, pending, outcome, started} = this.data
-    const {name, description, id} = this.location
+    const {name, id} = this.location
     return {
       title: this.game.title, ...(!started && this.game.titleArt ? {titleArt:this.game.titleArt} : {}),
       screen: !started ? 'title' : outcome ? 'end' : 'play',
-      location: {id, name, description},
+      location: {id, name, description:this.roomText},
       packed: this.packed.map(o=>({...choice(o), inside:o.at.slice(3)})),
       inventory: this.inventory.map(choice), objects: this.visible.map(choice),
       exits: this.exits.map(e => ({id:e.id, name:e.name ?? e.id})),

@@ -14,7 +14,7 @@ try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',cwd],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
   for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md',
-    'docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/architecture.md'])
+    'examples/orchard/adventure.json','docs/json-rules.md','docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/architecture.md'])
     assert.ok(shipped.includes(path), 'Missing '+path)
   assert.ok(!shipped.some(f=>f.startsWith('games/')||f.startsWith('tests/')||f.includes('.local/')))
   writeFileSync(join(cwd,'package.json'),JSON.stringify({private:true,type:'module',scripts:{cak:'cak'}}))
@@ -26,16 +26,29 @@ try {
   const run=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/game.ts'],cwd,input)
   const moves='open gate\ntake key\neast\nsouth\n'
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
-  for (const op of ['t','test']) assert.match(run(op),/1\/1 walkthroughs passed/)
+  for (const op of ['t','test']) assert.match(run(op),/3\/3 walkthroughs passed/)
+  const jsonRun=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/adventure.json'],cwd,input)
+  assert.match(jsonRun('play',moves),/VICTORY/)
+  assert.match(jsonRun('test'),/3\/3 walkthroughs passed/)
   execFileSync(process.execPath,['--test','orchard/game.test.ts'],{cwd,windowsHide:true})
   function example(page,lang) {
     const guide=readFileSync(join(kit,'docs',page+'.md'),'utf8').replaceAll('\r','')
     return guide.split('```'+lang+'\n')[1].split('```')[0]
   }
+  writeFileSync(join(cwd,'adventure.json'),example('json-rules','json'))
+  const delivery=npm(['run','--silent','cak','--','p','adventure.json'],cwd,'take parcel\nexamine latch\nlift latch\ntake parcel\n')
+  assert.match(delivery,/latch holds the hatch shut/)
+  assert.match(delivery,/VICTORY/)
   writeFileSync(join(cwd,'game.ts'),example('authoring','ts'))
   writeFileSync(join(cwd,'host.ts'),example('architecture','ts'))
   writeFileSync(join(cwd,'orchard','tests','recovery.json'),example('testing','json'))
-  assert.match(run('test'),/2\/2 walkthroughs passed/)
+  for (const entry of ['orchard/game.ts','orchard/adventure.json']) {
+    const one=npm(['run','--silent','cak','--','test',entry,'orchard/tests/recovery.json'])
+    assert.match(one,/1\/1 walkthroughs passed/)
+  }
+  assert.match(run('test'),/4\/4 walkthroughs passed/)
+  const paired=npm(['run','--silent','cak','--','t','orchard','--both'])
+  assert.equal(paired.match(/4\/4 walkthroughs passed/g)?.length,2)
   const output=execFileSync(process.execPath,['host.ts'],{cwd,encoding:'utf8',windowsHide:true})
   assert.match(output,/jar of honey/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),

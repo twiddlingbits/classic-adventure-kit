@@ -33,7 +33,7 @@ export default defineGame({
       g.state.gateOpen = true
       g.location.description = 'The gate stands open to the east.'
       g.say('The latch lifts. The gate swings open.')
-    }, { check:a => a.noun!=='gate' ? 'Open what?' : g.state.gateOpen && 'It is already open.' })
+    }, {meaning:"Lift a latch or open a gate.",  check:a => a.noun!=='gate' ? 'Open what?' : g.state.gateOpen && 'It is already open.' })
     g.on('after', a => {
       if (a.verb==='wait' && g.room==='orchard')
         g.say(['A pear drops into the grass.', 'A branch taps the fence.'][g.random(2)])

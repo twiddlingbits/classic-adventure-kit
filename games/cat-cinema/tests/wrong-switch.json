@@ -1,0 +1,10 @@
+{
+  "name": "One Night at the Cat Cinema / wrong switch",
+  "seed": 0,
+  "steps": [
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"booth"}},
+    {"command":"enter 0015","expect":{"status":"ok","textContains":"The padlock blinks out. The start button glows."}},
+    {"action":{"verb":"start","noun":"keypad"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"Start what?"}},
+    {"action":{"verb":"start","noun":"projector"},"expect":{"status":"ended","outcome":"victory"}}
+  ]
+}

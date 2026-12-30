@@ -12,23 +12,27 @@ try {
     if (url.pathname==='/') return route.fulfill({contentType:'text/html',
       body:'<script type="importmap">{"imports":{"classic-adventure-kit":"/src/index.js"}}</script>'})
     const file=url.pathname.slice(1)
+    if (file==='adventure.json') return route.fulfill({contentType:'application/json',
+      body:readFileSync('examples/orchard/adventure.json')})
     if (file==='orchard.js') return route.fulfill({contentType:'text/javascript',
       body:stripTypeScriptTypes(readFileSync('examples/orchard/game.ts','utf8'))})
-    if (!/^src\/[a-z]+\.js$/.test(file)) return route.abort()
+    if (!/^src\/(?:[a-z-]+\/)*[a-z-]+\.js$/.test(file)) return route.abort()
     return route.fulfill({contentType:'text/javascript',body:readFileSync('dist/'+file)})
   })
   await page.goto('http://localhost/')
-  const result=await page.evaluate(async()=>{
-    const {createSession}=await import('classic-adventure-kit')
-    const {default:game}=await import('/orchard.js')
-    const s=createSession(game)
-    s.start()
-    const first=s.submit('open gate then take key then e then examine hive')
-    localStorage.setItem('save',JSON.stringify(s.snapshot()))
-    const other=createSession(game)
-    other.restore(JSON.parse(localStorage.getItem('save')))
-    return [first.status,other.submit('white').text,other.submit('south').outcome,other.undo().status,other.getPlayerView().turn]
-  })
-  assert.deepEqual(result,['clarify','A steady humming comes from inside.','victory','ok',3])
-  console.log('Chrome ran The Orchard offline, including save, restore, clarification, win and undo.')
+  for(const json of [true,false]) {
+    const result=await page.evaluate(async(json)=>{
+      const {createSession,loadRules}=await import('classic-adventure-kit')
+      const game=json? loadRules(await (await fetch('/adventure.json')).json()) : (await import('/orchard.js')).default
+      const s=createSession(game)
+      s.start()
+      const first=s.submit('open gate then take key then e then examine hive')
+      localStorage.setItem('save',JSON.stringify(s.snapshot()))
+      const other=createSession(game)
+      other.restore(JSON.parse(localStorage.getItem('save')))
+      return [first.status,other.submit('white').text,other.submit('south').outcome,other.undo().status,other.getPlayerView().turn]
+    },json)
+    assert.deepEqual(result,['clarify','A steady humming comes from inside.','victory','ok',3])
+  }
+  console.log('Chrome ran both Orchard editions offline, including save, restore, clarification, win and undo.')
 } finally {await browser.close()}

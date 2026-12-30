@@ -1,9 +1,13 @@
 import type { GameSession, InputResult } from './host-interface.ts'
-import type { Action, Adventure, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
-import { Engine, reply } from './engine.ts'
+import type { Action, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
+import { Engine, reply, type Game } from './engine.ts'
 import { validAction } from './parser.ts'
 import { readSave, validate, writeSave } from './snapshot.ts'
 export * from './types.ts'
+export { defineGame } from './typescript/game.ts'
+export { loadRules } from './json-rules/load.ts'
+export type { RulesGame } from './json-rules/schema.ts'
+export type { Game } from './engine.ts'
 export type { World } from './world.ts'
 
 function undoState({focus, pending, ...world}: Snapshot<Variables>) {
@@ -18,7 +22,7 @@ function summary(results: Result[]): LineResult {
 }
 
 /** A convenient host runner. Undo boundaries belong to lines, outside the action engine. */
-export function createSession<S extends Variables>(game: Adventure<S>, options: {seed?:number; undoLimit?:number} = {}): Session<S> {
+export function createSession<S extends Variables>(game: Game<S>, options: {seed?:number; undoLimit?:number} = {}): Session<S> {
   const seed = options.seed ?? Math.floor(Math.random()*0x100000000)
   const history: Snapshot<S>[] = []
   let engine = new Engine(game,seed)
@@ -60,6 +64,8 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     return text
   }
   function* line(input: string | Action[]): Generator<string, LineResult, Action | null> {
+    const unavailable = engine.unavailable()
+    if (unavailable) return summary([unavailable])
     const results: Result[] = []
     const commands = typeof input === 'string' ? engine.parser.split(input) : input
     if (!commands) return summary([reply('unknown','Check quotation marks and use a verb for each action.')])
@@ -109,7 +115,7 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     } finally { busy = false }
   }
   return {
-    gameId: game.id,
+    gameId: game.id, format:'rules' in game ? 'json-rules' : 'typescript',
     start: options => transaction(()=>engine.start(options?.describeRoom),false),
     getPlayerView: () => engine.world.view(),
     getBriefing: () => engine.world.briefing(),
@@ -137,8 +143,22 @@ export function createSession<S extends Variables>(game: Adventure<S>, options: 
     restore(data: Snapshot<S> | WorldData<S>) {
       available()
       const next = readSave(game,data)
-      currentSave = writeSave(game,next)
+      if ('rules' in game) {
+        for (const [key,bounds] of Object.entries(game.rules.limits ?? {})) {
+          const value = next.state[key]
+          if (typeof value !== 'number' || value < (bounds.min ?? -Infinity) || value > (bounds.max ?? Infinity))
+            throw Error('Save outside limits for '+key)
+        }
+      }
+      const prior = currentSave
       replace(next)
+      try {
+        if (next.pending?.choices.some(c=>!engine.world.inScope(c.id))) throw Error('Hidden pending choice')
+        currentSave = writeSave(game,next)
+      } catch (error) {
+        replace(readSave(game,prior))
+        throw error
+      }
       history.length = 0
       return reply('ok','Restored.',engine.world.describe(),...(next.pending ? [next.pending.prompt] : []))
     },

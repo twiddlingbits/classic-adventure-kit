@@ -2,17 +2,17 @@
 
 **First playable version** · [Plan](PLAN.md) · [How the kit works](docs/architecture.md) · [Verification and changes](docs/verification.md)
 
-The two terminal hosts and single-action engine are in scope. Take a Lantern remains a future host. The two Colossal Cave ports follow a personal playtest of the first 13 ports.
+The TypeScript and JSON rules engines share a single-action lifecycle and two terminal hosts. Take a Lantern remains a future host. The two Colossal Cave ports follow a personal playtest of the first 13 ports.
 
 Classic Adventure Kit is a simple TypeScript framework for writing and testing text adventures in the tradition of *Colossal Cave Adventure*, *Zork* and Scott Adams’s *Adventureland*. Players explore by typing commands, collecting objects and working out how to use them to solve puzzles.
 
-The kit gives programmers and AI coding assistants a set of tested building blocks for the mechanics that most adventures share. Authors describe rooms and objects as data and write ordinary TypeScript functions for their puzzles and story.
+The kit gives programmers and AI coding assistants a set of tested building blocks for the mechanics that most adventures share. Authors describe rooms and objects as data and express puzzles as TypeScript functions or JSON rules.
 
 For example, when a player takes a brass key, the kit moves it from the room to the player’s inventory. The author decides which lock it fits and what happens when the gate opens. Reusing the same tested code for taking, dropping, saving and restoring objects helps prevent mistakes such as a key appearing in two places after an undo.
 
 The program that runs the adventure and presents it to the player is the **host**. Two included Node.js hosts let authors play their game as they write it. The plain text shell accepts piped commands. The ANSI terminal keeps the room and inventory in view above the conversation. Authors can save walkthroughs as JSON and run them automatically to catch changes in the game’s behavior.
 
-The same adventure can run unchanged in a browser or on a server such as the one behind Take a Lantern. The supplied parser handles familiar commands locally. A host can ask an AI model to interpret unfamiliar phrasing. The author’s TypeScript determines the outcome.
+The same adventure can run unchanged in a browser or on a server such as the one behind Take a Lantern. The supplied parser handles familiar commands locally. A host can ask an AI model to interpret unfamiliar phrasing. The authored game determines the outcome and supplies the text.
 
 ## 1. A simple host
 
@@ -20,19 +20,24 @@ A scrolling terminal starts the game, displays the returned text and sends the p
 
 ### The interface between the game and host
 
-Both shells use the exported [`GameSession<Save>` interface](src/host-interface.ts). It describes public actions, results, the player view, the parser briefing and session controls. The host uses `gameId` for identity. Only the engine that produced a save needs to understand its contents. A different engine can supply its own adapter and save format. The current loader accepts TypeScript games.
+Both shells use the exported [`GameSession<Save>` interface](src/host-interface.ts). It describes public actions, results, the player view, the parser briefing and session controls. Use both `format` and `gameId` for storage identity. Only the engine that produced a save needs to understand its contents. Both formats support this interface. Reject cross-format restores even when game IDs match.
 
 ### One adventure, any host
 
-Distribute `classic-adventure-kit` on npm with TypeScript types, an author guide, a one-file example adventure, its tests, a command-line walkthrough runner and two Node.js shell hosts.
+Distribute `classic-adventure-kit` on npm with TypeScript types, author guides, one example written in both formats, its tests, a command-line walkthrough runner and two Node.js shell hosts.
 
-An adventure’s entry file exports a single typed adventure definition as its default export. It supplies a stable game ID, title, starting location ID, locations, objects, initial author variables and a function that registers actions and events. A larger game can split these across ordinary TypeScript modules.
+Each adventure supplies an ID, title, starting room, rooms, optional objects and declared initial variables. The author chooses one of two formats. A paired example keeps `game.ts`, `adventure.json` and one `tests/` directory together.
+
+- **TypeScript** exports a typed definition with a registration function. Authors can split a game into modules and use normal calculations, pattern matching and custom logic. See the [TypeScript guide](docs/authoring.md).
+- **JSON rules** are standalone data. Validate field names, references, types and effects. Support common puzzles with ordered conditions, blockers, state updates, movement, descriptions and endings. Keep custom code, general parameter dictionaries and Game Master instructions outside the format. See the [rules reference](docs/json-rules.md). There is no compatibility layer for AI Adventure's earlier JSON schema.
+
+Both implementations use the same default actions, parser, clock, state model, host and tests. JSON evaluates its own rules directly. Implementing it with TypeScript game callbacks is a separate design question. Prefer TypeScript for unusual mechanics over expanding JSON into a programming language.
 
 Loading the definition starts no game and performs no input or output. Each host uses the same definition to start independent sessions. The adventure and core library run without a terminal, Node.js APIs, a network connection or an AI service.
 
 The command is `cak`. Use `cak play <game.ts>` or `cak p <game.ts>` for a scrolling shell. Add `--ansi` for the fixed scene. Use `cak test <game.ts>` or `cak t <game.ts>` for walkthroughs. The game is selected at runtime.
 
-Both shells and the test runner accept the path to the same TypeScript entry file. The guide must show the exact commands to install the kit, play the example in either shell, pipe commands into the plain text shell and run the JSON walkthroughs and TypeScript tests. Authors need no wrapper or custom build script for these steps.
+Both shells and the test runner accept a path to either format. The guide must show the exact commands to install the kit, play the example in either shell, pipe commands into the plain text shell and run the JSON walkthroughs and TypeScript tests. Authors need no wrapper or custom build script for these steps.
 
 ### Three initial hosts
 
@@ -112,6 +117,8 @@ Produce both kinds of display from the same playthrough.
 The host can read the view at any time. Reading it never issues LOOK or INVENTORY, runs events, changes game state or pronoun references, or advances time.
 
 ## 3. What the parser sends
+
+An action requires `verb`. Optional fields are `nounAdjective`, `noun`, `preposition`, `targetAdjective`, `target` and `literal`. Both formats can give a verb a short public `meaning` to distinguish the intended action without disclosing its solution.
 
 The engine accepts **one action per call**. Only the verb is required. A preposition distinguishes PUT COIN IN BOX from PUT COIN ON BOX.
 
@@ -264,7 +271,7 @@ Define locations and objects as plain JSON-compatible records, inline or in file
 - **Locations.** Define descriptions and exits. Query the current room, move the player, change descriptions or exits, and enumerate objects present.
 - **Objects.** Define names, adjectives, aliases, descriptions, a boolean `portable` flag and starting placement. An object can be in a room, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
 - **Inventory.** Support starting equipment, taking, giving, dropping and checking possession. Moving an object updates its placement once. Authors never synchronize separate room and inventory lists.
-- **Handlers.** Use ordinary TypeScript functions for actions, puzzles and events. Emit messages in order, preserve intentional wording and line breaks, and support victory, defeat and quit.
+- **Handlers.** Use ordinary functions in TypeScript. In JSON, try blockers in order, run the first matching action rule and evaluate matching event rules in order. Emit messages in order, preserve intentional wording and line breaks, and support victory, defeat and quit.
 
 ### Containers
 
@@ -276,13 +283,13 @@ Allow one level of containment, including portable baskets, opaque chests and de
 
 **Author variables** hold integers and native TypeScript booleans. Declare them once with initial values such as `oil = 27`, `gateOpen = false` and `wormAttacks = 0`. Infer names and types so TypeScript catches misspellings and attempts to assign a number to a boolean. Reject unknown names, fractional numbers and mismatched types, including on restore. Preserve both `0` and `false` through saves and undo.
 
-Use normal TypeScript property access, assignment, arithmetic, conditions, loops, functions and modules. The kit handles session isolation, validation, snapshots and reproducible randomness. It needs no separate rule language, variable registry, arithmetic helpers or general event framework. A handler can decrement `state.oil` directly. Keep changing game data in session state so saves and undo are complete.
+Use normal TypeScript property access, assignment, arithmetic, conditions, loops, functions and modules. The kit handles session isolation, validation, snapshots and reproducible randomness. TypeScript handlers require no extra language or variable registry. JSON uses a closed set of conditions and effects on declared state. A handler can decrement `state.oil` directly. Keep changing game data in session state so saves and undo are complete.
 
 Every playthrough has its own state. The host can capture an independent, serializable snapshot, restore one or reset to a new game. A snapshot includes both kinds of state, game identity, format version, author-controlled positive integer `saveVersion` (default 1) and any parser context needed to resume a question or pronoun. Reject incompatible saves without altering the current game. Restore and undo never replay opening or timed events. The host owns save slots, the transcript and undo history. Keep one undo snapshot per game-changing input line.
 
-### TypeScript save format
+### Compact save format
 
-The TypeScript engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. Accept version 1 saves and write version 2 compact saves. See [compact saves](docs/architecture.md#compact-typescript-saves).
+Each engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. TypeScript can read the earlier kit’s version 1 saves. Write version 2 compact saves and distinguish JSON rules saves explicitly. See [compact saves](docs/architecture.md#compact-saves).
 
 ## 7. Hosting and trust
 
@@ -301,11 +308,13 @@ A completed request has one stored reply. Concurrent copies may compute more tha
 
 For Take a Lantern, start with the existing function and database model for reviewed, trusted games that need it. A browser game can use a separate server function just for AI parsing. Keep model credentials, request limits and spending controls on the server. A database alone cannot protect the site from executable game code. Source published in a public catalog is readable regardless of where it runs.
 
-Authors may submit TypeScript adventures alongside AI Adventure modules in the shared Take a Lantern catalog. Review source and dependencies before publishing. Never run arbitrary submissions with the site's authority or secrets. If the site accepts third-party browser code outside its trust boundary, isolate it on a separate origin with a restricted interface. Historical programs and interpreters belong in the [Classic Adventure Collection](https://github.com/twiddlingbits/classic-adventure-collection).
+The planned catalog can accept TypeScript or JSON rules adventures alongside AI Adventure modules in the shared Take a Lantern catalog. Review source and dependencies before publishing. Never run arbitrary submissions with the site's authority or secrets. If the site accepts third-party browser code outside its trust boundary, isolate it on a separate origin with a restricted interface. Historical programs and interpreters belong in the [Classic Adventure Collection](https://github.com/twiddlingbits/classic-adventure-collection).
 
 ## 8. Testing an adventure
 
 ### JSON walkthrough tests
+
+Run the same case against either game format. For paired sources, `cak test <folder> --both` runs every case against each edition. Use TypeScript branch coverage to design additional tests. Track which authored JSON strings actually appear on each side and report limitations. Assertions still specify the correct result and timing.
 
 The kit includes a command-line runner for complete games and short puzzle tests. Keep one walkthrough per JSON file in the adventure’s `tests/` folder. Authors can run one file or the whole folder. The runner starts a fresh game for each file with a reproducible random seed and runs offline. Use structured actions for most puzzle and state tests. Reserve typed commands for vocabulary, pronouns, clarification and a short winning route. These use the same parser and command runner as the shells.
 
