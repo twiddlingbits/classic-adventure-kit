@@ -6,7 +6,7 @@
     {"action":{"verb":"open","noun":"gate"},"expect":{"status":"ok","state":{"gateOpen":true},"turn":1,"exits":["east"]}},
     {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"orchard","turn":2}},
     {"action":{"verb":"take","noun":"brass-key"},"expect":{"status":"blocked","turnsSpent":0,"inventory":[]}},
-    {"command":"examine hive then south","expect":{"status":"clarify","turn":2,"textContains":"Which hive?"}},
+    {"command":"examine hive","expect":{"status":"clarify","turn":2,"textContains":"Which hive?"}},
     {"command":"white","expect":{"status":"ok","location":"orchard","turn":2,"textContains":"steady humming"}},
     {"action":{"verb":"examine","noun":"red"},"expect":{"status":"ok","textContains":"brass glints"}},
     {"action":{"verb":"examine","noun":"roof"},"expect":{"status":"ok","textContains":"ribbon"}},

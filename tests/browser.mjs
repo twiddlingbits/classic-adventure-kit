@@ -26,13 +26,16 @@ try {
       const game=json? loadRules(await (await fetch('/adventure.json')).json()) : (await import('/orchard.js')).default
       const s=createSession(game)
       s.start()
-      const first=s.submit('open gate then e then lift roof then examine hive')
+      for(const command of ['open gate','e','lift roof']) s.submit(command)
+      const first=s.submit('examine hive')
       localStorage.setItem('save',JSON.stringify(s.snapshot()))
       const other=createSession(game)
       other.restore(JSON.parse(localStorage.getItem('save')))
-      return [first.status,other.submit('white').text,other.submit('take key then south then give key then north then fix roof').outcome,other.undo().status,other.getPlayerView().turn]
+      const answer=other.submit('white').text
+      for(const command of ['take key','south','give key','north']) other.submit(command)
+      return [first.status,answer,other.submit('fix roof').outcome,other.undo().status,other.getPlayerView().turn]
     },json)
-    assert.deepEqual(result,['clarify','Two leather straps hold the white lid snug. A steady humming comes from inside.','victory','ok',3])
+    assert.deepEqual(result,['clarify','Two leather straps hold the white lid snug. A steady humming comes from inside.','victory','ok',7])
   }
   console.log('Chrome ran both Orchard editions offline, including save, restore, clarification, win and undo.')
 } finally {await browser.close()}

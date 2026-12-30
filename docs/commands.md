@@ -27,7 +27,7 @@ Test representative wordings with [typed commands](testing.md#choose-which-paths
 - **Type what the game suggests.** If the reply mentions a latch, try LIFT LATCH as well as OPEN GATE.
 - **Check both objects.** Try OPEN GATE WITH KEY and LIFT LATCH WITH FOUNTAIN. Honor explicit tools and reject an unsuitable one. A default applies only when the player omits the tool.
 - **Try a familiar verb with another object.** TAKE ROOF reveals the key. TAKE HIVE needs its own response.
-- **Test a follow-up on the same line.** TAKE ROOF THEN GET KEY should work. A refusal should stop the line. When a change needs a decision, return `attention` so the player can respond.
+- **Test a follow-up.** Enter TAKE ROOF and GET KEY on separate lines. Check that the first action makes the key visible to the second. When a change needs a decision, return `attention` so a host can stop a planned sequence.
 - **Read the scene again.** After lifting the roof, check the ribbon, the glint and the key. Leave, come back and try Undo. No description should point to an object that moved.
 - **Separate wording from difficulty.** Isolate a rejected request with the [playtest log](playtesting.md#read-a-playtest-log). Check the recorded action against the player's intention before changing the parser. Keep world rules and vocabulary in the adventure. Only change the shared parser if the same problem occurs in an unrelated example.
 
@@ -67,9 +67,12 @@ The two formats share these standard verbs and aliases when enabled. In JSON, ad
 
 Keep [terminal commands](terminal.md#play-and-save) such as SAVE and HELP out of the game vocabulary.
 
-- Prefer `EAST THEN STAIRS` if the stairs become available after moving east. Commas and AND check the next command against the starting scene before any action runs. THEN lets the parser use the updated scene for each action. A period also separates commands. Only `ok` continues the line.
-- You can use a registered magic word after a comma or AND. In three-letter mode, `EAST, WAITING FOR THE BELL` leaves you in place. The parser needs an explicit second command, such as `EAST, WAIT`.
-- `WAIT TWICE` requests two actions. Double quotes protect separators in literal answers such as `SAY "one and two"`.
+The built-in parser handles **one command per line**. Enter `LIFT LATCH`, read the reply, then enter `EAST`. If you type `LIFT LATCH THEN EAST`, neither action runs. The same applies to commands joined by AND, a comma, a semicolon or a period. To wait twice, enter `WAIT` on two separate lines.
+
+One command can name two objects. For example, `PUT THE LAMP ON THE CHEST` describes one action. A final period is fine. Double quotes preserve the exact text of an answer such as `SAY "Wait THEN run, now."`
+
+A host using an AI parser can send the whole request for interpretation before any action runs. If the parser cannot reliably interpret the entire line, ask the player to rephrase. A failed interpretation costs no turn.
+
 - The parser recognizes ON, IN, INTO, WITH, USING, AT, TO, FROM, UNDER, THROUGH, OVER, BEHIND, UP TO, AGAINST, BY, DOWN and TOWARD between objects. A complete visible name like POSTER BEHIND DOOR takes precedence over splitting it into two objects. Quote a literal answer to preserve punctuation.
 
 ### How matches are chosen
@@ -82,7 +85,7 @@ For example, after EXAMINE LAMP, the parser recognizes the two parts of PICK UP 
 
 In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
 
-The host chooses how to interpret player input. A host can [plan several actions](hosting.md#plan-several-actions-in-the-host) from a request. A game defines what each action does. Keep the same actions available through ordinary commands such as WAIT THEN EAST. The offline parser will never insert WAIT to solve a puzzle.
+The host chooses how to interpret player input. A host can [plan several actions](hosting.md#plan-several-actions-in-the-host) from a request. A game defines what each action does. Keep the same actions available through ordinary commands such as WAIT followed by EAST on the next line. The offline parser will never insert WAIT to solve a puzzle.
 
 With GO enabled, use an exit ID, name or alias, or a direction alone. Movement phrases can include a leading TO, INTO, FOR, TOWARD or TOWARDS, as in GO TO THE ORCHARD after opening the gate, when the destination is an exit name or alias. An exact exit name or alias takes precedence. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
 
@@ -105,7 +108,7 @@ parser: { threeLetters: true, twoWords: false },
 | Setting | What the parser does |
 | --- | --- |
 | `threeLetters` | Like many classic text adventures, the parser uses only the first three letters of each word in a verb, object name or exit. Words shorter than three letters keep their full spelling. |
-| `twoWords` | Limits each action to two whitespace-separated words. Articles and words inside quotes count. `LIFT LATCH THEN GO EAST` fits. `LIFT THE LATCH` does not. |
+| `twoWords` | Limits each action to two whitespace-separated words. Articles and words inside quotes count. `LIFT LATCH` and `GO EAST` each fit on their own line. `LIFT THE LATCH` does not. |
 
 ### How short can a command be?
 

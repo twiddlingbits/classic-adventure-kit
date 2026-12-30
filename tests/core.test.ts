@@ -77,7 +77,7 @@ test('same checks for text, direct selection and host interpreter',async()=>{
     assert.equal(s.submit('take '+noun).status,'blocked')
     assert.equal((await get()).status,'blocked')
     s.execute({verb:'open',noun:'gate'})
-    if (noun==='brass-key') s.submit('east then lift roof')
+    if (noun==='brass-key') { s.submit('east'); s.submit('lift roof') }
     assert.equal((await get()).status,noun==='fountain'?'blocked':'ok')
   }
 })
@@ -88,7 +88,7 @@ test('look, stale selections, pending view reads and independent games',()=>{
   a.start()
   b.start()
   const first=b.snapshot()
-  a.submit('open gate then east then exa hive')
+  for (const command of ['open gate','east','exa hive']) a.submit(command)
   const saved=a.snapshot()
   for(let i=0;i<10;i++) {
     const view=a.getPlayerView()
@@ -108,8 +108,10 @@ test('parser resolves adjectives, pronouns, prepositions and quoted literals',()
     g.action('say',a=>g.ok(a.literal!),{literal:true})
   })
   assert.equal(s.submit('take red lamp and gloves').turnsSpent,0)
-  assert.equal(s.submit('get gloves then drop them').turnsSpent,2)
-  assert.equal(s.submit('take red lamp then put it on the green lamp').text,'I got the red lamp.\nlamp on light')
+  assert.equal(s.submit('get gloves').turnsSpent,1)
+  assert.equal(s.submit('drop them').turnsSpent,1)
+  assert.equal(s.submit('take red lamp').text,'I got the red lamp.')
+  assert.equal(s.submit('put it on the green lamp').text,'lamp on light')
   assert.equal(s.execute({verb:'put',noun:'light',target:'lamp',preposition:'in'}).text,'light in lamp')
   assert.equal(s.submit('say "Wait THEN run, now."').text,'Wait THEN run, now.')
   assert.equal(s.submit('take sign').status,'blocked')
@@ -147,16 +149,27 @@ test('local recognition, private vocabulary, explicit spells and untrusted propo
   assert.equal(s.snapshot().state.ticks,2)
 })
 
-test('model sees updated scene, a failed provider cannot repeat committed actions',async()=>{
+test('a single-action interpreter cannot run part of a compound or repeat a previous move',async()=>{
   const s=fixture(()=>{})
-  const line=await s.submitWithParser('north then please pause then unknown then wait',async (text,info)=>{
-    assert.equal(info.location.id,'court')
-    if (text==='unknown') throw Error('offline')
+  const before=s.snapshot()
+  let calls=0
+  const line=await s.submitWithParser('north then please pause then unknown then wait',async()=>{
+    calls++
     return {verb:'wait'}
   })
+  assert.equal(calls,0)
+  assert.equal(line.compound,true)
   assert.equal(line.status,'unknown')
-  assert.equal(line.turnsSpent,2)
-  assert.equal(s.snapshot().turn,2)
+  assert.deepEqual(s.snapshot(),before)
+  s.submit('north')
+  const result=await s.submitWithParser('please pause',async (_,info)=>{
+    assert.equal(info.location.id,'court')
+    calls++
+    throw Error('offline')
+  })
+  assert.equal(calls,1)
+  assert.equal(result.status,'unknown')
+  assert.equal(s.snapshot().turn,1)
   s.undo()
   assert.equal(s.snapshot().turn,0)
 })

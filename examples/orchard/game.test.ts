@@ -7,9 +7,10 @@ import game from './game.ts'
 test('both the question and the next random text reply survive a save', () => {
   const session = createSession(game,{seed:42})
   session.start()
-  const result = session.submit('open gate then east then move roof then examine hive then south')
+  for (const command of ['open gate','east','move roof']) session.submit(command)
+  const result = session.submit('examine hive')
   assert.equal(result.status,'clarify')
-  assert.equal(result.turnsSpent,3)
+  assert.equal(result.turnsSpent,0)
   const save = session.snapshot()
   const answer = session.submit('white')
   const waitReply = session.submit('wait')
@@ -27,9 +28,10 @@ test('both the question and the next random text reply survive a save', () => {
 test('the game is winnable using just player commands', () => {
   const session = createSession(game)
   session.start()
-  assert.equal(session.submit('unlatch gate, e then lift roof then get key then s then give key then n then fix roof').outcome,'victory')
+  for (const command of ['unlatch gate','e','lift roof','get key','s','give key','n']) session.submit(command)
+  assert.equal(session.submit('fix roof').outcome,'victory')
   session.undo()
-  assert.equal(session.getPlayerView().turn,0)
+  assert.equal(session.getPlayerView().turn,7)
 })
 
 function pairedSessions() {
@@ -41,13 +43,13 @@ function pairedSessions() {
 
 test('taking the roof lifts it without carrying it, in either edition', () => {
   for (const s of pairedSessions()) {
-    const setup = 'open gate then east then examine roof'
-    s.submit(setup)
+    const setup = () => { for (const command of ['open gate','east','examine roof']) s.submit(command) }
+    setup()
     const lift = s.submit('lift roof')
     const revealed = s.getPlayerView()
     for (const command of ['take roof','get the roof','tak roo','get it','pick up the lid',null]) {
       s.reset()
-      s.submit(setup)
+      setup()
       const result = command ? s.submit(command) : s.execute({verb:'take',noun:'roof'})
       assert.equal(result.status,'ok')
       assert.equal(result.text,lift.text)
@@ -66,11 +68,11 @@ test('the scrap leaves with the sparrow, and only the key answers to ribbon on r
     for (const input of ['ex fou','x fou']) assert.equal(s.submit(input).status,'unknown')
     assert.equal(s.submit('exa fou').status,'ok')
     assert.match(s.submit('get fou').text,/block of stone/)
-    assert.equal(s.submit('open gate then east then lift roof then get key then west').status,'ok')
+    for (const input of ['open gate','east','lift roof','get key','west']) assert.equal(s.submit(input).status,'ok',input)
     assert.match(s.submit('exa rib').text,/stamped/)
     assert.match(s.submit('get scrap').text,/flew off/)
-    assert.equal(s.submit('drop key then get rib').status,'ok')
-    assert.equal(s.submit('east then go into the shed').status,'ok')
+    for (const input of ['drop key','get rib']) assert.equal(s.submit(input).status,'ok',input)
+    for (const input of ['east','go into the shed']) assert.equal(s.submit(input).status,'ok',input)
     assert.equal(s.submit('go shed').status,'blocked')
     assert.equal(s.submit('give key').status,'ok')
     for (const input of ['go shed','go she','enter shed','walk shed','go into the tool shed']) {

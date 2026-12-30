@@ -2,7 +2,25 @@
   "name": "The last oil burns while waiting, before movement",
   "steps": [
     {
-      "command": "get lamp then light lamp then east then east",
+      "command": "get lamp",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "command": "light lamp",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "command": "east",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "command": "east",
       "expect": {
         "location": "roost",
         "state": {
@@ -11,7 +29,56 @@
       }
     },
     {
-      "command": "look then look then look then look then look then look then look then look then look then look then look then look then look then look then look then look",
+      "actions": [
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        },
+        {
+          "verb": "look"
+        }
+      ],
       "expect": {
         "state": {
           "oil": 1
@@ -19,7 +86,15 @@
       }
     },
     {
-      "command": "wait then south",
+      "actions": [
+        {
+          "verb": "wait"
+        },
+        {
+          "verb": "go",
+          "noun": "south"
+        }
+      ],
       "expect": {
         "turnsSpent": 2,
         "location": "roost",

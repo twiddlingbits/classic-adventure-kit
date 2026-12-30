@@ -24,7 +24,7 @@ function play(register: (g: World<{ count: number }>) => void = () => {}) {
 
 test('a leave event that changes the route prevents movement', () => {
   const s = play(g => g.on('leave', () => { g.exits[0].to = 'cellar' }))
-  const r = s.submit('east THEN wait')
+  const r = s.executeLine([{verb:'go',noun:'east'},{verb:'wait'}])
   assert.equal(r.status, 'blocked')
   assert.equal(r.turnsSpent, 0)
   assert.equal(s.snapshot().room, 'hall')
@@ -89,7 +89,7 @@ test('a malformed exit list cannot replace the game or erase undo history', () =
 
 test('a leave event can stop movement and the rest of a line', () => {
   const s = play(g => g.on('leave', () => g.fail('The gate closes.')))
-  const r = s.submit('east then take gold')
+  const r = s.executeLine([{verb:'go',noun:'east'},{verb:'take',noun:'key'}])
   assert.equal(r.status, 'blocked')
   assert.equal(r.turnsSpent, 0)
   assert.equal(s.snapshot().room, 'hall')

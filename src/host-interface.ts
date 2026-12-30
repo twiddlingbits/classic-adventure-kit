@@ -23,7 +23,7 @@ export type Result = {
   /** Only present for resolved actions when the host opts into traceActions. */
   action?: Readonly<Action>
 }
-export type LineResult = Result & { results: Result[]; skipped?: number }
+export type LineResult = Result & { results: Result[]; skipped?: number; compound?: true }
 export type Briefing = {
   verbs: {
     name: string; aliases: string[]; meaning?: string

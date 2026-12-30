@@ -48,7 +48,8 @@ test('Hollow recognizes the vault destination in both formats and keeps its dang
       assert.match(result.text,/screech/i)
       assert.equal(s.getPlayerView().location.id,'roost')
       s.undo()
-      assert.equal(s.submit('wait then '+destination).status,'ok',destination)
+      assert.equal(s.submit('wait').status,'ok')
+      assert.equal(s.submit(destination).status,'ok',destination)
       assert.equal(s.getPlayerView().location.id,'vault')
     }
   }

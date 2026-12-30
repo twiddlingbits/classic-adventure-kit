@@ -122,7 +122,7 @@ test('multi-turn results resolve once and stop on a clock warning in both format
   }})
   for (const s of [createSession(ts),createSession(json)]) {
     s.start()
-    const r=s.submit('rest then push')
+    const r=s.executeLine([{verb:'rest'},{verb:'push'}])
     assert.equal(r.status,'attention')
     assert.equal(r.turnsSpent,2)
     assert.equal(r.text,'Rest.\nWake up!')
@@ -179,7 +179,7 @@ test('malformed replies roll back the line and clock hooks cannot schedule more 
     }}))
     s.start()
     const save=s.snapshot()
-    assert.throws(()=>s.submit('examine panel then bad'),/result|turns/)
+    assert.throws(()=>s.executeLine([{verb:'examine',noun:'panel'},{verb:'bad'}]),/result|turns/)
     assert.throws(()=>s.submit('wait'),/Events cannot/)
     assert.deepEqual(s.snapshot(),save)
   }
@@ -199,7 +199,8 @@ test('inventoryOnly restricts both a pronoun and an explicit object in either fo
     s.submit('drop brass key')
     assert.equal(s.submit('polish brass key').status,'blocked')
     assert.equal(s.submit('polish it').status,'blocked')
-    assert.equal(s.submit('take it then polish it').text,'I got the brass key.\nShiny.')
+    assert.equal(s.submit('take it').text,'I got the brass key.')
+    assert.equal(s.submit('polish it').text,'Shiny.')
   }
 })
 
@@ -277,8 +278,10 @@ test('literal punctuation, command boundaries and signal tokens stay distinct',(
   }}))
   s.start()
   assert.equal(s.submit('write "Hello." on the panel.').text,'Hello. / panel')
-  assert.equal(s.submit('write 0015 . wait').text,'0015 / -\nTime passes.')
-  assert.equal(s.submit('write .-. then wait').text,'.-. / -\nTime passes.')
+  assert.equal(s.submit('write 0015 . wait').status,'unknown')
+  assert.equal(s.submit('write 0015').text,'0015 / -')
+  assert.equal(s.submit('write .-. then wait').status,'unknown')
+  assert.equal(s.submit('write .-.').text,'.-. / -')
   assert.equal(s.submit('write ..- on the panel.').text,'..- / panel')
   assert.match(s.submit('write "unfinished').text,/quotation/)
 })
@@ -297,8 +300,8 @@ test('two objects, optional help and a stopped line reach the shell without expo
   for(const pair of ['behind','up to','down','against','by','toward'])
     assert.equal(s.submit('raise the brass key '+pair+' the iron gate').text,'brass-key '+pair+' iron-gate')
   assert.match(s.submit('take all').text,/one item/)
-  assert.match(s.submit('take panel and key').text,/verb for each action/)
-  assert.match(terminal.input('take panel then wait twice')!,/Skipped 2 actions/)
+  assert.match(s.submit('take panel and key').text,/Please rephrase/)
+  assert.match(terminal.input('take panel then wait twice')!,/Please rephrase/)
   assert.doesNotMatch(terminal.input('wait then wait')!,/Skipped/)
   assert.equal(s.executeLine([{verb:'take',noun:'panel'},{verb:'wait'}]).skipped,1)
   const game=loadRules({...yard,help,objects:[{id:'all',name:'All',at:'outside',portable:true},

@@ -16,7 +16,7 @@ Two included terminal hosts let authors play as they write, without an internet 
 
 ## 1. A simple host
 
-A scrolling terminal starts the game, displays the returned text and sends the player’s next line to the kit’s command runner. The runner handles parsing, compound commands and follow-up questions. A host can also submit a structured action directly.
+A scrolling terminal starts the game, displays the returned text and sends the player’s next line to the kit’s command runner. The built-in parser handles one command or one answer to a follow-up question per line. A host can also submit a structured action or a validated list of actions.
 
 ### The interface between the game and host
 
@@ -163,18 +163,45 @@ An author can register a verb that accepts a `literal` string in place of the no
 
 Use double quotes around a phrase. Strip the enclosing quotes and treat everything inside as one argument, including command separators. The default parser, direct actions and AI tool calls use the same `literal` field.
 
+### One command per line
+
+The built-in parser handles **one command per line**. It accepts wording it can reliably interpret as a single action. If the player asks for several actions or adds instructions the parser cannot reliably interpret, it must leave the entire request unresolved. Never run the part it understands and ignore the rest.
+
+A single command can contain several words and name more than one object. These examples assume the adventure provides the verbs, objects and exits shown.
+
+| The built-in parser handles | Why |
+| --- | --- |
+| `INVENTORY` | This action needs no object. |
+| `NORTH` or `GO NORTH` | Both request one move. |
+| `GET LAMP` or `GET THE LAMP` | Both request one pickup. |
+| `PUT THE LAMP ON THE CHEST` | One action names an object and its destination. |
+| `SWING THE BAT AT THE BALL` | One action names an object and a target. |
+
+| The built-in parser leaves unresolved | Why |
+| --- | --- |
+| `GO NORTH AND THEN EAST` | The player requests two moves. |
+| `OPEN THE CHEST THEN GET THE RUBY` | The player requests two actions. The first may change what is visible. |
+| `GET AND LIGHT THE LAMP. GO EAST.` | Two verbs share one object, followed by a third action. Running GET alone would lose the player's meaning. |
+| `SWING THE BAT AT THE BALL WITH GUSTO` | The parser cannot reliably interpret the extra instruction. It must not silently discard it. |
+
+With AI enabled, the host sends the **entire unresolved request** to the AI parser once, before any action runs. The AI may propose one or more actions. If it cannot reliably translate the whole request using information available to the player, it must decline.
+
+Without AI, or if interpretation fails, ask the player to rephrase. For example, “I don't understand. Please rephrase. Try simpler sentence structure.” No action runs, no turn passes and no undo point is created.
+
+Once the game receives a valid action, its decision stands. A refusal by the game must never trigger another interpretation.
+
 ### Default parser
 
 - Accept one-word commands, two-word commands and longer phrases. Ignore case and ordinary articles outside literal text. Recognize synonyms, direction abbreviations and prepositions.
 - Support a traditional two-word setting that accepts a verb and at most one noun or single-word literal per action. Ask the player to rephrase if a command exceeds that form.
 - Support matching by the first three letters of each vocabulary word. Shorter words retain their full spelling. With both settings enabled, GET LAMP and GET LAM match. Flag conflicting vocabulary at authoring time. If several visible objects still match, ask which one.
-- Support compound commands from the first release. Recognize THEN, commas, periods and an unambiguous AND between commands outside quoted text. Require an explicit verb for each action. For a list such as TAKE KEY AND LAMP, ask the player to use TAKE KEY THEN TAKE LAMP before moving either object.
-- Resolve IT and THEM to the noun of the last successful non-travel action with a noun, provided that object is still available for the requested action. A refusal does not change this local reference. In TAKE KEY THEN DROP IT, IT refers to the key. In TAKE GLOVES THEN WEAR THEM, THEM refers to the pair of gloves. Ask when the reference is unclear.
+- Detect AND, THEN, commas, semicolons and sentence boundaries outside literal text. A final period can end a command. Preserve quoted text and literal signals. Do not expand a repetition like WAIT TWICE into multiple actions.
+- Resolve IT and THEM to the noun of the last successful non-travel action with a noun, provided that object is still available for the requested action. A refusal does not change this local reference. After TAKE KEY, DROP IT refers to the key on the next line. After TAKE GLOVES, WEAR THEM refers to the pair of gloves. Ask when the reference is unclear.
 - A clarification such as “Which hive?” accepts a short reply such as WHITE. Preserve the pending action until answered or superseded by a new command. If both item and destination are ambiguous, resolve each separately. Restore either question with the save. No time passes while asking.
 
 ### Low-cost AI parser
 
-To reduce model calls, a host can try the default parser first for each command and use AI only for unfamiliar phrasing. With this policy, keep any clarification or refusal for a recognized action. For example, TAKE KEY works locally. “Please pick up that little brass key for me” can use the model.
+To reduce model calls, a host can try the default parser once for a line and use AI only for unfamiliar phrasing. With this policy, keep any clarification or refusal for a recognized action. For example, TAKE KEY works locally. “Please pick up that little brass key for me” can use the model.
 
 The kit lets hosts and author tools enumerate registered verbs and synonyms. For each AI request, combine reusable vocabulary with relevant facts from the latest `getPlayerView()` and the current command. Keep this briefing separate from the player’s display, hints and suggestions.
 
@@ -187,7 +214,7 @@ The kit lets hosts and author tools enumerate registered verbs and synonyms. For
 
 Keep the Classic parser’s pronoun focus out of AI briefings. It can be stale after a failed attempt and cannot identify which of two objects the player means. Hosts may use recent public actions as context. Decline an ambiguous request.
 
-Supply one host callback for interpretation. If it declines or fails, stop the line at that command and retain earlier results. An optional numeric reply can also resolve a choice. Only the verbs and aliases, accepted argument conventions, visible references and public scene are available to the interpreter. Pass a literal exactly as supplied in the current command.
+Supply one host callback for interpretation. The single-action callback never receives fragments of a compound request. If it declines or fails, leave the world unchanged. An optional numeric reply can also resolve a choice. Only the verbs and aliases, accepted argument conventions, visible references and public scene are available to the interpreter. Pass a literal exactly as supplied in the current command.
 
 Use descriptive verb names such as `insert-fare`. Keep hidden objects and locations, puzzle conditions, private variables, solution instructions and predicted results out of the briefing.
 
@@ -205,10 +232,10 @@ If an author registers PLUGH and XYZZY as verbs, the parser can recognize both b
 
 ## 4. Compound commands and action results
 
-The kit’s command runner handles one line of input. The engine handles one action per call.
+Only the host can submit several structured actions with `executeLine`. The following stopping and undo rules apply to that list. The built-in text parser never constructs one. The engine handles one action per call.
 
 - **After `ok`**, the runner takes the next command on the same line, if any, resolves it against the updated game and executes it.
-- **After any other status**, the runner keeps the results so far and discards all remaining commands on that line. For `clarify`, it retains just the action awaiting an answer. Answering the question never restarts the discarded commands. When actions are discarded, return their count in `skipped` and report it in both shells.
+- **After any other status**, the runner keeps the results so far and discards all remaining commands on that line. For `clarify`, it retains just the action awaiting an answer. Answering the question never restarts the discarded commands. When actions are discarded, return their count in `skipped` to the host.
 
 | Status | Meaning | Example |
 | --- | --- | --- |
@@ -221,7 +248,7 @@ The kit’s command runner handles one line of input. The engine handles one act
 
 The runner returns the results in order. The line’s reply combines their messages, its status is the last result’s status and its cost is the sum of the turns spent. One undo reverses all changes from that line. The included runner keeps up to 100 such lines by default. Hosts can change the limit or set it to zero. Pure observations and changes to focus or a pending question alone do not consume an undo slot. Restoring a save starts a fresh history.
 
-For TAKE KEY THEN UNLOCK DOOR WITH IT THEN GO EAST, resolve IT after taking the key. If the lock jams, the player keeps the key, sees both replies and stays outside. GO EAST never runs.
+For a validated plan to take the key, unlock the door with it and go east, use the key ID in both actions. If the lock jams, the player keeps the key, sees both replies and stays outside. GO EAST never runs.
 
 ## 5. Standard actions and time
 
@@ -337,7 +364,7 @@ The following excerpt tests the question and the interrupted journey.
   "steps": [
     { "action":{"verb":"open","noun":"gate"}, "expect":{"status":"ok","turn":1} },
     { "action":{"verb":"go","noun":"east"}, "expect":{"location":"orchard","turn":2} },
-    { "command":"examine hive then south", "expect":{"status":"clarify","textContains":"Which hive?","turn":2} },
+    { "command":"examine hive", "expect":{"status":"clarify","textContains":"Which hive?","turn":2} },
     { "command":"white", "expect":{"status":"ok","textContains":"steady humming","location":"orchard","turn":2} }
   ]
 }
@@ -397,13 +424,13 @@ Test a clean installation of the packed npm artifact before release. These check
 - EXAMINE works on both the fountain and the key. TAKE always fails for the fountain and succeeds for the key only after the gate opens. Confirm identical results for typed input, a direct action with a public reference and a simulated AI tool call.
 - In each game format, start from the same snapshot for three runs. Submit resolved actions directly with parsing disabled, then try equivalent commands through the Classic parser and a simulated AI parser. Compare messages, elapsed turns and final state.
 - Verify that neither parser adds an unstated prerequisite or executes an unconditional move when it cannot interpret a condition.
-- When using the default parser first, check that a recognized command needs no model call. Simulate unfamiliar wording after a move. Give the parser the new scene and verify the first move runs only once.
+- When using the default parser first, check that a recognized command needs no model call. Test a compound with a familiar first verb. Check that no action runs locally and a host can request one full proposal using the starting scene.
 - Register PLUGH and XYZZY. Verify both appear in the parser briefing without revealing their effects or adding them to the player’s display. Test a bare word, explicit speech, a typo, a negation and a question. After success, SAY THE MAGIC WORD must still ask which word. Reject a simulated tool call that supplies a word the player omitted.
 - Reject an unavailable reference for free. If leaving closes a route, refuse travel and keep the player in the original room.
 - Check that a custom unknown-verb reply returns `unknown` without changing state. Try `ENTER 0015` in three-letter mode and `SAY "Wait THEN run"` in full mode. Verify the exact string reaches the handler once.
-- Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in an after hook during a compound command and confirm one counted turn, one ending and no further actions.
-- Try a compound command that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo. Repeat WAIT until a warning interrupts the sequence.
-- From the open gate, try GO EAST THEN EXAMINE HIVE THEN GO SOUTH. Confirm the player reaches the orchard, spends one turn and gets “Which hive?” Answer WHITE. The player examines the white hive and stays in the orchard.
+- Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in an after hook during a structured action list and confirm one counted turn, one ending and no further actions.
+- Try a structured plan that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo. Repeat WAIT until a warning interrupts the sequence.
+- From the open gate, submit a structured plan to go east, examine the hive and go south. Confirm the player reaches the orchard, spends one turn and gets “Which hive?” Answer WHITE. The player examines the white hive and stays in the orchard.
 - In both shells, check SAVE, RESTORE and LOAD without invoking the AI parser, spending time or running gameplay hooks.
 - Save with a burning lamp, a carried key and a bow nowhere. Introduce the bow, drop the key and wait until the lamp goes out. Restore and verify placements, timers, integer and boolean values and the next random outcome.
 - Recreate the session between commands. Check the reply and resulting state against continuous play. Verify a retry, two concurrent submissions, an empty undo, a saved question and a store that reorders JSON keys.

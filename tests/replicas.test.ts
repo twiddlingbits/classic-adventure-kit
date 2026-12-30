@@ -57,22 +57,27 @@ const replica = () => createSession(orchard, {undoLimit:0, seed:42})
 
 test('fresh replicas retain a question, pronoun, clock, random sequence and line-level undo', () => {
   const {request} = store(replica)
-  const run = (n:number, line:string) => JSON.parse(request(String(n),n,line))
-  assert.equal(run(0,'open gate then east then lift roof').view.turn,3)
-  assert.equal(run(1,'examine hive').view.choices.length,2)
-  assert.match(run(2,'white').text,/steady humming/)
-  assert.match(run(3,'examine it').text,/steady humming/)
-  const sound = run(4,'wait')
+  let n=0
+  const run = (line:string) => JSON.parse(request(String(n),n++,line))
+  run('open gate')
+  run('east')
+  assert.equal(run('lift roof').view.turn,3)
+  assert.equal(run('examine hive').view.choices.length,2)
+  assert.match(run('white').text,/steady humming/)
+  assert.match(run('examine it').text,/steady humming/)
+  const sound = run('wait')
   assert.equal(sound.view.turn,4)
-  assert.equal(run(5,'undo').view.turn,3)
-  assert.equal(run(6,'wait').text,sound.text)
-  run(7,'undo')
-  const initial = run(8,'undo').view
+  assert.equal(run('undo').view.turn,3)
+  assert.equal(run('wait').text,sound.text)
+  run('undo')
+  assert.equal(run('undo').view.turn,2)
+  assert.equal(run('undo').view.turn,1)
+  const initial = run('undo').view
   assert.equal(initial.turn,0)
   assert.equal(initial.location.id,'courtyard')
   assert.deepEqual(initial.inventory,[])
-  assert.equal(run(9,'undo').status,'blocked')
-  assert.match(run(10,'go gate').text,/can’t go/)
+  assert.equal(run('undo').status,'blocked')
+  assert.match(run('go gate').text,/can’t go/)
 })
 
 test('replicas reject stale writers and return the original response on retry', () => {
@@ -138,7 +143,8 @@ test('untyped requests cannot switch between command and structured action APIs'
 test('a database reordering JSON keys cannot change the meaning of a numbered choice', () => {
   const live = replica()
   live.start()
-  live.submit('open gate then east')
+  live.submit('open gate')
+  live.submit('east')
   const saved = live.snapshot()
   saved.objects = {red:{description:'Soft buzzing.'},white:{description:'A steady humming in the hive.'}}
   saved.rooms.orchard = {name:'Bee garden'}

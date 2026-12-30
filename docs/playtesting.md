@@ -44,7 +44,7 @@ A note costs no turns and leaves the game, pronouns, Undo and pending questions 
 The unnumbered opening shows the initial scene. Each command entry shows the submission number, UTC time, game turn and room **after** that input. The submission number always increases, even when a question takes no time or Undo moves the clock back. The recorder also captures changes in the public player view. Object IDs, choice lists, scores or objectives can appear in the log without appearing on the terminal. Check the actual reply and [shell layout](terminal.md#ansi-controls-and-title-art) before concluding that the player saw a clue.
 
 - `>` marks the player's input. The following rows show one status and turn cost per attempted action. Resolved actions include their IDs. `[blocked +0]` is a free refusal. `[blocked +1]` used one turn.
-- `|` marks the game's reply. In a compound command, the player sees the combined reply. Compare the attempted actions with the original line to see where play stopped.
+- `|` marks the game's reply. A compound input in the terminal should ask for a rephrase without spending a turn.
 - `[control]` marks shell operations such as HELP or SAVE. Undo, restore and restart also report the result of the operation. `[error]` records a failed command without the exception contents.
 
 If a write fails after play begins, the shell warns once and stops recording for the rest of the run. Play continues. Earlier entries remain, and the game never repeats a command to recover a lost entry.

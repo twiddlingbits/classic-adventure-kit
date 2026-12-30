@@ -49,7 +49,7 @@ A closed or hidden container hides its contents. Standard PUT requires the playe
 
 ## Decide when time passes
 
-An input line can contain several actions. Try `LIFT LATCH THEN EAST` in a fresh game. Opening the gate and walking east each spend one turn. One `UNDO` reverses the whole line. A request for clarification spends no time.
+In a fresh game, enter `LIFT LATCH` and `EAST` on separate lines. Each spends one turn. The first `UNDO` takes you back to the courtyard. A second `UNDO` closes the gate. A clarification costs no time.
 
 Use an **event** when the game should respond to something that just happened. In *The Orchard*, the game checks after a successful action whether the player has handed over the key or opened the shed. For a deadline, count elapsed turns instead. A free examination can be a successful action without advancing a clock.
 

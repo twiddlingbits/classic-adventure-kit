@@ -3,7 +3,7 @@
   "steps":[
     {"command":"examine grille","expect":{"status":"ok","textContains":"Brass filings","turn":0}},
     {"command":"open it with brass key","expect":{"status":"ok","turn":1}},
-    {"command":"wait twice then wait","expect":{"status":"attention","turn":3}},
+    {"actions":[{"verb":"wait"},{"verb":"wait"},{"verb":"wait"}],"expect":{"status":"attention","turn":3,"skipped":1}},
     {"action":{"verb":"wait"},"expect":{"status":"ended","outcome":"defeat","turn":4}},
     {"control":"undo","expect":{"turn":3,"outcome":null}},
     {"command":"unlock gate with silver key","expect":{"status":"clarify","turn":3}},

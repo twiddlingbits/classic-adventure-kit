@@ -14,9 +14,9 @@ const solutions:Record<string,string> = {
   'one-heartbeat':'take sword|up|up|wait|jump|strike eye',
   'paper-moon':'paste moon|wait|wait|raise moon|open curtain',
   'salt-on-the-horn':'west|get weight|east|north|put weight in cradle|sound lever',
-  'telling-the-bees':'get key|south|take basket|get balm|x straw hive|gap|lure swarm|take swarm|unbolt gate|west|put bees in straw hive|knock then knock then knock|tell the bees',
+  'telling-the-bees':'get key|south|take basket|get balm|x straw hive|gap|lure swarm|take swarm|unbolt gate|west|put bees in straw hive|knock|knock|knock|tell the bees',
   'the-hollow-that-answers':'take lamp|light lamp|east|shout|east|wait|east|tap short short long|get sunstone|pull lever|up|sign register',
-  'the-last-tram':'sit|get token|east|pay|ring bell twice|board tram',
+  'the-last-tram':'sit|get token|east|pay|ring bell|ring bell|board tram',
   'toll-bridge':'get meat|feed dog|north|take potion|drink potion|throw boulder at troll|north'
 }
 for (const id of readdirSync('games')) for(const file of ['game.ts','adventure.json']) {
@@ -31,7 +31,7 @@ for (const id of readdirSync('games')) for(const file of ['game.ts','adventure.j
       const before=session.snapshot()
       for (let i=0;i<12;i++) {
         seed=(Math.imul(seed,1664525)+1013904223)>>>0
-        const command='qzx'+seed.toString(36)+' '+['moon','123!?','@', 'wrong door'][i%4]+' then wait'
+        const command='qzx'+seed.toString(36)+' '+['moon','123!?','@', 'wrong door'][i%4]+(i%2?' then wait':'')
         const reply=session.submit(command)
         assert.equal(reply.status,'unknown',command)
         assert.equal(reply.results.length,1)
@@ -43,8 +43,8 @@ for (const id of readdirSync('games')) for(const file of ['game.ts','adventure.j
   testRoute(dir,file,id,solutions[id])
   if (id==='salt-on-the-horn') {
     testRoute(dir,file,id+' (reopen hatch)',
-      'north|down|get reed|up|put reed in chamber|close hatch|open hatch and take spare reed|put reed in chamber|close hatch|sound lever',
-      /Inside: Brass reed\s+I got the brass reed\./)
+      'north|down|get reed|up|put reed in chamber|close hatch|open hatch|take spare reed|put reed in chamber|close hatch|sound lever',
+      /Inside: Brass reed[\s\S]*?I got the brass reed\./)
   }
 }
 

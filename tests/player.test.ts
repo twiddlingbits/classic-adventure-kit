@@ -8,15 +8,18 @@ import { walkthrough } from '../cli/walkthrough.ts'
 test('the words in the Paper Moon clues work at the prompt',()=>{
   const s=createSession(moon)
   s.start()
-  assert.equal(s.submit('fix moon then wait twice then fly moon then tug cord').outcome,'victory')
+  for (const command of ['fix moon','wait','wait','fly moon']) s.submit(command)
+  assert.equal(s.submit('tug cord').outcome,'victory')
   s.reset()
-  assert.equal(s.submit('east then open brass shutter then turn focus ring then turn wheel then west then tug cord').outcome,'victory')
+  for (const command of ['east','open brass shutter','turn focus ring','turn wheel','west']) s.submit(command)
+  assert.equal(s.submit('tug cord').outcome,'victory')
 })
 
 test('tram accepts the short bench command and the description of the fare slot',()=>{
   const s=createSession(tram)
   s.start()
-  assert.equal(s.submit('sit on bench then take token then east then insert token into brass slot then ring bell twice then get on tram').outcome,'victory')
+  for (const command of ['sit on bench','take token','east','insert token into brass slot','ring bell','ring bell']) s.submit(command)
+  assert.equal(s.submit('get on tram').outcome,'victory')
 })
 
 test('walkthrough assertions can catch hidden clues and missing public clues',()=>{

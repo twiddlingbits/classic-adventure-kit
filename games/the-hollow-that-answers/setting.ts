@@ -22,7 +22,7 @@ export default {
     "            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m"
   ].join('\n'),
   opening: "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
-  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. WAIT lets a moment pass. To do two things in order, join them with THEN.",
+  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. WAIT lets a moment pass.",
   parser: { threeLetters:true, twoWords:false },
   start: "hut",
   rooms: [

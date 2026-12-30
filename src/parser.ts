@@ -1,6 +1,8 @@
 import { normalize, type World } from './world.ts'
 import type { Action, ResolvedAction, Question, Thing, Variables, Verb } from './types.ts'
 
+export const rephrase = "I don't understand. Please rephrase. Try simpler sentence structure."
+
 const directions: Record<string,string> = {
   n:'north', ne:'northeast', e:'east', se:'southeast', s:'south', sw:'southwest',
   w:'west', nw:'northwest', u:'up', d:'down'
@@ -91,44 +93,26 @@ export class Parser<S extends Variables> {
       return {verb,rest}
     }
   }
-  split(line: string): string[] | string {
-    const parts = line.split(/"([^"]*)"/)
-    if (parts.filter((_,i)=>i%2===0).some(p=>p.includes('"'))) return 'Check your quotation marks.'
-    // Replace quoted spans only while finding command boundaries.
+  // One text submission can dispatch at most one action. Reject a
+  // sequence before even its first verb can spend time or change focus.
+  single(line: string) {
+    const parts = line.trim().split(/"([^"]*)"/)
     const masked = parts.map((p,i) => i%2 ? '"'+' '.repeat(p.length)+'"' : p).join('')
-    const commands = []
-    let start = 0
-    for (const m of masked.matchAll(/[,\.]|\b(?:then|and)\b/gi)) {
-      const before = line.slice(start,m.index).trim()
-      // Preserve a signal like .-. at the start of a literal, even before THEN.
-      if (m[0]==='.') {
-        const startOfAction = this.prefix(before)
-        if (startOfAction?.verb.literal && /^[.-]*$/.test(startOfAction.rest)) continue
-      }
-      if (m[0].toLowerCase()==='and' && this.prefix(before)?.verb.literal &&
-          !this.prefix(line.slice(m.index+3).trim()) && !this.direction(line.slice(m.index+3).trim())) continue
-      if (before) commands.push(before)
-      start = m.index + m[0].length
-      if (/^(and|,)$/i.test(m[0])) {
-        const next = line.slice(start).trim().split(/[,\.]|\b(?:then|and)\b/i)[0].trim()
-        if (next) {
-          const parsed = this.parse(next)
-          // In three-letter mode "waiting" could match WAIT, turning a
-          // qualification into a second command after an irreversible move.
-          const first = normalize(next).split(' ')[0]
-          const verb = this.verb(first)
-          const qualifier = verb && first.endsWith('ing') && ![verb.name,...verb.aliases].includes(first)
-          if (!parsed || typeof parsed==='string' || qualifier)
-            return 'Use a verb for each action. Join commands with THEN.'
-        }
-      }
+    if (masked.replace(/"[^"]*"/g,'').includes('"')) return {error:'Check your quotation marks.'}
+    const first = this.prefix(masked)
+    const literal = first?.verb.literal
+    // Dots and dashes may be a literal signal. AND may be part of a
+    // spoken phrase. Quotes protect all punctuation and command words.
+    if (literal && /^[.-]+$/.test(first.rest)) return {command:line.trim()}
+    const text = masked.replace(/\.+$/, '').trimEnd()
+    const body = literal ? first.rest.replace(/^[.-]+(?=\s|$)/,'').replace(/\.+$/, '') : text
+    if (/[.,;]|\bthen\b/i.test(body) || (!literal && /\s+twice$/i.test(text)))
+      return {compound:true as const}
+    for (const m of text.matchAll(/\band\b/gi)) {
+      const next = text.slice(m.index+3).trim()
+      if (!literal || this.prefix(next) || this.direction(next)) return {compound:true as const}
     }
-    const last = line.slice(start).trim()
-    if (last) commands.push(last)
-    return commands.flatMap(command => {
-      const repeat = command.match(/^(.+) twice$/i)
-      return repeat && !this.prefix(command)?.verb.literal ? [repeat[1],repeat[1]] : [command]
-    })
+    return {command:line.trim().slice(0,text.length)}
   }
 
   matches(o: Thing, name: string) {
@@ -171,7 +155,7 @@ export class Parser<S extends Variables> {
     const first = route && normalize(route).split(' ')[0]
     if (route && first && compass.includes(rawDirection(first)) && this.world.verbs.has('go') &&
         /\s/.test(route) && !this.route(route) && this.route(first))
-      return 'I understand the direction but not the rest. Try separate commands joined by THEN.'
+      return rephrase
     if (action) return {action,refs:{noun:'input',target:'input'}}
   }
   private parseWords(input:string):Action | undefined {
@@ -278,7 +262,9 @@ export class Parser<S extends Variables> {
       if (!matches.length && refs[field]==='input' && name.startsWith('my '))
         matches = options.filter(o => this.mine(o,name))
       if (!matches.length && refs[field]==='input' && a.verb==='take' && field==='noun' && name==='all')
-        return 'Take one item at a time. Use THEN to join commands.'
+        return 'Take one item at a time.'
+      if (!matches.length && refs[field]==='input' && field==='target' && /\s(?:with|using|at|on|in|to|from)\s/i.test(name))
+        return rephrase
       if (!matches.length) return refs[field]==='input'
         ? missing(name,options,carried,w.game.parser?.twoWords) : 'You can’t see that here.'
       if (matches.length > 1) return {

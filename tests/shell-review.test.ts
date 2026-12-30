@@ -48,7 +48,7 @@ test('game IDs and slot names cannot overwrite one another across games', t => {
 test('a piped ANSI fallback can restore a plain-shell ending and shows the outcome', t => {
   const dir = scratch(t)
   const plain = cli(dir, ['play', game, '--plain', '--saves', dir],
-    'take kite\r\nopen gate then south\r\nsave ending\r\n')
+    'take kite\r\nopen gate\r\nsouth\r\nsave ending\r\n')
   assert.equal(plain.status, 0, plain.stderr)
   assert.match(plain.stdout, /I got the kite\.[\s\S]+VICTORY[\s\S]+Saved\./)
   const resumed = cli(dir, ['play', game, '--ansi', '--saves', dir], 'restore ending\n')

@@ -13,12 +13,37 @@ const ids = choices => choices.map(item => item.id).sort();
 const fields = new Map();
 const totals = { games: 0, cases: 0, failed: 0, entries: 0, wins: 0, losses: 0, undos: 0 };
 
+const singleInputs = new Map([
+  ['open curtain then wind orchestra', ['open curtain','wind orchestra']],
+  ['hoist moon then wind orchestra', ['hoist moon','wind orchestra']],
+  ['Ring the bell twice', ['Ring the bell','Ring the bell']],
+  ['take meat and feed the dog', ['take meat','feed the dog']],
+  ['take bottle and drink it', ['take bottle','drink it']],
+  ['take boulder and throw it at the troll', ['take boulder','throw it at the troll']]
+]);
+
 function perform(session, step) {
   if (step.control) {
     if (step.control !== 'undo') throw Error('Unknown control ' + step.control);
     return session.undo();
   }
-  if (commands) return session.submit(step.text ?? step.mechanics);
+  if (commands) {
+    const text = step.text ?? step.mechanics;
+    const result = session.submit(text);
+    if (!result.compound) return result;
+    // The historical transcripts include multi-action lines. Verify the free
+    // refusal, then replay their explicit equivalents as individual inputs.
+    if (result.turnsSpent || result.createsUndoPoint || result.status !== 'unknown')
+      throw Error('Compound changed the game: ' + text);
+    const inputs = singleInputs.get(text);
+    if (!inputs) throw Error('Unmapped historical command: ' + text);
+    let answer;
+    for (const command of inputs) {
+      answer = session.submit(command);
+      if (answer.status !== 'ok') break;
+    }
+    return answer;
+  }
   // The ferry's numbered reply answers an actual question in the session.
   if (step.text === '1') return session.submit(step.text);
   const line = actions(step);

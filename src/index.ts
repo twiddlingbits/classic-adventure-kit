@@ -1,7 +1,7 @@
 import type { GameSession, InputResult } from './host-interface.ts'
 import type { Action, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
 import { Engine, reply, type Game } from './engine.ts'
-import { Parser, type References } from './parser.ts'
+import { Parser, rephrase, type References } from './parser.ts'
 import { acceptsArguments, validAction } from './action.ts'
 import { readSave, validate, writeSave } from './snapshot.ts'
 export * from './types.ts'
@@ -97,56 +97,53 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     if (resolved.noun && resolved.verb!=='go' && result.status!=='blocked') w.data.focus = resolved.noun
     return result
   }
-  function* line(input: string | Action[]): Generator<string, LineResult, Action | null> {
+  function line(actions: Action[]) {
     const unavailable = engine.unavailable()
     if (unavailable) return summary([unavailable])
     const results: Result[] = []
-    const commands = typeof input === 'string' ? parser.split(input) : input
-    if (typeof commands==='string') return summary([reply('unknown',commands)])
-    const count = commands.length
-    for (const command of commands) {
-      if (typeof command !== 'string') results.push(dispatch(command))
-      else {
-        const answer = parser.answer(command)
-        const local = answer ?? parser.parse(command)
-        if (typeof local==='string') results.push(reply('unknown',local))
-        else {
-          const a = local?.action ?? (yield command)
-          // Model proposals must name IDs. Never complete a guess such as
-          // "it" from the Classic parser's local pronoun memory.
-          const known = validAction(a) && (local || (engine.world.verbs.has(a.verb) && hasIds(a)))
-          results.push(known && (answer || parser.permits(command,a))
-            ? dispatch(a,local?.refs) : engine.unknown(command.split(/\s/)[0]))
-        }
-      }
-      if (results.at(-1)!.status!=='ok') break
+    for (const action of actions) {
+      const result = dispatch(action)
+      results.push(result)
+      if (result.status!=='ok') break
     }
     const result = summary(results)
-    if (count > results.length) result.skipped = count - results.length
+    if (actions.length > results.length) result.skipped = actions.length - results.length
     return result
   }
-  function run(input: string | Action[]) {
-    return transaction(() => {
-      const it = line(input)
-      let r = it.next()
-      while (!r.done) r = it.next(null)
-      return r.value
-    })
+  function read(input: string) {
+    const unavailable = engine.unavailable()
+    if (unavailable) return summary([unavailable])
+    const single = parser.single(input)
+    if (single.compound) return {
+      ...summary([reply('unknown',rephrase)]), compound:true as const
+    }
+    if (single.error) return summary([reply('unknown',single.error)])
+    const command = single.command
+    if (!command) return summary([])
+    const answer = parser.answer(command)
+    const local = answer ?? parser.parse(command)
+    if (typeof local==='string') return summary([reply('unknown',local)])
+    if (!local) return command
+    return summary([answer || parser.permits(command,local.action)
+      ? dispatch(local.action,local.refs) : engine.unknown(command.split(/\s/)[0])])
+  }
+  function proposal(command: string, action: Action | null) {
+    // Never resolve a model's guess against the player's local pronoun memory.
+    const known = validAction(action) && engine.world.verbs.has(action.verb) && hasIds(action)
+    return summary([known && parser.permits(command,action)
+      ? dispatch(action) : engine.unknown(command.split(/\s/)[0])])
   }
   async function submitWithParser(text: string, interpret: Interpreter) {
     available()
     const before = currentSave
     busy = true
     try {
-      const it = line(textInput(text))
-      let r = it.next()
-      while (!r.done) {
-        let action: Action | null
-        try { action = await interpret(r.value, engine.world.briefing()) }
-        catch { action = null }
-        r = it.next(action)
-      }
-      return commit(before,r.value)
+      const parsed = read(textInput(text))
+      if (typeof parsed!=='string') return commit(before,parsed)
+      let action: Action | null = null
+      try { action = await interpret(parsed, engine.world.briefing()) }
+      catch { /* Keep the original unknown command reply. */ }
+      return commit(before,proposal(parsed,action))
     } catch (error) {
       replace(readSave(game,before))
       throw error
@@ -164,9 +161,12 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
       for (const action of actions) {
         if (!validAction(action)) throw TypeError('Invalid structured action')
       }
-      return run(actions)
+      return transaction(()=>line(actions))
     },
-    submit: text => run(textInput(text)),
+    submit: text => transaction(()=>{
+      const parsed = read(textInput(text))
+      return typeof parsed==='string' ? proposal(parsed,null) : parsed
+    }),
     submitWithParser, snapshot,
     inspectWorld: () => structuredClone(engine.world.data),
     undo() {

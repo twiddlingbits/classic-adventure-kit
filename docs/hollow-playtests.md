@@ -33,7 +33,7 @@ Both ports inherited the same puzzle assumptions and shared the local parser. Ma
 
 ## A warning must stop the next move
 
-One player tried WAIT FOR DRIP THEN EAST with the bell ringing. The first action spent a turn and said the echo was insufficient. It returned `ok`, so the game tried EAST anyway and used another turn. The [interrupted crossing test](../games/the-hollow-that-answers/tests/interrupted-crossing.json) now verifies that the wait spends one turn, returns `attention` and skips EAST. The player remains in place with the same alert level. Waiting after muffling the bell still allows the crossing.
+Before the change to one command per line, a player tried WAIT FOR DRIP THEN EAST with the bell ringing. The first action spent a turn and said the echo was insufficient. It returned `ok`, so the game tried EAST anyway and used another turn. The [interrupted crossing test](../games/the-hollow-that-answers/tests/interrupted-crossing.json) now verifies that the wait spends one turn, returns `attention` and skips EAST. The player remains in place with the same alert level. Waiting after muffling the bell still allows the crossing.
 
 ## Final blind playtest and focused recheck
 
@@ -55,7 +55,7 @@ The same three players repeated their affected commands in parallel after the vo
 
 Independent reviews covered the plan, the implementation and paired game behavior. Review caught different responses to several pebble commands and a failure to resolve MY in a clarification. Both have regression tests.
 
-The Lantern follow-up verifies the named pickup and lamp timing on a compound command. Both editions accept the pool tunnel as a route in either direction. Reaching for the stonewings gets a specific refusal and costs the same turn.
+The Lantern follow-up verifies the named pickup and lamp timing on separate commands. A compound request now costs nothing offline. Both editions accept the pool tunnel as a route in either direction. Reaching for the stonewings gets a specific refusal and costs the same turn.
 
 - Both editions pass all 25 shared walkthroughs. They reach 123 of 123 tracked Hollow messages in each edition. This measure excludes replies the tracker cannot enumerate and does not establish that every wording works.
 - The TypeScript walkthroughs cover 100% of Hollow game lines, 96.96% of branches and 97.96% of functions in `game.ts`.
@@ -66,7 +66,7 @@ The Lantern follow-up verifies the named pickup and lamp timing on a compound co
 
 A new player earned 15 points on turn 45. Replaying all 47 inputs in the other edition produced the same replies. The guest sessions used the local parser with no live interpreter or Game Master feedback.
 
-- In the [roost](../games/the-hollow-that-answers/tests/roost.json), GO EAST ON THE DRIP sounded like a request for a nonexistent exit. An earlier version explained when the drop had yet to strike. The attempt costs no oil and stops the line. Use WAIT THEN EAST for the crossing. A [ringing bell](../games/the-hollow-that-answers/tests/interrupted-crossing.json) still prevents a safe crossing.
+- In the [roost](../games/the-hollow-that-answers/tests/roost.json), GO EAST ON THE DRIP sounded like a request for a nonexistent exit. An earlier version explained when the drop had yet to strike. The attempt costs no oil and stops the line. Use WAIT and EAST on separate lines for the crossing. A [ringing bell](../games/the-hollow-that-answers/tests/interrupted-crossing.json) still prevents a safe crossing.
 - The [cover](../games/the-hollow-that-answers/tests/muffled-cricket.json) can be examined on the wrapped cricket after leaving the notebook behind. When the player carries the notebook, removing its attached cover no longer suggests picking up the notebook.
 - The [bonus objective](../games/the-hollow-that-answers/tests/treasures.json) explains that the player must carry the cricket when signing. Leaving it on the hut floor still earns 10 points with the sunstone in hand. Carrying both earns 15.
 
@@ -74,7 +74,7 @@ After these changes, both editions passed all 25 shared walkthroughs and reached
 
 ## Timing a crossing by sound
 
-Both editions use WAIT to let the next drop fall and GO to move. The [offline walkthrough](../games/the-hollow-that-answers/tests/timed-travel.json) checks WAIT THEN SOUTH after a warning, recovery with Undo and a separately entered direction after WAIT. LISTEN describes the sound without preparing a crossing.
+Both editions use WAIT to let the next drop fall and GO to move. The [offline walkthrough](../games/the-hollow-that-answers/tests/timed-travel.json) checks a planned WAIT and GO SOUTH after a warning, recovery with Undo and a separately entered direction after WAIT. LISTEN describes the sound without preparing a crossing.
 
 A host using AI can translate a player’s explicit request to move with the drip into the same actions. The room describes the recurring sound and says when the echo is already covering a step. The game decides whether the bell interferes, how much oil burns and whether movement is safe. The offline parser declines SOUTH ON THE DRIP and GO S WHEN DRIP MAKES NOISE without moving or spending oil.
 

@@ -45,7 +45,7 @@ Choose only one display mode. ANSI also falls back to plain in a `TERM=dumb` env
 
 ## Play and save
 
-Join commands with THEN. If a command stops the line, the shell reports how many actions it skipped. You can respond to the new situation or reissue the skipped commands.
+Enter one command per line. For example, enter `OPEN GATE`, read the reply and enter `EAST` on the next line. Both terminals use the offline parser. A compound command such as `OPEN GATE THEN EAST` asks you to rephrase and spends no turn.
 
 Use [game commands](commands.md#commands-and-aliases) such as LOOK, INVENTORY or EXAMINE GATE. If the game asks “Which hive?”, answer with a distinguishing word like WHITE. The shells print the question without numbering the choices. Use each shell command below on its own line.
 
@@ -54,7 +54,7 @@ Use [game commands](commands.md#commands-and-aliases) such as LOOK, INVENTORY or
 | HELP | Lists enabled common verbs, the game’s optional `help` text and host controls. Authors can suggest useful verbs here without publishing puzzle answers. |
 | SAVE or SAVE morning | Write the default slot or the named slot. Saving again replaces the previous save in that slot. |
 | LOAD morning or RESTORE morning | Return to that save, including a pending question. Omit the name for the default slot. Loading clears Undo history. |
-| UNDO | Reverse the last line that changed the game, including all completed actions on that line. |
+| UNDO | Reverse the last command that changed the game. |
 | RESTART | Start again with the original session seed. Clear Undo history and keep saved files. |
 | `/note <comment>` | [Annotate the previous command](playtesting.md#add-a-player-note) during a recorded playtest. The shell reserves this command even when recording is off. |
 | QUIT | Exit the shell. Save first to keep progress. |

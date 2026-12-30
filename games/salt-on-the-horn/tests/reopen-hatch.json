@@ -9,7 +9,7 @@
     {"action":{"verb":"close","noun":"chamber"},"expect":{"status":"ok","state":{"open":false},"objects":["chamber","cradle","lever"]}},
     {"action":{"verb":"look"},"expect":{"status":"ok","textContains":"The hatch seals over the seated reed.","turnsSpent":0}},
     {"actions":[{"verb":"take","noun":"reed"},{"verb":"go","noun":"south"}],"expect":{"status":"blocked","skipped":1,"turnsSpent":0,"location":"deck","inventory":[],"placements":{"reed":"in:chamber"}}},
-    {"command":"open hatch and take spare reed","expect":{"status":"ok","turnsSpent":2,"inventory":["reed"],"state":{"open":true},"objects":["chamber","cradle","lever"]}},
+    {"actions":[{"verb":"open","noun":"chamber"},{"verb":"take","noun":"reed"}],"expect":{"status":"ok","turnsSpent":2,"inventory":["reed"],"state":{"open":true},"objects":["chamber","cradle","lever"]}},
     {"action":{"verb":"examine","noun":"reed"},"expect":{"status":"ok","textContains":"Its square foot fits a narrow brass channel.","turnsSpent":0}},
     {"control":"undo","expect":{"status":"ok","inventory":[],"state":{"open":false},"placements":{"reed":"in:chamber"}}},
     {"actions":[{"verb":"open","noun":"chamber"},{"verb":"sound","noun":"lever"},{"verb":"take","noun":"reed"}],"expect":{"status":"blocked","skipped":1,"turnsSpent":1,"state":{"open":true},"objects":["chamber","cradle","lever","reed"],"inventory":[],"placements":{"reed":"in:chamber"}}},

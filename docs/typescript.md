@@ -65,7 +65,8 @@ The four original walkthroughs check the puzzle. They don’t try your new name 
   "name": "Read the arrow and take the bee key",
   "steps": [
     {"command":"examine gate","expect":{"textContains":"arrow points up"}},
-    {"command":"lift latch then east","expect":{"status":"ok","location":"orchard"}},
+    {"command":"lift latch","expect":{"status":"ok"}},
+    {"command":"east","expect":{"status":"ok","location":"orchard"}},
     {"command":"take bee key","expect":{"status":"blocked","inventory":[]}},
     {"command":"take roof","expect":{"status":"ok","textContains":"brass key","inventory":[]}},
     {"command":"take bee key","expect":{"status":"ok","inventory":["brass-key"]}}

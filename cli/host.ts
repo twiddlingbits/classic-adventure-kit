@@ -11,7 +11,7 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     if (/^help$/i.test(command)) {
       const common = ['look','examine','inventory','take','drop','go','wait','put','open','close']
       const names = session.verbs().filter(v=>!v.magic && common.includes(v.name)).map(v=>v.name)
-      return [names.join(', ').toUpperCase(), session.help, 'Join actions with THEN.',
+      return [names.join(', ').toUpperCase(), session.help, 'Enter one command per line.',
         'SAVE [slot], RESTORE [slot], LOAD [slot], UNDO, RESTART, QUIT.',
         record ? '/note <comment> adds a player note to the playtest log.' : ''].filter(Boolean).join('\n')
     }
@@ -55,10 +55,8 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     try {
       const reply = run(command)
       const result = typeof reply==='object' && reply!==null ? reply : undefined
-      const skipped = result && 'skipped' in result ? result.skipped : 0
-      const notice = skipped ? '\nStopped here. Skipped '+skipped+(skipped===1?' action.':' actions.') : ''
       const text = typeof reply==='string' || reply===null ? reply :
-        /^undo$/i.test(command) ? reply.text : display(reply.text + notice)
+        /^undo$/i.test(command) ? reply.text : display(reply.text)
       record?.({line, text, result, view:session.getPlayerView()})
       return text
     } catch (error) {

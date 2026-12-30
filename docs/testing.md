@@ -27,13 +27,17 @@ In *The Orchard*, a closed gate blocks the way east. This test opens the gate an
       "expect":{"location":"orchard","turnsSpent":2} },
     { "control":"undo",
       "expect":{"turn":0,"location":"courtyard","state":{"gateOpen":false}} },
-    { "command":"unlatch gate then go gate then look under roof",
+    { "command":"unlatch gate", "expect":{"status":"ok"} },
+    { "command":"go gate", "expect":{"status":"ok"} },
+    { "command":"look under roof",
       "expect":{"status":"ok","location":"orchard","turn":3} },
-    { "command":"take key then south",
+    { "command":"take key", "expect":{"status":"ok"} },
+    { "command":"south",
       "expect":{"status":"ok","location":"path","inventory":["brass-key"]} },
     { "command":"give key to keeper",
       "expect":{"status":"ok","outcome":null,"inventory":["hammer"],"turn":6} },
-    { "command":"north then fix roof",
+    { "command":"north", "expect":{"status":"ok"} },
+    { "command":"fix roof",
       "expect":{"status":"ended","outcome":"victory","turn":8} }
   ]
 }
@@ -140,7 +144,7 @@ Assert `turnsSpent` for the current input and `turn` for the total. A refusal ca
 Use the winning route as a starting point. For each puzzle, add a short test for the most likely mistake and a way to recover. From the same starting state, try [different wordings of a key move](commands.md#support-the-words-players-will-try) with `command` steps. Check that each produces the intended reply, state change and turn cost. Try a wrong object too, to catch a phrase pattern that accepts too much.
 
 1. Test every intended solution. Check what disappears from the room as well as what enters inventory.
-2. Try the right verb too early, from the wrong room, with the wrong object and after the puzzle is solved. Test a compound command that fails in the middle.
+2. Try the right verb too early, from the wrong room, with the wrong object and after the puzzle is solved. Check that a compound input spends no turn. Use an `actions` list to test a host plan that stops partway through.
 3. Save during a question. Answer it, take a random action, restore and repeat. Compare the choices, next reply and resulting state. See [the TypeScript example](../examples/orchard/game.test.ts).
 4. Try a deadline, loss and undo. Check the turn count on each side of the deadline. Verify that looking at a panel has no cost.
 5. Run a short winning route with ordinary words in both shells. A transcript with the right outcome can still contain a misleading clue or an awkward command.

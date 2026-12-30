@@ -39,7 +39,7 @@ The caller chooses the game. To use JSON in the example, import `loadRules` and 
 | `format`, `gameId` | Scope storage by game format, game ID and player. The two formats are `typescript` and `json-rules`. |
 | `getPlayerView()` | A detached public view, including the title, location, exits, visible and carried items, accessible contents, turn, prompt, choices and any ending. Reading it costs no turn. |
 | `start()` | Opening text and the initial room. Use `start({describeRoom:false})` when a panel already shows the room. |
-| `submit(line)` | A parsed line with replies, status and total turns spent. |
+| `submit(line)` | One command with its reply, status and turns spent. |
 | `execute(action)` | One structured action. `executeLine(actions)` groups several under one undo point. |
 | `verbs()`, `getBriefing()` | Vocabulary and current parser context. Keep the briefing separate from the player display. |
 | `submitWithParser(line, interpreter)` | An asynchronous line. The local parser gets first try. Await completion before reading the view or snapshot. |
@@ -72,13 +72,15 @@ An `Action` has a required `verb` and optional `noun`, `preposition`, `target` a
 
 ### Use an optional interpreter
 
-Call `await session.submitWithParser(line, interpret)`. The local parser runs first. Only an unresolved command reaches `interpret`. A recognized verb with an unavailable object, a clarification or a failed puzzle check does not trigger a second interpretation.
+Call `await session.submitWithParser(line, interpret)`. The local parser runs first. Only an unrecognized single command reaches `interpret`. A recognized verb with an unavailable object, a clarification or a failed puzzle check does not trigger a second interpretation.
 
 The callback receives one command and a fresh `Briefing`. Return a promise for one action or `null`. The briefing contains the current location and exits, vocabulary with aliases, meanings and argument flags, objects with aliases and possession or container information, and any pending question. The Classic parser’s last noun can be stale or ambiguous, so the briefing omits it. Ask for clarification when a reference is unclear. A magic verb may be listed. Keep the briefing separate from visible help and never offer magic words as hints. Return literal answers in the player's own wording.
 
-If the callback rejects or declines, the command is unknown and earlier successful actions on the line stand. Await the whole operation before issuing another command, saving or rendering. Keep interpreter credentials, tests and solutions outside the briefing.
+If the callback rejects or declines, the command is unknown and costs no turn. Await the whole operation before issuing another command, saving or rendering. Keep interpreter credentials, tests and solutions outside the briefing.
 
 ### Plan several actions in the host
+
+When `submit` or `submitWithParser` returns `compound: true`, the entire input is unresolved. No action has run. Without AI, display the rephrase prompt. With AI, send the original input and starting briefing once. Check the complete proposal before calling `executeLine`. Never execute part of a request to discover what the next part means. A game refusal after dispatch is final.
 
 An AI parser can interpret a request such as “Go back to the lair.” Take a Lantern’s web host supplies a short history of rooms, exits and actions the player has seen. Its AI parser uses those observations to suggest a route. Keep the history with the player’s session and update it on Undo, restart and restore. Keep raw transcripts, private game state and puzzle answers out of model requests.
 

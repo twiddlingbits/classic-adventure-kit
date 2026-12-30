@@ -66,7 +66,7 @@ Run these commands in the folder where you installed the kit. Replace `game.ts` 
 
 Use `p` for `play` and `t` for `test`. For a JSON game, substitute `adventure.json` for `game.ts`.
 
-In [either terminal](docs/terminal.md), join commands with `THEN` and undo the whole line with `UNDO`. Save with `SAVE morning` and resume with `LOAD morning`.
+In [either terminal](docs/terminal.md), enter one command per line. Use `UNDO` to reverse the last change. Save with `SAVE morning` and resume with `LOAD morning`.
 
 ## Write an adventure
 

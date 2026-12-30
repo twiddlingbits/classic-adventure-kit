@@ -22,11 +22,13 @@ test('direct actions, Classic commands and a simulated host plan have identical 
     typed.start()
     direct.start()
     planned.start()
-    const classic=typed.submit('east then pick parcel up')
-    assert.deepEqual(planned.executeLine(collect),classic)
+    const move=typed.submit('east')
+    const pickup=typed.submit('pick parcel up')
+    const classic=planned.executeLine(collect)
+    assert.deepEqual(classic.results,[...move.results,...pickup.results])
     assert.deepEqual(planned.snapshot(),typed.snapshot())
     const disabled = ()=>{ throw Error('Structured actions must not parse words') }
-    for (const name of ['parse','resolve','verb','split'] as const)
+    for (const name of ['parse','resolve','verb','single'] as const)
       t.mock.method(Parser.prototype,name,disabled)
     assert.deepEqual(direct.executeLine(collect),classic)
     assert.deepEqual(direct.snapshot(),typed.snapshot())
@@ -43,7 +45,8 @@ test('IT stays local, survives restore, and needs an available object',async()=>
     const s=createSession(game,{traceActions:true})
     s.start()
     assert.equal(s.submit('pick it up').text,'Which object do you mean?')
-    s.submit('east then examine parcel')
+    s.submit('east')
+    s.submit('examine parcel')
     const here=s.snapshot()
     let received=false
     await s.submitWithParser('please help',async (_,info)=>{
@@ -80,26 +83,44 @@ test('game definitions cannot supply parser callbacks or sequence tables',()=>{
   assert.throws(()=>loadRules({...scene,phraseEndings:{}}),/phraseEndings/)
 })
 
-test('a comma cannot turn a qualification into a move and a second abbreviated verb',()=>{
-  const s=createSession(defineGame({...scene,parser:{threeLetters:true},register(g){g.standard()}}))
-  s.start()
-  for (const text of ['east, waiting for the bell','east, taking cover under the arch']) {
-    assert.equal(s.submit(text).status,'unknown')
-    assert.equal(s.getPlayerView().location.id,'porch')
-  }
-  assert.equal(s.submit('east, wai').results.length,2)
-})
-
-test('explicit magic words work after a comma or AND, without guessing a missing word',()=>{
-  const s=createSession(defineGame({...scene,register(g){
+test('compound requests never dispatch a prefix, even before a second verb or a spell',async()=>{
+  for (const game of [...games,defineGame({...scene,parser:{threeLetters:true},register(g) {
     g.standard()
     g.action('xyzzy',()=>g.win(),{magic:true})
-  }}))
-  for (const text of ['look and xyzzy','look, xyzzy','look, say xyzzy']) {
-    s.reset()
-    assert.equal(s.submit('look, say the magic word').outcome,undefined)
-    assert.equal(s.submit(text).outcome,'victory')
+  }})]) {
+    const s=createSession(game,{traceActions:true})
+    s.start()
+    const before=s.snapshot()
+    for (const line of ['east, waiting for the bell','east, taking cover under the arch','east, wai',
+      'look and xyzzy','look, say xyzzy','go east and then west','go east; get parcel',
+      'get and open the parcel. go east.', 'open the chest then get the ruby','wait twice',
+      'east. get parcel.', 'wait then look','take parcel and wait']) {
+      const result=s.submit(line)
+      assert.equal(result.compound,true,line)
+      assert.equal(result.status,'unknown',line)
+      assert.match(result.text,/Please rephrase/)
+      assert.equal(result.turnsSpent,0)
+      assert.equal(result.action,undefined)
+      assert.equal(result.createsUndoPoint,false)
+      assert.deepEqual(s.snapshot(),before)
+    }
+    assert.equal(s.undo().status,'blocked')
+    assert.equal(s.submit('east.').status,'ok')
+    if (s.verbs().some(v=>v.magic)) assert.equal(s.submit('say xyzzy').outcome,'victory')
   }
+})
+
+test('two object commands keep their target, and extra instructions are never dropped',()=>{
+  const s=createSession(defineGame({...scene,objects:[
+    {id:'bat',name:'Bat',at:'porch'},{id:'ball',name:'Ball',at:'porch'}
+  ],register(g){g.action('swing',()=>g.ok())}}),{traceActions:true})
+  s.start()
+  const extra=s.submit('swing the bat at the ball with gusto')
+  assert.match(extra.text,/simpler sentence structure/)
+  assert.equal(extra.action,undefined)
+  assert.equal(extra.turnsSpent,0)
+  assert.deepEqual(s.submit('swing the bat at the ball').action,
+    {verb:'swing',noun:'bat',preposition:'at',target:'ball'})
 })
 
 test('generic grammar uses registered verbs and preserves named tools',()=>{
