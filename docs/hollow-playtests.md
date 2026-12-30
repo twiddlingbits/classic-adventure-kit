@@ -35,11 +35,27 @@ Both ports inherited the same puzzle assumptions and shared the local parser. Ma
 
 One player tried WAIT FOR DRIP THEN EAST with the bell ringing. The first action spent a turn and said the echo was insufficient. It returned `ok`, so the game tried EAST anyway and used another turn. The [interrupted crossing test](../games/the-hollow-that-answers/tests/interrupted-crossing.json) now verifies that the wait spends one turn, returns `attention` and skips EAST. The player remains in place with the same alert level. Waiting after muffling the bell still allows the crossing.
 
+## Final blind playtest and focused recheck
+
+Three new players made 149 submissions including 132 gameplay lines and left 27 notes. Each earned both the 10-point and 15-point endings and recovered from defeat. The experimental player also tested the new stop after a failed wait. All three sessions reproduced the same public views and replies in the two formats. After integrating room paragraph spacing and a shorter darkness warning, the same inputs produced the same results allowing for those text edits.
+
+| Player | What worked | What needed attention |
+| --- | --- | --- |
+| Traditional | Short commands worked on the first bonus route. Undo and a second route worked after a loss. | Whistling the correct rhythm treated the notes as an object. |
+| Natural language | Following the notebook sketch, pronouns and pouring from a named flask worked. | The complete ledge hint, another description of the rhythm and a way of describing the cover failed. |
+| Experimental | The warning stopped a queued move. The player recovered, solved the slab in darkness and returned by a different route. | Removing the cover without articles failed. Undoing a whole line was a surprise. |
+
+The same three players repeated their affected commands in parallel after the vocabulary corrections. The focused runs finished at 10, 10 and 15 points respectively. All 24 submissions, including shell controls, reproduced the recorded replies in both editions. These were informed rechecks. The new phrasing tests are in [listening](../games/the-hollow-that-answers/tests/listening.json), [lamplight](../games/the-hollow-that-answers/tests/reading-by-lamplight.json) and [rhythm](../games/the-hollow-that-answers/tests/answering-the-slab.json).
+
+**Player feedback.** Players liked discovering the same answer in a visual clue and an echo. The warning before death felt fair. They found the optional cricket, its answering chirp and the tight oil budget rewarding. There was no separate Game Master feedback.
+
+**Remaining limits.** The local parser expects commands. A question, a typo or a request to sneak in time with another event may need rephrasing. HELP explains how to sequence moves. A response such as “Toss where?” still requires a complete command. Some suggested distractions, such as luring the flock back north from the pool, are outside the authored routes.
+
 ## Verification
 
 Independent reviews covered the plan, the implementation and paired game behavior. Review caught different responses to several pebble commands and a failure to resolve MY in a clarification. Both have regression tests.
 
 - Both editions pass all 24 shared walkthroughs. They reach 122 of 122 tracked Hollow messages in each edition. This measure excludes replies the tracker cannot enumerate and does not establish that every wording works.
-- The TypeScript walkthroughs cover 100% of Hollow game lines, 96.93% of branches and 95.92% of functions in `game.ts`.
-- The kit passes 220 tests. The 43 historical cases across 13 games pass as structured actions and as commands in both formats. The offline browser and installed package checks pass.
+- The TypeScript walkthroughs cover 100% of Hollow game lines, 96.94% of branches and 97.96% of functions in `game.ts`.
+- The kit passes 221 tests. The 43 historical cases across 13 games pass as structured actions and as commands in both formats. The offline browser and installed package checks pass.
 - Both editions show the same Echo Lantern artwork. The ANSI layout tests check that the title appears once in a normal terminal and falls back to text when the picture is too large.

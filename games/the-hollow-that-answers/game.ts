@@ -183,7 +183,7 @@ export default defineGame({
       if (g.room==='roost') return g.ok('The rustling has moved south. Only the drip remains.')
       return g.ok(g.room==='pool' ? 'Even your breathing echoes across the pool.' : 'You hear the wind through the roof of the hut.')
     }, {meaning:'Listen to your surroundings.', turns:1})
-    g.action('call|shout|yell|call out|shout hello|call hello|call out hello|yell hello', () => {
+    g.action('call|shout|yell|call out|call out from the ledge|call out from ledge|shout hello|call hello|call out hello|yell hello', () => {
       if (!g.here('drip')) return g.fail('There is no echo here.')
       return g.ok('The echo returns as two short notes and one long note, in that order. The sound dies at the bend in the low passage.')
     }, {meaning:"Call out and listen for a reply.", turns:1})
@@ -193,7 +193,7 @@ export default defineGame({
     g.phrase(/^(?:take|get) (?:the )?stone$/i, () => ({verb:'take',noun:'sunstone'}))
     const rhythms = [
       'short short long', 'twice quickly and once slowly', 'twice briefly and once slowly', 'two short notes and one long note',
-      '..-', 'two short and one long', 'two short one long', 'two short taps and one long tap'
+      '..-', 'twice short and once long', 'two short and one long', 'two short one long', 'two short taps and one long tap'
     ]
     g.action('perform|tap|tap slab|tap the slab|tap stone slab|tap the stone slab|sing|play|answer|hum|knock|knock on slab|knock on the slab|knock slab|knock the slab', a => {
       if (!g.here('slab')) return g.fail('There is no slab here.')
@@ -212,7 +212,7 @@ export default defineGame({
         'The bars are raised. A ladder connects the vault and hut.' : 'Iron bars block the way.')
       if (a.noun==='stone') g.say(g.state.open ? 'Warm light pours from the loose sunstone.' : 'Iron claws grip the sunstone.')
     })
-    g.phrase(/^(?:remove|take|untie) (?:the )?(?:cloth )?(?:cover|cloth|loop)(?: (?:off|from) the notebook)?$/i,
+    g.phrase(/^(?:remove|take|untie) (?:the )?(?:cloth )?(?:cover|cloth|loop)(?: (?:off|from) (?:the )?notebook| on (?:the )?cover)?$/i,
       () => ({verb:'pull',noun:'notebook'}))
     g.action('pull', a => {
       if (a.noun==='notebook') return g.fail(g.state.wrapped ? 'The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.' : 'The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you.')
@@ -234,7 +234,7 @@ export default defineGame({
       return g.ok('One pebble clatters down the tunnel. The stonewings rush after it toward the pool. You still have a handful.')
     }, {meaning:"Throw something toward a destination.", turns:1})
     g.phrase(/^(?:whistle|shout|call|yell) (?:south|toward the pool(?: tunnel)?|into the pool tunnel)$/i, () => ({verb:'whistle',noun:'pool-mouth'}))
-    g.phrase(/^shout (short short long)$/i, m => ({verb:'perform',literal:m[1]}))
+    g.phrase(/^(?:shout|whistle) (short short long)$/i, m => ({verb:'perform',literal:m[1]}))
     g.action('whistle', a => {
       if (!g.here('pool-mouth')) return g.fail('No pool tunnel here.')
       if (a.noun!=='pool-mouth') return g.fail('Which way do you whistle?')

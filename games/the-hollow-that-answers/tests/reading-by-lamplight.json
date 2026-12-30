@@ -4,6 +4,8 @@
     {"command":"get all","expect":{"status":"blocked","textContains":"one item at a time","turnsSpent":0}},
     {"command":"x note","expect":{"status":"ok","textContains":"holding the page up"}},
     {"command":"read register","expect":{"status":"ok","textContains":"Signing the register"}},
+    {"command":"remove cover from notebook","expect":{"status":"blocked","textContains":"looped"}},
+    {"command":"untie the loop on the cover","expect":{"status":"blocked","textContains":"looped"}},
     {"command":"pull cover","expect":{"status":"blocked","textContains":"looped"}},
     {"command":"untie loop","expect":{"status":"blocked","textContains":"looped"}},
     {"command":"read notebook with lamp","expect":{"status":"blocked","textContains":"lamp is out"}},

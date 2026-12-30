@@ -494,7 +494,7 @@
       "aliases": ["hold","shine","put","use"]
     },
     "call": {
-      "aliases": ["shout","yell","call out","shout hello","call hello","call out hello","yell hello"],
+      "aliases": ["shout","yell","call out","call out from the ledge","call out from ledge","shout hello","call hello","call out hello","yell hello"],
       "meaning": "Call out and listen for a reply.",
       "blockers": [{"if":{"not":{"here":"drip"}},"text":"There is no echo here."}],
       "rules": [
@@ -522,6 +522,7 @@
                 "twice briefly and once slowly",
                 "two short notes and one long note",
                 "..-",
+                "twice short and once long",
                 "two short and one long",
                 "two short one long",
                 "two short taps and one long tap"
@@ -808,6 +809,9 @@
     {
       "input": [
         "unwrap notebook", "unwrap the notebook", "unwrap field notebook", "unwrap the field notebook",
+        "remove cover from notebook", "remove the cover from the notebook", "remove cover from the notebook",
+        "remove the cover from notebook", "remove cloth cover from notebook", "untie the loop on the cover",
+        "untie loop on cover", "untie loop on the cover", "untie the loop on cover",
         "remove cover", "remove the cover", "remove the cloth cover from the notebook",
         "untie loop", "untie the loop", "take cover",
         "take cloth", "take the cloth cover", "take the cover off the notebook",
@@ -853,6 +857,6 @@
       ],
       "action": {"verb":"whistle","noun":"pool-mouth"}
     },
-    {"input":"shout short short long","action":{"verb":"perform","literal":"short short long"}}
+    {"input":["shout short short long","whistle short short long"],"action":{"verb":"perform","literal":"short short long"}}
   ]
 }

@@ -7,6 +7,7 @@
     {"command":"read through the notebook","expect":{"status":"ok","textContains":"Pinpricks"}},
     {"actions":[{"verb":"light","noun":"lamp"},{"verb":"go","noun":"east"}],"expect":{"status":"ok"}},
     {"command":"listen to the dripping","expect":{"status":"ok","textContains":"calling out"}},
+    {"command":"call out from the ledge","expect":{"status":"ok","textContains":"two short notes"}},
     {"command":"call out","expect":{"status":"ok","textContains":"two short notes"}},
     {"command":"shout hello","expect":{"status":"ok","textContains":"two short notes"}},
     {"command":"x flask","expect":{"status":"ok"}},
