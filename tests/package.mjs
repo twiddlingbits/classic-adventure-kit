@@ -55,7 +55,7 @@ try {
   npm(['run','--silent','cak','--','p','aviary/game.ts','--log','round.log'],cwd,'exaine gate\n/note Typo test\nexamine grille\nquit\n')
   assert.match(readFileSync(join(cwd,'round.log'),'utf8'),/exaine gate[\s\S]*unknown[\s\S]*Player note \| #1 .*Typo test[\s\S]*iron-gate/)
   const run=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/game.ts'],cwd,input)
-  const moves='open gate\ntake key\neast\nsouth\n'
+  const moves='open gate\neast\nlook under roof\ntake key\nsouth\ngive key\nnorth\nfix roof\n'
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
   for (const op of ['t','test']) assert.match(run(op),/4\/4 walkthroughs passed/)
   const jsonRun=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/adventure.json'],cwd,input)
@@ -75,13 +75,13 @@ try {
     const entry=JSON.parse(example('json-rules','json',index))
     assert.equal(entry.id,id)
     orchard.objects[orchard.objects.findIndex(o=>o.id===id)]=entry
-    source=source.replace(new RegExp("{ id:'"+id+"',[^}]+}"),example('typescript','ts',index).trim())
+    source=source.replace(new RegExp("{\\s*id:'"+id+"',[^}]+}"),example('typescript','ts',index).trim())
   }
   writeFileSync(jsonFile,JSON.stringify(orchard))
   writeFileSync(tsFile,source)
   for (const play of [run,jsonRun]) {
-    const story=play('play','examine gate\ntake bee key\nlift latch\ntake bee key\neast\nsouth\n')
-    assert.match(story,/arrow points up[\s\S]*through the bars[\s\S]*I got the brass key[\s\S]*VICTORY/)
+    const story=play('play','examine gate\nlift latch\neast\ntake bee key\nexamine hive\nred\nlook under roof\ntake bee key\nsouth\ngive key to mrs finch\nnorth\nfix roof\n')
+    assert.match(story,/arrow points up[\s\S]*Which hive\?[\s\S]*brass glints[\s\S]*I got the brass key[\s\S]*VICTORY/)
     assert.match(play('test'),/4\/4 walkthroughs passed/)
   }
   const beeKey=example('json-rules','json',2)
@@ -121,7 +121,7 @@ try {
     const s = createSession(defineGame({
       ...world, initial: {gateOpen:false, saddled:false},
       objects: [
-        {id:'brass-key', name:'Brass key', at:'yard', portable:true},
+        {id:'red', name:'Red hive', at:'yard'},
         {id:'red-dragon', name:'Red dragon', at:'yard'}
       ],
       register(g) {
@@ -130,7 +130,7 @@ try {
       }
     }))
     s.start()
-    console.log(s.submit('get key').text, s.submit('ride the red dragon').text)
+    console.log(s.submit('get red hive').text, s.submit('ride the red dragon').text)
     const box = createSession(defineGame({
       ...world,
       ${example('typescript-actions','ts',1)}
@@ -144,7 +144,7 @@ try {
     console.log(box.submit('open chest').text, box.submit('take ruby').status)
   `)
   const fragments=execFileSync(process.execPath,['fragments.ts'],{cwd,encoding:'utf8',windowsHide:true})
-  assert.match(fragments,/through the bars/)
+  assert.match(fragments,/thousand bees/)
   assert.match(fragments,/needs a saddle/)
   assert.match(fragments,/Ruby ok/)
   writeFileSync(join(cwd,'orchard','tests','recovery.json'),example('testing','json'))

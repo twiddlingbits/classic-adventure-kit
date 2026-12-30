@@ -19,7 +19,7 @@ Our sister project, [AI Adventure](https://github.com/twiddlingbits/ai-adventure
 
 ## Play a game
 
-Try *The Orchard*, a small adventure with no time limit. Find the brass key and bring it to the beekeeper.
+Try *The Orchard*, a small adventure with no time limit. A storm is coming. Find the key to Mrs Finch’s tool shed and help her mend the damaged hive. Try [three-letter commands](docs/commands.md#traditional-input-limits) like `EXA FOU` or write in full.
 
 Use Node.js 24 or newer. In an empty folder, [install the kit and copy The Orchard](docs/authoring.md#install-the-kit) to start your own game.
 

@@ -77,6 +77,7 @@ test('same checks for text, direct selection and host interpreter',async()=>{
     assert.equal(s.submit('take '+noun).status,'blocked')
     assert.equal((await get()).status,'blocked')
     s.execute({verb:'open',noun:'gate'})
+    if (noun==='brass-key') s.submit('east then lift roof')
     assert.equal((await get()).status,noun==='fountain'?'blocked':'ok')
   }
 })

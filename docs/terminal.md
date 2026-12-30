@@ -2,7 +2,7 @@
 
 Classic Adventure Kit includes two ways to play a text adventure in a terminal. The game engine applies your rules. The **terminal host** reads commands and displays the results. Both hosts run JSON and TypeScript adventures with the kit’s built-in command parser, so you can play without an internet connection or an AI service.
 
-Choose **ANSI** for a title screen with optional color art and a live panel above the scrolling story. In *The Orchard*, open the gate, then pick up the brass key and watch it move from *You see* to *Carrying*. Choose **plain text** for a scrolling transcript or to pipe commands into the game.
+Choose **ANSI** for a title screen with optional color art and a live panel above the scrolling story. In *The Orchard*, open the gate, walk east, look under the fallen roof and pick up the key. Watch it move from *You see* to *Carrying*. Choose **plain text** for a scrolling transcript or to pipe commands into the game.
 
 After you [install the kit and copy The Orchard](authoring.md#install-the-kit), pick your edition and display. Type `QUIT` to leave the game before trying another display.
 
@@ -47,7 +47,7 @@ Choose only one display mode. ANSI also falls back to plain in a `TERM=dumb` env
 
 Join commands with THEN. If a command stops the line, the shell reports how many actions it skipped. You can respond to the new situation or reissue the skipped commands.
 
-Use [game commands](commands.md#commands-and-aliases) such as LOOK, INVENTORY or EXAMINE GATE. If the game asks “Which gate?”, answer with a distinguishing word like IRON. The shells print the question without numbering the choices. Use each shell command below on its own line.
+Use [game commands](commands.md#commands-and-aliases) such as LOOK, INVENTORY or EXAMINE GATE. If the game asks “Which hive?”, answer with a distinguishing word like WHITE. The shells print the question without numbering the choices. Use each shell command below on its own line.
 
 | Command | What happens |
 | --- | --- |
@@ -82,9 +82,9 @@ Put essential goals in the opening or replies. Both terminals show the score at 
 The plain shell reads one line at a time until QUIT or end of input. Piped output includes the title, opening, replies and `> ` prompts. Redirected output preserves the game's line breaks. The terminal does not echo piped commands into redirected output.
 
 ```sh
-printf 'open gate\nget key\neast\nsouth\n' | npx cak play orchard/game.ts
+printf 'open gate\neast\nlift roof\nget key\nsouth\ngive key\nnorth\nfix roof\n' | npx cak play orchard/game.ts
 ```
 
-In PowerShell use `"open gate", "get key", "east", "south" | npx cak p orchard/game.ts`.
+In PowerShell use `"open gate", "east", "lift roof", "get key", "south", "give key", "north", "fix roof" | npx cak p orchard/game.ts`.
 
 An invalid launch or thrown command error in plain mode writes a diagnostic to standard error and sets a failing exit status. Ordinary refusals, unknown words and defeat are game results. For assertions on the outcome, use [walkthrough tests](testing.md#run-the-full-regression-suite-for-a-game).

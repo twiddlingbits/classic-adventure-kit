@@ -81,9 +81,44 @@ With GO enabled, use an exit ID, name or alias, or a direction alone. The abbrev
 
 ### Traditional input limits
 
-The optional `parser` settings work independently on player text. Use them only if the vocabulary and puzzles fit.
+Both editions of *The Orchard* use the same two optional settings. Each defaults to `false`. Set them on the game definition, alongside `start` and `rooms`.
 
-- `twoWords: true` limits each command to two whitespace-separated words, including articles and words inside quotes. Provide short aliases. A compound line can contain several two-word commands.
-- `threeLetters: true` compares the first three characters of each word in verbs, object names and exit references. Conflicting verb spellings or conflicting exit ID and alias prefixes within one room can prevent startup. Ambiguous objects still prompt for a choice. Literal answers and authored phrases retain their own matching rules.
+**JSON** — add this field to `adventure.json`.
+
+```json
+"parser": {"threeLetters": true, "twoWords": false}
+```
+
+**TypeScript** — put this property inside `defineGame({ … })` in `game.ts`.
+
+```ts
+parser: { threeLetters: true, twoWords: false },
+```
+
+| Setting | What the parser does |
+| --- | --- |
+| `threeLetters` | Like many classic text adventures, the parser uses only the first three letters of each word in a verb, object name or exit. Words shorter than three letters keep their full spelling. |
+| `twoWords` | Limits each action to two whitespace-separated words. Articles and words inside quotes count. `LIFT LATCH THEN GO EAST` fits. `LIFT THE LATCH` does not. |
+
+### How short can a command be?
+
+With `threeLetters` on, you can shorten each word separately. The parser reads `EXAMINE` as `EXA` and `FOUNTAIN` as `FOU`. You can mix short and full words.
+
+| What you type | What happens in *The Orchard* |
+| --- | --- |
+| `EXAMINE FOUNTAIN`, `EXA FOUNTAIN` or `EXA FOU` | All three examine the fountain. |
+| `EX FOU` | The parser needs the third letter of `EXAMINE`. |
+| `X FOU` | This works because the author also gave `EXAMINE` the one-letter alias `X`. |
+| `GETKEY` | The parser reads the first three letters of that single word as `GET` and asks “Take what?” Leave a space between the verb and the object, as in `GET KEY`. |
+
+The two settings are independent. *The Orchard* leaves `twoWords` off, so players can still type `GIVE THE BRASS KEY TO MRS FINCH`.
+
+### What happens when words collide?
+
+*The Orchard* gives OPEN both `unlatch` and `unlock` as aliases. They share `UNL` and call the same action. `UNL GAT` raises the latch. `UNL SHE` tries the shed lock. The action still checks which object is present and whether the key is available.
+
+Two **different** verbs sharing a prefix can prevent a game from starting. So can two exit IDs or aliases with the same prefix in one room. Give them distinct spellings, share a handler when the action is the same, or turn off `threeLetters`. The kit has no configurable four-letter minimum. Ambiguous object names are different. `EXAMINE HIVE` asks which hive the player means.
+
+Matching happens before game rules run. Both editions receive the same IDs. Literal answers, exact phrases, prepositions and shell commands have their own matching rules. Test those spellings separately.
 
 **Try it.** Pick a clue in your game. Write down three ways a new player might act on it and one plausible wrong move. Check the replies against the [fair puzzle guide](puzzle-design.md).

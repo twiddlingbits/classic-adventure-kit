@@ -4,7 +4,7 @@ This guide follows a player’s command through the engine and maps the implemen
 
 ## Design philosophy
 
-**The framework manages the world and the programmer writes the game.** The kit resolves names, keeps track of objects and advances time. The author decides whether the player can reach a key through the bars and what happens when the gate opens.
+**The framework manages the world and the programmer writes the game.** The kit resolves names, keeps track of objects and advances time. The author decides what the sparrow reveals and what happens when the gate opens.
 
 Many puzzles work equally well in either format. Authors can choose whether they prefer to read a list of rules or write a function.
 

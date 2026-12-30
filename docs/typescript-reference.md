@@ -15,7 +15,7 @@ Use the shared [ID and state rules](world.md#define-stable-ids-and-state). Read 
 | `objects` | Each object has `id`, `name` and `at`. Add `aliases`, `description`, `portable`, `hidden` or `distant` as needed. Fixed by default. |
 | `initial` | Declare the game's integer or boolean variables here, even if the object is empty. Read and write them through `g.state`. |
 | `containers` | Map object IDs to [container options](typescript-actions.md#containers). See [limits and deposit-only containers](world.md#containers). |
-| `parser` | Optional independent switches `twoWords` and `threeLetters` restrict [input length and word matching](commands.md#traditional-input-limits). |
+| `parser` | `parser: { threeLetters: true, twoWords: false }` accepts short spellings without limiting command length. Both switches default to false. See [word matching and command length](commands.md#traditional-input-limits). |
 | `saveVersion` | Increase this positive integer if an old save would be unsafe with the new definition. |
 
 ## Register a verb

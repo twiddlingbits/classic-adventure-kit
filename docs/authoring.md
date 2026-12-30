@@ -2,7 +2,7 @@
 
 Classic Adventure Kit lets you write a text adventure in JSON or TypeScript. You design the world, write the clues and decide what happens. Many games work equally well in either format, so choose the way you prefer to write. TypeScript gives you the flexibility of a full programming language.
 
-Your first game is *The Orchard*. A brass key lies just beyond an iron gate. The beekeeper needs it to unlock a shed. You’ll play the opening, change a clue and check that the puzzle still works. You can do this yourself or ask a coding assistant to help.
+Your first game is *The Orchard*. A storm is coming. Mrs Finch needs her tools to fix a damaged hive, but she’s lost the key to the shed. You’ll play the opening, change a clue and check that the puzzle still works. You can do this yourself or ask a coding assistant to help.
 
 ## Choose JSON or TypeScript
 
@@ -14,7 +14,7 @@ The kit includes both [JSON](../examples/orchard/adventure.json) and [TypeScript
 | --- | --- | --- |
 | A good fit when… | You like seeing all the possible outcomes in a list. | You prefer writing functions or need to calculate an outcome. |
 | File to edit | `orchard/adventure.json` | `orchard/game.ts` |
-| How the gate works | A rule blocks taking the key while the gate is closed. | A function checks the gate before asking the kit to take the key. |
+| How the gate works | An effect reveals the east exit when the gate opens. | The OPEN handler makes the east exit visible. |
 | What to learn first | Objects, lists and a few rule fields. | Functions, conditions and return values. |
 
 The same engine moves the player, tracks inventory and counts turns. You can play either edition offline. Each keeps its own saves. A coding assistant can help you write and test the game. During play, the terminal parser turns words into actions and your rules decide what happens.
@@ -52,10 +52,14 @@ Try these commands one at a time. Watch the room and inventory as you play.
 
 | Type | What to look for |
 | --- | --- |
-| `TAKE KEY` | The bars stop you, but you can still see the key. |
-| `EXAMINE GATE` | The latch is on your side. |
+| `EXA FOU` | The parser accepts an abbreviation for EXAMINE FOUNTAIN. Watch the sparrow. |
+| `GO GATE` | The latch keeps you in the courtyard. |
+| `EXAMINE GATE` | A brass latch holds the gate shut. |
 | `LIFT LATCH` | The gate opens and the courtyard description changes. |
-| `TAKE KEY` | The key moves into your inventory. |
+| `EAST` | You can now reach the orchard. |
+| `EXAMINE HIVE` | The game asks which one. Answer `WHITE`, then try `EXAMINE RED`. |
+
+*The Orchard* enables [three-letter matching](commands.md#traditional-input-limits). You can also use full words and longer commands such as `GO THROUGH THE GATE`. If you want to solve the mystery yourself, play on before reading the tutorials.
 
 Type `QUIT` to leave the terminal game. Now change the gate’s description in the edition you chose.
 

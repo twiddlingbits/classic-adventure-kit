@@ -6,16 +6,17 @@ You’ve changed what the player reads in [The Orchard](json-rules.md). Now open
 
 Find `gateOpen` under `initial`. It starts as `false`. Now read `actions.open` from top to bottom.
 
-1. The alias `lift` selects OPEN. The gate’s alias `latch` identifies the object.
-2. The `args` value `noun` allows one object. Try `OPEN GATE WITH KEY`. The extra object stops the command before the gate can open.
-3. The engine tries the `blockers` in order. A missing noun, the wrong object and an already open gate each get a different reply. Try `LIFT FOUNTAIN` to check the second one.
-4. The first matching rule runs. Here the only rule sets `gateOpen` to `true`, replaces the courtyard description and tells the player the gate opened.
+1. The alias `lift` selects OPEN. The gate’s alias `latch` identifies the object. The [three-letter parser](commands.md#traditional-input-limits) also maps UNLATCH and UNLOCK to OPEN.
+2. The engine tries the `blockers` in order. Try `LIFT LATCH WITH FOUNTAIN`. The gate needs no tool. A separate check protects the padlock when a player tries the wrong key.
+3. The first matching rule runs. For the gate it sets `gateOpen` to `true`, changes the gate label and updates the courtyard description. For the roof it brings the key into play and removes the old clues.
 
-Look at `take` and `go` next. Both use `gateOpen` to block an otherwise ordinary action. Try EAST before and after opening the gate. These actions only need blockers. Adding `rules` would replace their standard behavior.
+Find the east exit in the courtyard. It starts with `"hidden":true`. Opening the gate reveals the exit so standard GO can use it. Try EAST before and after lifting the latch.
 
 ## Recognize a win
 
-Read `events.after`. The first event chooses a sound or a falling pear when the player waits in the orchard. The second checks the player’s room and inventory. Reaching the south path with the key wins the game. Walking south without it leaves the player free to go back.
+Read `events.after`. After examining the fountain, the sparrow flies off with a torn ribbon. WAIT in the orchard chooses a random sound. Each event checks only the facts it needs.
+
+Try going south without the key and talking to Mrs Finch. Come back with the key. Notice that the game is still running. Give it to her or open the shed. An event moves her to the orchard and puts the hammer in your hand. Go north and try `FIX ROOF`. The final event awards victory after a successful repair.
 
 Try changing the text of the win and run `npx cak test orchard/adventure.json`. If a test checks the old reply, decide which part of the promise to the player it should still check.
 

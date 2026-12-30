@@ -1,12 +1,12 @@
 # Rooms, objects and time
 
-A player can see the brass key through the gate in *The Orchard*. They can examine it, but they can’t pick it up yet. To build a puzzle like this, decide where things are, what the player can reach and what changes when the gate opens.
+In *The Orchard*, the player can see a ribbon sticking out beneath a fallen hive roof. Lifting the roof reveals the key tied to it. Decide where the key belongs before discovery, what the player can see and what changes when the roof moves.
 
 ## Map the route
 
-Sketch the courtyard, orchard and south path. Draw an east exit from the courtyard and a west exit back. From the orchard, south leads to the beekeeper. Walk the return route on paper before you add a locked door.
+Sketch the courtyard, orchard and south path. Draw an east exit from the courtyard and a west exit back. From the orchard, south leads to the shed. Mrs Finch waits there until the shed opens, then moves to the red hive. Walk the return route on paper before you add a locked door.
 
-A **room** describes one place. An **exit** leads to another room. An **object** can stay in one place, like the gate, or travel with the player, like the key. The **state** records changing facts. Both the check for taking the key and the check for going east read the same fact, `gateOpen`.
+A **room** describes one place. An **exit** leads to another room. An **object** can stay in one place, like the gate, or travel with the player, like the key. The **state** records changing facts. The gate and the east exit both depend on `gateOpen`. The key starts at `nowhere`. Once discovered, its placement tells you whether the player has taken it or left it somewhere else.
 
 ## Define stable IDs and state
 
@@ -47,8 +47,8 @@ A closed or hidden container hides its contents. Standard PUT requires the playe
 
 ## Decide when time passes
 
-An input line can contain several actions. Try `LIFT LATCH THEN TAKE KEY` in a fresh game. Opening the gate and picking up the key each spend one turn. One `UNDO` reverses the whole line. A request for clarification spends no time.
+An input line can contain several actions. Try `LIFT LATCH THEN EAST` in a fresh game. Opening the gate and walking east each spend one turn. One `UNDO` reverses the whole line. A request for clarification spends no time.
 
-Use an **event** when the game should respond to something that just happened. In *The Orchard*, the game checks after a successful action whether the player has reached the beekeeper with the key. For a deadline, count elapsed turns instead. A free examination can be a successful action without advancing a clock.
+Use an **event** when the game should respond to something that just happened. In *The Orchard*, the game checks after a successful action whether the player has handed over the key or opened the shed. For a deadline, count elapsed turns instead. A free examination can be a successful action without advancing a clock.
 
 **Try it.** Sketch the key’s location before and after TAKE, then after UNDO. Which facts belong to the key and which belong to the gate? Next, decide [what players might type](commands.md).

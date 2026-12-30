@@ -58,7 +58,7 @@ const replica = () => createSession(orchard, {undoLimit:0, seed:42})
 test('fresh replicas retain a question, pronoun, clock, random sequence and line-level undo', () => {
   const {request} = store(replica)
   const run = (n:number, line:string) => JSON.parse(request(String(n),n,line))
-  assert.equal(run(0,'open gate then get key then east').view.turn,3)
+  assert.equal(run(0,'open gate then east then lift roof').view.turn,3)
   assert.equal(run(1,'examine hive').view.choices.length,2)
   assert.match(run(2,'white').text,/steady humming/)
   assert.match(run(3,'examine it').text,/steady humming/)
@@ -72,7 +72,7 @@ test('fresh replicas retain a question, pronoun, clock, random sequence and line
   assert.equal(initial.location.id,'courtyard')
   assert.deepEqual(initial.inventory,[])
   assert.equal(run(9,'undo').status,'blocked')
-  assert.match(run(10,'get key').text,/bars/)
+  assert.match(run(10,'go gate').text,/can’t go/)
 })
 
 test('replicas reject stale writers and return the original response on retry', () => {
@@ -97,7 +97,7 @@ test('a structured or interpreted input signals a checkpoint even with local his
   const s = replica()
   s.start()
   assert.equal(s.execute({verb:'take',noun:'brass-key'}).createsUndoPoint,false)
-  assert.equal(s.executeLine([{verb:'open',noun:'gate'}, {verb:'take',noun:'brass-key'}]).createsUndoPoint,true)
+  assert.equal(s.executeLine([{verb:'open',noun:'gate'}, {verb:'go',noun:'east'}]).createsUndoPoint,true)
   assert.equal(s.execute({verb:'look'}).createsUndoPoint,false)
   const reply = await s.submitWithParser('linger',async()=>({verb:'wait'}))
   assert.equal(reply.createsUndoPoint,true)
@@ -114,7 +114,7 @@ test('the shell accepts an adapter with an opaque string save and no TypeScript 
   const directory = mkdtempSync(join(tmpdir(),'kit-save-'))
   try {
     const shell = host(adapter,directory)
-    assert.match(shell.start(true),/brass key/)
+    assert.match(shell.start(true),/shed key/)
     assert.equal(shell.input('save'),'Saved.')
     shell.input('open gate')
     assert.equal(shell.view().turn,1)

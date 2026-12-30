@@ -1,45 +1,45 @@
 # Write in JSON
 
-A JSON game is a list of places, objects and rules. Start by changing what a player can read and say. Then find the rule that keeps the key out of reach.
+A JSON game is a list of places, objects and rules. Start by changing what a player can read and say. Then find the rule that keeps the gate closed.
 
 Use your own copy of [The Orchard](../examples/orchard/adventure.json). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Edit `orchard/adventure.json` and run the commands below from the folder containing `orchard/`.
 
 ## Give the player a clue
 
-In `objects`, find the object whose `id` is `gate`. Keep the first sentence that the walkthrough checks. Extend the `description` so that EXAMINE GATE suggests a movement the player can try. The entry should look like this. Keep the comma separating it from the next object.
+Find the gate in `objects`. Keep the first sentence that the walkthrough checks and add a hint to `description`. Keep the comma between this entry and the next object.
 
 ```json
 {
   "id": "gate",
   "name": "Iron gate",
   "at": "courtyard",
-  "aliases": ["grille", "latch", "gate latch"],
-  "description": "A latch sits on your side. A small arrow points up."
+  "aliases": ["grille", "latch", "gate latch", "brass latch", "iron gate"],
+  "description": "A brass latch holds the gate shut. A small arrow points up."
 }
 ```
 
-Why does LIFT LATCH work? The gate already has `latch` as an alias and the OPEN action accepts `lift`. A clue is a promise that the game will understand those words.
+The gate already has `latch` as an alias and OPEN accepts `lift`. Your clue suggests a move the game understands.
 
 ## Accept a new name for the key
 
-A player who examines the key sees a bee stamped into it. Give the player a way to refer to that detail. Add `aliases` to the `brass-key` object, keeping its original ID.
+The player sees a bee stamped into the brass. Add `bee key` to the key’s existing aliases. Keep `at` set to `nowhere` so the key stays out of sight until the player lifts the roof.
 
 ```json
 {
   "id": "brass-key",
   "name": "Brass key",
-  "at": "courtyard",
+  "at": "nowhere",
   "portable": true,
-  "aliases": ["bee key"],
-  "description": "A bee is stamped into the brass."
+  "aliases": ["shed key", "ribbon", "red ribbon", "ribbon end", "strand", "bee key"],
+  "description": "A bee is stamped into the brass. A torn red ribbon hangs from the ring."
 }
 ```
 
-## Follow TAKE through the gate
+## Follow TAKE
 
-Find `take` under `actions`. Its `blockers` list has one entry. Both parts of its `if` must match. The noun must be `brass-key` and `gateOpen` must be false. If so, the engine prints the refusal. Otherwise the standard TAKE action can pick up the key.
+Find the rule with `"moveObject":"brass-key"`. It places the key in the orchard. Now read `actions.take.blockers`. The sparrow and the hives get special replies. None of the blockers match the key, so standard TAKE checks reach and portability and moves it into the player’s inventory.
 
-The parser turns both KEY and BEE KEY into the same ID. You can add a name without writing another rule.
+KEY and BEE KEY now refer to the same object ID. You didn’t need a second puzzle rule.
 
 ## Try the change and test the game
 
@@ -48,10 +48,13 @@ Save the file and start a fresh game with `npx cak play orchard/adventure.json`.
 | Command | Expected result |
 | --- | --- |
 | `EXAMINE GATE` | Your new description mentions the upward arrow. |
-| `TAKE BEE KEY` | The bars still stop you. A question about which object you mean would be a different problem. |
-| `LIFT LATCH` | The gate swings open. |
+| `LIFT LATCH`, then `EAST` | The gate opens and you reach the orchard. |
+| `TAKE BEE KEY` | The key is still hidden. |
+| `EXAMINE HIVE`, then `RED` | The damaged hive gives you a clue. |
+| `LOOK UNDER ROOF` | The brass key appears. |
 | `TAKE BEE KEY` | You get the brass key. |
-| `EAST`, then `SOUTH` | The beekeeper gives you honey. You win. |
+| `SOUTH`, then `GIVE KEY TO MRS FINCH` | Mrs Finch opens the shed and gives you a hammer. |
+| `NORTH`, then `FIX ROOF` | You repair the red hive and earn a jar of honey. |
 
 Type `QUIT` to return to your terminal. Run the original walkthroughs to make sure the old commands still work.
 
@@ -68,8 +71,9 @@ The four original walkthroughs check the puzzle. They don’t try your new name 
   "name": "Read the arrow and take the bee key",
   "steps": [
     {"command":"examine gate","expect":{"textContains":"arrow points up"}},
-    {"command":"take bee key","expect":{"status":"blocked","textContains":"through the bars","inventory":[]}},
-    {"command":"lift latch","expect":{"status":"ok","state":{"gateOpen":true}}},
+    {"command":"lift latch then east","expect":{"status":"ok","location":"orchard"}},
+    {"command":"take bee key","expect":{"status":"blocked","inventory":[]}},
+    {"command":"look under roof","expect":{"status":"ok","textContains":"brass key"}},
     {"command":"take bee key","expect":{"status":"ok","inventory":["brass-key"]}}
   ]
 }
@@ -81,6 +85,6 @@ Run the same command again.
 npx cak test orchard/adventure.json
 ```
 
-Expect `5/5 walkthroughs passed`. The first TAKE checks that the parser understood the new name even when the bars blocked the player. The second checks that the key changed hands. The other edition shares this folder, so run `--both` only if you’ve made the same edits in both games.
+Expect `5/5 walkthroughs passed`. The first TAKE checks that the key stays hidden. The second proves that the new name works after discovery. The other edition shares this folder, so run `--both` only if you’ve made the same edits in both games.
 
 Next, follow the change from a closed gate to an open one in [JSON actions and events](json-actions.md).

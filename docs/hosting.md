@@ -26,7 +26,10 @@ function play<Save>(session: GameSession<Save>, commands: string[]) {
   return transcript.join('\n')
 }
 
-console.log(play(createSession(game), ['open gate', 'take key', 'east', 'south']))
+console.log(play(createSession(game), [
+  'open gate', 'east', 'look under roof', 'take key', 'south', 'give key to beekeeper',
+  'north', 'fix roof'
+]))
 ```
 
 The caller chooses the game. To use JSON in the example, import `loadRules` and pass `createSession(loadRules(parsedDocument))` to `play`. A browser can get the document from a fetch response. A Node.js host can read a local file and parse it with `JSON.parse`. Both shells and the walkthrough runner select the loader by file extension. Only import TypeScript and JavaScript modules you trust.

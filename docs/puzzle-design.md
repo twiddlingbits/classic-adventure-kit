@@ -1,6 +1,6 @@
 # Design a fair puzzle
 
-A fair puzzle gives the player a reason to act, a clue they can follow and a useful response to a mistake. In *The Orchard*, trying to take the key teaches you about the bars. Examining the gate reveals the latch.
+A fair puzzle gives the player a reason to act, a clue they can follow and a useful response to a mistake. In *The Orchard*, the white hive shows how the roof should be fastened. The red hive has torn straps. If the player tries to put the roof back by hand, the reply explains why Mrs Finch needs her tools.
 
 Before writing a rule, describe what the player should learn from each attempt. Save those expectations for your tests. A test copied from the game’s current replies can repeat the same mistake.
 

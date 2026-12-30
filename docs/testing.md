@@ -2,7 +2,7 @@
 
 Use an **automated walkthrough** to check that a winning path still works after you change the game. A walkthrough is a JSON file listing moves and the replies or changes in game state you want to check. Classic Adventure Kit’s `cak test` command replays each walkthrough from a fresh start and reports its first failing step. The same walkthrough can test both JSON and TypeScript editions of an adventure.
 
-Test the winning path, alternate solutions, refusals, losses and recovery. Check the reply and the resulting game state. For example, if the player tries to take a key through a locked gate, verify the error message, that the key stays in place and that the player can take it after opening the gate.
+Test the winning path, alternate solutions, refusals, losses and recovery. Check the reply and the resulting game state. In *The Orchard*, try taking the key before lifting the fallen roof. Check that the attempt fails, the inventory stays empty and the player can take the key once it comes into view.
 
 - **Structured actions** specify the verb and objects directly. Use them for most game rules and puzzle tests.
 - **Player commands** pass typed text through the parser. Use a smaller set for synonyms, pronouns, ambiguous commands and a complete win.
@@ -13,25 +13,28 @@ You can mix both in one walkthrough. If a command fails, try the equivalent stru
 
 ## A walkthrough example for The Orchard
 
-In *The Orchard*, the kit’s sample game, a closed gate separates the player from a brass key. This five-step walkthrough checks the refusal, takes the key after opening the gate, undoes both moves and then follows the winning route.
+In *The Orchard*, a closed gate blocks the way east. This test opens the gate and enters the orchard on one line. Undo should take the player back to the courtyard and close the gate. The rest of the test checks that handing over the key gives the player a hammer and that repairing the hive wins the game.
 
 [Install the kit and copy The Orchard](authoring.md#install-the-kit). Save the following walkthrough as `orchard/tests/recovery.json`.
 
 ```json
 {
-  "name": "The gate blocks the key until opened",
+  "name": "Undo the crossing, then find the key and fix the roof",
   "steps": [
-    { "action": {"verb":"take","noun":"brass-key"},
-      "expect": {"status":"blocked","textContains":"bars","turn":0,"inventory":[],
-                 "placements":{"brass-key":{"location":"courtyard"}}} },
-    { "actions": [{"verb":"open","noun":"gate"},{"verb":"take","noun":"brass-key"}],
-      "expect": {"inventory":["brass-key"],"turnsSpent":2} },
-    { "control": "undo",
-      "expect": {"turn":0,"state":{"gateOpen":false},"inventory":[]} },
-    { "command": "unlatch gate then get key then east",
-      "expect": {"status":"ok","location":"orchard","turn":3} },
-    { "action": {"verb":"go","noun":"south"},
-      "expect": {"status":"ended","outcome":"victory"} }
+    { "action":{"verb":"go","noun":"east"},
+      "expect":{"status":"blocked","exits":[],"turn":0} },
+    { "actions":[{"verb":"open","noun":"gate"},{"verb":"go","noun":"east"}],
+      "expect":{"location":"orchard","turnsSpent":2} },
+    { "control":"undo",
+      "expect":{"turn":0,"location":"courtyard","state":{"gateOpen":false}} },
+    { "command":"unlatch gate then go gate then look under roof",
+      "expect":{"status":"ok","location":"orchard","turn":3} },
+    { "command":"take key then south",
+      "expect":{"status":"ok","location":"path","inventory":["brass-key"]} },
+    { "command":"give key to keeper",
+      "expect":{"status":"ok","outcome":null,"inventory":["hammer"],"turn":6} },
+    { "command":"north then fix roof",
+      "expect":{"status":"ended","outcome":"victory","turn":8} }
   ]
 }
 ```
@@ -80,7 +83,7 @@ Each file starts a new session. A failed comparison reports the step number, inp
 
 ### Repeat a random event
 
-Omit `seed` for most tests. Walkthroughs use zero by default. In The Orchard, WAIT under the pear tree randomly prints one of two text replies, “A pear drops into the grass.” or “A branch taps the fence.” Set `"seed": 42` beside `"name"` to try a specific sequence. The same seed and moves repeat the same choices. Compare [the branch with seed 42](../examples/orchard/tests/gate-and-hives.json) and [the pear with seed 0](../examples/orchard/tests/windfall.json). Any integer from 0 through 4,294,967,295 works. Ordinary play starts with a random seed unless the host sets one.
+Omit `seed` for most tests. Walkthroughs use zero by default. In The Orchard, WAIT under the pear tree randomly prints one of two text replies, “A pear lands with a thump beyond the fence.” or “A branch taps the fence.” Set `"seed": 42` beside `"name"` to try a specific sequence. The same seed and moves repeat the same choices. Compare [the branch with seed 42](../examples/orchard/tests/gate-and-hives.json) and [the pear with seed 0](../examples/orchard/tests/windfall.json). Any integer from 0 through 4,294,967,295 works. Ordinary play starts with a random seed unless the host sets one.
 
 ## Write a walkthrough step
 

@@ -63,25 +63,25 @@ Run a game with Node.js. Send player input one line at a time through standard i
 
 The layout takes inspiration from the Micro Adventure games on the TRS-80. Keep the current scene above a single divider. Only the conversation scrolls. Keep the command line and any question awaiting an answer visible together.
 
-The [brass key walkthrough](#json-walkthrough-tests) brings the player to this scene after three turns. Answering “Which hive?” and examining the hive cost no time.
+The [brass key walkthrough](#json-walkthrough-tests) brings the player to this scene after two turns. Answering “Which hive?” and examining the hive cost no time.
 
 ```text
-The orchard                                      Turns 3
+The orchard                                      Turns 2
 
-You stand beneath a pear tree. Beyond the hives, a
-path winds south. An open gate leads back west.
+Under a pear tree stand two hives, one white and one
+red. A wooden roof lies upside down in the grass.
+A path winds south to the shed. The gate leads west.
 
-You see     White hive, red hive
-Exits       West, south
-Carrying    Brass key
+You see     White hive, Red hive, Fallen roof,
+            Ribbon end, Old tree, Windfall pear
+Exits       West, South
+Carrying    Nothing
 ────────────────────────────────────────────────────────
-> go east
-You enter the orchard.
-
 > examine hive
 Which hive?
 
 > white
+Two leather straps hold the white lid snug.
 A steady humming comes from inside.
 
 > _
@@ -313,19 +313,18 @@ Run the same case against either game format. For paired sources, `cak test <fol
 
 The kit includes a command-line runner for complete games and short puzzle tests. Keep one walkthrough per JSON file in the adventure’s `tests/` folder. Authors can run one file or the whole folder. The runner starts a fresh game for each file with a reproducible random seed and runs offline. Use structured actions for most puzzle and state tests. Reserve typed commands for vocabulary, pronouns, clarification and a short winning route. These use the same parser and command runner as the shells.
 
-In `tests/brass-key.json`, the player starts in the courtyard with empty hands. The first attempt to take the key fails. Opening the gate makes the key reachable. After three turns the player reaches the orchard shown in the [ANSI terminal](#ansi-terminal). The two typed commands check that the clock stays at three while the player clarifies which hive to examine.
+In [the Orchard walkthrough](examples/orchard/tests/brass-key.json), the closed gate blocks the first move east. The player opens it and enters the orchard on turn two. EXAMINE HIVE interrupts the line to ask which hive. Answering WHITE costs nothing and leaves the player in the orchard. The player finds the key beneath the fallen roof, gives it to the beekeeper and returns with the hammer to repair the hive.
+
+The following excerpt tests the question and the interrupted journey.
 
 ```json
 {
-  "name": "Recover the brass key",
+  "name": "Choose a hive",
   "steps": [
-    { "action": {"verb":"take","noun":"brass-key"}, "expect":{"status":"blocked","textContains":"through the bars","turn":0,"inventory":[]} },
-    { "action": {"verb":"open","noun":"gate"}, "expect":{"status":"ok","state":{"gateOpen":true},"turn":1} },
-    { "action": {"verb":"take","noun":"brass-key"}, "expect":{"inventory":["brass-key"],"turn":2} },
-    { "action": {"verb":"go","noun":"east"}, "expect":{"location":"orchard","turn":3} },
-    { "command":"examine hive", "expect":{"status":"clarify","text":"Which hive?","turn":3} },
-    { "command":"white", "expect":{"status":"ok","textContains":"steady humming","turn":3} },
-    { "action": {"verb":"go","noun":"south"}, "expect":{"status":"ended","outcome":"victory","turn":4} }
+    { "action":{"verb":"open","noun":"gate"}, "expect":{"status":"ok","turn":1} },
+    { "action":{"verb":"go","noun":"east"}, "expect":{"location":"orchard","turn":2} },
+    { "command":"examine hive then south", "expect":{"status":"clarify","textContains":"Which hive?","turn":2} },
+    { "command":"white", "expect":{"status":"ok","textContains":"steady humming","location":"orchard","turn":2} }
   ]
 }
 ```
@@ -363,7 +362,7 @@ Ship both JSON and TypeScript tests with the one-file example. For more complex 
 
 Use a TypeScript test to check that restoring a save also restores a pending question and the random sequence. In the orchard, let WAIT select a text reply at random using the session’s random generator.
 
-1. Enter the orchard on turn three. Type EXAMINE HIVE and capture a snapshot while “Which hive?” is pending.
+1. Enter the orchard and lift the roof to reach turn three. Type EXAMINE HIVE and capture a snapshot while “Which hive?” is pending.
 2. Answer WHITE, then WAIT. Record both replies and the resulting state.
 3. Restore the snapshot. Check that the question and both choices are back, the clock reads three and the opening has not replayed.
 4. Answer WHITE and WAIT again. Check that both replies match the originals, including the randomly chosen text, and that both runs finish in the same state on turn four.

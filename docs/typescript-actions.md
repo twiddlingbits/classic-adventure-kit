@@ -4,13 +4,17 @@ Open `orchard/game.ts` from [your first edit](typescript.md). Inside `register(g
 
 ## Follow LIFT LATCH
 
-1. Find `gateOpen` in `initial`. It starts as `false`. The TAKE and GO handlers read that value before calling `g.take` or `g.go`.
-2. Find `g.action('open|unlatch|lift|raise', …)`. The parser recognizes LIFT and maps LATCH to the gate. The handler checks for a missing noun, the wrong object and an already open gate. Each early `return g.fail(…)` explains a different refusal. Try `LIFT FOUNTAIN`. The option `args: 'noun'` also rejects an extra object in `OPEN GATE WITH KEY` before the handler runs.
-3. The remaining lines set `g.state.gateOpen`, update `g.location.description` and return `g.ok(…)`. Try EAST before and after opening the gate to see how the same GO handler now lets you through.
+1. Find the east exit in the courtyard. It starts with `hidden: true`. Try EAST before and after opening the gate.
+2. Find the action beginning `open|pull|push`. OPEN, LIFT, UNLATCH and UNLOCK all reach this function. The [three-letter parser](commands.md#traditional-input-limits) can accept `UNL` because the handler uses the noun to decide which object to open.
+3. Read the gate branch. It refuses an extra tool or an already open gate. Otherwise it sets `g.state.gateOpen`, reveals the exit with `g.exit('east').hidden = false`, updates the room and gate, then returns `g.ok(…)`.
+
+## Reuse a function
+
+LIFT ROOF and LOOK UNDER ROOF reach different handlers. Both call `liftRoof()`. It checks the key’s placement, moves it into the orchard and updates the red hive. A second search won’t bring the key back from wherever you dropped it.
 
 ## Recognize a win
 
-Follow `g.on('after', …)`. Waiting in the orchard triggers a random detail. A separate check asks whether the player is on the south path and carrying the key. Only then does `g.win(…)` end the game.
+Follow `g.on('after', …)`. Examining the fountain can set the sparrow in motion. Waiting in the orchard triggers a random sound. Reaching Mrs Finch gives the player a chance to talk. Giving her the key or opening the shed puts a hammer in your hand and moves her to the red hive. Go north and try `FIX ROOF`. The `repair` function checks the object and tool before calling `g.win(…)`.
 
 Try reaching the path without the key and walking back for it. Run `npx cak test orchard/game.ts` to check the original routes.
 
@@ -25,7 +29,7 @@ Node's built-in TypeScript support runs erasable syntax in your local files. Use
 | A permanent fixture | Leave `portable` false. It can still have a description and actions. |
 | A distant object | Use `distant: true` for something visible but beyond reach. Use `hidden` or `at: 'nowhere'` for something absent. |
 | Starting equipment | Use `at: 'carried'`. Call `g.place(id, roomId)` to move it. |
-| A barred key | Refuse TAKE in the handler until the gate opens, then return `g.take(noun)`. |
+| A fixed object | Give TAKE a specific reply for a hive, then let `g.take(noun)` handle portable items. |
 | A special action | Register one handler for the verb and all its aliases with `g.action('ring\|chime', handler)`. |
 | A warning | Return `g.attention(text)` to finish this action and discard the rest of the line. |
 | A failed attempt with an effect | Apply the effect, then return `g.fail(text, {turns: 1})` to charge a turn. |
@@ -39,12 +43,12 @@ The kit saves changes relative to the original rooms and objects. Change `g.loca
 
 ### Choose your verbs
 
-A TypeScript game starts with no verbs. Call `g.standard()` for all applicable standard verbs, or pass a list as in The Parcel. To write your own TAKE, leave it out of that list and register it once. Put the checks, effects and reply together. For example, [The Orchard](../examples/orchard/game.ts) uses the kit to handle portability and inventory after checking the bars.
+A TypeScript game starts with no verbs. Call `g.standard()` for all applicable standard verbs, or pass a list as in The Parcel. To write your own TAKE, leave it out of that list and register it once. Put the checks, effects and reply together. For example, [The Orchard](../examples/orchard/game.ts) gives TAKE several special refusals before asking the kit to check reach and portability. Here is a shorter version.
 
 ```ts
 g.action('take|get|pick up', ({noun}) => {
-  if (noun === 'brass-key' && !g.state.gateOpen)
-    return g.fail('You can’t reach through the bars.')
+  if (noun === 'white' || noun === 'red')
+    return g.fail('Several thousand bees would like you to reconsider.')
   return g.take(noun)
 }, {args: 'noun'})
 ```
