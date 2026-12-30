@@ -77,7 +77,7 @@ The parser compares words without case or extra spaces and strips a leading A, A
 
 A [TypeScript phrase](typescript-reference.md#register-a-verb) or [JSON phrase](json-reference.md#actions-and-time) supplies words for the parser to resolve. If the ID `key` also matches several display names, the phrase can still prompt for a choice. In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
 
-With GO enabled, use an exit ID, name or alias, or a direction alone. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
+With GO enabled, use an exit ID, name or alias, or a direction alone. Movement phrases can include a leading TO, FOR, TOWARD or TOWARDS, as in GO TO THE VAULT, when the destination is an exit name or alias. An exact exit name or alias takes precedence. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
 
 ### Traditional input limits
 
