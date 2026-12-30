@@ -18,7 +18,7 @@ function undoState({focus, pending, ...world}: Snapshot<Variables>) {
 function summary(results: Result[]): LineResult {
   const last = results.at(-1) ?? reply('unknown','Try a command.')
   const messages = results.flatMap(r=>r.messages)
-  return {...last,results,messages,text:messages.join('\n'),
+  return {...last,results,messages,text:results.map(r=>r.text).filter(Boolean).join('\n'),
     turnsSpent:results.reduce((n,r)=>n+r.turnsSpent,0)}
 }
 

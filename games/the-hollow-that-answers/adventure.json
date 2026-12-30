@@ -252,7 +252,7 @@
             "state": {"hut-ledge":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
+          "text": "It's too dark to explore that way without a light."
         },
         {
           "if": {
@@ -260,7 +260,7 @@
             "state": {"ledge-roost":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
+          "text": "It's too dark to explore that way without a light."
         },
         {
           "if": {
@@ -268,7 +268,7 @@
             "state": {"roost-pool":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
+          "text": "It's too dark to explore that way without a light."
         },
         {
           "if": {
@@ -276,7 +276,7 @@
             "state": {"roost-vault":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
+          "text": "It's too dark to explore that way without a light."
         },
         {
           "if": {
@@ -284,7 +284,7 @@
             "state": {"hut-vault":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
+          "text": "It's too dark to explore that way without a light."
         },
         {
           "if": {

@@ -9,7 +9,7 @@
     {"action":{"verb":"examine","noun":"shaft-mouth"},"expect":{"status":"ok","textContains":["The stone lip of the shaft is worn smooth.","Iron bars block the way."],"turnsSpent":1}},
     {"action":{"verb":"examine","noun":"register"},"expect":{"status":"ok","textContains":"Signing the register ends the expedition and scores the treasures in hand. Until then the trail stays open.","turnsSpent":1}},
     {"action":{"verb":"wait"},"expect":{"status":"ok","textContains":"A moment passes.","turnsSpent":1}},
-    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked","textContains":"It's too dark to explore that way without a light.","turnsSpent":1}},
+    {"action":{"verb":"go","noun":"east"},"expect":{"status":"blocked","textContains":"It's too dark to explore that way without a light.","textExcludes":"Take a lit lamp with you.","turnsSpent":1}},
     {"action":{"verb":"light"},"expect":{"status":"blocked","textContains":"Light what?","turnsSpent":1}},
     {"action":{"verb":"extinguish"},"expect":{"status":"blocked","textContains":"Extinguish what?","turnsSpent":1}},
     {"action":{"verb":"extinguish","noun":"lamp"},"expect":{"status":"blocked","textContains":"The lamp is already out.","turnsSpent":1}},
