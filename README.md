@@ -7,7 +7,9 @@ The kit includes two engines. Choose one for your adventure.
 - Choose the **[JSON rules engine](docs/json-rules.md)** when you can list what must be true for each action, what changes and what the player reads.
 - Choose the **[TypeScript engine](docs/typescript.md)** when you want the flexibility to write your own functions. Its framework gives you standard actions you can reuse or replace.
 
-Both engines apply your rules one action at a time and track the game state. The **host** handles the user interface. Keeping them separate lets you play in either of the two included [terminal hosts](docs/terminal.md) or [embed the same adventure](docs/architecture.md) in your own app or website without rewriting it.
+Both engines apply your rules one action at a time and track the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure.
+
+For example, you can play the same adventure in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/architecture.md).
 
 Both terminals use the kit’s built-in command parser and work offline. A custom host can also supply its own parser or ask an AI model to interpret unfamiliar wording.
 
