@@ -10,7 +10,9 @@ Open `orchard/game.ts` from [your first edit](typescript.md). Inside `register(g
 
 ## Reuse a function
 
-LIFT ROOF and LOOK UNDER ROOF reach different handlers. Both call `liftRoof()`. It checks the key’s placement, moves it into the orchard and updates the red hive. A second search won’t bring the key back from wherever you dropped it.
+`TAKE ROOF` and `GET ROOF` reach the TAKE handler. `LIFT ROOF` reaches OPEN, and `LOOK UNDER ROOF` reaches SEARCH. All three handlers call `liftRoof()`. The pinned ribbon tells the function the roof hasn’t been lifted yet. It removes the ribbon clue, reveals the key and leaves the roof in the orchard.
+
+Try `TAKE ROOF THEN GET KEY`. Only the key goes into your inventory. A second lift leaves the key wherever you put it. Once Mrs Finch is holding the roof, the same commands tell you so.
 
 ## Recognize a win
 

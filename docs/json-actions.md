@@ -8,9 +8,15 @@ Find `gateOpen` under `initial`. It starts as `false`. Now read `actions.open` f
 
 1. The alias `lift` selects OPEN. The gate’s alias `latch` identifies the object. The [three-letter parser](commands.md#traditional-input-limits) also maps UNLATCH and UNLOCK to OPEN.
 2. The engine tries the `blockers` in order. Try `LIFT LATCH WITH FOUNTAIN`. The gate needs no tool. A separate check protects the padlock when a player tries the wrong key.
-3. The first matching rule runs. For the gate it sets `gateOpen` to `true`, changes the gate label and updates the courtyard description. For the roof it brings the key into play and removes the old clues.
+3. The first matching rule runs. For the gate it sets `gateOpen` to `true`, changes the gate label and updates the courtyard description. For the roof it removes the pinned ribbon, which marks the spot as searched.
 
 Find the east exit in the courtyard. It starts with `"hidden":true`. Opening the gate reveals the exit so standard GO can use it. Try EAST before and after lifting the latch.
+
+## Share the discovery across commands
+
+Trace `TAKE ROOF`, `LIFT ROOF` and `LOOK UNDER ROOF` through `actions.take`, `actions.open` and `actions.search`. Each checks whether the ribbon is still pinned beneath the roof. The first successful lift removes the ribbon. One rule in `events.after` then reveals the brass key, updates the clues and prints the same discovery for all three actions.
+
+Try `GET ROOF` again. You see only flattened grass. Once Mrs Finch is holding the roof, the game tells you that instead. Neither refusal runs the discovery event again.
 
 ## Recognize a win
 

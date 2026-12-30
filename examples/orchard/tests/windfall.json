@@ -14,7 +14,7 @@
     {"command":"shake tree","expect":{"status":"ok","textContains":"dignity"}},
     {"command":"wait","expect":{"status":"ok","textContains":"A pear lands with a thump beyond the fence."}},
     {"command":"exa pear","expect":{"status":"ok"}},
-    {"command":"get pear","expect":{"status":"ok","inventory":["pear"]}},
+    {"command":"get pear","expect":{"status":"ok","inventory":["pear"],"textContains":"I got the windfall pear."}},
     {"command":"eat pear","expect":{"status":"ok","inventory":[],"textContains":"pips"}},
     {"control":"undo","expect":{"status":"ok"}},
     {"command":"exa red","expect":{"status":"ok","textContains":"glints"}},

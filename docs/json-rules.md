@@ -37,7 +37,9 @@ The player sees a bee stamped into the brass. Add `bee key` to the key’s exist
 
 ## Follow TAKE
 
-Find the rule with `"moveObject":"brass-key"`. It places the key in the orchard. Now read `actions.take.blockers`. The sparrow and the hives get special replies. None of the blockers match the key, so standard TAKE checks reach and portability and moves it into the player’s inventory.
+In `actions.take`, GET is an alias of TAKE. Try `GET ROOF`. The rule for the roof lifts it just enough to see underneath. A [shared event](json-actions.md#share-the-discovery-across-commands) places the key in the orchard. Now try `GET KEY`. The key’s rule moves it to `carried`.
+
+The Orchard supplies its own TAKE rules for the roof and the three portable items. If you add another portable item here, add its pickup rule too. In a new game, you can leave TAKE to the kit when the [standard behavior](json-reference.md#actions-and-time) fits.
 
 KEY and BEE KEY now refer to the same object ID. You didn’t need a second puzzle rule.
 
@@ -52,7 +54,7 @@ Save the file and start a fresh game with `npx cak play orchard/adventure.json`.
 | `TAKE BEE KEY` | The key is still hidden. |
 | `EXAMINE HIVE`, then `RED` | The damaged hive gives you a clue. |
 | `GET KEY` | You can see a glint of brass but can’t reach it yet. |
-| `LOOK UNDER ROOF` | The brass key appears. |
+| `TAKE ROOF`, `GET ROOF` or `LIFT ROOF` | Choose one. The brass key appears and the roof stays in the orchard. |
 | `TAKE BEE KEY` | You get the brass key. |
 | `SOUTH`, then `GIVE KEY TO MRS FINCH` | Mrs Finch opens the shed and gives you a hammer. |
 | `GO SHED` | You peek inside the open shed and stay on the path. |
@@ -76,7 +78,7 @@ The four original walkthroughs check the puzzle. They don’t try your new name 
     {"command":"examine gate","expect":{"textContains":"arrow points up"}},
     {"command":"lift latch then east","expect":{"status":"ok","location":"orchard"}},
     {"command":"take bee key","expect":{"status":"blocked","inventory":[]}},
-    {"command":"look under roof","expect":{"status":"ok","textContains":"brass key"}},
+    {"command":"take roof","expect":{"status":"ok","textContains":"brass key","inventory":[]}},
     {"command":"take bee key","expect":{"status":"ok","inventory":["brass-key"]}}
   ]
 }

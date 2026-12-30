@@ -89,8 +89,7 @@ export default defineGame({
     g.action('go|walk|enter|cross', a => g.go(a), {args:'noun'})
     g.action('take|get|pick up|catch', ({noun}) => {
       if (noun==='nails') return g.fail('Mrs Finch has already started each nail. She holds the roof steady against the wind.')
-      if (noun==='roof' && g.state.shedOpen) return g.fail('Mrs Finch is already holding it in place.')
-      if (noun==='roof') return g.fail('The straps have snapped. Without a hammer and nails the next gust would lift the roof right off.')
+      if (noun==='roof') return liftRoof()
       if (noun==='strand') return g.fail('The ribbon is pinned under the roof. You’ll have to lift it first.')
       if (noun==='fountain') return g.fail('The fountain is carved from a single block of stone. Your back votes against it.')
       if (noun==='scrap') return g.fail('You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.')
@@ -115,10 +114,10 @@ export default defineGame({
       return undefined
     })
 
-    // Placement also records discovery. A dropped key must never return to the roof.
+    // The pinned ribbon marks an unsearched roof, wherever the key ends up later.
     function liftRoof() {
       if (g.state.shedOpen) return g.fail('Mrs Finch is already holding it in place.')
-      if (g.objects['brass-key'].at!=='nowhere') return g.fail('Only flattened grass remains beneath the roof.')
+      if (!g.here('strand')) return g.fail('Only flattened grass remains beneath the roof.')
       g.place('brass-key','orchard')
       g.objects.roof.description = 'Only flattened grass remains beneath the roof.'
       g.objects.red.description = 'The straps hang loose. The wind would whip that roof straight off again.'

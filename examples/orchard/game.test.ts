@@ -39,6 +39,27 @@ function pairedSessions() {
   return sessions
 }
 
+test('taking the roof lifts it without carrying it, in either edition', () => {
+  for (const s of pairedSessions()) {
+    const setup = 'open gate then east then examine roof'
+    s.submit(setup)
+    const lift = s.submit('lift roof')
+    const revealed = s.getPlayerView()
+    for (const command of ['take roof','get the roof','tak roo','get it','pick up the lid',null]) {
+      s.reset()
+      s.submit(setup)
+      const result = command ? s.submit(command) : s.execute({verb:'take',noun:'roof'})
+      assert.equal(result.status,'ok')
+      assert.equal(result.text,lift.text)
+      assert.equal(result.turnsSpent,1)
+      assert.deepEqual(s.getPlayerView(),revealed)
+      assert.equal(s.submit('take key').status,'ok')
+      assert.equal(s.submit('get roof').status,'blocked')
+      assert.deepEqual(s.getPlayerView().inventory.map(o=>o.id),['brass-key'])
+    }
+  }
+})
+
 test('the scrap leaves with the sparrow, and only the key answers to ribbon on return', () => {
   const sessions = pairedSessions()
   for (const s of sessions) {

@@ -28,7 +28,7 @@ The player sees a bee stamped into the brass. Add `bee key` to the key’s exist
 
 ## Follow TAKE
 
-Find `liftRoof()`. It places the key in the orchard. In `register(g)`, the TAKE handler checks for objects that deserve their own reply, such as the sparrow. For the key, `g.take(noun)` checks reach and portability and moves the item into the player’s inventory.
+In `register(g)`, follow `GET ROOF` into the TAKE handler. It calls `liftRoof()`, just like `LIFT ROOF`. The roof stays in the orchard and the key comes into view. Now follow `GET KEY`. This time `g.take(noun)` checks reach and portability and moves the key into the player’s inventory.
 
 KEY and BEE KEY now refer to the same object ID. You didn’t need a second puzzle rule.
 
@@ -43,7 +43,7 @@ Save the file and start a fresh game with `npx cak play orchard/game.ts`. Try ea
 | `TAKE BEE KEY` | The key is still hidden. |
 | `EXAMINE HIVE`, then `RED` | The damaged hive gives you a clue. |
 | `GET KEY` | You can see a glint of brass but can’t reach it yet. |
-| `LOOK UNDER ROOF` | The brass key appears. |
+| `TAKE ROOF`, `GET ROOF` or `LIFT ROOF` | Choose one. The brass key appears and the roof stays in the orchard. |
 | `TAKE BEE KEY` | You get the brass key. |
 | `SOUTH`, then `GIVE KEY TO MRS FINCH` | Mrs Finch opens the shed and gives you a hammer. |
 | `GO SHED` | You peek inside the open shed and stay on the path. |
@@ -67,7 +67,7 @@ The four original walkthroughs check the puzzle. They don’t try your new name 
     {"command":"examine gate","expect":{"textContains":"arrow points up"}},
     {"command":"lift latch then east","expect":{"status":"ok","location":"orchard"}},
     {"command":"take bee key","expect":{"status":"blocked","inventory":[]}},
-    {"command":"look under roof","expect":{"status":"ok","textContains":"brass key"}},
+    {"command":"take roof","expect":{"status":"ok","textContains":"brass key","inventory":[]}},
     {"command":"take bee key","expect":{"status":"ok","inventory":["brass-key"]}}
   ]
 }
