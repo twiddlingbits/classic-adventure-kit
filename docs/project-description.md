@@ -24,21 +24,23 @@ Choose the **TypeScript framework** when you want the power and flexibility of a
 
 Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move.
 
+You can test either format with **automated walkthroughs**. You list the moves and the results you expect. After you change the game, the kit can replay those moves and flag any unexpected changes in the replies or game state.
+
 The built-in parser turns player commands into game actions without an internet connection or an AI service. You can also use an AI model as a sophisticated natural-language parser.
 
 The **engine** applies your rules and keeps track of the game state. For example, it remembers where the player is, what they’re carrying and which doors they’ve unlocked.
 
 The **host** handles player input and displays the results. Keeping the host separate from the engine lets you change the user interface without changing the adventure.
 
-In the kit’s simple command-line host, players type commands and read the replies as scrolling text. On a website like *Take a Lantern*, players can also see the room and inventory alongside the story, click an exit to travel or click an object to examine it.
+The kit includes two hosts for playing your adventure in a terminal window. The plain text host shows commands and replies as scrolling text. The ANSI host keeps the current room, exits and inventory in view while you type.
+
+A website can offer more ways to play the same adventure. On *Take a Lantern*, players can type commands, click an exit to travel or click an object to examine it.
 
 Both the JSON and TypeScript engines provide the same **application programming interface (API)** for embedding adventures in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in the browser or on a Node.js server.
 
 The host can save a compact snapshot of the game state and ask the engine to restore it later. This makes it possible to run each move on a different server.
 
 For example, we run the adventures on [Take a Lantern](https://www.takealantern.com/) using [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s saved game from the database, asks the engine to process the command and saves the updated game state.
-
-You can play your adventure in either of the two included terminal hosts and run automated walkthroughs to check that it still works as you make changes.
 
 ## How the parser and game rules work together
 
