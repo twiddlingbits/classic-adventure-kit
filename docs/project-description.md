@@ -26,6 +26,8 @@ The engine runs the game and the host handles the user interface, so you can emb
 
 Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures. You design your adventure, and the kit helps you turn it into a playable game.
 
+### Choose how to write your adventure
+
 Both game formats are simple enough to write by hand. Or you can describe your design to an AI coding assistant and ask it to help you write and test the game.
 
 Choose **JSON** when you can describe most actions with simple rules. For each action, you list what must be true, what changes and how the game responds. For example, a player can lower a drawbridge only after unlocking the winch.
@@ -34,7 +36,17 @@ Choose the **TypeScript framework** when you want the power and flexibility of a
 
 Both formats share a game engine that processes actions, moves objects, tracks inventory and counts turns. Players can save and restore their game. Undo reverses the last line of commands that changed the game, even if it included several actions.
 
+### Play and test your adventure
+
+The kit includes two **terminal hosts** for playing JSON and TypeScript adventures. Both use the kit’s built-in command parser and work without an internet connection or an AI service.
+
+The **plain text host** shows commands and replies as scrolling text. You can also pipe a file of commands into it.
+
+The **ANSI host** gives your game the look of a classic computer adventure, right in the terminal. You can open with a custom title screen drawn in colorful ANSI characters. A live panel above the scrolling story shows the room, exits and inventory. Pick up a lantern and it moves from *You see* to *Carrying*.
+
 You can test either format with **automated walkthroughs**. List the moves and specify which replies or changes to the game state you want to check. After an edit, run the walkthroughs again. The kit reports the first step in each walkthrough that fails one of your checks.
+
+### How commands become actions
 
 The **engine** applies your rules and keeps track of the game state. For example, it remembers where the player is, what they’re carrying and which doors they’ve unlocked.
 
@@ -44,11 +56,7 @@ The host decides how to turn typed commands into actions. You can use the kit’
 
 Take a Lantern’s optional AI parser can also plan several moves. Suppose a player types “Go back to the lair.” The AI uses a short history of recent moves to suggest a route. The engine checks each step and stops if the way is blocked or the game asks for a decision.
 
-The kit includes two **terminal hosts** for playing JSON and TypeScript adventures. Both use the kit’s built-in command parser and work without an internet connection or an AI service.
-
-The **plain text host** shows commands and replies as scrolling text. You can also pipe a file of commands into it.
-
-The **ANSI host** gives your game the look of a classic computer adventure, right in the terminal. You can open with a custom title screen drawn in colorful ANSI characters. A live panel above the scrolling story shows the room, exits and inventory. Pick up a lantern and it moves from *You see* to *Carrying*.
+### Embed the game in your own app or website
 
 A website can give the same adventure a richer user interface. The Classic player on *Take a Lantern* shows the room, exits and inventory alongside the story. Players can type commands, click an exit to travel or click an object to examine it.
 
