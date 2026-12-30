@@ -22,7 +22,8 @@ export default {
     "            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m"
   ].join('\n'),
   opening: "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
-  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, use WAIT and a direction as separate commands.",
+  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, try WAIT followed by a direction, or name the sound you want to move with.",
+  parser: { threeLetters:true, twoWords:false },
   start: "hut",
   rooms: [
     {
@@ -137,7 +138,7 @@ export default {
       name: "Oil drum",
       at: "hut",
       aliases: ["drum", "reservoir", "oil supply", "tap"],
-      description: "There is enough oil here for a lifetime of very short expeditions."
+      description: "A battered iron drum fitted with a brass tap. A shallow groove beneath the tap fits the base of a miner's lamp."
     },
     {
       id: "flask",
@@ -145,7 +146,7 @@ export default {
       at: "ledge",
       portable: true,
       aliases: ["flask", "oil", "emergency flask", "bottle", "oil from the flask", "oil from my flask", "oil from flask"],
-      description: "The label reads SIX UNITS. USE ALL AT ONCE."
+      description: "A small glass flask, full of golden lamp oil. Its neck is sealed with wax. The label reads SIX UNITS. USE ALL AT ONCE."
     },
     {
       id: "notebook",

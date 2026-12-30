@@ -62,7 +62,7 @@ The Lantern follow-up verifies the named pickup and lamp timing on a compound co
 - The kit passes 221 tests. The 43 historical cases across 13 games pass as structured actions and as commands in both formats. The offline browser and installed package checks pass.
 - Both editions show the same Echo Lantern artwork. The ANSI layout tests check that the title appears once in a normal terminal and falls back to text when the picture is too large.
 
-## Lantern guest follow-up
+## Earlier Lantern guest follow-up
 
 A new player earned 15 points on turn 45. Replaying all 47 inputs in the other edition produced the same replies. The guest sessions used the local parser with no live interpreter or Game Master feedback.
 
@@ -71,3 +71,13 @@ A new player earned 15 points on turn 45. Replaying all 47 inputs in the other e
 - The [bonus objective](../games/the-hollow-that-answers/tests/treasures.json) explains that the player must carry the cricket when signing. Leaving it on the hut floor still earns 10 points with the sunstone in hand. Carrying both earns 15.
 
 After these changes, both editions passed all 25 shared walkthroughs and reached 129 of 129 tracked messages. A scripted comparison of 480 command and scene combinations matched replies, status, turns spent and player views across the two editions.
+
+## Timing a crossing by sound
+
+Both editions use three-letter vocabulary with longer commands enabled. READ LET and EXA SHAFT work. The flask starts full and sealed, the drum fits the lamp and a spent flask stays empty. A lit lamp left on the hut floor still cannot light the unexplored tunnel. A failed crossing now places the player back in the roost explicitly. The painted cricket still points south without an estimate of oil costs.
+
+- WAIT DROP and TIME CROSSING wait one turn. LISTEN TO DRIP explains the sound without preparing a crossing.
+- When the flock guards the way, SOUTH ON THE DRIP and SOUTH, TIME WITH DROP use WAIT then GO SOUTH. A previous WAIT already covers the move. An invalid direction costs nothing. The bell can interrupt the wait before movement and the last oil can burn away before the destination check.
+- The [timed travel walkthrough](../games/the-hollow-that-answers/tests/timed-travel.json) covers the warning, defeat, Undo and several successful requests. [Last drop](../games/the-hollow-that-answers/tests/last-drop.json) checks light at the boundary. [Interrupted crossing](../games/the-hollow-that-answers/tests/interrupted-crossing.json) checks that an unsafe wait stops the line.
+
+Both editions passed 502 steps in 27 shared walkthroughs and reached 128 of 128 tracked messages. A separate comparison tried all 40 movement prefixes with all 29 timing endings after the warning. The 1,160 pairs agreed on actions, replies, turn costs, status and location. These are scripted local-parser regressions. No live model or Game Master feedback was involved.

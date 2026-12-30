@@ -3,7 +3,7 @@
   "seed": 0,
   "steps": [
     {"action":{"verb":"examine","noun":"lamp"},"expect":{"status":"ok","textContains":"A small serrated wheel sits beside the wick. Scratched beside the gauge: ONE NOTCH PER TURN WHILE LIT. EVEN A LOOK.","turnsSpent":1}},
-    {"action":{"verb":"examine","noun":"reservoir"},"expect":{"status":"ok","textContains":"There is enough oil here for a lifetime of very short expeditions.","turnsSpent":1}},
+    {"action":{"verb":"examine","noun":"reservoir"},"expect":{"status":"ok","textContains":"A battered iron drum fitted with a brass tap. A shallow groove beneath the tap fits the base of a miner's lamp.","turnsSpent":1}},
     {"action":{"verb":"examine","noun":"notebook"},"expect":{"status":"ok","textContains":"Pinpricks run along the ragged edge of the page. Without light behind the paper they are hard to make out. The loose cloth cover is held by a single loop.","turnsSpent":1}},
     {"action":{"verb":"examine","noun":"chalk"},"expect":{"status":"ok","textContains":"The surveyor pressed so hard that the letters left grooves in the wood. BRING BACK THE SUNSTONE. Below, in finer strokes: BONUS FOR THE SILVER CRICKET. IF YOU DARE.","turnsSpent":1}},
     {"action":{"verb":"examine","noun":"shaft-mouth"},"expect":{"status":"ok","textContains":["The stone lip of the shaft is worn smooth.","Iron bars block the way."],"turnsSpent":1}},
@@ -35,7 +35,7 @@
     {"action":{"verb":"refill","noun":"reservoir"},"expect":{"status":"ok","textContains":"The gauge stops one mark below full as the wick draws oil.","turnsSpent":1}},
     {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"ledge","state":{"on":true,"oil":18,"spent":false,"open":false,"pulled":false,"wrapped":false}}},
     {"control":"save"},
-    {"action":{"verb":"examine","noun":"flask"},"expect":{"status":"ok","textContains":"The label reads SIX UNITS. USE ALL AT ONCE.","turnsSpent":1}},
+    {"action":{"verb":"examine","noun":"flask"},"expect":{"status":"ok","textContains":"A small glass flask, full of golden lamp oil. Its neck is sealed with wax. The label reads SIX UNITS. USE ALL AT ONCE.","turnsSpent":1}},
     {"action":{"verb":"examine","noun":"drip"},"expect":{"status":"ok","textContains":"A drop strikes the water. Its echo comes back louder than the splash.","turnsSpent":1}},
     {"action":{"verb":"examine","noun":"pebbles"},"expect":{"status":"ok","textContains":"A handful would last you a while. One rolls away, clattering like a pair of boots.","turnsSpent":1}},
     {"action":{"verb":"extinguish","noun":"lamp"},"expect":{"status":"ok","description":"It's dark.","turnsSpent":1}},

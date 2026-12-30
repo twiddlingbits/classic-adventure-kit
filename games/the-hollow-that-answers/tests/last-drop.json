@@ -1,0 +1,49 @@
+{
+  "name": "The last oil burns while waiting, before movement",
+  "steps": [
+    {
+      "command": "get lamp then light lamp then east then east",
+      "expect": {
+        "location": "roost",
+        "state": {
+          "oil": 17
+        }
+      }
+    },
+    {
+      "command": "look then look then look then look then look then look then look then look then look then look then look then look then look then look then look then look",
+      "expect": {
+        "state": {
+          "oil": 1
+        }
+      }
+    },
+    {
+      "command": "south on the drip",
+      "expect": {
+        "turnsSpent": 2,
+        "location": "roost",
+        "status": "blocked",
+        "textContains": [
+          "dry",
+          "too dark"
+        ],
+        "state": {
+          "on": false,
+          "oil": 0,
+          "covered": false
+        }
+      }
+    },
+    {
+      "control": "undo",
+      "expect": {
+        "location": "roost",
+        "state": {
+          "on": true,
+          "oil": 1
+        }
+      }
+    }
+  ]
+}

@@ -3,7 +3,8 @@
   "title": "The Hollow That Answers",
   "titleArt": "\u001b[33m╒═══════════════╤══════╡ \u001b[93m✦ \u001b[33m╞══════╤═══════════════╕\u001b[0m\n\u001b[33m│               │       \u001b[93m╭─╮       \u001b[33m│               │\u001b[0m\n\u001b[33m│       \u001b[36m·       \u001b[33m◇      \u001b[93m╭╯ ╰╮      \u001b[33m◇      \u001b[36m·        \u001b[33m│\u001b[0m\n\u001b[33m│    \u001b[96m✧                \u001b[33m╱\u001b[93m═════\u001b[33m╲               \u001b[96m✧     \u001b[33m│\u001b[0m\n\u001b[33m│             \u001b[36m·    \u001b[33m▐\u001b[93m▀▀▀▀▀▀▀▀▀▀▀\u001b[33m▌    \u001b[36m·             \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╭  \u001b[36m╭  \u001b[96m╭      \u001b[33m║    \u001b[93m·    \u001b[33m║      \u001b[96m╮  \u001b[36m╮  \u001b[34m╮     \u001b[33m╞╡\u001b[0m\n\u001b[33m│     \u001b[34m╭╯ \u001b[36m╭╯ \u001b[96m╭╯      \u001b[33m║    \u001b[93m▟    \u001b[33m║      \u001b[96m╰╮ \u001b[36m╰╮ \u001b[34m╰╮     \u001b[33m│\u001b[0m\n\u001b[93m◆     \u001b[34m│  \u001b[36m│  \u001b[96m│   \u001b[93m─ ─ \u001b[33m║   \u001b[93m▟\u001b[97m█\u001b[93m▙   \u001b[33m║ \u001b[93m─ ─   \u001b[96m│  \u001b[36m│  \u001b[34m│     \u001b[93m◆\u001b[0m\n\u001b[33m│     \u001b[34m╰╮ \u001b[36m╰╮ \u001b[96m╰╮      \u001b[33m║   \u001b[33m▜\u001b[97m█\u001b[33m▛   \u001b[33m║      \u001b[96m╭╯ \u001b[36m╭╯ \u001b[34m╭╯     \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╰  \u001b[36m╰  \u001b[96m╰      \u001b[33m╚\u001b[93m════╧════\u001b[33m╝      \u001b[96m╯  \u001b[36m╯  \u001b[34m╯     \u001b[33m╞╡\u001b[0m\n\u001b[33m│               \u001b[36m·  \u001b[33m▟\u001b[93m▄▄▄▄▄▄▄▄▄▄▄\u001b[33m▙  \u001b[36m·               \u001b[33m│\u001b[0m\n\u001b[33m╘═══════════════╧═════════════════╧═══════════════╛\u001b[0m\n                         \u001b[0m\n            \u001b[93m·   T H E   H O L L O W   ·\u001b[0m\n                         \u001b[0m\n              \u001b[96mT H A T   A N S W E R S\u001b[0m\n            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m",
   "opening": "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
-  "help": "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, use WAIT and a direction as separate commands.",
+  "help": "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, try WAIT followed by a direction, or name the sound you want to move with.",
+  "parser": {"threeLetters":true,"twoWords":false},
   "start": "hut",
   "rooms": [
     {
@@ -81,7 +82,7 @@
       "name": "Oil drum",
       "at": "hut",
       "aliases": ["drum","reservoir","oil supply","tap"],
-      "description": "There is enough oil here for a lifetime of very short expeditions."
+      "description": "A battered iron drum fitted with a brass tap. A shallow groove beneath the tap fits the base of a miner's lamp."
     },
     {
       "id": "flask",
@@ -89,7 +90,7 @@
       "at": "ledge",
       "portable": true,
       "aliases": ["flask","oil","emergency flask","bottle","oil from the flask","oil from my flask","oil from flask"],
-      "description": "The label reads SIX UNITS. USE ALL AT ONCE."
+      "description": "A small glass flask, full of golden lamp oil. Its neck is sealed with wax. The label reads SIX UNITS. USE ALL AT ONCE."
     },
     {
       "id": "notebook",
@@ -230,7 +231,7 @@
     "roost": [
       {
         "if": {"placed":{"cricket":"pool"}},
-        "text": "A painted cricket points south. Getting to the pool and back will burn at least two units of lamp oil with the lamp lit."
+        "text": "A painted cricket points south."
       }
     ]
   },
@@ -346,21 +347,16 @@
             }
           },
           "effects": [{"set":{"alerted":true}}],
-          "text": "A screech splits the air. The stonewings dive low, losing track of your boots only during the boom of a drip. Another exposed crossing will kill you.",
+          "text": "A screech splits the air. You scramble back into the roost as hooked claws rake the stone where you stood.\n\nA drop strikes the rock. For a heartbeat, the thunder of its echo drowns out every sound.\n\nThe stonewings are circling now. Another careless step will kill you.",
           "result": "blocked"
         }
       ],
       "turns": 1,
       "aliases": ["head","run","continue","enter"]
     },
-    "time-crossing": {
+    "mistimed": {
       "args": "none",
-      "rules": [
-        {"if":{"not":{"here":"stonewings"}},"text":"There is no crossing to time here.","result":"blocked"},
-        {"if":{"state":{"covered":true}},"text":"The drop has struck. Which way?","result":"blocked"},
-        {"if":{"carrying":"cricket","state":{"wrapped":false}},"text":"The cricket's little bell rattles. The wings overhead follow the sound. Even a booming drip cannot mask the bell.","result":"blocked"},
-        {"text":"The next drop hasn't struck yet. The stonewings would hear your boots.","result":"blocked"}
-      ]
+      "rules": [{"text":"There is no crossing to time here.","result":"blocked"}]
     },
     "wait": {
       "meaning": "Stand still for one turn.",
@@ -408,7 +404,8 @@
       "meaning": "Refill from an oil supply.",
       "blockers": [
         {"if":{"preposition":true,"not":{"preposition":["from","with","using"]}},"text":"Fill the lamp FROM an oil supply."},
-        {"if":{"noun":"flask"},"text":"The flask is a sealed, single-use supply."},
+        {"if":{"noun":"flask","state":{"spent":false}},"text":"The flask is already full. Its wax seal is unbroken."},
+        {"if":{"noun":"flask"},"text":"The flask is empty. Its single-use seal is broken."},
         {"if":{"noun":true,"not":{"noun":["lamp","reservoir"]}},"text":"Only the lamp takes oil."},
         {
           "if": {"not":{"noun":["lamp","reservoir"],"visible":"lamp"}},
@@ -755,8 +752,8 @@
       {"if":{"verb":"examine","noun":"stone","state":{"open":false}},"text":"Iron claws grip the sunstone."}
     ],
     "start": [
-      {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (lit, {oil} oil)"}]},
-      {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (unlit, {oil} oil)"}]},
+      {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, lit)"}]},
+      {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, unlit)"}]},
       {"effects":[{"objective":"Bring the sunstone home and sign the survey register."}]}
     ],
     "turnEnd": [
@@ -787,14 +784,25 @@
         "text": "A screech splits the air. The stonewings dive low, losing track of your boots only during the boom of a drip. Another exposed crossing will kill you."
       },
       {"if":{"not":{"verb":"wait"}},"effects":[{"set":{"covered":false}}]},
-      {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (lit, {oil} oil)"}]},
-      {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (unlit, {oil} oil)"}]}
+      {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, lit)"}]},
+      {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, unlit)"}]}
     ],
     "end": [
       {"if":{"state":{"on":true}},"effects":[{"add":{"oil":-1}}]},
       {"if":{"state":{"on":true,"oil":0}},"effects":[{"set":{"on":false}}]},
-      {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (lit, {oil} oil)"}]},
-      {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (unlit, {oil} oil)"}]}
+      {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, lit)"}]},
+      {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, unlit)"}]}
+    ]
+  },
+  "phraseEndings": {
+    "wings": ["stonewing", "stonewings", "a stonewing", "the stonewing", "the stonewings"],
+    "onDrip": [
+      "on the drip", "on drip", "on the drop", "on drop", "with the drip", "with drip", "with the drop", "with drop",
+      "when the drip makes noise", "when the drip falls", "when the drip strikes", "when drip makes noise", "when drip falls", "when drip strikes",
+      "when the drop makes noise", "when the drop falls", "when the drop strikes", "when drop makes noise", "when drop falls", "when drop strikes",
+      ", time with the drip", ", time with drip", ", time with the drop", ", time with drop",
+      "time with the drip", "time with drip", "time with the drop", "time with drop",
+      "timing my movements to the drip sound"
     ]
   },
   "phrases": [
@@ -821,80 +829,76 @@
       "action": {"verb":"pull","noun":"cricket"}
     },
     {
-      "input": [
-        "go east on the drip", "go east on drip", "go east on the drop", "go east with the drip",
-        "walk east on the drip", "walk east on drip", "walk east on the drop", "walk east with the drip",
-        "head east on the drip", "head east on drip", "head east on the drop", "head east with the drip",
-        "run east on the drip", "run east on drip", "run east on the drop", "run east with the drip",
-        "east on the drip", "east on drip", "east on the drop", "east with the drip",
-        "go west on the drip", "go west on drip", "go west on the drop", "go west with the drip",
-        "walk west on the drip", "walk west on drip", "walk west on the drop", "walk west with the drip",
-        "head west on the drip", "head west on drip", "head west on the drop", "head west with the drip",
-        "run west on the drip", "run west on drip", "run west on the drop", "run west with the drip",
-        "west on the drip", "west on drip", "west on the drop", "west with the drip",
-        "go south on the drip", "go south on drip", "go south on the drop", "go south with the drip",
-        "walk south on the drip", "walk south on drip", "walk south on the drop", "walk south with the drip",
-        "head south on the drip", "head south on drip", "head south on the drop", "head south with the drip",
-        "run south on the drip", "run south on drip", "run south on the drop", "run south with the drip",
-        "south on the drip", "south on drip", "south on the drop", "south with the drip"
-      ],
-      "if": {"any":[{"not":{"at":["roost","pool"]}},{"at":"roost","here":"stonewings","state":{"covered":false}}]},
-      "action": {"verb":"time-crossing"}
+      "input": ["east", "e", "go east", "go e", "head east", "head e", "walk east", "walk e", "run east", "run e", "west", "w", "go west", "go w", "head west", "head w", "walk west", "walk w", "run west", "run w", "south", "s", "go south", "go s", "head south", "head s", "walk south", "walk s", "run south", "run s", "north", "n", "go north", "go n", "head north", "head n", "walk north", "walk n", "run north", "run n"],
+      "ending": "onDrip",
+      "if": {"not":{"at":["roost","pool"]}},
+      "action": {"verb":"mistimed"}
     },
     {
-      "input": [
-        "go north on the drip", "go north on drip", "go north on the drop", "go north with the drip",
-        "walk north on the drip", "walk north on drip", "walk north on the drop", "walk north with the drip",
-        "head north on the drip", "head north on drip", "head north on the drop", "head north with the drip",
-        "run north on the drip", "run north on drip", "run north on the drop", "run north with the drip",
-        "north on the drip", "north on drip", "north on the drop", "north with the drip"
-      ],
-      "if": {"any":[{"not":{"at":["roost","pool"]}},{"at":"pool","here":"stonewings","state":{"covered":false}}]},
-      "action": {"verb":"time-crossing"}
+      "input": ["east", "e", "go east", "go e", "head east", "head e", "walk east", "walk e", "run east", "run e"],
+      "ending": "onDrip",
+      "if": {"at":"roost","here":"stonewings","state":{"covered":false}},
+      "action": [{"verb":"wait"},{"verb":"go","noun":"east"}]
     },
     {
-      "input": [
-        "go east on the drip", "go east on drip", "go east on the drop", "go east with the drip",
-        "walk east on the drip", "walk east on drip", "walk east on the drop", "walk east with the drip",
-        "head east on the drip", "head east on drip", "head east on the drop", "head east with the drip",
-        "run east on the drip", "run east on drip", "run east on the drop", "run east with the drip",
-        "east on the drip", "east on drip", "east on the drop", "east with the drip"
-      ],
-      "if": {"at":["roost","pool"]},
+      "input": ["east", "e", "go east", "go e", "head east", "head e", "walk east", "walk e", "run east", "run e"],
+      "ending": "onDrip",
       "action": {"verb":"go","noun":"east"}
     },
     {
-      "input": [
-        "go west on the drip", "go west on drip", "go west on the drop", "go west with the drip",
-        "walk west on the drip", "walk west on drip", "walk west on the drop", "walk west with the drip",
-        "head west on the drip", "head west on drip", "head west on the drop", "head west with the drip",
-        "run west on the drip", "run west on drip", "run west on the drop", "run west with the drip",
-        "west on the drip", "west on drip", "west on the drop", "west with the drip"
-      ],
-      "if": {"at":["roost","pool"]},
+      "input": ["west", "w", "go west", "go w", "head west", "head w", "walk west", "walk w", "run west", "run w"],
+      "ending": "onDrip",
+      "if": {"at":"roost","here":"stonewings","state":{"covered":false}},
+      "action": [{"verb":"wait"},{"verb":"go","noun":"west"}]
+    },
+    {
+      "input": ["west", "w", "go west", "go w", "head west", "head w", "walk west", "walk w", "run west", "run w"],
+      "ending": "onDrip",
       "action": {"verb":"go","noun":"west"}
     },
     {
-      "input": [
-        "go south on the drip", "go south on drip", "go south on the drop", "go south with the drip",
-        "walk south on the drip", "walk south on drip", "walk south on the drop", "walk south with the drip",
-        "head south on the drip", "head south on drip", "head south on the drop", "head south with the drip",
-        "run south on the drip", "run south on drip", "run south on the drop", "run south with the drip",
-        "south on the drip", "south on drip", "south on the drop", "south with the drip"
-      ],
-      "if": {"at":["roost","pool"]},
+      "input": ["south", "s", "go south", "go s", "head south", "head s", "walk south", "walk s", "run south", "run s"],
+      "ending": "onDrip",
+      "if": {"at":"roost","here":"stonewings","state":{"covered":false}},
+      "action": [{"verb":"wait"},{"verb":"go","noun":"south"}]
+    },
+    {
+      "input": ["south", "s", "go south", "go s", "head south", "head s", "walk south", "walk s", "run south", "run s"],
+      "ending": "onDrip",
       "action": {"verb":"go","noun":"south"}
     },
     {
-      "input": [
-        "go north on the drip", "go north on drip", "go north on the drop", "go north with the drip",
-        "walk north on the drip", "walk north on drip", "walk north on the drop", "walk north with the drip",
-        "head north on the drip", "head north on drip", "head north on the drop", "head north with the drip",
-        "run north on the drip", "run north on drip", "run north on the drop", "run north with the drip",
-        "north on the drip", "north on drip", "north on the drop", "north with the drip"
-      ],
-      "if": {"at":["roost","pool"]},
+      "input": ["north", "n", "go north", "go n", "head north", "head n", "walk north", "walk n", "run north", "run n"],
+      "ending": "onDrip",
+      "if": {"at":"pool","here":"stonewings","state":{"covered":false}},
+      "action": [{"verb":"wait"},{"verb":"go","noun":"north"}]
+    },
+    {
+      "input": ["north", "n", "go north", "go n", "head north", "head n", "walk north", "walk n", "run north", "run n"],
+      "ending": "onDrip",
       "action": {"verb":"go","noun":"north"}
+    },
+    {
+      "input": ["time crossing", "time the crossing"],
+      "if": {"here":"stonewings"},
+      "action": {"verb":"wait"}
+    },
+    {
+      "input": ["time crossing", "time the crossing"],
+      "action": {"verb":"mistimed"}
+    },
+    {
+      "input": ["listen drip", "listen drop", "listen dripping", "listen the drip", "listen the drop", "listen the dripping", "listen to drip", "listen to drop", "listen to dripping", "listen to the drip", "listen to the drop", "listen to the dripping", "listen for drip", "listen for drop", "listen for dripping", "listen for the drip", "listen for the drop", "listen for the dripping"],
+      "if": {"at":["roost","pool"]},
+      "action": {"verb":"listen"}
+    },
+    {
+      "input": ["take","tak","get","grab","gra","pick up","pic up","lift","lif","gather","gat"], "ending": "wings",
+      "action": {"verb":"take","noun":"wings"}
+    },
+    {
+      "input": ["examine","exa","x","look","loo","look at","loo at","inspect","ins","check","che","read","rea"], "ending": "wings",
+      "action": {"verb":"examine","noun":"wings"}
     },
     {"input":["check inventory","check my inventory"],"action":{"verb":"inventory"}},
     {"input":"pick it up","action":{"verb":"take","noun":"it"}},
@@ -917,6 +921,7 @@
     },
     {
       "input": [
+        "wait drip", "wait drop", "wait the drip", "wait the drop",
         "wait for drip", "wait for a drip", "wait for the drip",
         "wait for the next drip", "wait for next drip", "wait for drop",
         "wait for a drop", "wait for the drop", "wait for the next drop",

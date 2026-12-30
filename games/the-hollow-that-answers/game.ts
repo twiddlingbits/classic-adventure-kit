@@ -18,7 +18,7 @@ export default defineGame({
       const dark = !lit()
       g.location.description = dark ? "It's dark." : setting.rooms[roomIndex(g.room)].description
       if (!dark && g.room==='roost' && g.objects.cricket.at==='pool')
-        g.location.description += ' A painted cricket points south. Getting to the pool and back will burn at least two units of lamp oil with the lamp lit.'
+        g.location.description += ' A painted cricket points south.'
       if (g.data.outcome==='victory') g.location.description += ' The signed register records the expedition’s end.'
       else if (g.room==='hut' && g.held('stone'))
         g.location.description += ' The expedition is still open. Signing the register ends it. There is time to resupply or head back out.'
@@ -26,7 +26,7 @@ export default defineGame({
         o.hidden = dark && g.here(o.id) && !['lamp','flask','drip','slab','pool-mouth','cricket'].includes(o.id)
       }
       g.objects.cricket.name = g.state.wrapped ? 'Silver cricket (muffled)' : 'Silver cricket'
-      g.objects.lamp.name = 'Brass lamp ('+(g.state.on?'lit':'unlit')+', '+g.state.oil+' oil)'
+      g.objects.lamp.name = 'Brass lamp (oil '+g.state.oil+'/20, '+(g.state.on?'lit':'unlit')+')'
     }
     g.on('start',scene)
     g.on('start',()=>{g.data.objective='Bring the sunstone home and sign the survey register.'})
@@ -105,7 +105,7 @@ export default defineGame({
       if (g.state.covered && !noisy()) return g.go(a)
       if (g.state.alerted) return g.lose('The stonewings strike. Your last sound is a scattering of pebbles, falling for a very long time.')
       g.state.alerted=true
-      return g.fail(warning)
+      return g.fail("A screech splits the air. You scramble back into the roost as hooked claws rake the stone where you stood.\n\nA drop strikes the rock. For a heartbeat, the thunder of its echo drowns out every sound.\n\nThe stonewings are circling now. Another careless step will kill you.")
     }, {args:'noun', turns:1})
     g.on('after', a => {
       if (a.verb==='take' && a.noun==='cricket' && noisy() && g.here('stonewings')) {
@@ -114,20 +114,19 @@ export default defineGame({
         return g.attention(warning)
       }
     })
-    // A timed request uses the ordinary exit only when the player can already cross.
-    g.phrase(/^(?:(?:go|walk|head|run) )?(east|west|south|north) (?:on the drip|on drip|on the drop|with the drip)$/i, m => {
-      const direction = m[1].toLowerCase()
-      if (g.room!=='roost' && g.room!=='pool') return {verb:'time-crossing'}
-      if (g.here('stonewings') && !g.state.covered && g.exits.some(e=>e.id===direction))
-        return {verb:'time-crossing'}
-      return {verb:'go',noun:direction}
-    })
-    g.action('time-crossing', () => {
-      if (!g.here('stonewings')) return g.fail('There is no crossing to time here.')
-      if (g.state.covered) return g.fail('The drop has struck. Which way?')
-      if (noisy()) return g.fail(noise+' Even a booming drip cannot mask the bell.')
-      return g.fail("The next drop hasn't struck yet. The stonewings would hear your boots.")
-    }, {args:'none'})
+    // A timed crossing uses the same two actions as WAIT THEN SOUTH.
+    // A previous WAIT still covers the next move, even on the same line.
+    const directions: Record<string,string> = {e:'east', w:'west', n:'north', s:'south'}
+    g.phrase(/^(?:(?:go|walk|head|run) )?(east|west|north|south|e|w|n|s)(?: (?:on|with) (?:the )?(?:drip|drop)| when (?:the )?(?:drip|drop) (?:makes noise|falls|strikes)| timing my movements to the drip sound|,? time with (?:the )?(?:drip|drop))$/i, m => {
+      if (g.room!=='roost' && g.room!=='pool') return {verb:'mistimed'}
+      const word = m[1].toLowerCase()
+      const move = {verb:'go',noun:directions[word] ?? word}
+      if (g.here('stonewings') && !g.state.covered && g.exits.some(e=>e.id===move.noun))
+        return [{verb:'wait'},move]
+      return move
+    }, {allowComma:true})
+    g.phrase(/^time (?:the )?crossing$/i, () => ({verb:g.here('stonewings') ? 'wait' : 'mistimed'}))
+    g.action('mistimed', () => g.fail('There is no crossing to time here.'), {args:'none'})
     g.action('wait|z', () => {
       if (!g.here('stonewings')) return g.ok('A moment passes.')
       if (noisy()) return g.attention(noise+' You wait for a drip, but its echo cannot mask the bell.')
@@ -158,7 +157,7 @@ export default defineGame({
     }
     g.action('refill|fill|refuel|top up', ({noun,target,preposition}) => {
       if (preposition && !['with','from','using'].includes(preposition)) return g.fail('Fill the lamp FROM an oil supply.')
-      if (noun==='flask') return g.fail('The flask is a sealed, single-use supply.')
+      if (noun==='flask') return g.fail(g.state.spent ? 'The flask is empty. Its single-use seal is broken.' : 'The flask is already full. Its wax seal is unbroken.')
       if (noun && noun!=='lamp' && noun!=='reservoir') return g.fail('Only the lamp takes oil.')
       if (!noun || !g.inScope('lamp'))
         return g.fail("You can't reach what you want to refill.")
@@ -193,7 +192,9 @@ export default defineGame({
       if (!g.state.on) return g.fail('The lamp is out.')
       return g.ok('Backlit notebook pinpricks form two short marks and one long mark, in that order.')
     }, {meaning:"Hold something up to a light.", turns:1})
-    g.phrase(/^wait for (?:the |a )?(?:next )?(?:drip|drop)$/i, () => ({verb:'wait'}))
+    g.phrase(/^wait (?:for (?:a |(?:the )?(?:next )?)|the )?(?:drip|drop)$/i, () => ({verb:'wait'}))
+    g.phrase(/^listen (?:(?:to|for) )?(?:the )?(?:drip|drop|dripping)$/i,
+      () => g.room==='roost' || g.room==='pool' ? {verb:'listen'} : undefined)
     g.action('listen|listen to|listen for', () => {
       if (g.room==='ledge') return g.ok('The drip has a booming echo. Try calling out from the ledge.')
       if (g.room==='vault') return g.ok('The slab hums underfoot. A faint echo comes from the ledge.')
@@ -207,6 +208,11 @@ export default defineGame({
     }, {meaning:"Call out and listen for a reply.", turns:1})
     g.phrase(/^check (?:my )?inventory$/i, () => ({verb:'inventory'}))
     g.phrase(/^unwrap (?:the )?(?:field )?notebook$/i, () => ({verb:'pull',noun:'notebook'}))
+    // STONES and STONEWINGS share STO. Full names can use the unambiguous WINGS alias.
+    g.phrase(/^(?:take|tak|get|grab|gra|pick up|pic up|lift|lif|gather|gat) (?:(?:the )?stonewings?|a stonewing)$/i,
+      () => ({verb:'take',noun:'wings'}))
+    g.phrase(/^(?:examine|exa|x|look|loo|look at|loo at|inspect|ins|check|che|read|rea) (?:(?:the )?stonewings?|a stonewing)$/i,
+      () => ({verb:'examine',noun:'wings'}))
     g.phrase(/^pick it up$/i, () => ({verb:'take',noun:'it'}))
     g.phrase(/^(?:take|get) (?:the )?stone$/i, () => ({verb:'take',noun:'sunstone'}))
     const rhythms = [
