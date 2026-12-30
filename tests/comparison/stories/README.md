@@ -17,7 +17,7 @@ The optional `--commands` path submits player words through the local parser. Ev
 
 ## Source coverage
 
-The original runner passed all 43 cases. These counts describe the original cases. Defeats occur mid-case before undo. Eleven cases finish without a victory, including deliberate stops at an obstacle.
+The comparison runs 41 cases across 12 games. The original runner passed 43 cases. The two [retired Customs Shed cases](reference/retired/the-customs-shed.json) remain unchanged for historical reference. [Salt on the Horn](../../../games/salt-on-the-horn/tests/reopen-hatch.json) now tests those container interactions in both formats. Its new walkthrough runs separately from the historical comparison.
 
 | Story folder | Cases | Entries | Player words | Mechanics | Undo | Wins | Defeats |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -30,13 +30,14 @@ The original runner passed all 43 cases. These counts describe the original case
 | paper-moon | 8 | 64 | 0 | 62 | 2 | 6 | 0 |
 | salt-on-the-horn | 4 | 32 | 1 | 30 | 1 | 3 | 0 |
 | telling-the-bees | 3 | 57 | 57 | 0 | 0 | 3 | 0 |
-| the-customs-shed | 2 | 9 | 2 | 7 | 0 | 2 | 0 |
 | the-hollow-that-answers | 4 | 53 | 44 | 8 | 1 | 3 | 1 |
 | the-last-tram | 1 | 6 | 6 | 0 | 0 | 1 | 0 |
 | toll-bridge | 2 | 16 | 16 | 0 | 0 | 2 | 0 |
-| **Total** | **43** | **344** | **207** | **128** | **9** | **32** | **4** |
+| **Active** | **41** | **335** | **205** | **121** | **9** | **30** | **4** |
+| the-customs-shed (retired) | 2 | 9 | 2 | 7 | 0 | 2 | 0 |
+| **Original** | **43** | **344** | **207** | **128** | **9** | **32** | **4** |
 
-The original cases visit 36 of the 37 room IDs. The [extra branch tests](branches.test.mjs) cover the remaining bench seat in The Last Tram. They also check alternate solutions, held and dropped items, restored containers, timing after refusals, retracing a passage without light and a wrong attack from the ground. Those 16 checks are separate from the table. This is offline coverage. No live Game Master assessed issues, entertainment or optional challenges.
+The active cases visit 34 of the 35 room IDs. The [extra branch tests](branches.test.mjs) cover the remaining bench seat in The Last Tram. They also check alternate solutions, held and dropped items, restored containers, timing after refusals, retracing a passage without light and a wrong attack from the ground. Those 16 checks are separate from the table. This is offline coverage. No live Game Master assessed issues, entertainment or optional challenges.
 
 ## What the references mean
 

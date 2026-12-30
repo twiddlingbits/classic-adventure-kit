@@ -180,11 +180,13 @@ function serialize({ cases, ...header }) {
     steps.map(step => '      ' + JSON.stringify(step)).join(',\n') + '\n    ] }').join(',\n'));
   return [...lines, '  ]', '}', ''].join('\n');
 }
-await mkdir(output, { recursive: true });
+const retired = new URL('retired/', output);
+await mkdir(retired, { recursive: true });
 for (const [folder, data] of references) {
   const json = serialize(data);
   assert.deepEqual(JSON.parse(json), data);
-  await writeFile(new URL(folder + '.json', output), json);
+  const destination = folder === 'the-customs-shed' ? retired : output;
+  await writeFile(new URL(folder + '.json', destination), json);
   console.log(folder, data.cases.length, 'cases,', data.cases.flatMap(test => test.steps).length, 'entries');
 }
 console.log('Earlier Salt draft', original.sourceSHA256, 'verified separately, reed victory moved from entry 10 to 12.');

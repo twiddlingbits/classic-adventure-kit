@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSession, defineGame } from '../src/index.ts'
+import { createSession, defineGame, loadRules, type Variables } from '../src/index.ts'
 
 const game=defineGame({
   id:'jewels', title:'Jewels', start:'vault', initial:{open:true},
@@ -13,6 +13,27 @@ const game=defineGame({
   ],
   containers:{box:{capacity:1,open:'open'},silver:{depositOnly:true,accepts:['square']}},
   register(g){g.standard()}
+})
+
+test('a container can start closed with an item already inside in both formats',()=>{
+  const vault = {
+    id:'vault', title:'Vault', start:'vault', initial:{open:false},
+    rooms:game.rooms,
+    objects:[{id:'box',name:'Gold box',at:'vault'}, {id:'gem',name:'Gem',at:'in:box',portable:true}],
+    containers:{box:{open:'open'}}
+  }
+  const ts = defineGame<Variables>({...vault,register(g){g.standard()}})
+  for (const s of [createSession(loadRules(vault)), createSession(ts)]) {
+    s.start()
+    const save = s.snapshot()
+    assert.deepEqual(s.getPlayerView().objects.map(o=>o.id),['box'])
+    assert.equal(s.execute({verb:'take',noun:'gem'}).status,'blocked')
+    assert.equal(s.submit('open box and take gem').status,'ok')
+    assert.deepEqual(s.getPlayerView().inventory.map(o=>o.id),['gem'])
+    s.restore(save)
+    assert.equal(s.inspectWorld().objects.gem.at,'in:box')
+    assert.deepEqual(s.getPlayerView().objects.map(o=>o.id),['box'])
+  }
 })
 
 test('both choices require explicit answers across resume, with one charge and one undo',()=>{

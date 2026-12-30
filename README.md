@@ -83,7 +83,7 @@ Only load games whose code you trust. A TypeScript game has the permissions of t
 
 ## Test the kit
 
-Run these commands from the repository root.
+See [what each game tests](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/docs/ports.md) to find a walkthrough for a particular feature. Run these commands from the repository root.
 
 | Command | What it checks |
 | --- | --- |

@@ -100,8 +100,11 @@ async function run(folder) {
   console.log(folder, reference.cases.length - failed + '/' + reference.cases.length);
 }
 
-const folders = (await readdir(fixtures)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
-if (folders.length !== 13) throw Error('Expected thirteen reference files');
+const folders = (await readdir(fixtures)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
+const ports = (await readdir(new URL('../../../games/', import.meta.url), { withFileTypes: true }))
+  .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+if (folders.length !== 12 || !isDeepStrictEqual(folders, ports))
+  throw Error('Expected matching games and references for all twelve active ports');
 for (const name of options) if (!folders.includes(name)) throw Error('Unknown folder or flag ' + name);
 for (const folder of options.size ? options : folders) {
   try { await run(folder); }

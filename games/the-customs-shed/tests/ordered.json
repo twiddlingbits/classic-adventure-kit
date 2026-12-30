@@ -1,8 +1,0 @@
-{
-  "name": "The Customs Shed / ordered",
-  "seed": 0,
-  "steps": [
-    {"actions":[{"verb":"open","noun":"chest"},{"verb":"take","noun":"ruby"}],"expect":{"status":"ok","inventory":["ruby"],"state":{"open":true}}},
-    {"action":{"verb":"go","noun":"west"},"expect":{"status":"ended","location":"quay","outcome":"victory","textContains":"You return to the quay with the missing jewel. Sunlight catches its red facets."}}
-  ]
-}

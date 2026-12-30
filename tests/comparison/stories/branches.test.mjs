@@ -84,19 +84,29 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
     assert.equal(s.inspectWorld().objects.swarm.at, 'in:basket');
   });
 
-  test('a replaced jewel stays in the closed chest through save and restore', async () => {
-    const s = await open('the-customs-shed');
-    act(s, 'open', 'chest');
-    act(s, 'take', 'ruby');
-    assert.equal(s.execute({ verb: 'put', noun: 'ruby', preposition: 'in', target: 'chest' }).status, 'ok');
-    act(s, 'close', 'chest');
+  test('the reed stays inside the closed chamber through save and restore', async () => {
+    const s = await open('salt-on-the-horn');
+    act(s, 'go', 'north');
+    act(s, 'go', 'down');
+    act(s, 'take', 'reed');
+    act(s, 'go', 'up');
+    const seat = { verb: 'put', noun: 'reed', preposition: 'in', target: 'chamber' };
+    assert.equal(s.execute(seat).status, 'ok');
+    act(s, 'close', 'chamber');
     const save = JSON.parse(JSON.stringify(s.snapshot()));
-    act(s, 'go', 'west');
+    act(s, 'open', 'chamber');
+    act(s, 'take', 'reed');
+    act(s, 'go', 'south');
     s.restore(save);
-    assert.deepEqual(s.getPlayerView().objects.map(o => o.id), ['chest']);
-    act(s, 'open', 'chest');
-    act(s, 'take', 'ruby');
-    assert.equal(act(s, 'go', 'west', 'ended').outcome, 'victory');
+    assert.equal(s.getPlayerView().location.id, 'deck');
+    assert.equal(s.inspectWorld().objects.reed.at, 'in:chamber');
+    assert.ok(!s.getPlayerView().objects.some(o => o.id === 'reed'));
+    act(s, 'take', 'reed', 'blocked');
+    act(s, 'open', 'chamber');
+    act(s, 'take', 'reed');
+    assert.equal(s.execute(seat).status, 'ok');
+    act(s, 'close', 'chamber');
+    assert.equal(act(s, 'sound', 'lever', 'ended').outcome, 'victory');
   });
 
   test('the empty bottle cannot add strength, and the dropped boulder is throwable', async () => {

@@ -1,0 +1,25 @@
+{
+  "name": "Salt on the Horn / reopen the hatch and retrieve the reed",
+  "steps": [
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"go","noun":"down"},"expect":{"status":"ok","location":"service"}},
+    {"action":{"verb":"take","noun":"reed"},"expect":{"status":"ok","inventory":["reed"]}},
+    {"action":{"verb":"go","noun":"up"},"expect":{"status":"ok","location":"deck"}},
+    {"action":{"verb":"put","noun":"reed","preposition":"in","target":"chamber"},"expect":{"status":"ok","inventory":[],"placements":{"reed":"in:chamber"}}},
+    {"action":{"verb":"close","noun":"chamber"},"expect":{"status":"ok","state":{"open":false},"objects":["chamber","cradle","lever"]}},
+    {"action":{"verb":"look"},"expect":{"status":"ok","textContains":"The hatch seals over the seated reed.","turnsSpent":0}},
+    {"actions":[{"verb":"take","noun":"reed"},{"verb":"go","noun":"south"}],"expect":{"status":"blocked","skipped":1,"turnsSpent":0,"location":"deck","inventory":[],"placements":{"reed":"in:chamber"}}},
+    {"command":"open hatch and take spare reed","expect":{"status":"ok","turnsSpent":2,"inventory":["reed"],"state":{"open":true},"objects":["chamber","cradle","lever"]}},
+    {"action":{"verb":"examine","noun":"reed"},"expect":{"status":"ok","textContains":"Its square foot fits a narrow brass channel.","turnsSpent":0}},
+    {"control":"undo","expect":{"status":"ok","inventory":[],"state":{"open":false},"placements":{"reed":"in:chamber"}}},
+    {"actions":[{"verb":"open","noun":"chamber"},{"verb":"sound","noun":"lever"},{"verb":"take","noun":"reed"}],"expect":{"status":"blocked","skipped":1,"turnsSpent":1,"state":{"open":true},"objects":["chamber","cradle","lever","reed"],"inventory":[],"placements":{"reed":"in:chamber"}}},
+    {"action":{"verb":"look"},"expect":{"status":"ok","textContains":"The reed sits square in the chamber.","turnsSpent":0}},
+    {"action":{"verb":"close","noun":"chamber"},"expect":{"status":"ok","state":{"open":false}}},
+    {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"office"}},
+    {"action":{"verb":"go","noun":"north"},"expect":{"status":"ok","location":"deck","state":{"open":false},"objects":["chamber","cradle","lever"],"placements":{"reed":"in:chamber"}}},
+    {"actions":[{"verb":"open","noun":"chamber"},{"verb":"take","noun":"reed"}],"expect":{"status":"ok","state":{"open":true},"inventory":["reed"],"turnsSpent":2}},
+    {"action":{"verb":"put","noun":"reed","preposition":"in","target":"chamber"},"expect":{"status":"ok","inventory":[],"placements":{"reed":"in:chamber"}}},
+    {"action":{"verb":"close","noun":"chamber"},"expect":{"status":"ok","state":{"open":false}}},
+    {"action":{"verb":"sound","noun":"lever"},"expect":{"status":"ended","outcome":"victory","textContains":"The horn rolls through the fog."}}
+  ]
+}

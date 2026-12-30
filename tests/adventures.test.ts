@@ -15,7 +15,6 @@ const solutions:Record<string,string> = {
   'paper-moon':'paste moon|wait|wait|raise moon|open curtain',
   'salt-on-the-horn':'west|get weight|east|north|put weight in cradle|sound lever',
   'telling-the-bees':'get key|south|take basket|get balm|x straw hive|gap|lure swarm|take swarm|unbolt gate|west|put bees in straw hive|knock then knock then knock|tell the bees',
-  'the-customs-shed':'open chest and take jewel|west',
   'the-hollow-that-answers':'take lamp|light lamp|east|shout|east|wait|east|tap short short long|get sunstone|pull lever|up|sign register',
   'the-last-tram':'sit|get token|east|pay|ring bell twice|board tram',
   'toll-bridge':'get meat|feed dog|north|take potion|drink potion|throw boulder at troll|north'
@@ -41,26 +40,40 @@ for (const id of readdirSync('games')) for(const file of ['game.ts','adventure.j
       }
     }
   })
-  test(id+' '+file+' survives a change of replica between every command', async()=>{
+  testRoute(dir,file,id,solutions[id])
+  if (id==='salt-on-the-horn') {
+    testRoute(dir,file,id+' (reopen hatch)',
+      'north|down|get reed|up|put reed in chamber|close hatch|open hatch and take spare reed|put reed in chamber|close hatch|sound lever',
+      /Inside: Brass reed\s+I got the brass reed\./)
+  }
+}
+
+function testRoute(dir:string, file:string, label:string, solution:string, requiredReply?:RegExp) {
+  test(label+' '+file+' survives a change of replica between every command', async()=>{
     const game=file==='game.ts' ? (await import('../'+dir+'/game.ts')).default : loadRules(JSON.parse(readFileSync(dir+'/'+file,'utf8')))
     const local=createSession(game,{seed:11})
     local.start()
     let stored=JSON.stringify(local.snapshot())
-    for (const command of solutions[id].split('|')) {
+    const replies:string[]=[]
+    for (const command of solution.split('|')) {
       const replica=createSession(game,{seed:99,undoLimit:0})
       replica.restore(JSON.parse(stored))
       assert.deepEqual(replica.inspectWorld(),local.inspectWorld(),command)
-      assert.deepEqual(replica.submit(command),local.submit(command),command)
+      const result=replica.submit(command)
+      assert.deepEqual(result,local.submit(command),command)
+      replies.push(result.text)
       assert.deepEqual(replica.getPlayerView(),local.getPlayerView(),command)
       stored=JSON.stringify(replica.snapshot())
       assert.deepEqual(JSON.parse(stored),JSON.parse(JSON.stringify(local.snapshot())),command)
     }
+    if (requiredReply) assert.match(replies.join('\n'),requiredReply)
     assert.equal(local.getPlayerView().outcome,'victory')
   })
-  test(id+' '+file+' is winnable through the plain shell',()=>{
-    const input=solutions[id].split('|').join('\n')+'\n'
+  test(label+' '+file+' is winnable through the plain shell',()=>{
+    const input=solution.split('|').join('\n')+'\n'
     const child=spawnSync(process.execPath,['dist/cli/main.js','p',dir+'/'+file],{input,encoding:'utf8',timeout:15000,windowsHide:true})
     assert.equal(child.status,0,child.stderr)
+    if (requiredReply) assert.match(child.stdout,requiredReply)
     assert.match(child.stdout,/VICTORY/,child.stdout)
     assert.doesNotMatch(child.stdout,/I don’t understand|DEFEAT|\x1b/)
   })
