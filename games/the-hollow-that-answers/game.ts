@@ -125,7 +125,7 @@ export default defineGame({
         return [{verb:'wait'},move]
       return move
     }, {allowComma:true})
-    g.phrase(/^time (?:the )?crossing$/i, () => ({verb:g.here('stonewings') ? 'wait' : 'mistimed'}))
+    g.phrase(/^time\s+(?:the\s+)?crossing$/i, () => ({verb:g.here('stonewings') ? 'wait' : 'mistimed'}))
     g.action('mistimed', () => g.fail('There is no crossing to time here.'), {args:'none'})
     g.action('wait|z', () => {
       if (!g.here('stonewings')) return g.ok('A moment passes.')
@@ -192,8 +192,8 @@ export default defineGame({
       if (!g.state.on) return g.fail('The lamp is out.')
       return g.ok('Backlit notebook pinpricks form two short marks and one long mark, in that order.')
     }, {meaning:"Hold something up to a light.", turns:1})
-    g.phrase(/^wait (?:for (?:a |(?:the )?(?:next )?)|the )?(?:drip|drop)$/i, () => ({verb:'wait'}))
-    g.phrase(/^listen (?:(?:to|for) )?(?:the )?(?:drip|drop|dripping)$/i,
+    g.phrase(/^wait\s+(?:for\s+(?:a\s+|(?:the\s+)?(?:next\s+)?)|the\s+)?(?:drip|drop)$/i, () => ({verb:'wait'}))
+    g.phrase(/^listen\s+(?:(?:to|for)\s+)?(?:the\s+)?(?:drip|drop|dripping)$/i,
       () => g.room==='roost' || g.room==='pool' ? {verb:'listen'} : undefined)
     g.action('listen|listen to|listen for', () => {
       if (g.room==='ledge') return g.ok('The drip has a booming echo. Try calling out from the ledge.')
