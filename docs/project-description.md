@@ -32,7 +32,7 @@ The **host** handles player input and displays the results. Keeping the host sep
 
 The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
 
-Suppose a player types “Go back to the lair.” An AI parser could identify the destination. To guide the player through several rooms, a custom host could use a map of routes the player has already explored and send the engine a sequence of moves. The engine checks each move and stops if the way is blocked.
+You could extend the AI parser to plan several moves. Suppose a player types “Go back to the lair.” Given a short history of the player’s travels, the AI could work out the route and return a sequence of actions. The host would pass those actions to the engine, which would execute them in order and stop if the way was blocked.
 
 The kit includes two terminal hosts. Both use the built-in TypeScript parser and work without an internet connection or an AI service. The plain text host shows commands and replies as scrolling text. The ANSI host keeps the current room, exits and inventory in view while you type.
 
