@@ -12,8 +12,9 @@ export class RuleInterpreter<S extends Variables> {
     this.g = g
     this.rules = game.rules
     for (const [name, spec] of Object.entries(this.rules.actions ?? {})) {
-      const {blockers, rules, aliases, ...options} = spec
+      const {blockers, rules, aliases, inheritAliases = true, ...options} = spec
       const original = g.verbs.get(name)
+      const inherited = inheritAliases ? original?.aliases ?? [] : []
       if (!rules && !original) throw Error('actions.'+name+' needs rules')
       g.verbs.set(name, {
         ...(rules ? {} : original), ...options, name,
@@ -24,7 +25,7 @@ export class RuleInterpreter<S extends Variables> {
           const row = rules.find(r=>this.matches(r.if,a))
           return row ? this.apply(row,a) : g.fail('That doesn’t work here.')
         },
-        aliases:[...new Set([...(original?.aliases ?? []), ...aliases ?? []])]
+        aliases:[...new Set([...inherited, ...aliases ?? []])]
       })
     }
     for (const phrase of this.rules.phrases ?? []) {

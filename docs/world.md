@@ -2,6 +2,8 @@
 
 In *The Orchard*, the player can see a ribbon sticking out beneath a fallen hive roof. Lifting the roof reveals the key tied to it. Decide where the key belongs before discovery, what the player can see and what changes when the roof moves.
 
+Give things separate IDs when they can move independently. In the courtyard, `GET FOUNTAIN` refers to the stone basin. `GET RIBBON` refers to the loose scrap. When the sparrow flies away, the scrap goes with it. Return carrying the key and `EXA RIBBON` now describes the ribbon on its ring.
+
 ## Map the route
 
 Sketch the courtyard, orchard and south path. Draw an east exit from the courtyard and a west exit back. From the orchard, south leads to the shed. Mrs Finch waits there until the shed opens, then moves to the red hive. Walk the return route on paper before you add a locked door.

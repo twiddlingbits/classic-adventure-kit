@@ -1,6 +1,6 @@
 # The Orchard playtest and verification
 
-The two [Orchard sources](../examples/orchard/) use the same [walkthroughs](../examples/orchard/tests/). Save version 3 includes the repair stage. Keep saves from the earlier puzzle separate.
+The two [Orchard sources](../examples/orchard/) use the same [walkthroughs](../examples/orchard/tests/). Save version 4 adds separate objects for the scrap of ribbon and the glint under the roof. Keep saves from the earlier puzzle separate.
 
 ## Independent review and play
 
@@ -10,11 +10,13 @@ Three independent AI players tried the storm story before the repair stage was a
 
 A subsequent human playtest showed that the gate appeared traversable, the fountain looked like a second pickup puzzle and the game ended before the player could repair the roof. Both editions now hide East until the latch lifts, explain the missing scrap and put the hammer in the player's hands. A separate review of the repair exposed overly broad object matches and an exit alias that followed the wrong character. The walkthroughs check those mistakes.
 
+The next human run reached the repair and highlighted two replies that needed work. Taking the fountain produced a reply about a scrap, and the nails appeared without explanation. The scrap now leaves with the sparrow, and the return scene shows Mrs Finch starting the nails. The walkthroughs also cover reaching for the glint, peeking into the shed and trying to repair the wrong structure. Both editions accept `EXA` and reject `EX` and `X`. An independent review caught mismatched shed commands and ribbon prompts. Paired comparisons verified the corrections.
+
 The pear, the climb and the changing sounds under the tree reward exploration. They have no bearing on victory. The storm gives the story urgency without imposing a turn limit. The blind players used the local parser. No live AI interpreter or AI Game Master ran the game, so there is no separate GM feedback.
 
 ## Repeatable checks
 
-- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 152 steps in total. They check refusal and recovery, hidden exits, placement, two ways into the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
+- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 178 steps in total. They check refusal and recovery, hidden exits, placement, two ways into the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
 - Run `node --test examples/orchard/game.test.ts`. Check all four parser setting combinations, undo of a compound command, restoring a pending hive question, seeded WAIT and matching public replies and views. A direct assertion checks the repaired hive description. Play has ended by then, so it does not appear in the walkthrough transcript.
 - Run `npm test`, `npm run test:browser` and `npm run test:package`. These cover original game comparisons, both formats in Chrome, the plain and ANSI shells and the installed guide examples.
 

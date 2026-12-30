@@ -32,17 +32,47 @@ test('the game is winnable using just player commands', () => {
   assert.equal(session.getPlayerView().turn,0)
 })
 
-test('abbreviations and longer commands produce the same journey in both editions', () => {
+function pairedSessions() {
   const source = JSON.parse(readFileSync(new URL('./adventure.json',import.meta.url),'utf8'))
   const sessions = [createSession(game,{seed:42}), createSession(loadRules(source),{seed:42})]
   for (const session of sessions) session.start()
+  return sessions
+}
+
+test('the scrap leaves with the sparrow, and only the key answers to ribbon on return', () => {
+  const sessions = pairedSessions()
+  for (const s of sessions) {
+    for (const input of ['ex fou','x fou']) assert.equal(s.submit(input).status,'unknown')
+    assert.equal(s.submit('exa fou').status,'ok')
+    assert.match(s.submit('get fou').text,/block of stone/)
+    assert.equal(s.submit('open gate then east then lift roof then get key then west').status,'ok')
+    assert.match(s.submit('exa rib').text,/stamped/)
+    assert.match(s.submit('get scrap').text,/flew off/)
+    assert.equal(s.submit('drop key then get rib').status,'ok')
+    assert.equal(s.submit('east then go into the shed').status,'ok')
+    assert.equal(s.submit('go shed').status,'blocked')
+    assert.equal(s.submit('give key').status,'ok')
+    for (const input of ['go shed','go she','enter shed','walk shed','go into the tool shed']) {
+      const result = s.submit(input)
+      assert.match(result.text,/empty hammer hook/)
+      assert.equal(result.turnsSpent,0)
+      assert.equal(s.getPlayerView().location?.id,'path')
+    }
+  }
+  assert.deepEqual(sessions[0].getPlayerView(),sessions[1].getPlayerView())
+})
+
+test('abbreviations and longer commands produce the same journey in both editions', () => {
+  const sessions = pairedSessions()
   for (const line of [
-    'exa fou', 'unl gat', 'go through the gate', 'exa hive', 'red', 'wait',
-    'look under roof', 'get key', 'x red', 'sou', 'talk to keeper', 'put key in lock', 'north', 'fix white', 'fix roof'
+    'exa fou', 'unl gat', 'go through the gate', 'exa hive', 'red', 'get key', 'wait',
+    'look under roof', 'take key', 'exa red', 'sou', 'talk to keeper', 'put key in lock', 'north', 'fix white', 'fix roof'
   ]) {
     const [a,b] = sessions.map(s => s.submit(line))
     assert.deepEqual(a,b,line)
-    assert.equal(a.status, line==='exa hive' ? 'clarify' : line==='fix white' ? 'blocked' : line==='fix roof' ? 'ended' : 'ok',line)
+    const expected = line==='exa hive' ? 'clarify' : line==='fix white' || line==='get key' ? 'blocked' :
+      line==='fix roof' ? 'ended' : 'ok'
+    assert.equal(a.status,expected,line)
     assert.deepEqual(sessions[0].getPlayerView(),sessions[1].getPlayerView(),line)
   }
   for (const s of sessions) {
@@ -66,7 +96,9 @@ test('three-letter matching and the two-word cap can be set independently', () =
       s.start()
       assert.equal(s.submit('exa fou').status,threeLetters ? 'ok' : 'unknown')
       assert.equal(s.submit('lift the latch').status,twoWords ? 'unknown' : 'ok')
-      assert.equal(s.submit('x gate').status,'ok')
+      assert.equal(s.submit('x gate').status,'unknown')
+      assert.equal(s.submit('ex gate').status,'unknown')
+      assert.equal(s.submit('read gate').status,'ok')
     }
   }
 })

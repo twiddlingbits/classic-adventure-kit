@@ -41,7 +41,7 @@ This fragment goes inside `register(g)` with a `red-dragon` object and `initial:
 | `meaning` | Give an optional AI parser a brief public description of the verb. Keep puzzle solutions private. |
 | `turns` | Set the cost of resolved attempts, including refusals. A cost on the returned result takes priority. |
 
-Use `g.phrase(pattern, parse)` to translate an idiom into an action. The function receives a regular expression match. Use an anchored, non-global expression such as `/^take a seat$/i`. See [matching order](commands.md#how-matches-are-chosen). Return an action and leave game changes to the handler. Set `g.unknown = word => ...` to return a custom message for an unknown verb. Return a string and leave game data unchanged. Mutating the world in `g.unknown` throws and rolls back the line.
+Use `g.phrase(pattern, parse)` to translate an idiom into an action. The function receives a regular expression match. Use an anchored, non-global expression such as `/^take a seat$/i`. See [matching order](commands.md#how-matches-are-chosen). Return an action and leave game changes to the handler. Return `undefined` to let the parser try the remaining phrases and then the usual commands. In *The Orchard*, `GO SHED` lets the player peek inside from the south path. From the orchard the phrase returns `undefined` so GO follows the exit. Set `g.unknown = word => ...` to return a custom message for an unknown verb. Return a string and leave game data unchanged. Mutating the world in `g.unknown` throws and rolls back the line.
 
 ## Choose standard verbs
 

@@ -88,7 +88,7 @@ test('look, stale selections, pending view reads and independent games',()=>{
   a.start()
   b.start()
   const first=b.snapshot()
-  a.submit('open gate then east then x hive')
+  a.submit('open gate then east then exa hive')
   const saved=a.snapshot()
   for(let i=0;i<10;i++) {
     const view=a.getPlayerView()

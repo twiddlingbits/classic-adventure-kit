@@ -16,8 +16,22 @@ const base = {
 }
 const session = (extra:object) => createSession(loadRules({...base,...extra}))
 
+test('JSON actions can choose their aliases without replacing the standard handler', () => {
+  for (const option of [{}, {inheritAliases:true}, {inheritAliases:false}]) {
+    const s = session({actions:{examine:{...option,aliases:['inspect','look at']}}})
+    s.start()
+    const result = s.submit('examine lamp')
+    assert.equal(result.status,'ok')
+    assert.equal(result.turnsSpent,0)
+    for (const alias of ['inspect','look at']) assert.equal(s.submit(alias+' lamp').text,result.text)
+    for (const alias of ['x','read'])
+      assert.equal(s.submit(alias+' lamp').status,option.inheritAliases===false ? 'unknown' : 'ok')
+  }
+})
+
 test('invalid JSON fields, references and effects fail before the first move',()=>{
   for (const invalid of [
+    {actions:{examine:{inheritAliases:'false'}}},
     {gmInstructions:'anything'}, {initial:{light:'true'}}, {rooms:[]},
     {actions:{wish:{parameters:{count:'integer'}}}},
     {actions:{wish:{rules:[]}}}, {actions:{wish:{rules:[{}]}}},

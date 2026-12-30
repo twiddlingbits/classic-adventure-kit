@@ -4,7 +4,7 @@ export default defineGame({
   id: 'orchard',
   title: 'The Orchard',
   titleArt: '\u001b[32m   .-^^-.\n  ( o  o )\n   \'-||-\'\n     ||\u001b[0m',
-  saveVersion: 3,
+  saveVersion: 4,
   parser: { threeLetters: true, twoWords: false },
   opening: 'Thunder rolls over the orchard. Yesterday’s gale tore the roof off one of Mrs Finch’s beehives.\n\n' +
     '“My shed key was tied to my apron with a red ribbon,” she calls. “The wind snapped it clean off! Can you find the key and help me fix the roof before it rains?”',
@@ -23,7 +23,8 @@ export default defineGame({
         {id:'west', to:'courtyard', name:'West',
           aliases:['gate','iron gate','through gate','through the gate','through the iron gate','through it','courtyard']},
         {id:'south', to:'path', name:'South',
-          aliases:['path','south path','shed','to shed','to the shed']}
+          aliases:['path','south path','shed','to shed','to the shed',
+            'tool shed','the tool shed','into shed','into the shed','into tool shed','into the tool shed','to tool shed','to the tool shed']}
       ] },
     { id:'path', name:'The south path',
       description:'Mrs Finch tries the padlock on her tool shed. She glances at the darkening sky. The path leads north to the hives.',
@@ -37,8 +38,11 @@ export default defineGame({
       aliases:['grille','latch','gate latch','brass latch','iron gate'],
       description:'A brass latch holds the gate shut.'},
     { id:'fountain', name:'Stone fountain', at:'courtyard',
-      aliases:['basin','water','ribbon','red ribbon','thread','red thread','scrap','red','scrap of ribbon'],
+      aliases:['basin','water'],
       description:'A scrap of red ribbon floats in the shallow basin.'},
+    { id:'scrap', name:'Red ribbon scrap', at:'courtyard',
+      aliases:['thread','red thread','scrap of ribbon','red ribbon scrap'],
+      description:'A frayed scrap floats just beyond the sparrow’s beak.'},
     { id:'sparrow', name:'Sparrow', at:'courtyard',
       aliases:['bird'],
       description:'The sparrow has its eye on something in the water.'},
@@ -51,6 +55,9 @@ export default defineGame({
     { id:'roof', name:'Fallen roof', at:'orchard',
       aliases:['lid','fallen lid','wooden roof','hive roof','red hive roof','cover','roof down'],
       description:'A strand of red ribbon sticks out from under one edge.'},
+    { id:'glint', name:'Brass glint', at:'nowhere',
+      aliases:['key','brass key','shed key'],
+      description:'A sliver of brass catches the light beneath the roof.'},
     { id:'brass-key', name:'Brass key', at:'nowhere', portable:true,
       aliases:['shed key','ribbon','red ribbon','ribbon end','strand'],
       description:'A bee is stamped into the brass. A torn red ribbon hangs from the ring.'},
@@ -77,23 +84,36 @@ export default defineGame({
   ],
   register(g) {
     g.standard(['look','inventory','drop','wait'])
-    g.action('examine|x|look at|read|watch|look in|look inside|look into|look up into|inspect',
+    g.action('examine|look at|read|watch|look in|look inside|look into|look up into|inspect',
       ({noun}) => g.examine(noun), {args:'noun', turns:0})
     g.action('go|walk|enter|cross', a => g.go(a), {args:'noun'})
     g.action('take|get|pick up|catch', ({noun}) => {
-      if (noun==='nails') return g.fail('The nails are already in position.')
+      if (noun==='nails') return g.fail('Mrs Finch has already started each nail. She holds the roof steady against the wind.')
       if (noun==='roof' && g.state.shedOpen) return g.fail('Mrs Finch is already holding it in place.')
       if (noun==='roof') return g.fail('The straps have snapped. Without a hammer and nails the next gust would lift the roof right off.')
       if (noun==='strand') return g.fail('The ribbon is pinned under the roof. You’ll have to lift it first.')
-      if (noun==='fountain') return g.fail(g.here('sparrow')
-        ? 'You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.'
-        : 'The sparrow flew off with the scrap. The rest of the ribbon must be somewhere else.')
+      if (noun==='fountain') return g.fail('The fountain is carved from a single block of stone. Your back votes against it.')
+      if (noun==='scrap') return g.fail('You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.')
+      if (noun==='glint') return g.fail('You reach beneath the roof, but your fingers fall just short.')
       if (noun==='sparrow') return g.fail('The sparrow has considerably more experience at this than you do. It hops out of reach.')
       if (noun==='white' || noun==='red') return g.fail('Several thousand bees would like you to reconsider.')
       if (noun==='keeper' && g.state.shedOpen) return g.fail('Mrs Finch has her hands full.')
       if (noun==='keeper') return g.fail('Mrs Finch plants her boots firmly in the mud. “The key will do, thank you.”')
       return g.take(noun)
     }, {args:'noun'})
+
+    g.action('fish', ({noun}) => {
+      if (noun!=='fountain') return g.fail('You can’t use that here.')
+      return g.fail(g.here('sparrow')
+        ? 'You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.'
+        : 'The sparrow flew off with the scrap. Only ripples remain.')
+    }, {args:'noun'})
+    g.phrase(/^(?:get|take|pick up) (?:the )?(red thread|thread|red|scrap|red ribbon|ribbon|rib)$/i, ([,item]) => {
+      if (g.room==='courtyard' && !g.here('scrap') &&
+          !(g.inScope('brass-key') && /^(red ribbon|ribbon|rib)$/i.test(item)))
+        return {verb:'fish', noun:'fountain'}
+      return undefined
+    })
 
     // Placement also records discovery. A dropped key must never return to the roof.
     function liftRoof() {
@@ -103,15 +123,29 @@ export default defineGame({
       g.objects.roof.description = 'Only flattened grass remains beneath the roof.'
       g.objects.red.description = 'The straps hang loose. The wind would whip that roof straight off again.'
       g.place('strand','nowhere')
+      g.place('glint','nowhere')
       return g.ok('You lift the roof. In the flattened grass lies a brass key on a frayed red ribbon.')
     }
+    const insideShed = 'You peek inside. Rakes, spades, an empty hammer hook. Nothing else you need.'
     g.action('search|move|turn over|look under|look beneath|check under|peek under|push aside', ({noun}) => {
       if (noun==='roof') return liftRoof()
       if (noun==='fountain') return g.ok(g.here('sparrow') ? 'You trail a finger through the water.' : 'Only ripples remain. The sparrow took the whole scrap of ribbon.')
-      if (noun==='shed' && g.state.shedOpen) return g.ok('The shed door stands open. Mrs Finch has gone north to the hives.')
+      if (noun==='shed' && g.state.shedOpen) return g.ok(insideShed, {turns:0})
       if (noun==='shed' && g.inScope('brass-key')) return g.ok('The padlock is still fastened. The bee on it matches the stamp on the key.')
       return g.fail(noun==='shed' ? 'The shed is locked. “If only I could find my key,” says Mrs Finch.' : 'You can’t use that here.')
     }, {args:'noun'})
+
+    g.action('peek|peek inside|peek into', ({noun}) => {
+      if (noun!=='shed') return g.fail('You can’t use that here.')
+      if (!g.state.shedOpen) return g.fail('The shed is locked.')
+      return g.ok(insideShed)
+    }, {args:'noun',turns:0})
+    // At the shed, GO SHED is a peek inside. In the orchard it still follows the path.
+    g.phrase(/^(?:(?:go|walk)(?: to| into)?|enter) (?:the )?(?:tool )?shed$|^(?:go|enter|ent) she$|^ent shed$/i, () =>
+      g.room==='path' ? {verb:'peek', noun:'shed'} : undefined)
+    g.action('refit|fix shed|fix the shed|repair shed|repair the shed|mend shed|mend the shed|fix tool shed|fix the tool shed',
+      () => g.fail(g.room==='courtyard' ? 'You can’t see the shed from here.'
+        : 'The shed survived the storm considerably better than the hive.'), {args:'none'})
 
     // UNLATCH and UNLOCK share the prefix UNL. The noun distinguishes them.
     g.action('open|pull|push|unlatch|unlock|lift|raise', ({noun,target}) => {
@@ -197,13 +231,15 @@ export default defineGame({
 
     // Either way of opening the shed sets up the same repair.
     g.on('after', ({verb,noun}) => {
-      if ((verb==='examine' || verb==='search') && (noun==='sparrow' || noun==='fountain') && g.here('sparrow')) {
+      if ((verb==='examine' || verb==='search') && (noun==='sparrow' || noun==='fountain' || noun==='scrap') && g.here('sparrow')) {
         g.place('sparrow','nowhere')
+        g.place('scrap','nowhere')
         g.objects.fountain.description = 'Only ripples remain. The sparrow took the whole scrap of ribbon.'
         if (!g.state.gateOpen)
           g.location.description = 'An iron gate bars the way east into the orchard. Water trickles into a stone fountain.'
         g.say('The sparrow snatches a scrap of red ribbon and flies toward the hives. One end is frayed where it tore from a longer strip.')
       }
+      if (verb==='examine' && noun==='red' && g.here('strand')) g.place('glint','orchard')
       if (verb==='wait' && g.room==='orchard')
         g.say(['A pear lands with a thump beyond the fence.', 'A branch taps the fence.'][g.random(2)])
       if (g.room==='path' && ((verb==='open' && noun==='shed') || verb==='give' || verb==='use')) {
@@ -215,7 +251,7 @@ export default defineGame({
         g.objects.shed.name = 'Tool shed (open)'
         g.objects.shed.description = 'The door stands open.'
         g.location.description = 'The shed door stands open. Mrs Finch has gone north to the hives.'
-        g.rooms.orchard.description = 'Mrs Finch holds the roof in place on the red hive. Four nails stick up, ready to be hammered home. The white hive hums beside the pear tree. The gate is west and the shed is south.'
+        g.rooms.orchard.description = 'Mrs Finch has fitted the roof back onto the red hive and started a nail in each corner. She grips the edges as another gust rattles the pear tree.\n\n“Quickly, before we lose it again!”\n\nThe white hive hums nearby. The gate is west and the shed is south.'
         g.objects.roof.name = 'Wooden roof'
         g.objects.roof.description = 'Four nails stand ready in the corners.'
         g.objects.red.description = 'Mrs Finch has the roof squarely in place.'

@@ -23,6 +23,7 @@ export type Rule = {
 }
 type ActionRules = VerbOptions & {
   aliases?:string[]
+  inheritAliases?:boolean
   blockers?:(Rule & { if:Test; text:string; turns?:number })[]
   rules?:(Rule & { turns?:number })[]
 }

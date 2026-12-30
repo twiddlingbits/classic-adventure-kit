@@ -42,10 +42,13 @@ Save the file and start a fresh game with `npx cak play orchard/game.ts`. Try ea
 | `LIFT LATCH`, then `EAST` | The gate opens and you reach the orchard. |
 | `TAKE BEE KEY` | The key is still hidden. |
 | `EXAMINE HIVE`, then `RED` | The damaged hive gives you a clue. |
+| `GET KEY` | You can see a glint of brass but can’t reach it yet. |
 | `LOOK UNDER ROOF` | The brass key appears. |
 | `TAKE BEE KEY` | You get the brass key. |
 | `SOUTH`, then `GIVE KEY TO MRS FINCH` | Mrs Finch opens the shed and gives you a hammer. |
-| `NORTH`, then `FIX ROOF` | You repair the red hive and earn a jar of honey. |
+| `GO SHED` | You peek inside the open shed and stay on the path. |
+| `NORTH`, then `GET NAILS` | Mrs Finch has already started a nail in each corner. |
+| `FIX ROOF` | You repair the red hive and earn a jar of honey. |
 
 Type `QUIT` to return to your terminal. Run the original walkthroughs to make sure the old commands still work.
 
