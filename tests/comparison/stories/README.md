@@ -53,7 +53,7 @@ The recorder checks the original case assertions through AI Adventure's offline 
 Only regeneration needs the two source checkouts. Use AI Adventure `7eaa52e` and AI Adventure Catalog `9de3bce`. Review the diff before accepting a new reference. Each `sourceSHA256` covers the parsed adventure serialized as JSON followed by each sorted case file name and its parsed contents serialized as JSON.
 
 ```sh
-node tests/comparison/stories/record.mjs ../ai_adventure ../ai-adventure-catalog
+node tests/comparison/stories/record.mjs ../ai-adventure-kit ../take-a-lantern-catalog
 ```
 
 The source folders are `examples/classic/*`, `authoring/classic/templates` and `docs/build-plans/03e22-classic-acceptance/independent/revised` in AI Adventure, plus `classic/the-hollow-that-answers` in the catalog.

@@ -8,7 +8,3 @@ Use the [manual workflow](../.github/workflows/npm-publish.yml) on `main` for ap
 4. Run **verify** with the same digest to check the public archive, latest version, README and examples. If the registry is still updating, retry verification alone.
 5. Create a GitHub Release with `gh release create vX.Y.Z --target <tested-commit> --title "Classic Adventure Kit X.Y.Z" --notes-file <notes>`. Include the npm link, changes, compatibility, tested commit and archive SHA-256. Confirm the tag points to that commit. Never move an existing release tag.
 6. Check downstream hosts with the public npm version. Keep the reviewed game sources independent of the engine dependency. A package release does not deploy a website.
-
-## First publication only
-
-For 0.1.0, use **stage-first** in step 3 with the reviewed digest and a temporary stage-only Actions secret. [Staging](https://docs.npmjs.com/staged-publishing/) reserves the new name publicly. Review the version and approve it on npm with two-factor authentication. Revoke the temporary token and delete the secret after staging. Use trusted publishing for subsequent versions.

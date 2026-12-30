@@ -15,7 +15,7 @@ The host uses a **command parser** to turn the player’s words into actions the
 
 In your own host, you can use an AI model as a **sophisticated natural-language parser**. If the player types “Go back to the lair,” the AI can use recent moves to [work out a route](docs/architecture.md#plan-several-actions-in-the-host). The same engine processes each move as if the player had typed it separately.
 
-Our sister project, [AI Adventure](https://github.com/twiddlingbits/ai-adventure), lets you build games with the **Thinking engine**, where an AI Game Master uses your plain-English adventure module to decide what happens.
+Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adventure-kit), lets you build games with the **Thinking engine**, where an AI Game Master uses your plain-English adventure module to decide what happens.
 
 ## Play a game
 

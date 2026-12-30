@@ -1,11 +1,12 @@
 {
   "name": "classic-adventure-kit",
-  "version": "0.1.0",
-  "description": "Write, play and test classic text adventures with TypeScript or JSON rules.",
+  "version": "0.1.1",
+  "description": "Write and test classic text adventures in TypeScript or JSON with an interactive fiction engine, a command parser and two terminal players. Runs in browsers and Node.js.",
   "keywords": [
-    "text-adventure", "interactive-fiction", "adventure-game", "text-adventure-engine",
-    "game-engine", "adventure-game-engine", "parser", "terminal", "ansi",
-    "typescript", "json", "nodejs", "cli", "game-development", "authoring-tools"
+    "text-adventure", "interactive-fiction", "text-adventure-engine", "interactive-fiction-engine",
+    "adventure-game", "adventure-game-engine", "text-based-game", "game-engine", "game-development",
+    "game-framework", "parser", "typescript", "json", "nodejs", "browser-game", "terminal",
+    "terminal-game", "ansi", "cli", "authoring-tools"
   ],
   "repository": {
     "type": "git",

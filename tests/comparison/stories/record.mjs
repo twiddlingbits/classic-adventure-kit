@@ -1,5 +1,5 @@
 // Regeneration only. Use the original engine and its own offline case validator.
-// Run from the kit root with paths to ai-adventure and ai-adventure-catalog.
+// Run from the kit root with paths to ai-adventure-kit and take-a-lantern-catalog.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
