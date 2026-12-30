@@ -6,7 +6,7 @@ For example, you can let the engine handle TAKE and add one rule that keeps a pa
 
 ## A first puzzle
 
-[Install the kit](authoring.md#install-a-local-build). Save the following as `adventure.json`. The player can examine the parcel, but a delivery hatch prevents taking it until the latch is lifted.
+[Install the kit](authoring.md#install-the-kit). Save the following as `adventure.json`. The player can examine the parcel, but a delivery hatch prevents taking it until the latch is lifted.
 
 ```json
 {

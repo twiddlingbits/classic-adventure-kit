@@ -21,7 +21,17 @@ Our sister project, [AI Adventure](https://github.com/twiddlingbits/ai-adventure
 
 Try *The Orchard*, a small adventure with no time limit. Find the brass key and bring it to the beekeeper.
 
-With Node.js 24 or newer, run these commands from the repository root to build the kit and play the TypeScript edition in the ANSI terminal.
+Use Node.js 24 or newer. In an empty folder, [install the kit and copy The Orchard](docs/authoring.md#install-the-kit) to start your own game.
+
+```sh
+npm init -y
+npm pkg set type=module
+npm install classic-adventure-kit
+node -e "require('node:fs').cpSync('node_modules/classic-adventure-kit/examples/orchard','orchard',{recursive:true})"
+npx cak play orchard/game.ts --ansi
+```
+
+If you already have the [source repository](https://github.com/twiddlingbits/classic-adventure-kit), run these commands from its root instead.
 
 ```sh
 npm ci
@@ -31,7 +41,7 @@ npm run play -- examples/orchard/game.ts --ansi
 
 Press **Enter** to begin. Try `EXAMINE GATE` for a clue. Type `HELP` for more commands or `QUIT` to return to the shell.
 
-Run the same [automated walkthroughs](docs/testing.md) against both editions, then play the JSON edition in the plain text terminal.
+Run the same [automated walkthroughs](docs/testing.md) against both editions with `npx cak test orchard --both`. From the source repository, test both and play the JSON edition in the plain text terminal.
 
 ```sh
 npm run walk -- examples/orchard --both
@@ -40,7 +50,7 @@ npm run play -- examples/orchard/adventure.json
 
 ## Command reference
 
-For your own adventure, create a folder outside the repository for your game files and tests. [Install the kit](docs/authoring.md#install-a-local-build) there, then run `npx cak` commands from that folder.
+Run these commands in the folder where you installed the kit. Replace `game.ts` with the path to your game.
 
 | Command | What it does |
 | --- | --- |

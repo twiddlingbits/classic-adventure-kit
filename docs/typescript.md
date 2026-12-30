@@ -6,7 +6,7 @@ You choose which standard verbs to use and write handlers for the rest. If you c
 
 Start with one place, a goal and one reason the player cannot reach it yet. Get the smallest version working in a terminal. Then add alternative solutions, descriptions and complications.
 
-[Install the kit and copy The Orchard](authoring.md#install-a-local-build). Node's built-in TypeScript support runs erasable syntax in your local files. Use `import type` for type-only imports, and include `.ts` on relative TypeScript imports. Node executes your code without checking types. For type checking, install `typescript` and `@types/node` as development dependencies and run `npx tsc --ignoreConfig --noEmit --strict --target es2023 --module nodenext --allowImportingTsExtensions orchard/game.ts`.
+[Install the kit and copy The Orchard](authoring.md#install-the-kit). Node's built-in TypeScript support runs erasable syntax in your local files. Use `import type` for type-only imports, and include `.ts` on relative TypeScript imports. Node executes your code without checking types. For type checking, install `typescript` and `@types/node` as development dependencies and run `npx tsc --ignoreConfig --noEmit --strict --target es2023 --module nodenext --allowImportingTsExtensions orchard/game.ts`.
 
 ## Read a one-room game
 

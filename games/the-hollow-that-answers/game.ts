@@ -1,4 +1,4 @@
-import { defineGame } from '../../src/index.ts'
+import { defineGame } from 'classic-adventure-kit'
 import setting from './setting.ts'
 
 export default defineGame({

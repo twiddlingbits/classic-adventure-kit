@@ -4,7 +4,7 @@ Classic Adventure Kit includes two ways to play a text adventure in a terminal. 
 
 Choose **ANSI** for a title screen with optional color art and a live panel above the scrolling story. In *The Orchard*, open the gate, then pick up the brass key and watch it move from *You see* to *Carrying*. Choose **plain text** for a scrolling transcript or to pipe commands into the game.
 
-After you [install the kit and copy The Orchard](authoring.md#install-a-local-build), try both displays. Type `QUIT` to leave each game.
+After you [install the kit and copy The Orchard](authoring.md#install-the-kit), try both displays. Type `QUIT` to leave each game.
 
 ```sh
 npx cak play orchard/game.ts --ansi

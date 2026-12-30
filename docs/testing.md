@@ -15,7 +15,7 @@ You can mix both in one walkthrough. If a command fails, try the equivalent stru
 
 In *The Orchard*, the kit’s sample game, a closed gate separates the player from a brass key. This five-step walkthrough checks the refusal, takes the key after opening the gate, undoes both moves and then follows the winning route.
 
-[Install the kit and copy The Orchard](authoring.md#install-a-local-build). Save the following walkthrough as `orchard/tests/recovery.json`.
+[Install the kit and copy The Orchard](authoring.md#install-the-kit). Save the following walkthrough as `orchard/tests/recovery.json`.
 
 ```json
 {
@@ -220,7 +220,7 @@ Report observed bugs separately from opinions on entertainment and optional chal
 
 Use three fresh AI sessions to find commands you missed when writing the game. Each AI plays the same version through the shell’s built-in parser. Give each player only the launch command, the prompt below and one play style. Start without the author’s chat history, puzzle solutions, known problems or other players’ notes.
 
-For example, with [The Orchard installed](authoring.md#install-a-local-build), give the first player this command. Replace `traditional` in both paths with `natural` or `experimental` for the others. Use a new private folder for each round.
+For example, with [The Orchard installed](authoring.md#install-the-kit), give the first player this command. Replace `traditional` in both paths with `natural` or `experimental` for the others. Use a new private folder for each round.
 
 ```sh
 npx cak play orchard/game.ts --plain --saves ../private-playtests/traditional-saves --log ../private-playtests/traditional.log

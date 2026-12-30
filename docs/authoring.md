@@ -9,23 +9,26 @@ Start with one place, a goal and one obstacle. Decide what clues the player can 
 
 Both formats share a game engine that processes actions, moves objects, tracks inventory and counts turns. Compare The Orchard’s [JSON rules](../examples/orchard/adventure.json) and [TypeScript source](../examples/orchard/game.ts). The same [walkthroughs](../examples/orchard/tests) check both editions.
 
-## Install a local build
+## Install the kit
 
-Use Node.js 24 or newer. In the kit checkout, run `npm ci` and `npm pack`. The latter builds a tarball. In a new, empty author folder, use the path to that file. The commands below assume a checkout at `C:/classic-adventure-kit`.
+Use Node.js 24 or newer. In a new, empty folder, install the kit and copy *The Orchard* into your project. Copying the example lets you edit it and run its TypeScript files outside `node_modules`.
 
 ```sh
 npm init -y
 npm pkg set type=module
-npm install C:/classic-adventure-kit/classic-adventure-kit-0.1.0.tgz
+npm install classic-adventure-kit
 node -e "require('node:fs').cpSync('node_modules/classic-adventure-kit/examples/orchard','orchard',{recursive:true})"
-npx cak play orchard/game.ts
 npx cak play orchard/game.ts --ansi
-npx cak test orchard/game.ts
-npx cak play orchard/adventure.json
-npx cak test orchard --both
 ```
 
-Copy the example into your own folder before editing it. The Orchard includes both formats and one shared set of tests.
+Type `QUIT` to return to the shell. Run the same walkthroughs in both formats, then play the JSON edition.
+
+```sh
+npx cak test orchard --both
+npx cak play orchard/adventure.json
+```
+
+For a local build, run `npm ci` and `npm pack` in the kit checkout. In your project, substitute the path to the resulting `.tgz` file for the package name in the install command.
 
 See [Play in a terminal](terminal.md) for key bindings, save slots, piped play and recording options.
 

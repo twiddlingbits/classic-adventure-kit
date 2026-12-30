@@ -22,6 +22,15 @@ try {
   const kit=join(cwd,'node_modules','classic-adventure-kit')
   const manifest=JSON.parse(readFileSync(join(kit,'package.json'),'utf8'))
   assert.equal(manifest.bin.cak,'dist/cli/main.js')
+  assert.equal(manifest.name,'classic-adventure-kit')
+  assert.equal(manifest.publishConfig.registry,'https://registry.npmjs.org/')
+  assert.equal(manifest.publishConfig.access,'public')
+  assert.deepEqual(readFileSync(join(kit,'README.md')),readFileSync('README.md'))
+  const intro = readFileSync(join(kit,'README.md'),'utf8').replaceAll('\r','').split('```sh\n')[1].split('```')[0]
+  assert.ok(readFileSync(join(kit,'docs/authoring.md'),'utf8').replaceAll('\r','').includes(intro))
+  assert.match(intro,/npm install classic-adventure-kit\n/)
+  assert.equal(execFileSync(process.execPath,['-p',"require('classic-adventure-kit/package.json').version"],
+    {cwd,encoding:'utf8',windowsHide:true}).trim(),manifest.version)
   // A new system file needs a pointer to its behavior in the shipped guides.
   const map=readFileSync(join(kit,'docs','architecture.md'),'utf8').split('### Source map')[1].split('## From one line')[0]
   for (const folder of ['src','cli']) {
@@ -29,7 +38,9 @@ try {
     for (const path of readdirSync(folder,{recursive:true}).filter(p=>p.endsWith('.ts')))
       assert.ok(section.includes('`'+path.replaceAll('\\','/')+'`'), 'Missing guide for '+path)
   }
-  cpSync(join(kit,'examples','orchard'),join(cwd,'orchard'),{recursive:true})
+  const copy = intro.match(/^node -e "([^"]+)"$/m)
+  assert.ok(copy)
+  execFileSync(process.execPath,['-e',copy[1]],{cwd,windowsHide:true})
   cpSync(join(kit,'examples','aviary'),join(cwd,'aviary'),{recursive:true})
   assert.match(npm(['run','--silent','cak','--','test','aviary/game.ts']),/3\/3 walkthroughs passed/)
   npm(['run','--silent','cak','--','p','aviary/game.ts','--log','round.log'],cwd,'exaine gate\n/note Typo test\nexamine grille\nquit\n')
@@ -109,6 +120,9 @@ try {
   const parcel=npm(['run','--silent','cak','--','p','game.ts'],cwd,'north\nunlatch green door\nnorth\nsouth\nget parcel\nnorth\n')
   assert.match(parcel,/The door is closed/)
   assert.match(parcel,/VICTORY/)
+  if (process.argv.includes('--keep-archive')) {
+    cpSync(join(cwd,pack.filename),resolve(pack.filename),{errorOnExist:true,force:false})
+  }
   console.log('Installed '+pack.filename+' offline. cak play, p, test, t and both the guide and example tests passed.')
 } finally {
   if (dirname(cwd)===root && cwd.startsWith(join(root,'consumer-'))) rmSync(cwd,{recursive:true,force:true})
