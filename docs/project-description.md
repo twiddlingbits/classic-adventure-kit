@@ -36,9 +36,15 @@ Choose the **TypeScript framework** when you want the power and flexibility of a
 
 Both formats share a game engine that processes actions, moves objects, tracks inventory and counts turns. Players can save and restore their game. Undo reverses the last line of commands that changed the game, even if it included several actions.
 
-### Play and test your adventure
+### How commands become actions
 
 The **game engine** applies your rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the interface without rewriting the adventure.
+
+The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
+
+Take a Lantern’s optional AI parser can also plan several moves. Suppose a player types “Go back to the lair.” The AI uses a short history of recent moves to suggest a route. The engine checks each step and stops if the way is blocked or the game asks for a decision.
+
+### Play and test your adventure
 
 The kit includes two **terminal hosts** for playing JSON and TypeScript adventures. Both use the kit’s built-in command parser and work without an internet connection or an AI service.
 
@@ -47,12 +53,6 @@ The **plain text host** shows commands and replies as scrolling text. You can al
 The **ANSI host** gives your game the look of a classic computer adventure, right in the terminal. You can open with a custom title screen drawn in colorful ANSI characters. A live panel above the scrolling story shows the room, exits and inventory. Pick up a lantern and it moves from *You see* to *Carrying*.
 
 You can test either format with **automated walkthroughs**. List the moves and specify which replies or changes to the game state you want to check. After an edit, run the walkthroughs again. The kit reports the first step in each walkthrough that fails one of your checks.
-
-### How commands become actions
-
-The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
-
-Take a Lantern’s optional AI parser can also plan several moves. Suppose a player types “Go back to the lair.” The AI uses a short history of recent moves to suggest a route. The engine checks each step and stops if the way is blocked or the game asks for a decision.
 
 ### Embed the game in your own app or website
 
