@@ -1,7 +1,9 @@
 {
   "id": "the-hollow-that-answers",
   "title": "The Hollow That Answers",
+  "titleArt": "\u001b[33m╒═══════════════╤══════╡ \u001b[93m✦ \u001b[33m╞══════╤═══════════════╕\u001b[0m\n\u001b[33m│               │       \u001b[93m╭─╮       \u001b[33m│               │\u001b[0m\n\u001b[33m│       \u001b[36m·       \u001b[33m◇      \u001b[93m╭╯ ╰╮      \u001b[33m◇      \u001b[36m·        \u001b[33m│\u001b[0m\n\u001b[33m│    \u001b[96m✧                \u001b[33m╱\u001b[93m═════\u001b[33m╲               \u001b[96m✧     \u001b[33m│\u001b[0m\n\u001b[33m│             \u001b[36m·    \u001b[33m▐\u001b[93m▀▀▀▀▀▀▀▀▀▀▀\u001b[33m▌    \u001b[36m·             \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╭  \u001b[36m╭  \u001b[96m╭      \u001b[33m║    \u001b[93m·    \u001b[33m║      \u001b[96m╮  \u001b[36m╮  \u001b[34m╮     \u001b[33m╞╡\u001b[0m\n\u001b[33m│     \u001b[34m╭╯ \u001b[36m╭╯ \u001b[96m╭╯      \u001b[33m║    \u001b[93m▟    \u001b[33m║      \u001b[96m╰╮ \u001b[36m╰╮ \u001b[34m╰╮     \u001b[33m│\u001b[0m\n\u001b[93m◆     \u001b[34m│  \u001b[36m│  \u001b[96m│   \u001b[93m─ ─ \u001b[33m║   \u001b[93m▟\u001b[97m█\u001b[93m▙   \u001b[33m║ \u001b[93m─ ─   \u001b[96m│  \u001b[36m│  \u001b[34m│     \u001b[93m◆\u001b[0m\n\u001b[33m│     \u001b[34m╰╮ \u001b[36m╰╮ \u001b[96m╰╮      \u001b[33m║   \u001b[33m▜\u001b[97m█\u001b[33m▛   \u001b[33m║      \u001b[96m╭╯ \u001b[36m╭╯ \u001b[34m╭╯     \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╰  \u001b[36m╰  \u001b[96m╰      \u001b[33m╚\u001b[93m════╧════\u001b[33m╝      \u001b[96m╯  \u001b[36m╯  \u001b[34m╯     \u001b[33m╞╡\u001b[0m\n\u001b[33m│               \u001b[36m·  \u001b[33m▟\u001b[93m▄▄▄▄▄▄▄▄▄▄▄\u001b[33m▙  \u001b[36m·               \u001b[33m│\u001b[0m\n\u001b[33m╘═══════════════╧═════════════════╧═══════════════╛\u001b[0m\n                         \u001b[0m\n            \u001b[93m·   T H E   H O L L O W   ·\u001b[0m\n                         \u001b[0m\n              \u001b[96mT H A T   A N S W E R S\u001b[0m\n            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m",
   "opening": "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
+  "help": "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another.",
   "start": "hut",
   "rooms": [
     {
@@ -14,7 +16,7 @@
           "id": "down",
           "to": "vault",
           "name": "Down the shaft",
-          "aliases": ["down","d","shaft","descend","climb down the shaft"],
+          "aliases": ["down","d","shaft","descend","climb down the shaft","ladder","down the ladder","climb down","climb down ladder","climb down the ladder","climb down shaft"],
           "hidden": true
         }
       ]
@@ -30,7 +32,7 @@
           "name": "West through the tunnel to the hut",
           "aliases": ["west","w","hut","tunnel","back"]
         },
-        {"id":"east","to":"roost","name":"East through the low passage","aliases":["east","e","passage"]}
+        {"id":"east","to":"roost","name":"East through the low passage","aliases":["east","e","passage","low passage","through the low passage"]}
       ]
     },
     {
@@ -47,7 +49,7 @@
       "id": "pool",
       "name": "Fossil pool",
       "description": "A hundred stone fish swim in the floor of a clear pool. Even the smallest sound comes back magnified.",
-      "exits": [{"id":"north","to":"roost","name":"North to the roost","aliases":["north","n","roost","back"]}]
+      "exits": [{"id":"north","to":"roost","name":"North to the roost","aliases":["north","n","roost","back","back north"]}]
     },
     {
       "id": "vault",
@@ -59,7 +61,7 @@
           "id": "up",
           "to": "hut",
           "name": "Up the shaft",
-          "aliases": ["up","u","shaft","climb","climb shaft","climb the shaft","ascend"],
+          "aliases": ["up","u","shaft","climb","climb shaft","climb the shaft","ascend","ladder","up the ladder","climb up","climb up ladder","climb up the ladder","climb the ladder","climb ladder","climb up shaft","climb up the shaft"],
           "hidden": true
         }
       ]
@@ -94,14 +96,14 @@
       "name": "Field notebook",
       "at": "hut",
       "portable": true,
-      "aliases": ["notebook","book","cloth","cover","cloth cover","notebook cover","pinpricks","page","paper","notes"],
-      "description": "Pinpricks run along the ragged edge of the page. Without light behind the paper they are hard to make out. The loose cloth cover is held by a single loop."
+      "aliases": ["notebook","book","cloth","cover","cloth cover","notebook cover","pinpricks","page","paper","notes","note","loop","cloth loop"],
+      "description": "Pinpricks run along the ragged edge of the page. Without light behind the paper they are hard to make out. The loose cloth cover is held by a single loop. A sketch shows the surveyor holding the page up to a lamp."
     },
     {
       "id": "drip",
       "name": "Drip",
       "at": "ledge",
-      "aliases": ["water","sound","echo"],
+      "aliases": ["water","sound","echo","well","black water","dripping","dripping water"],
       "description": "A drop strikes the water. Its echo comes back louder than the splash."
     },
     {
@@ -116,7 +118,7 @@
       "name": "Sunstone",
       "at": "vault",
       "portable": true,
-      "aliases": ["stone","gem","sun stone"],
+      "aliases": ["stone","gem","sun stone","amber stone"],
       "description": "Fine seams run through the amber stone."
     },
     {
@@ -152,7 +154,7 @@
       "name": "Loose pebbles",
       "at": "ledge",
       "portable": true,
-      "aliases": ["pebble","pebbles","rock","rocks","stones"],
+      "aliases": ["pebble","pebbles","rock","rocks","stones","some pebbles","handful of pebbles","another pebble"],
       "description": "A handful would last you a while. One rolls away, clattering like a pair of boots."
     },
     {
@@ -227,16 +229,17 @@
     ],
     "roost": [
       {
-        "if": {"not":{"carrying":"cricket"}},
+        "if": {"placed":{"cricket":"pool"}},
         "text": "A painted cricket points south. Getting to the pool and back will burn at least two units of lamp oil with the lamp lit."
       }
     ]
   },
   "actions": {
     "look": {"turns":1},
-    "examine": {"turns":1},
+    "examine": {"turns":1,"aliases":["inspect","look through","look down","peer down","look up","look inside","look in","look closely at","read through"]},
     "drop": {"turns":1},
     "take": {
+      "aliases": ["grab","lift"],
       "blockers": [{"if":{"noun":"stone","state":{"open":false}},"text":"Iron claws hold the sunstone fast."}],
       "turns": 1
     },
@@ -249,7 +252,7 @@
             "state": {"hut-ledge":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light."
+          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
         },
         {
           "if": {
@@ -257,7 +260,7 @@
             "state": {"ledge-roost":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light."
+          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
         },
         {
           "if": {
@@ -265,7 +268,7 @@
             "state": {"roost-pool":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light."
+          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
         },
         {
           "if": {
@@ -273,7 +276,7 @@
             "state": {"roost-vault":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light."
+          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
         },
         {
           "if": {
@@ -281,7 +284,7 @@
             "state": {"hut-vault":false},
             "not": {"dark":false,"darkDestination":false}
           },
-          "text": "It's too dark to explore that way without a light."
+          "text": "It's too dark to explore that way without a light. Take a lit lamp with you."
         },
         {
           "if": {
@@ -296,7 +299,7 @@
             "carrying": "cricket",
             "state": {"wrapped":false}
           },
-          "text": "The cricket's little bell rattles. The wings overhead follow the sound.",
+          "text": "The cricket's little bell rattles. The wings overhead follow the sound. You stop before stepping out. The bell would give you away.",
           "result": "blocked"
         },
         {
@@ -344,7 +347,8 @@
           "result": "blocked"
         }
       ],
-      "turns": 1
+      "turns": 1,
+      "aliases": ["head","run","continue"]
     },
     "wait": {
       "meaning": "Stand still for one turn.",
@@ -353,7 +357,7 @@
         {"if":{"not":{"here":"stonewings"}},"text":"A moment passes."},
         {
           "if": {"carrying":"cricket","state":{"wrapped":false}},
-          "text": "The cricket's little bell rattles. The wings overhead follow the sound."
+          "text": "The cricket's little bell rattles. The wings overhead follow the sound. You wait for a drip, but its echo cannot mask the bell."
         },
         {
           "effects": [{"set":{"covered":true}}],
@@ -372,10 +376,7 @@
       ],
       "rules": [
         {"if":{"state":{"oil":1}},"effects":[{"set":{"on":true}}],"text":"The wick flares briefly."},
-        {
-          "effects": [{"set":{"on":true}}],
-          "text": "The built-in striker lights the wick. The lamp gives amber light."
-        }
+        {"effects":[{"set":{"on":true}}],"text":"The built-in striker lights the wick. The lamp gives amber light."}
       ],
       "turns": 1
     },
@@ -390,28 +391,58 @@
       "turns": 1
     },
     "refill": {
-      "aliases": ["fill"],
+      "aliases": ["fill","refuel"],
       "meaning": "Refill from an oil supply.",
       "blockers": [
+        {"if":{"preposition":true,"not":{"preposition":["from","with","using"]}},"text":"Fill the lamp FROM an oil supply."},
+        {"if":{"noun":"flask"},"text":"The flask is a sealed, single-use supply."},
         {
-          "if": {"not":{"here":"reservoir","noun":["lamp","reservoir"],"visible":"lamp"}},
+          "if": {"not":{"noun":["lamp","reservoir"],"visible":"lamp"}},
           "text": "You can't reach what you want to refill."
         },
-        {"if":{"state":{"oil":20}},"text":"The brass lamp is already full."}
+        {"if":{"noun":"reservoir","target":true},"text":"Name the lamp as the item to fill."},
+        {
+          "if": {"target":true,"not":{"target":["flask","reservoir"]}},
+          "text": "You need the oil drum or a flask of oil to fill the lamp."
+        }
       ],
       "rules": [
         {
-          "if": {"state":{"on":true}},
+          "if": {"here":"reservoir","not":{"target":"flask"},"state":{"oil":20}},
+          "text": "The brass lamp is already full.",
+          "result": "blocked"
+        },
+        {
+          "if": {"here":"reservoir","not":{"target":"flask"},"state":{"on":true}},
           "effects": [{"set":{"oil":20}}],
           "text": "The gauge stops one mark below full as the wick draws oil."
         },
-        {"effects":[{"set":{"oil":20}}],"text":"The brass gauge rises to the top."}
+        {
+          "effects": [{"set":{"oil":20}}],
+          "text": "The brass gauge rises to the top.",
+          "if": {"here":"reservoir","not":{"target":"flask"}}
+        },
+        {
+          "if": {"not":{"visible":"flask"}},
+          "text": "You need the oil drum or a flask of oil to fill the lamp.",
+          "result": "blocked"
+        },
+        {"if":{"not":{"carrying":"flask"}},"text":"You need the flask in hand.","result":"blocked"},
+        {"if":{"state":{"spent":true}},"text":"The oil flask is empty.","result":"blocked"},
+        {"if":{"state":{"oil":20}},"text":"The brass lamp is already full.","result":"blocked"},
+        {
+          "effects": [{"add":{"oil":6}},{"set":{"spent":true}},{"object":"flask","description":"The flask is empty."}],
+          "text": "The last drop runs from the flask into the lamp. The flask is empty."
+        }
       ],
       "turns": 1
     },
     "pour": {
+      "aliases": ["pour oil from","pour the oil from"],
       "meaning": "Pour a liquid from its container.",
       "blockers": [
+        {"if":{"preposition":true,"not":{"preposition":["in","into","to"]}},"text":"Pour oil INTO the lamp."},
+        {"if":{"target":true,"not":{"target":"lamp"}},"text":"Only the lamp takes oil. The flask stays as it is."},
         {"if":{"not":{"carrying":"flask","noun":"flask"}},"text":"You need the flask in hand."},
         {"if":{"not":{"visible":"lamp"}},"text":"You can't reach what you want to refill."},
         {"if":{"state":{"spent":true}},"text":"The oil flask is empty."},
@@ -428,15 +459,40 @@
     "backlight": {
       "meaning": "Hold something up to a light.",
       "blockers": [
-        {"if":{"not":{"noun":"notebook"}},"text":"Backlight what?"},
-        {"if":{"not":{"visible":"lamp"}},"text":"There is no lamp here."},
-        {"if":{"state":{"on":false}},"text":"The lamp is out."}
+        {"if":{"noun":true,"not":{"any":[{"noun":"notebook"},{"target":"notebook"}]}},"text":"That won’t help here."},
+        {"if":{"not":{"any":[{"noun":"notebook"},{"target":"notebook"}]}},"text":"Backlight what?"},
+        {
+          "if": {
+            "not": {
+              "any": [
+                {"noun":"notebook","target":false},
+                {"noun":"notebook","target":["lamp","stone"]},
+                {"target":"notebook","noun":["lamp","stone"]}
+              ]
+            }
+          },
+          "text": "Hold the page up to a light source."
+        },
+        {"if":{"any":[{"noun":"stone"},{"target":"stone"}],"state":{"open":false}},"text":"The stone is still dark."}
       ],
-      "rules": [{"text":"Backlit notebook pinpricks form two short marks and one long mark, in that order."}],
-      "turns": 1
+      "rules": [
+        {
+          "if": {
+            "any": [{"noun":"stone"},{"target":"stone"},{"noun":"notebook","target":false}],
+            "state": {"open":true},
+            "visible": "stone"
+          },
+          "text": "In the sunstone’s glow the pinpricks form two short marks and one long mark, in that order."
+        },
+        {"if":{"not":{"visible":"lamp"}},"text":"There is no lamp here.","result":"blocked"},
+        {"if":{"state":{"on":false}},"text":"The lamp is out.","result":"blocked"},
+        {"text":"Backlit notebook pinpricks form two short marks and one long mark, in that order."}
+      ],
+      "turns": 1,
+      "aliases": ["hold","shine","put","use"]
     },
     "call": {
-      "aliases": ["shout","yell"],
+      "aliases": ["shout","yell","call out","shout hello","call hello","call out hello","yell hello"],
       "meaning": "Call out and listen for a reply.",
       "blockers": [{"if":{"not":{"here":"drip"}},"text":"There is no echo here."}],
       "rules": [
@@ -447,17 +503,26 @@
       "turns": 1
     },
     "perform": {
-      "aliases": ["tap","sing","play"],
+      "aliases": ["tap","tap slab","tap the slab","tap stone slab","tap the stone slab","sing","play","answer","hum","knock","knock on slab","knock on the slab","knock slab","knock the slab"],
       "meaning": "Perform a sequence of notes or taps.",
       "literal": true,
       "blockers": [
         {"if":{"not":{"here":"slab"}},"text":"There is no slab here."},
+        {"if":{"target":true,"not":{"target":"slab"}},"text":"Only the slab hums in reply."},
         {"if":{"state":{"open":true}},"text":"The claws are already open."},
-        {"if":{"literal":false},"text":"How does your rhythm go?"},
+        {"if":{"literal":false},"text":"How does your rhythm go? Type TAP followed by the beats in order."},
         {
           "if": {
             "not": {
-              "words": ["short short long","twice quickly and once slowly","two short notes and one long note","..-"]
+              "words": [
+                "short short long",
+                "twice quickly and once slowly",
+                "two short notes and one long note",
+                "..-",
+                "two short and one long",
+                "two short one long",
+                "two short taps and one long tap"
+              ]
             }
           },
           "text": "The slab gives a hollow thud. A faint reply drifts in from the ledge."
@@ -474,6 +539,14 @@
     "pull": {
       "meaning": "Pull a lever or handle.",
       "blockers": [
+        {
+          "if": {"noun":"notebook","state":{"wrapped":true}},
+          "text": "The pinpricks still run along the page. The cloth cover is now wrapped around the cricket."
+        },
+        {
+          "if": {"noun":"notebook"},
+          "text": "The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you."
+        },
         {"if":{"not":{"noun":"lever"}},"text":"Pull what?"},
         {"if":{"state":{"pulled":true}},"text":"The shaft is already open."}
       ],
@@ -493,11 +566,22 @@
       "aliases": ["throw"],
       "meaning": "Throw something toward a destination.",
       "blockers": [
-        {"if":{"not":{"here":"pool-mouth","noun":["pool-mouth","pebbles"]}},"text":"Toss where?"},
+        {
+          "if": {"target":true,"not":{"target":["pool-mouth","drip"]}},
+          "text": "Try throwing a pebble toward a passage."
+        },
+        {
+          "if": {"not":{"any":[{"here":"pool-mouth","noun":["pool-mouth","pebbles"]},{"noun":"pebbles","target":"drip"}]}},
+          "text": "Toss where?"
+        },
         {"if":{"not":{"carrying":"pebbles"}},"text":"You have no pebbles in hand."},
-        {"if":{"not":{"here":"stonewings"}},"text":"The stonewings have already flown to the pool."}
+        {"if":{"not":{"here":"stonewings"},"at":"roost"},"text":"The stonewings have already flown to the pool."}
       ],
       "rules": [
+        {
+          "if": {"noun":"pebbles","target":"drip"},
+          "text": "A pebble plips into the well. The splash echoes twice. What would the hollow do with a shout?"
+        },
         {
           "effects": [{"moveObject":"stonewings","to":"pool"}],
           "text": "One pebble clatters down the tunnel. The stonewings rush after it toward the pool. You still have a handful."
@@ -521,16 +605,28 @@
       "turns": 1
     },
     "wrap": {
-      "aliases": ["muffle"],
+      "aliases": ["muffle","cover"],
       "meaning": "Cover an object to dampen its sound.",
       "blockers": [
         {"if":{"not":{"noun":"cricket"}},"text":"Wrap what?"},
+        {"if":{"target":true,"not":{"target":"notebook"}},"text":"That will not muffle the bell."},
         {"if":{"state":{"wrapped":true}},"text":"The bell is already muffled."},
         {"if":{"not":{"carrying":"notebook"}},"text":"You need some soft cloth to muffle that bell."}
       ],
       "rules": [
         {
-          "effects": [{"set":{"wrapped":true}}],
+          "effects": [
+            {"set":{"wrapped":true}},
+            {
+              "object": "notebook",
+              "description": "The pinpricks still run along the page. The cloth cover is now wrapped around the cricket."
+            },
+            {
+              "object": "cricket",
+              "name": "Silver cricket (muffled)",
+              "description": "The notebook cover is wrapped snugly around the silver cricket. Its bell is silent."
+            }
+          ],
           "text": "The notebook cover muffles the rattle of the cricket's bell."
         }
       ],
@@ -556,30 +652,37 @@
         }
       ],
       "turns": 1
+    },
+    "listen": {
+      "aliases": ["listen to","listen for"],
+      "meaning": "Listen to your surroundings.",
+      "rules": [
+        {"if":{"at":"ledge"},"text":"The drip has a booming echo. Try calling out from the ledge."},
+        {"if":{"at":"vault"},"text":"The slab hums underfoot. A faint echo comes from the ledge."},
+        {
+          "if": {"here":"stonewings"},
+          "text": "The wings rustle between drips. For a heartbeat each booming drop drowns out your steps."
+        },
+        {"if":{"at":"roost"},"text":"The rustling has moved south. Only the drip remains."},
+        {"if":{"at":"pool"},"text":"Even your breathing echoes across the pool."},
+        {"text":"You hear the wind through the roof of the hut."}
+      ],
+      "turns": 1
     }
   },
   "events": {
     "leave": [
-      {
-        "if": {"any":[{"at":"hut","to":"ledge"},{"at":"ledge","to":"hut"}]},
-        "effects": [{"set":{"hut-ledge":true}}]
-      },
+      {"if":{"any":[{"at":"hut","to":"ledge"},{"at":"ledge","to":"hut"}]},"effects":[{"set":{"hut-ledge":true}}]},
       {
         "if": {"any":[{"at":"ledge","to":"roost"},{"at":"roost","to":"ledge"}]},
         "effects": [{"set":{"ledge-roost":true}}]
       },
-      {
-        "if": {"any":[{"at":"roost","to":"pool"},{"at":"pool","to":"roost"}]},
-        "effects": [{"set":{"roost-pool":true}}]
-      },
+      {"if":{"any":[{"at":"roost","to":"pool"},{"at":"pool","to":"roost"}]},"effects":[{"set":{"roost-pool":true}}]},
       {
         "if": {"any":[{"at":"roost","to":"vault"},{"at":"vault","to":"roost"}]},
         "effects": [{"set":{"roost-vault":true}}]
       },
-      {
-        "if": {"any":[{"at":"hut","to":"vault"},{"at":"vault","to":"hut"}]},
-        "effects": [{"set":{"hut-vault":true}}]
-      },
+      {"if":{"any":[{"at":"hut","to":"vault"},{"at":"vault","to":"hut"}]},"effects":[{"set":{"hut-vault":true}}]},
       {"if":{"at":"hut"},"effects":[{"set":{"cameFrom":0}}]},
       {"if":{"at":"ledge"},"effects":[{"set":{"cameFrom":1}}]},
       {"if":{"at":"roost"},"effects":[{"set":{"cameFrom":2}}]},
@@ -633,16 +736,15 @@
       {"effects":[{"objective":"Bring the sunstone home and sign the survey register."}]}
     ],
     "turnEnd": [
-      {
-        "if": {
-          "state": {"alerted":true},
-          "here": "stonewings",
-          "any": [{"verb":"look"},{"state":{"covered":true},"not":{"verb":"wait"}}]
-        },
-        "text": "A screech splits the air. The stonewings dive low, losing track of your boots only during the boom of a drip. Another exposed crossing will kill you."
-      },
       {"if":{"state":{"on":true}},"effects":[{"add":{"oil":-1}}]},
-      {"if":{"state":{"on":true,"oil":4}},"text":"Four units of oil left. You can refill the lamp at the hut."},
+      {
+        "if": {"carrying":"flask","state":{"on":true,"oil":4,"spent":false}},
+        "text": "Four units of oil left. You can refill the lamp from your flask."
+      },
+      {
+        "if": {"state":{"on":true,"oil":4},"not":{"carrying":"flask","state":{"spent":false}}},
+        "text": "Four units of oil left. You can refill the lamp at the hut."
+      },
       {
         "if": {"state":{"on":true,"oil":1}},
         "text": "One unit of oil left. The flame will go out after one more action."
@@ -651,6 +753,14 @@
         "if": {"state":{"on":true,"oil":0}},
         "effects": [{"set":{"on":false}}],
         "text": "The wick is dry. Refill the lamp before lighting it."
+      },
+      {
+        "if": {
+          "state": {"alerted":true},
+          "here": "stonewings",
+          "any": [{"verb":"look"},{"state":{"covered":true},"not":{"verb":"wait"},"status":"ok"}]
+        },
+        "text": "A screech splits the air. The stonewings dive low, losing track of your boots only during the boom of a drip. Another exposed crossing will kill you."
       },
       {"if":{"not":{"verb":"wait"}},"effects":[{"set":{"covered":false}}]},
       {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (lit, {oil} oil)"}]},
@@ -658,38 +768,64 @@
     ],
     "end": [
       {"if":{"state":{"on":true}},"effects":[{"add":{"oil":-1}}]},
-      {"if":{"state":{"on":true,"oil":4}},"text":"Four units of oil left. You can refill the lamp at the hut."},
-      {
-        "if": {"state":{"on":true,"oil":1}},
-        "text": "One unit of oil left. The flame will go out after one more action."
-      },
-      {
-        "if": {"state":{"on":true,"oil":0}},
-        "effects": [{"set":{"on":false}}],
-        "text": "The wick is dry. Refill the lamp before lighting it."
-      },
+      {"if":{"state":{"on":true,"oil":0}},"effects":[{"set":{"on":false}}]},
       {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (lit, {oil} oil)"}]},
       {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (unlit, {oil} oil)"}]}
     ]
   },
   "phrases": [
+    {"input":["check inventory","check my inventory"],"action":{"verb":"inventory"}},
+    {"input":"pick it up","action":{"verb":"take","noun":"it"}},
     {
       "input": [
-        "hold notebook up to lamp",
-        "hold notebook up to the lamp",
-        "hold the notebook up to the lamp",
-        "hold the notebook up to lamp"
+        "read notebook with lamp", "read the notebook with the lamp", "read notebook with the lamp",
+        "read the notebook with lamp", "read the notebook using the lamp", "read notebook using lamp",
+        "read book with lamp", "read page with lamp", "read the field notebook with the brass lamp",
+        "read field notebook with brass lamp", "read the notebook by the light of the lamp", "read notebook by lamplight",
+        "read notebook by lamp", "examine book with lamp", "examine notebook with lamp",
+        "use lamp to read notebook", "use the lamp to read the notebook", "use lamp to read book",
+        "read notebook by the lamp", "read page using lamp", "examine notebook with the lamp",
+        "use the lamp to read notebook", "read the book with the lamp", "read the page with the lamp",
+        "read the notebook by the lamp", "use lamp to read the notebook", "read paper with lamp",
+        "examine the notebook with the lamp", "read the notebook with the brass lamp", "read field notebook with lamp",
+        "read the field notebook with the lamp", "read notebook with lantern", "examine the book with the lamp",
+        "read notebook by the light of the lamp"
       ],
-      "action": {"verb":"backlight","noun":"notebook"}
+      "action": {"verb":"backlight","noun":"notebook","target":"lamp"}
     },
-    {"input":["take stone","take the stone"],"action":{"verb":"take","noun":"sunstone"}},
     {
       "input": [
-        "throw a pebble toward the pool",
-        "throw a pebble into the pool",
-        "toss a pebble toward the pool",
-        "toss a pebble into the pool",
-        "toss pebble into pool"
+        "wait for drip", "wait for a drip", "wait for the drip",
+        "wait for the next drip", "wait for next drip", "wait for drop",
+        "wait for a drop", "wait for the drop", "wait for the next drop",
+        "wait for next drop"
+      ],
+      "action": {"verb":"wait"}
+    },
+    {
+      "input": [
+        "unwrap notebook", "unwrap the notebook", "unwrap field notebook", "unwrap the field notebook",
+        "remove cover", "remove the cover", "remove the cloth cover from the notebook",
+        "untie loop", "untie the loop", "take cover",
+        "take cloth", "take the cloth cover", "take the cover off the notebook",
+        "remove cloth", "remove the cloth", "remove cloth cover",
+        "remove the cloth cover", "remove loop", "remove the loop",
+        "remove cloth loop", "remove the cloth loop", "take the cover",
+        "take the cloth", "take cloth cover", "take loop",
+        "take the loop", "take cloth loop", "take the cloth loop",
+        "untie cover", "untie the cover", "untie cloth",
+        "untie the cloth", "untie cloth cover", "untie the cloth cover",
+        "untie cloth loop", "untie the cloth loop"
+      ],
+      "action": {"verb":"pull","noun":"notebook"}
+    },
+    {"input":["take stone","take the stone","get stone","get the stone"],"action":{"verb":"take","noun":"sunstone"}},
+    {
+      "input": [
+        "throw a pebble south", "throw another pebble south", "throw pebble south",
+        "throw pebbles south", "throw the pebble south", "throw the pebbles south",
+        "toss a pebble south", "toss another pebble south", "toss pebble south",
+        "toss pebbles south", "toss the pebble south", "toss the pebbles south"
       ],
       "action": {"verb":"toss","noun":"pool-mouth"}
     },

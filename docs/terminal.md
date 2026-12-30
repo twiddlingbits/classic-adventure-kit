@@ -22,11 +22,13 @@ Choose only one display mode. ANSI also falls back to plain in a `TERM=dumb` env
 
 ## Play and save
 
+Join commands with THEN. If a command stops the line, the shell reports how many actions it skipped. You can respond to the new situation or reissue the skipped commands.
+
 Use [game commands](authoring.md#commands-and-aliases) such as LOOK, INVENTORY or EXAMINE GATE. If the game asks “Which gate?”, answer with a distinguishing word like IRON. The shells print the question without numbering the choices. Use each shell command below on its own line.
 
 | Command | What happens |
 | --- | --- |
-| HELP | Lists enabled common verbs and host controls. It can omit custom verbs and aliases. |
+| HELP | Lists enabled common verbs, the game’s optional `help` text and host controls. Authors can suggest useful verbs here without publishing puzzle answers. |
 | SAVE or SAVE morning | Write the default slot or the named slot. Saving again replaces the previous save in that slot. |
 | LOAD morning or RESTORE morning | Return to that save, including a pending question. Omit the name for the default slot. Loading clears Undo history. |
 | UNDO | Reverse the last line that changed the game, including all completed actions on that line. |
@@ -48,7 +50,7 @@ Slots use 1–40 ASCII letters, digits, dashes or underscores. Names are case-in
 
 The input editor accepts up to 1,000 characters. Scrollback is limited. Notes can remain in the on-screen history even if writing to disk fails. Use recording if you need a complete transcript.
 
-Authors can include a multiline `titleArt` string with ANSI SGR styling, such as `\u001b[33m★\u001b[0m` in JSON. Keep the text title meaningful on its own. The ANSI host omits oversized art and the plain host uses the title alone. Use spaces for alignment. Ordinary prose loses tabs and terminal controls. Both interactive layouts wrap prose at spaces and split a token only when it exceeds the line width. Wide characters can vary by terminal.
+Authors can include a multiline `titleArt` string with ANSI SGR styling, such as `\u001b[33m★\u001b[0m` in JSON. Keep the text title meaningful on its own. If the letters and digits in the picture spell the title exactly, ignoring case and spacing, the ANSI shell shows it only once. The ANSI host omits oversized art and the plain host uses the title alone. Use spaces for alignment. Ordinary prose loses tabs and terminal controls. Both interactive layouts wrap prose at spaces and split a token only when it exceeds the line width. Wide characters can vary by terminal.
 
 Put essential goals in the opening or replies. Both terminals show the score at the ending when available. Neither displays a separate objective panel.
 

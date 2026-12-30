@@ -17,7 +17,7 @@ export default defineGame({
     function scene() {
       const dark = !lit()
       g.location.description = dark ? "It's dark." : setting.rooms[roomIndex(g.room)].description
-      if (!dark && g.room==='roost' && !g.held('cricket'))
+      if (!dark && g.room==='roost' && g.objects.cricket.at==='pool')
         g.location.description += ' A painted cricket points south. Getting to the pool and back will burn at least two units of lamp oil with the lamp lit.'
       if (g.data.outcome==='victory') g.location.description += ' The signed register records the expedition’s end.'
       else if (g.room==='hut' && g.held('stone'))
@@ -25,6 +25,7 @@ export default defineGame({
       for (const o of Object.values(g.objects)) {
         o.hidden = dark && g.here(o.id) && !['lamp','flask','drip','slab','pool-mouth','cricket'].includes(o.id)
       }
+      g.objects.cricket.name = g.state.wrapped ? 'Silver cricket (muffled)' : 'Silver cricket'
       g.objects.lamp.name = 'Brass lamp ('+(g.state.on?'lit':'unlit')+', '+g.state.oil+' oil)'
     }
     g.on('start',scene)
@@ -40,29 +41,33 @@ export default defineGame({
       'pool-mouth':'A cool draft marks the tunnel to the pool.',
       'cricket':'Your fingertips find a small metal cricket.'
     }
-    g.action('examine|x|look at|read', a => {
+    g.action('examine|x|look at|read|inspect|look through|look down|peer down|look up|look inside|look in|look closely at|read through', a => {
       const id = a.noun
       if (!id) return g.fail('Examine what?')
       if (!lit() && touch[id]) return g.ok(touch[id])
       if (id==='flask' && g.state.spent) return g.ok('The flask is empty.')
+      if (id==='notebook' && g.state.wrapped) return g.ok('The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.')
+      if (id==='cricket' && g.state.wrapped) return g.ok('The notebook cover is wrapped snugly around the silver cricket. Its bell is silent.')
       return g.examine(id)
     }, {args:'noun', turns:1})
     function burnOil() {
       if (g.state.on) {
         const oil = --g.state.oil
-        if (oil===4) g.say('Four units of oil left. You can refill the lamp at the hut.')
-        if (oil===1) g.say('One unit of oil left. The flame will go out after one more action.')
+        if (oil===4 && !g.data.outcome) g.say(g.held('flask') && !g.state.spent
+          ? 'Four units of oil left. You can refill the lamp from your flask.'
+          : 'Four units of oil left. You can refill the lamp at the hut.')
+        if (oil===1 && !g.data.outcome) g.say('One unit of oil left. The flame will go out after one more action.')
         if (oil===0) {
           g.state.on=false
-          g.say('The wick is dry. Refill the lamp before lighting it.')
+          if (!g.data.outcome) g.say('The wick is dry. Refill the lamp before lighting it.')
         }
       }
     }
     g.on('end',() => { burnOil(); scene() })
     g.on('turnEnd', a => {
       burnOil()
-      if (a.verb!=='wait' && g.state.covered && g.here('stonewings') && g.state.alerted ||
-          a.verb==='look' && g.here('stonewings') && g.state.alerted) g.say(warning)
+      if (g.here('stonewings') && g.state.alerted &&
+          (a.verb==='look' || (a.verb!=='wait' && g.state.covered && g.status==='ok'))) g.say(warning)
       if (a.verb!=='wait') g.state.covered=false
       scene()
     })
@@ -82,17 +87,17 @@ export default defineGame({
       g.say('A rustle overhead. Blind stonewings track the scrape of your boots. Each booming drip drowns out your footsteps and the wings fall still for a heartbeat.')
       return g.attention(noisy() ? noise : '')
     })
-    g.action('take|get|pick up', a => {
+    g.action('take|get|pick up|grab|lift', a => {
       if (a.noun==='stone' && !g.state.open) return g.fail('Iron claws hold the sunstone fast.')
       return g.take(a.noun)
     }, {args:'noun', turns:1})
-    g.action('go|walk', a => {
+    g.action('go|walk|head|run|continue', a => {
       const to = g.exits.find(e=>e.id===a.noun)?.to
       if (!to) return g.fail('Go where?')
       if (!(g.state.traveled & path(to)) && (!lit() || !lit(to)))
-        return g.fail("It's too dark to explore that way without a light.")
+        return g.fail("It's too dark to explore that way without a light. Take a lit lamp with you.")
       if (!g.here('stonewings')) return g.go(a)
-      if (roomIndex(to)===g.state.cameFrom) return noisy() ? g.fail(noise) : g.go(a)
+      if (roomIndex(to)===g.state.cameFrom) return noisy() ? g.fail(noise+' You stop before stepping out. The bell would give you away.') : g.go(a)
       if (g.state.covered && !noisy()) return g.go(a)
       if (g.state.alerted) return g.lose('The stonewings strike. Your last sound is a scattering of pebbles, falling for a very long time.')
       g.state.alerted=true
@@ -107,7 +112,7 @@ export default defineGame({
     })
     g.action('wait|z', () => {
       if (!g.here('stonewings')) return g.ok('A moment passes.')
-      if (noisy()) return g.ok(noise)
+      if (noisy()) return g.ok(noise+' You wait for a drip, but its echo cannot mask the bell.')
       g.state.covered=true
       return g.ok('The next drop strikes. Its echo masks footsteps for one immediate crossing.')
     }, {meaning:"Stand still for one turn.", args:'none', turns:1})
@@ -124,38 +129,77 @@ export default defineGame({
       g.state.on=false
       return g.ok('The lamp goes out.')
     }, {meaning:"Put out a light.", turns:1})
-    g.action('refill|fill', a => {
-      if (!g.here('reservoir') || !['lamp','reservoir'].includes(a.noun??'') || !g.inScope('lamp')) return g.fail("You can't reach what you want to refill.")
-      if (g.state.oil===20) return g.fail('The brass lamp is already full.')
-      g.state.oil=20
-      return g.ok(g.state.on ? 'The gauge stops one mark below full as the wick draws oil.' : 'The brass gauge rises to the top.')
-    }, {meaning:"Refill from an oil supply.", turns:1})
-    g.action('pour', a => {
-      if (!g.held('flask') || a.noun!=='flask') return g.fail('You need the flask in hand.')
+    function fromFlask() {
+      if (!g.held('flask')) return g.fail('You need the flask in hand.')
       if (!g.inScope('lamp')) return g.fail("You can't reach what you want to refill.")
       if (g.state.spent) return g.fail('The oil flask is empty.')
       if (g.state.oil===20) return g.fail('The brass lamp is already full.')
       g.state.oil=Math.min(20,g.state.oil+6)
       g.state.spent=true
       return g.ok('The last drop runs from the flask into the lamp. The flask is empty.')
+    }
+    g.action('refill|fill|refuel', ({noun,target,preposition}) => {
+      if (preposition && !['with','from','using'].includes(preposition)) return g.fail('Fill the lamp FROM an oil supply.')
+      if (noun==='flask') return g.fail('The flask is a sealed, single-use supply.')
+      if (!['lamp','reservoir'].includes(noun??'') || !g.inScope('lamp'))
+        return g.fail("You can't reach what you want to refill.")
+      if (noun==='reservoir' && target) return g.fail('Name the lamp as the item to fill.')
+      if (target && target!=='flask' && target!=='reservoir') return g.fail('You need the oil drum or a flask of oil to fill the lamp.')
+      if (target==='flask' || (!target && !g.here('reservoir') && g.inScope('flask'))) return fromFlask()
+      if (!g.here('reservoir')) return g.fail('You need the oil drum or a flask of oil to fill the lamp.')
+      if (g.state.oil===20) return g.fail('The brass lamp is already full.')
+      g.state.oil=20
+      return g.ok(g.state.on ? 'The gauge stops one mark below full as the wick draws oil.' : 'The brass gauge rises to the top.')
+    }, {meaning:"Refill from an oil supply.", turns:1})
+    g.action('pour|pour oil from|pour the oil from', ({noun,target,preposition}) => {
+      if (preposition && !['in','into','to'].includes(preposition)) return g.fail('Pour oil INTO the lamp.')
+      if (target && target!=='lamp') return g.fail('Only the lamp takes oil. The flask stays as it is.')
+      if (noun!=='flask') return g.fail('You need the flask in hand.')
+      return fromFlask()
     }, {meaning:"Pour a liquid from its container.", turns:1})
-    g.phrase(/^hold (?:the )?notebook up to (?:the )?lamp$/i, () => ({verb:'backlight',noun:'notebook'}))
-    g.action('backlight', a => {
-      if (a.noun!=='notebook') return g.fail('Backlight what?')
+
+    // Ordinary READ and EXAMINE still inspect a single object.
+    g.phrase(/^(?:read|examine) (?:the )?(?:field )?(?:book|notebook|page|paper) (?:with|using|by|by the light of) (?:the )?(?:brass )?(?:lamp|lamplight|lantern)$/i,
+      () => ({verb:'backlight',noun:'notebook',target:'lamp'}))
+    g.phrase(/^use (?:the )?(?:brass )?(?:lamp|lantern) to read (?:the )?(?:field )?(?:book|notebook|page|paper)$/i,
+      () => ({verb:'backlight',noun:'notebook',target:'lamp'}))
+    g.action('backlight|hold|shine|put|use', ({noun,target}) => {
+      if (noun!=='notebook' && target!=='notebook') return g.fail(noun ? 'That won’t help here.' : 'Backlight what?')
+      const light = noun==='notebook' ? target : noun
+      if (target && light!=='lamp' && light!=='stone') return g.fail('Hold the page up to a light source.')
+      if (light!=='lamp' && g.state.open && g.inScope('stone'))
+        return g.ok('In the sunstone’s glow the pinpricks form two short marks and one long mark, in that order.')
+      if (light==='stone') return g.fail('The stone is still dark.')
       if (!g.inScope('lamp')) return g.fail('There is no lamp here.')
       if (!g.state.on) return g.fail('The lamp is out.')
       return g.ok('Backlit notebook pinpricks form two short marks and one long mark, in that order.')
     }, {meaning:"Hold something up to a light.", turns:1})
-    g.action('call|shout|yell', a => {
+    g.phrase(/^wait for (?:the |a )?(?:next )?(?:drip|drop)$/i, () => ({verb:'wait'}))
+    g.action('listen|listen to|listen for', () => {
+      if (g.room==='ledge') return g.ok('The drip has a booming echo. Try calling out from the ledge.')
+      if (g.room==='vault') return g.ok('The slab hums underfoot. A faint echo comes from the ledge.')
+      if (g.here('stonewings')) return g.ok('The wings rustle between drips. For a heartbeat each booming drop drowns out your steps.')
+      if (g.room==='roost') return g.ok('The rustling has moved south. Only the drip remains.')
+      return g.ok(g.room==='pool' ? 'Even your breathing echoes across the pool.' : 'You hear the wind through the roof of the hut.')
+    }, {meaning:'Listen to your surroundings.', turns:1})
+    g.action('call|shout|yell|call out|shout hello|call hello|call out hello|yell hello', () => {
       if (!g.here('drip')) return g.fail('There is no echo here.')
       return g.ok('The echo returns as two short notes and one long note, in that order. The sound dies at the bend in the low passage.')
     }, {meaning:"Call out and listen for a reply.", turns:1})
-    g.phrase(/^take (?:the )?stone$/i, () => ({verb:'take',noun:'sunstone'}))
-    g.action('perform|tap|sing|play', a => {
+    g.phrase(/^check (?:my )?inventory$/i, () => ({verb:'inventory'}))
+    g.phrase(/^unwrap (?:the )?(?:field )?notebook$/i, () => ({verb:'pull',noun:'notebook'}))
+    g.phrase(/^pick it up$/i, () => ({verb:'take',noun:'it'}))
+    g.phrase(/^(?:take|get) (?:the )?stone$/i, () => ({verb:'take',noun:'sunstone'}))
+    const rhythms = [
+      'short short long', 'twice quickly and once slowly', 'two short notes and one long note',
+      '..-', 'two short and one long', 'two short one long', 'two short taps and one long tap'
+    ]
+    g.action('perform|tap|tap slab|tap the slab|tap stone slab|tap the stone slab|sing|play|answer|hum|knock|knock on slab|knock on the slab|knock slab|knock the slab', a => {
       if (!g.here('slab')) return g.fail('There is no slab here.')
+      if (a.target && a.target!=='slab') return g.fail('Only the slab hums in reply.')
       if (g.state.open) return g.fail('The claws are already open.')
-      if (!a.literal) return g.fail('How does your rhythm go?')
-      if (!['short short long','twice quickly and once slowly','two short notes and one long note','..-'].includes(a.literal.toLowerCase()))
+      if (!a.literal) return g.fail('How does your rhythm go? Type TAP followed by the beats in order.')
+      if (!rhythms.includes(a.literal.toLowerCase().trim().replace(/\s+/g,' ')))
         return g.fail('The slab gives a hollow thud. A faint reply drifts in from the ledge.')
       g.state.open=true
       g.place('stonewings','roost')
@@ -167,15 +211,21 @@ export default defineGame({
         'The bars are raised. A ladder connects the vault and hut.' : 'Iron bars block the way.')
       if (a.noun==='stone') g.say(g.state.open ? 'Warm light pours from the loose sunstone.' : 'Iron claws grip the sunstone.')
     })
+    g.phrase(/^(?:remove|take|untie) (?:the )?(?:cloth )?(?:cover|cloth|loop)(?: (?:off|from) the notebook)?$/i,
+      () => ({verb:'pull',noun:'notebook'}))
     g.action('pull', a => {
+      if (a.noun==='notebook') return g.fail(g.state.wrapped ? 'The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.' : 'The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you.')
       if (a.noun!=='lever') return g.fail('Pull what?')
       if (g.state.pulled) return g.fail('The shaft is already open.')
       g.state.pulled=true
       for (const id of ['hut','vault']) g.rooms[id].exits!.find(e=>e.to===(id==='hut'?'vault':'hut'))!.hidden=false
       return g.ok('The lever drops. Bars lift at both ends of the shaft, exposing a ladder up to the hut.')
     }, {meaning:"Pull a lever or handle.", turns:1})
-    g.phrase(/^(?:throw|toss) (?:a )?pebbles? (?:toward|into) (?:the )?pool$/i, () => ({verb:'toss',noun:'pool-mouth'}))
+    g.phrase(/^(?:throw|toss) (?:(?:a |another )?pebble|(?:the )?pebbles?) south$/i, () => ({verb:'toss',noun:'pool-mouth'}))
     g.action('toss|throw', a => {
+      if (a.noun==='pebbles' && a.target==='drip')
+        return g.held('pebbles') ? g.ok('A pebble plips into the well. The splash echoes twice. What would the hollow do with a shout?') : g.fail('You have no pebbles in hand.')
+      if (a.target && a.target!=='pool-mouth' && a.target!=='drip') return g.fail('Try throwing a pebble toward a passage.')
       if (!g.here('pool-mouth') || !['pool-mouth','pebbles'].includes(a.noun??'')) return g.fail('Toss where?')
       if (!g.held('pebbles')) return g.fail('You have no pebbles in hand.')
       if (!g.here('stonewings')) return g.fail('The stonewings have already flown to the pool.')
@@ -191,8 +241,9 @@ export default defineGame({
       g.place('stonewings','pool')
       return g.ok('The sound echoes louder from the pool than from the tunnel mouth. The stonewings fly south toward the louder sound.')
     }, {meaning:"Make a whistling sound.", turns:1})
-    g.action('wrap|muffle', a => {
+    g.action('wrap|muffle|cover', a => {
       if (a.noun!=='cricket') return g.fail('Wrap what?')
+      if (a.target && a.target!=='notebook') return g.fail('That will not muffle the bell.')
       if (g.state.wrapped) return g.fail('The bell is already muffled.')
       if (!g.held('notebook')) return g.fail('You need some soft cloth to muffle that bell.')
       g.state.wrapped=true

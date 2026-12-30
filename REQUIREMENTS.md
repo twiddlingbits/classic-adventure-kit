@@ -192,7 +192,7 @@ If an author registers PLUGH and XYZZY as verbs, the parser can recognize both b
 The kit’s command runner handles one line of input. The engine handles one action per call.
 
 - **After `ok`**, the runner takes the next command on the same line, if any, resolves it against the updated game and executes it.
-- **After any other status**, the runner keeps the results so far and discards all remaining commands on that line. For `clarify`, it retains just the action awaiting an answer. Answering the question never restarts the discarded commands.
+- **After any other status**, the runner keeps the results so far and discards all remaining commands on that line. For `clarify`, it retains just the action awaiting an answer. Answering the question never restarts the discarded commands. When actions are discarded, return their count in `skipped` and report it in both shells.
 
 | Status | Meaning | Example |
 | --- | --- | --- |
@@ -227,7 +227,7 @@ Authors may customize the reply to an unrecognized verb. This only changes the m
 
 ### Host controls
 
-The host recognizes HELP, SAVE, RESTORE, LOAD, UNDO, RESTART and QUIT before sending gameplay input to the parser. Both shells share this handling. These controls take no game time.
+The host recognizes HELP, SAVE, RESTORE, LOAD, UNDO, RESTART and QUIT before sending gameplay input to the parser. Both shells share this handling. These controls take no game time. HELP includes optional public `help` text supplied by the author and keeps the parser briefing private.
 
 SAVE asks the session for a [snapshot](#two-kinds-of-state-one-save) and stores it in a host-managed slot. RESTORE and LOAD are synonyms. The host retrieves the snapshot and asks the session to restore it. Saving and restoring require no adventure handlers and trigger no gameplay events.
 

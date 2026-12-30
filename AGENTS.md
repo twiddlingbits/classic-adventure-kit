@@ -6,7 +6,7 @@ Read [the requirements](REQUIREMENTS.md), [host and engine architecture](docs/ar
 
 For adventure work, read the [shared authoring guide](docs/authoring.md), [puzzle design](docs/puzzle-design.md), [testing](docs/testing.md) and the relevant [TypeScript](docs/typescript.md) or [JSON rules](docs/json-rules.md) guide. Read the [port comparison notes](docs/ports.md) before changing a port.
 
-For every puzzle, [support the words players will try](docs/authoring.md#support-the-words-players-will-try). List likely commands before coding, implement equivalent phrasings and test them through the local parser. Use blind playtest logs to find and fix missed wording.
+For every puzzle, [support the words players will try](docs/authoring.md#support-the-words-players-will-try). List likely commands before coding, implement equivalent phrasings and test them through the local parser. Use blind playtest logs to find and fix missed wording. [Test the clue and the wrong object](docs/authoring.md#test-the-clue-and-the-wrong-object) before declaring a puzzle complete.
 
 ## Boundaries
 

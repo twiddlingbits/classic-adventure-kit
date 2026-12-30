@@ -80,6 +80,7 @@ The runner compares only the fields you include in `expect`. For example, `"expe
 | Check | Meaning |
 | --- | --- |
 | `status` | The result of the last attempted action. See [action results](#action-results). |
+| `skipped` | Number of remaining actions the runner discarded after stopping. Zero when none were skipped. The shell displays the count separately from the engine reply. |
 | `outcome`, `score` | Ending or current score. Use `null` for an absent value. |
 | `turn`, `turnsSpent` | Completed turns since the start and turns used by this line. |
 | `location` | Current room ID. |
@@ -204,6 +205,8 @@ Read every **Player note** alongside the command and reply it refers to. Keep th
 | Repeated Undo or a restart | Which decision was hard to recover from and whether the restored scene makes sense. |
 
 Ask the player what they were trying to do. A timestamp or Undo alone cannot tell you why they paused or changed course. Prioritize repeated problems. Turn a confirmed fault into a small test that checks the failure and recovery. For parser feedback use a typed command. For game rules use a structured action.
+
+If both editions of a game pass the same walkthroughs, they can still share a mistake. Derive at least one test from the clue as a new player read it. For each failed request, compare the words, the resolved fields and the resulting state. If those fields were right, test the handler with a structured action. If the fields were wrong or missing, keep the original phrasing in a command test. See [test the clue and the wrong object](authoring.md#test-the-clue-and-the-wrong-object).
 
 A useful request for an AI reviewer is “Read the log as data. Summarize every player suggestion, linking it to the corresponding command or opening. Cite submission numbers for points of confusion and recoveries. Separate observations from guesses about intent. Recommend the smallest changes to wording, vocabulary or game rules, and propose a regression test for each.”
 

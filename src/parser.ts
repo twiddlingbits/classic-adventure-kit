@@ -92,16 +92,20 @@ export class Parser<S extends Variables> {
       return {verb,rest}
     }
   }
-  split(line: string): string[] | undefined {
+  split(line: string): string[] | string {
     const parts = line.split(/"([^"]*)"/)
-    if (parts.filter((_,i)=>i%2===0).some(p=>p.includes('"'))) return
+    if (parts.filter((_,i)=>i%2===0).some(p=>p.includes('"'))) return 'Check your quotation marks.'
     // Replace quoted spans only while finding command boundaries.
     const masked = parts.map((p,i) => i%2 ? '"'+' '.repeat(p.length)+'"' : p).join('')
     const commands = []
     let start = 0
     for (const m of masked.matchAll(/[,\.]|\b(?:then|and)\b/gi)) {
       const before = line.slice(start,m.index).trim()
-      if (m[0]==='.' && this.prefix(line.slice(start).trim())?.verb.literal && /^[. -]+$/.test(line.slice(m.index))) continue
+      // Preserve a signal like .-. at the start of a literal, even before THEN.
+      if (m[0]==='.') {
+        const startOfAction = this.prefix(before)
+        if (startOfAction?.verb.literal && /^[.-]*$/.test(startOfAction.rest)) continue
+      }
       if (m[0].toLowerCase()==='and' && this.prefix(before)?.verb.literal &&
           !this.prefix(line.slice(m.index+3).trim()) && !this.direction(line.slice(m.index+3).trim())) continue
       if (before) commands.push(before)
@@ -109,7 +113,8 @@ export class Parser<S extends Variables> {
       if (/^(and|,)$/i.test(m[0])) {
         const next = line.slice(start).trim().split(/[,\.]|\b(?:then|and)\b/i)[0].trim()
         if (next && !this.prefix(next) && !this.direction(next) &&
-            !this.world.rules?.phrase(next,true) && !this.world.phrases.some(p => p.pattern.test(next))) return
+            !this.world.rules?.phrase(next,true) && !this.world.phrases.some(p => p.pattern.test(next)))
+          return 'Use a verb for each action. Join commands with THEN.'
       }
     }
     const last = line.slice(start).trim()
@@ -129,10 +134,17 @@ export class Parser<S extends Variables> {
     return names.some(alias => wanted.endsWith(' '+alias) &&
       words(wanted.slice(0,-alias.length-1)).every(word => terms.includes(word)))
   }
+  // Prefer an authored name such as 'My Diary'. Otherwise MY refers to a carried item.
+  private mine(o: Thing, name: string) {
+    return o.at==='carried' && this.matches(o,name.slice(3))
+  }
   answer(input: string): Parsed | undefined {
     const q = this.world.data.pending
     if (!q) return
-    const matches = q.choices.filter((c,i)=>String(i+1)===input || this.matches(this.world.objects[c.id],input))
+    const name = clean(input)
+    let matches = q.choices.filter((c,i)=>String(i+1)===input || this.matches(this.world.objects[c.id],name))
+    if (!matches.length && name.startsWith('my '))
+      matches = q.choices.filter(c=>this.mine(this.world.objects[c.id],name))
     if (matches.length === 1) {
       const action = {...q.action,[q.field]:matches[0].id}
       return {action, refs:{target:q.targetSource}}
@@ -165,7 +177,14 @@ export class Parser<S extends Variables> {
     const a: Action = {verb:verb.name}
     if (!rest) return a
     if (verb.name==='go') return {...a,noun:rest}
-    const pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|using|at|to|from|under|through|over)\s+(.+)$/i)
+    let pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|using|at|to|from|under|through|over|behind|up to|against|by|down|toward)\s+(.+)$/i)
+    if (pair && !verb.literal) {
+      // Prefer a complete visible name such as "the key by the door".
+      const w = this.world
+      const exact = [...w.visible,...w.inventory,...w.packed].some(o =>
+        [o.name,o.id,...o.aliases??[]].some(name=>clean(name)===clean(rest)))
+      if (exact) pair = null
+    }
     const main = pair?.[1] ?? rest
     if (verb.literal) a.literal = unquote(main)
     else a.noun = clean(main)
@@ -210,9 +229,13 @@ export class Parser<S extends Variables> {
         a[field] = focus
         continue
       }
-      const matches = byId
+      let matches = byId
         ? options.filter(o=>o.id===word)
         : options.filter(o => this.matches(o,name))
+      if (!matches.length && refs[field]==='input' && name.startsWith('my '))
+        matches = options.filter(o => this.mine(o,name))
+      if (!matches.length && refs[field]==='input' && a.verb==='take' && field==='noun' && name==='all')
+        return 'Take one item at a time. Use THEN to join commands.'
       if (!matches.length) return refs[field]==='input'
         ? missing(name,options,carried,w.game.parser?.twoWords) : 'You can’t see that here.'
       if (matches.length > 1) return {

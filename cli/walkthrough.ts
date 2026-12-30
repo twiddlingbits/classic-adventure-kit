@@ -37,6 +37,7 @@ export function walkthrough<S extends Variables>(game: Game<S>, data: unknown, o
     const world = session.inspectWorld()
     const actual = {
       status:result.status, text:result.text, turn:view.turn, turnsSpent:result.turnsSpent,
+      skipped:'skipped' in result ? result.skipped : 0,
       description:view.location.description, objective:view.objective ?? null, location:view.location.id, outcome:view.outcome ?? null, score:view.score ?? null,
       inventory:view.inventory.map(o=>o.id).sort(), objects:view.objects.map(o=>o.id).sort(),
       exits:view.exits.map(e=>e.id).sort()

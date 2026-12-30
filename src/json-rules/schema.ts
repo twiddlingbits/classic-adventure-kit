@@ -3,7 +3,7 @@ import type { Action, Definition, EventName, Outcome, Variables, VerbOptions } f
 type Match = string | string[]
 type Value = number | boolean | { lt?:number; gt?:number; min?:number; max?:number }
 export type Test = {
-  dark?:boolean; darkDestination?:boolean; at?:Match; verb?:Match; noun?:Match|boolean; target?:Match|boolean; preposition?:Match; literal?:Match|boolean; words?:Match
+  dark?:boolean; darkDestination?:boolean; at?:Match; verb?:Match; noun?:Match|boolean; target?:Match|boolean; preposition?:Match|boolean; literal?:Match|boolean; words?:Match
   carrying?:string; here?:string; visible?:string; to?:string; status?:string
   placed?:Record<string,string>
   state?:Record<string,Value>

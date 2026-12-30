@@ -23,7 +23,7 @@ export type Result = {
   /** Only present for resolved actions when the host opts into traceActions. */
   action?: Readonly<Action>
 }
-export type LineResult = Result & { results: Result[] }
+export type LineResult = Result & { results: Result[]; skipped?: number }
 export type Briefing = {
   verbs: {
     name: string; aliases: string[]; meaning?: string
@@ -43,6 +43,7 @@ export type InputResult<T extends Result = Result> = T & { createsUndoPoint: boo
  * Finish an input before reading or persisting the session. */
 export interface GameSession<Save> {
   readonly gameId: string
+  readonly help?: string
   readonly format: 'typescript' | 'json-rules'
   start(options?: { describeRoom?: boolean }): Result
   getPlayerView(): PlayerView

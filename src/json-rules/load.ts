@@ -51,7 +51,7 @@ const room=fields({id,name:string,description:string,exits:list(fields({
 const object=fields({id,name:string,at:string,description:string,aliases,hidden:bool,distant:bool,portable:bool},['id','name','at'])
 const box=fields({open:id,capacity:int,accepts:list(id),depositOnly:bool,onPut:string})
 const base:Fields={
-  id,title:string,titleArt:string,opening:string,start:id,saveVersion:int,rooms:list(room,true),
+  id,title:string,titleArt:string,help:string,opening:string,start:id,saveVersion:int,rooms:list(room,true),
   objects:list(object),initial:map(id,flag),containers:map(id,box),parser:fields({twoWords:bool,threeLetters:bool})
 }
 
@@ -98,7 +98,7 @@ export function loadRules(input:unknown): RulesGame {
 
     fields({
       dark:bool,darkDestination:bool,verb:either(oneOf(verbs)),at:either(location),noun:optionalMatch(oneOf([...objects,...exits])),target:optionalMatch(obj),
-      literal:optionalMatch(string),words:either(string),preposition:either(string),status:oneOf(['ok','attention','blocked','ended']),
+      literal:optionalMatch(string),words:either(string),preposition:optionalMatch(string),status:oneOf(['ok','attention','blocked','ended']),
       to:location,carrying:obj,here:obj,visible:obj,placed:map(obj,placement),state:states(true),not:test,any:list(test,true)
     })(v,p)
   }

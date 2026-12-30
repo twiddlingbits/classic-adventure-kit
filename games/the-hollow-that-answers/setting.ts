@@ -2,7 +2,27 @@
 export default {
   id: "the-hollow-that-answers",
   title: "The Hollow That Answers",
+  titleArt: [
+    "\u001b[33m╒═══════════════╤══════╡ \u001b[93m✦ \u001b[33m╞══════╤═══════════════╕\u001b[0m",
+    "\u001b[33m│               │       \u001b[93m╭─╮       \u001b[33m│               │\u001b[0m",
+    "\u001b[33m│       \u001b[36m·       \u001b[33m◇      \u001b[93m╭╯ ╰╮      \u001b[33m◇      \u001b[36m·        \u001b[33m│\u001b[0m",
+    "\u001b[33m│    \u001b[96m✧                \u001b[33m╱\u001b[93m═════\u001b[33m╲               \u001b[96m✧     \u001b[33m│\u001b[0m",
+    "\u001b[33m│             \u001b[36m·    \u001b[33m▐\u001b[93m▀▀▀▀▀▀▀▀▀▀▀\u001b[33m▌    \u001b[36m·             \u001b[33m│\u001b[0m",
+    "\u001b[33m╞╡     \u001b[34m╭  \u001b[36m╭  \u001b[96m╭      \u001b[33m║    \u001b[93m·    \u001b[33m║      \u001b[96m╮  \u001b[36m╮  \u001b[34m╮     \u001b[33m╞╡\u001b[0m",
+    "\u001b[33m│     \u001b[34m╭╯ \u001b[36m╭╯ \u001b[96m╭╯      \u001b[33m║    \u001b[93m▟    \u001b[33m║      \u001b[96m╰╮ \u001b[36m╰╮ \u001b[34m╰╮     \u001b[33m│\u001b[0m",
+    "\u001b[93m◆     \u001b[34m│  \u001b[36m│  \u001b[96m│   \u001b[93m─ ─ \u001b[33m║   \u001b[93m▟\u001b[97m█\u001b[93m▙   \u001b[33m║ \u001b[93m─ ─   \u001b[96m│  \u001b[36m│  \u001b[34m│     \u001b[93m◆\u001b[0m",
+    "\u001b[33m│     \u001b[34m╰╮ \u001b[36m╰╮ \u001b[96m╰╮      \u001b[33m║   \u001b[33m▜\u001b[97m█\u001b[33m▛   \u001b[33m║      \u001b[96m╭╯ \u001b[36m╭╯ \u001b[34m╭╯     \u001b[33m│\u001b[0m",
+    "\u001b[33m╞╡     \u001b[34m╰  \u001b[36m╰  \u001b[96m╰      \u001b[33m╚\u001b[93m════╧════\u001b[33m╝      \u001b[96m╯  \u001b[36m╯  \u001b[34m╯     \u001b[33m╞╡\u001b[0m",
+    "\u001b[33m│               \u001b[36m·  \u001b[33m▟\u001b[93m▄▄▄▄▄▄▄▄▄▄▄\u001b[33m▙  \u001b[36m·               \u001b[33m│\u001b[0m",
+    "\u001b[33m╘═══════════════╧═════════════════╧═══════════════╛\u001b[0m",
+    "                         \u001b[0m",
+    "            \u001b[93m·   T H E   H O L L O W   ·\u001b[0m",
+    "                         \u001b[0m",
+    "              \u001b[96mT H A T   A N S W E R S\u001b[0m",
+    "            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m"
+  ].join('\n'),
   opening: "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
+  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another.",
   start: "hut",
   rooms: [
     {
@@ -20,7 +40,7 @@ export default {
           id: "down",
           to: "vault",
           name: "Down the shaft",
-          aliases: ["down", "d", "shaft", "descend", "climb down the shaft"],
+          aliases: ["down", "d", "shaft", "descend", "climb down the shaft", "ladder", "down the ladder", "climb down", "climb down ladder", "climb down the ladder", "climb down shaft"],
           hidden: true
         }
       ]
@@ -40,7 +60,7 @@ export default {
           id: "east",
           to: "roost",
           name: "East through the low passage",
-          aliases: ["east", "e", "passage"]
+          aliases: ["east", "e", "passage", "low passage", "through the low passage"]
         }
       ]
     },
@@ -78,7 +98,7 @@ export default {
           id: "north",
           to: "roost",
           name: "North to the roost",
-          aliases: ["north", "n", "roost", "back"]
+          aliases: ["north", "n", "roost", "back", "back north"]
         }
       ]
     },
@@ -97,7 +117,7 @@ export default {
           id: "up",
           to: "hut",
           name: "Up the shaft",
-          aliases: ["up", "u", "shaft", "climb", "climb shaft", "climb the shaft", "ascend"],
+          aliases: ["up", "u", "shaft", "climb", "climb shaft", "climb the shaft", "ascend", "ladder", "up the ladder", "climb up", "climb up ladder", "climb up the ladder", "climb the ladder", "climb ladder", "climb up shaft", "climb up the shaft"],
           hidden: true
         }
       ]
@@ -132,14 +152,14 @@ export default {
       name: "Field notebook",
       at: "hut",
       portable: true,
-      aliases: ["notebook", "book", "cloth", "cover", "cloth cover", "notebook cover", "pinpricks", "page", "paper", "notes"],
-      description: "Pinpricks run along the ragged edge of the page. Without light behind the paper they are hard to make out. The loose cloth cover is held by a single loop."
+      aliases: ["notebook", "book", "cloth", "cover", "cloth cover", "notebook cover", "pinpricks", "page", "paper", "notes", "note", "loop", "cloth loop"],
+      description: "Pinpricks run along the ragged edge of the page. Without light behind the paper they are hard to make out. The loose cloth cover is held by a single loop. A sketch shows the surveyor holding the page up to a lamp."
     },
     {
       id: "drip",
       name: "Drip",
       at: "ledge",
-      aliases: ["water", "sound", "echo"],
+      aliases: ["water", "sound", "echo", "well", "black water", "dripping", "dripping water"],
       description: "A drop strikes the water. Its echo comes back louder than the splash."
     },
     {
@@ -154,7 +174,7 @@ export default {
       name: "Sunstone",
       at: "vault",
       portable: true,
-      aliases: ["stone", "gem", "sun stone"],
+      aliases: ["stone", "gem", "sun stone", "amber stone"],
       description: "Fine seams run through the amber stone."
     },
     {
@@ -190,7 +210,7 @@ export default {
       name: "Loose pebbles",
       at: "ledge",
       portable: true,
-      aliases: ["pebble", "pebbles", "rock", "rocks", "stones"],
+      aliases: ["pebble", "pebbles", "rock", "rocks", "stones", "some pebbles", "handful of pebbles", "another pebble"],
       description: "A handful would last you a while. One rolls away, clattering like a pair of boots."
     },
     {

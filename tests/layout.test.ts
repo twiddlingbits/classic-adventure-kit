@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 import { render, titleScreen } from '../cli/ansi.ts'
 import { widthOf, wrap } from '../cli/text.ts'
 import { host } from '../cli/host.ts'
-import { createSession } from '../src/index.ts'
+import { createSession, loadRules } from '../src/index.ts'
+import hollow from '../games/the-hollow-that-answers/game.ts'
 import moon from '../games/paper-moon/game.ts'
 
 test('normal prose wraps on word boundaries in both panels and the text shell',()=>{
@@ -30,6 +31,20 @@ test('title preserves safe colors and skips artwork when it cannot fit',()=>{
   assert.match(main,/\x1b\[31m★/)
   assert.doesNotMatch(main,/\x1b\[5J/)
   assert.doesNotMatch(titleScreen(view,40,4),/★/)
+})
+test('both Hollow editions show the same ANSI title once or fall back to text',()=>{
+  const rules=loadRules(JSON.parse(readFileSync('games/the-hollow-that-answers/adventure.json','utf8')))
+  const view=createSession(hollow).getPlayerView()
+  assert.equal(view.titleArt,createSession(rules).getPlayerView().titleArt)
+  const large=strip(titleScreen(view,80,24))
+  assert.match(large,/▟█▙/)
+  assert.match(large,/H O L L O W/)
+  assert.ok(!large.includes(view.title))
+  assert.ok(large.split('\n').length<=24)
+  for (const small of [titleScreen(view,40,24),titleScreen(view,80,18)]) {
+    assert.ok(strip(small).includes(view.title))
+    assert.doesNotMatch(strip(small),/▟█▙/)
+  }
 })
 test('a terminal restores a pending reply, resizes, scrolls and edits before answering',t=>{
   mkdirSync('.local',{recursive:true})

@@ -10,7 +10,7 @@ Use the shared [ID and state rules](authoring.md#define-stable-ids-and-state). R
 
 | Field | What to supply |
 | --- | --- |
-| `id`, `title`, `start` | Stable game ID, title and starting room ID. Optional `opening` is text. Optional `titleArt` is terminal art. |
+| `id`, `title`, `start` | Stable game ID, title and starting room ID. Optional `opening` is text. Optional `help` is [public guidance for the player](terminal.md#play-and-save). Optional `titleArt` is terminal art. |
 | `rooms` | Each room has `id`, `name` and `description`. Optional `exits` list entries have `id` and destination `to`. Add `name`, `aliases` or `hidden` if needed. |
 | `objects` | Each object has `id`, `name` and `at`. Add `aliases`, `description`, `portable`, `hidden` or `distant` as needed. Fixed by default. |
 | `initial` | Declare the game's integer or boolean variables here, even if the object is empty. Read and write them through `g.state`. |

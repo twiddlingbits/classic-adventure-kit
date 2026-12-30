@@ -12,6 +12,7 @@ export type Definition<S extends Variables> = {
   id: string
   title: string
   titleArt?: string
+  help?: string
   saveVersion?: number
   opening?: string
   start: string

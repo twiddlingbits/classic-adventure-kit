@@ -69,7 +69,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     if (unavailable) return summary([unavailable])
     const results: Result[] = []
     const commands = typeof input === 'string' ? engine.parser.split(input) : input
-    if (!commands) return summary([reply('unknown','Check quotation marks and use a verb for each action.')])
+    if (typeof commands==='string') return summary([reply('unknown',commands)])
     for (const command of commands) {
       let result: Result
       if (typeof command !== 'string') result = engine.execute(command)
@@ -86,7 +86,9 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
       results.push(result)
       if (result.status!=='ok') break
     }
-    return summary(results)
+    const result = summary(results)
+    if (commands.length > results.length) result.skipped = commands.length - results.length
+    return result
   }
   function run(input: string | Action[]) {
     return transaction(() => {
@@ -116,7 +118,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     } finally { busy = false }
   }
   return {
-    gameId: game.id, format:'rules' in game ? 'json-rules' : 'typescript',
+    gameId: game.id, help: game.help, format:'rules' in game ? 'json-rules' : 'typescript',
     start: options => transaction(()=>engine.start(options?.describeRoom),false),
     getPlayerView: () => engine.world.view(),
     getBriefing: () => engine.world.briefing(),

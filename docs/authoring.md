@@ -52,6 +52,14 @@ Keep the same puzzle checks, effects and turn cost for every wording. If the lam
 
 Test representative wordings with [typed commands](testing.md#choose-which-paths-to-test). Ask a [blind playtester](testing.md#run-a-blind-playtest) to play without a command list. When a log shows the right idea failing because of the wording, add support and a regression test.
 
+### Test the clue and the wrong object
+
+- **Type what the game suggests.** If the reply says “try calling out,” test CALL OUT. If a ladder appears, try CLIMB LADDER as well as UP. Include HELP, warnings and descriptions that appear only after a puzzle changes.
+- **Check both objects.** For FILL LAMP FROM FLASK, the lamp receives oil. For POUR FLASK INTO LAMP, the flask supplies it. Check the source, destination and direction before changing either object. Choose a default only when the player leaves something out. With both supplies present, try an empty flask, a full drum and a wrong destination. Check which supply changed and how much time passed.
+- **Try a familiar verb with another object.** If HOLD PAGE reveals a clue, try HOLD DOOR too. Avoid replies that assume the player meant to read something.
+- **Read the scene again.** After wrapping a bell, check the item, the cloth, inventory and the description of its sound. Try dropping it, leaving, returning and undoing the move. Clues and warnings should describe the current situation.
+- **Separate wording from difficulty.** Isolate a rejected request with the [playtest log](testing.md#read-a-playtest-log). Check the recorded action against the player's intention before changing the parser. Keep world rules and vocabulary in the adventure. Only change the shared parser if the same problem occurs in an unrelated example.
+
 ## How the parser turns words into IDs
 
 **The parser identifies the verb and objects. The game decides what happens.** Suppose the author registers RIDE and defines an object with `{"id":"red-dragon","name":"Red dragon","at":"cave"}`.
@@ -74,7 +82,7 @@ The two formats share these standard verbs and aliases when enabled. In JSON, ad
 
 | Verb | Other spellings |
 | --- | --- |
-| LOOK | L |
+| LOOK | L, LOOK AROUND |
 | EXAMINE | X, LOOK AT, READ |
 | INVENTORY | I, INV |
 | TAKE | GET, PICK UP |
@@ -87,13 +95,13 @@ Keep [terminal commands](terminal.md#play-and-save) such as SAVE and HELP out of
 
 - Prefer `EAST THEN STAIRS` if the stairs become available after moving east. Commas and AND check the next command against the starting scene before any action runs. THEN lets the parser use the updated scene for each action. A period also separates commands. Only `ok` continues the line.
 - `WAIT TWICE` requests two actions. Double quotes protect separators in literal answers such as `SAY "one and two"`.
-- The parser recognizes ON, IN, INTO, WITH, USING, AT, TO, FROM, UNDER, THROUGH and OVER between the noun and target.
+- The parser recognizes ON, IN, INTO, WITH, USING, AT, TO, FROM, UNDER, THROUGH, OVER, BEHIND, UP TO, AGAINST, BY, DOWN and TOWARD between objects. A complete visible name like POSTER BEHIND DOOR takes precedence over splitting it into two objects. Quote a literal answer to preserve punctuation.
 
 ### How matches are chosen
 
 For each command the local parser first tries an answer to a pending question. Otherwise it checks the input limits, explicit magic words, game phrases in declaration order, the longest matching verb, then exit shorthand. For example, `SAY XYZZY` uses a registered magic word before an ordinary SAY handler. Magic words require the whole word or alias, even with three-letter matching.
 
-The parser compares words without case or extra spaces and strips a leading A, AN or THE from object references. It accepts words from the display name, a complete alias, or a display adjective followed by an alias. Give alternatives like “wood” for “wooden” their own aliases. IT and THEM use the last successful non-travel noun while it remains available.
+The parser compares words without case or extra spaces and strips a leading A, AN or THE from object references. It accepts words from the display name, a complete alias, or a display adjective followed by an alias. Give alternatives like “wood” for “wooden” their own aliases. If MY KEY does not match an authored name, the parser tries KEY among items the player carries directly. IT and THEM use the last successful non-travel noun while it remains available.
 
 A [TypeScript phrase](typescript-reference.md#register-a-verb) or [JSON phrase](json-rules.md#actions-and-time) supplies words for the parser to resolve. If the ID `key` also matches several display names, the phrase can still prompt for a choice. In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
 

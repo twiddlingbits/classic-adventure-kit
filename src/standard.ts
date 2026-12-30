@@ -11,7 +11,7 @@ export function registerStandard<S extends Variables>(g: World<S>, names: Standa
     g.action(name+aliases,run,{args,turns:timing.turns ?? turns})
     g.verbs.get(name)!.standard = true
   }
-  add('look','|l', () => g.ok(g.describe()), 0)
+  add('look','|l|look around', () => g.ok(g.describe()), 0)
   add('inventory','|i|inv', () => g.ok('Carrying: ' +
     (g.inventory.map(o => o.name).join(', ') || 'nothing') +
     (g.packed.length ? '\nInside: '+g.packed.map(o=>o.name).join(', ') : '')), 0)

@@ -12,13 +12,18 @@ export function titleScreen(view: PlayerView, width:number, height:number) {
   const art = (view.titleArt ?? '').split(/(\x1b\[[0-9;]*m)/)
     .map(s=>/^\x1b\[[0-9;]*m$/.test(s) ? s : plain(s)).join('')
   const rows = art.split('\n')
-  const fits = art && rows.length+5<=height && rows.every(r=>widthOf(r)<width)
   const center=(s:string)=>' '.repeat(Math.max(0,Math.floor((width-widthOf(s))/2)))+s
   const rule=faint+'─'.repeat(Math.max(2,Math.min(width-2,widthOf(view.title)+12)))+reset
   const artWidth = Math.max(...rows.map(widthOf))
   const inset=' '.repeat(Math.max(0,Math.floor((width-artWidth)/2)))
-  const lines=[...(fits ? rows.map(r=>inset+r+reset).concat('') : []),
-    center(rule), ...wrap(view.title,width-1).map(t=>center(accent+t+reset)), center(rule),'',
+  const title=[center(rule), ...wrap(view.title,width-1).map(t=>center(accent+t+reset)), center(rule)]
+  // Letterspaced titles in the picture only need to be shown once.
+  const letters=(s:string)=>plain(s).replace(/[^\p{L}\p{N}]/gu,'').toUpperCase()
+  const includesTitle=letters(view.title)!=='' && letters(art)===letters(view.title)
+  const fits=art && artWidth<width && rows.length+2+(includesTitle ? 0 : title.length+1)<=height
+  const lines=[
+    ...(fits ? rows.map(r=>inset+r+reset).concat('') : []),
+    ...(fits && includesTitle ? [] : [...title,'']),
     center('Press Enter to begin.')]
   return clear+'\r\n'.repeat(Math.max(0,Math.floor((height-lines.length)/2)))+lines.join('\r\n')
 }

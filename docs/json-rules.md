@@ -58,7 +58,7 @@ The loader rejects unknown fields, invalid references and incompatible placement
 
 ## The world
 
-Use a stable `id`, a `title`, a starting room ID in `start`, a nonempty `rooms` list and an `initial` object, even when empty. Optional fields include `opening`, [colored `titleArt`](terminal.md#ansi-controls-and-title-art) and a positive integer `saveVersion`. Use short, distinct IDs made of letters, digits, underscores and hyphens. Start with a letter or digit.
+Use a stable `id`, a `title`, a starting room ID in `start`, a nonempty `rooms` list and an `initial` object, even when empty. Optional fields include `opening`, [public `help` text](terminal.md#play-and-save), [colored `titleArt`](terminal.md#ansi-controls-and-title-art) and a positive integer `saveVersion`. Use short, distinct IDs made of letters, digits, underscores and hyphens. Start with a letter or digit.
 
 - A room needs `id`, `name` and `description`. Each optional exit in `exits` needs `id` and `to` (a room ID). Add `name`, `aliases` or `hidden` when useful. Define the return route separately.
 - Each item in `objects` needs `id`, `name` and `at`. Give it a room ID, `carried`, `nowhere` or `in:box`. Optional fields are `description`, `aliases`, `portable`, `hidden` and `distant`. An item is fixed unless marked portable. Distant items can be examined.
@@ -116,7 +116,7 @@ An `if` needs at least one test. All fields in it must hold. Use `not` for one n
 | --- | --- |
 | `at`, `verb`, `noun`, `target`, `preposition` | Match the current room or resolved action field against a string or any value in a list. A movement noun is an exit ID. |
 | `literal`, `words` | Match an exact literal, or compare with case and spacing normalized. Each accepts a string or list. |
-| `noun`, `target`, `literal` as booleans | Require the field to be present or absent. |
+| `noun`, `target`, `preposition`, `literal` as booleans | Require the field to be present or absent. |
 | `to` | Match the destination room of this GO. On arrival it is the room just entered, even if it also has an exit with the same name. |
 | `state` | Match named variables by value. For numbers, `lt` and `gt` are strict, `min` and `max` are inclusive. |
 | `carrying`, `here`, `visible` | Check [possession, presence or scope](authoring.md#placement-visibility-and-reach). Only `visible` requires the object to be in scope. It includes accessible carried contents and distant objects. |

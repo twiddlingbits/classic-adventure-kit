@@ -246,3 +246,64 @@ test('RIDE THE RED DRAGON looks up a declared ID even when it differs from the n
     assert.equal(s.submit('ride it').text,id)
   }
 })
+
+test('literal punctuation, command boundaries and signal tokens stay distinct',()=>{
+  const s=createSession(defineGame({...yard,register(g) {
+    g.action('write',a=>g.ok(a.literal+' / '+(a.target??'-')),{literal:true})
+    g.standard(['wait'])
+  }}))
+  s.start()
+  assert.equal(s.submit('write "Hello." on the panel.').text,'Hello. / panel')
+  assert.equal(s.submit('write 0015 . wait').text,'0015 / -\nTime passes.')
+  assert.equal(s.submit('write .-. then wait').text,'.-. / -\nTime passes.')
+  assert.equal(s.submit('write ..- on the panel.').text,'..- / panel')
+  assert.match(s.submit('write "unfinished').text,/quotation/)
+})
+
+test('two objects, optional help and a stopped line reach the shell without exposing secrets',()=>{
+  const help='Try WAVE or RAISE.'
+  const s=createSession(defineGame({...yard,help,register(g) {
+    g.action('password',()=>g.win(),{magic:true})
+    g.action('raise',a=>g.ok([a.noun,a.preposition,a.target].join(' ')))
+    g.standard(['take','wait'])
+  }}))
+  const terminal=host(s,'.')
+  terminal.start()
+  assert.match(terminal.input('help')!,/Try WAVE or RAISE/)
+  assert.doesNotMatch(terminal.input('help')!,/PASSWORD/i)
+  for(const pair of ['behind','up to','down','against','by','toward'])
+    assert.equal(s.submit('raise the brass key '+pair+' the iron gate').text,'brass-key '+pair+' iron-gate')
+  assert.match(s.submit('take all').text,/one item/)
+  assert.match(s.submit('take panel and key').text,/verb for each action/)
+  assert.match(terminal.input('take panel then wait twice')!,/Skipped 2 actions/)
+  assert.doesNotMatch(terminal.input('wait then wait')!,/Skipped/)
+  assert.equal(s.executeLine([{verb:'take',noun:'panel'},{verb:'wait'}]).skipped,1)
+  const game=loadRules({...yard,help,objects:[{id:'all',name:'All',at:'outside',portable:true},
+    {id:'poster',name:'Poster behind door',at:'outside',portable:true}]})
+  const other=host(createSession(game),'.')
+  other.start()
+  assert.match(other.input('help')!,/Try WAVE or RAISE/)
+  assert.equal(other.input('take all'),'Taken.')
+  assert.equal(other.input('take the poster behind door'),'Taken.')
+  assert.throws(()=>loadRules({...yard,help:3}),/game.help/)
+})
+
+test('LOOK AROUND describes the room and MY can name carried objects without hiding authored names',()=>{
+  const typed = defineGame({...yard,register(g) {g.standard()}})
+  for (const s of [createSession(typed),createSession(loadRules(yard))]) {
+    s.start()
+    assert.equal(s.submit('look around').text,s.submit('look').text)
+    assert.equal(s.submit('drop my key').status,'clarify')
+    assert.equal(s.submit('my silver key').status,'ok')
+    assert.equal(s.submit('drop my key').status,'ok')
+    assert.equal(s.submit('take my silver key').status,'blocked')
+  }
+  const s=createSession(defineGame({...yard,objects:[
+    {id:'book',name:'Diary',at:'carried',portable:true},
+    {id:'title',name:'My Diary',at:'outside'},
+    {id:'box',name:'Box',at:'outside'}
+  ],register(g) {g.action('use', a=>g.ok(a.noun+' '+a.target))}}))
+  s.start()
+  assert.equal(s.submit('use box with my diary').text,'box title')
+  assert.equal(s.submit('use box with diary').status,'clarify')
+})
