@@ -1,0 +1,9 @@
+# Direct actions and time
+
+The owner approved simplifying the author interface and using the same timing principles for JSON. Baseline is 6e83942. Work stays in Classic Adventure Kit. The two Cave games and web host remain separate.
+
+1. **Freeze evidence.** Record the current shared walkthroughs, replies, world state and turn costs before changing the engine. Review the plan and the special cases independently. Retain historical comparison data.
+2. **Single action.** Register one function for a TypeScript verb and its aliases. Resolve nouns, adjectives and targets first. An author handles refusal, effects and results together. Drop global checks, separate check callbacks, timing flags and automatic TypeScript verbs. Offer optional standard handlers and world operations, including container handling. Keep the host API stable.
+3. **One clock.** Use named results with optional text and turns. Success, attention and endings normally spend one turn. Refusals, unknown input and questions normally spend none. Resolve the action once, apply the result, run successful after hooks, then advance the clock and run timed events. Stop a longer wait on interruption. Preserve one undo point per line. Remove pre-action and pre-clock hooks. Keep movement events and terminal effects. Verify timed failures, free observations and every deadline.
+4. **Two formats.** Keep standard verbs available in JSON. Use the same result defaults and allow explicit turns on rules, refusals and standard action definitions. Keep JSON data-only. Migrate all 13 non-Cave ports and The Orchard in both formats. Verify original routes and review any changed message order explicitly.
+5. **Review and document.** Exercise both parser examples, invalid replies, saves, shell and browser hosts, package and all walkthroughs. Record differences, coverage and independent review. Update requirements, architecture, guides and examples. Commit locally.
