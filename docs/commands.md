@@ -47,6 +47,8 @@ The parser can quote an unrecognized verb or missing object in the player's own 
 
 The **host** handles player input and displays the results. The two terminal hosts use the kit’s built-in command parser. A [custom host](hosting.md#use-an-optional-interpreter) can supply its own parser or ask an AI model to interpret unfamiliar wording. A host or [walkthrough](testing.md#write-a-walkthrough-step) can also supply the same IDs directly. The engine still checks whether the player can refer to the objects and applies your rules one action at a time.
 
+For example, [Take a Lantern](https://www.takealantern.com/authoring/classic/hosting/) uses OpenAI’s **GPT-6 Luna** (`gpt-6-luna`) with medium reasoning effort for its optional Classic parser. It can translate “go back and get the ruby” into ordinary moves and a pickup using rooms the player has visited. Your game decides whether each action succeeds.
+
 ### Commands and aliases
 
 The two formats share these standard verbs and aliases when enabled. In JSON, add aliases to the main verb. Standard aliases stay active unless you set [`inheritAliases`](json-reference.md#actions-and-time) to `false`. For example, a separate `read` action would normally conflict with EXAMINE. In TypeScript, omit the standard verb when registering your own handler for it.
