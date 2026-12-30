@@ -38,7 +38,7 @@ The kit includes two **terminal hosts** for playing JSON and TypeScript adventur
 
 The **plain text host** shows commands and replies as scrolling text. You can also pipe a file of commands into it.
 
-The **ANSI host** opens with a title screen that you can illustrate with colorful character art. During play, a panel above the scrolling story shows the current room, visible objects, exits and inventory. It updates as you play, so you can see what’s changed at a glance. Use the arrow keys to recall and edit commands, Page Up to reread earlier replies and F2 to show the full scene if the panel shrinks on a small screen.
+The **ANSI host** gives your game the look of a classic computer adventure, right in the terminal. You can open with a custom title screen drawn in colorful ANSI characters. A live panel above the scrolling story shows the room, exits and inventory. Pick up a lantern and it moves from *You see* to *Carrying*.
 
 A website can offer more ways to play the same adventure. In the Classic player we’re developing for *Take a Lantern*, players can type commands, click an exit to travel or click an object to examine it.
 
