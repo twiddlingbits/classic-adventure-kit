@@ -29,7 +29,7 @@ export class Engine<S extends Variables> {
   private finish(action: ResolvedAction, turnsSpent: number): Result {
     const g = this.world
     if (g.data.outcome) g.emit('end',action)
-    return {...reply(g.data.outcome ? 'ended' : g.status,...g.messages), outcome:g.data.outcome, turnsSpent}
+    return {status:g.data.outcome ? 'ended' : g.status, messages:g.messages, text:g.replyText(), outcome:g.data.outcome, turnsSpent}
   }
   start(describeRoom = true) {
     const g = this.world
@@ -38,7 +38,7 @@ export class Engine<S extends Variables> {
     g.beginAction()
     g.say(g.game.opening ?? '')
     g.emit('start',{verb:'start'})
-    if (describeRoom && !g.data.outcome) g.say(g.describe())
+    if (describeRoom && !g.data.outcome) g.sayRoom()
     return this.finish({verb:'start'},0)
   }
   unknown(word: string) {

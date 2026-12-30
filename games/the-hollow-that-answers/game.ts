@@ -95,7 +95,7 @@ export default defineGame({
       const to = g.exits.find(e=>e.id===a.noun)?.to
       if (!to) return g.fail('Go where?')
       if (!(g.state.traveled & path(to)) && (!lit() || !lit(to)))
-        return g.fail("It's too dark to explore that way without a light. Take a lit lamp with you.")
+        return g.fail("It's too dark to explore that way without a light.")
       if (!g.here('stonewings')) return g.go(a)
       if (roomIndex(to)===g.state.cameFrom) return noisy() ? g.fail(noise+' You stop before stepping out. The bell would give you away.') : g.go(a)
       if (g.state.covered && !noisy()) return g.go(a)

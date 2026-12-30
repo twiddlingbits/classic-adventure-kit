@@ -28,6 +28,7 @@ export class World<S extends Variables> {
   readonly hooks = new Map<EventName, Hook[]>()
   readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action }[] = []
   messages: string[] = []
+  private roomMessage = -1
   status: Status = 'ok'
   unknown = (verb: string) => verb ? "I don’t understand '"+verb+"'" : 'I don’t understand that command.'
 
@@ -83,6 +84,7 @@ export class World<S extends Variables> {
 
   beginAction() {
     this.messages = []
+    this.roomMessage = -1
     this.status = 'ok'
     this.arrival = undefined
     this.interrupted = false
@@ -137,7 +139,7 @@ export class World<S extends Variables> {
   }
   /** Show the room as the player finds it after timed changes. */
   describeArrival() {
-    if (this.arrival === this.room) this.say(this.describe())
+    if (this.arrival === this.room) this.sayRoom()
     this.arrival = undefined
   }
   /** Seeded 32-bit generator. A snapshot stores the entire sequence position. */
@@ -192,10 +194,23 @@ export class World<S extends Variables> {
     this.emit('enter', action)
     return true
   }
+  // Preserve the individual messages for structured hosts.
+  replyText() {
+    const i = this.roomMessage
+    const lines = this.messages
+    if (i <= 0 || lines[i-1].endsWith('\n')) return lines.join('\n')
+    return lines.slice(0,i).join('\n') + '\n\n' + lines.slice(i).join('\n')
+  }
+  sayRoom() {
+    const room = this.describe()
+    if (!room) return
+    this.roomMessage = this.messages.length
+    this.say(room)
+  }
   describe() {
     const here = this.visible.map(o => o.name)
     return [this.roomText, here.length ? 'You see ' + here.join(', ') + '.' : '',
-      this.exits.length ? 'Exits: ' + this.exits.map(e => e.name ?? e.id).join(', ') : ''].filter(Boolean).join('\n')
+      this.exits.length ? 'Exits: ' + this.exits.map(e => e.name ?? e.id).join(', ') : ''].filter(Boolean).join('\n\n')
   }
   view(): PlayerView {
     const {turn, score, objective, pending, outcome, started} = this.data

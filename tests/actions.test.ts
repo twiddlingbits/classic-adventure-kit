@@ -18,6 +18,18 @@ const yard = {
   ],
   initial:{'iron-gate':false,'wooden-gate':false,count:0}
 }
+test('room paragraphs are spaced at source in both formats, without changing authored lines',()=>{
+  const data = {...yard, opening:'North wind.\nCold rain.'}
+  for (const session of [createSession(defineGame({...data,register(g){ g.standard() }})),createSession(loadRules(data))]) {
+    const room = 'Two gates.\n\nYou see Iron gate, Wooden gate, Red keypad.\n\nExits: east'
+    const opening = session.start()
+    assert.equal(opening.text,data.opening+'\n\n'+room)
+    assert.deepEqual(opening.messages,[data.opening,room])
+    assert.equal(session.submit('look').text,room)
+    assert.equal(session.submit('east').text,'Home.')
+  }
+})
+
 const unlock = {verb:'unlock',noun:'iron-gate',preposition:'with',target:'brass-key'}
 const enter = {verb:'enter',literal:'0015',preposition:'on',target:'panel'}
 
