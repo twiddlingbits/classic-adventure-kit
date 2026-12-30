@@ -24,13 +24,17 @@ Choose the **TypeScript framework** when you want the power and flexibility of a
 
 Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move.
 
-The built-in parser interprets commands offline. You can also use an AI model as a sophisticated natural-language parser. Either way, your rules decide what happens.
+The built-in parser turns player commands into game actions without an internet connection or an AI service. You can also use an AI model as a sophisticated natural-language parser.
 
-The **engine** applies your rules and keeps track of the game state, including where the player is, what they’re carrying and which doors they’ve unlocked. The **host** accepts player input and displays the results. It can also save a compact snapshot of the game state and ask the engine to restore it later.
+The **engine** applies your rules and keeps track of the game state. For example, it remembers where the player is, what they’re carrying and which doors they’ve unlocked.
 
-Both engines use the same interface, so you can embed either kind of adventure in your own app or website without rewriting the game. You can run the engine in the browser or on a Node.js server.
+The **host** handles player input and displays the results. Keeping the host separate from the engine lets you change the user interface without changing the adventure.
 
-You can also build a **serverless** host with functions and a database. For each move, a function reads the player’s snapshot from the database. The engine restores the game state and processes the command. The function then writes the new snapshot back to the database. The next move can run on a different server.
+In the kit’s simple command-line host, players type commands and read the replies as scrolling text. On a website like *Take a Lantern*, players can also see the room and inventory alongside the story, click an exit to travel or click an object to examine it.
+
+Both engines provide the same **programming interface (API)**. Your app or website can use the same code to start a game, submit a command and get the current room and inventory for either format. You can run the engine in the browser or on a Node.js server.
+
+The host can save a compact snapshot of the game state and ask the engine to restore it later. This lets you build a **serverless** host with functions and a database. For each move, a function reads the player’s snapshot from the database. The engine restores the game state and processes the command. The function then writes the new snapshot back to the database. The next move can run on a different server.
 
 You can play your adventure in either of the two included terminal hosts and run automated walkthroughs to check that it still works as you make changes.
 
