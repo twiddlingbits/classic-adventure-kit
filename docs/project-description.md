@@ -18,7 +18,9 @@ Classic Adventure Kit is a free, open-source toolkit for writing and playing cla
 
 You can describe what happens with a set of simple rules or write your own code for more flexibility. Work on your own or ask an AI coding assistant to help you build and test the adventure.
 
-Play as you write, right in the terminal. Save a winning walkthrough and run it again after each change to catch mistakes. When you’re ready to share, you can bring the same adventure to your own app or website without rewriting it.
+Play as you write, right in the terminal. Turn a winning sequence of moves into a test you can run after each change to catch mistakes.
+
+The engine runs the game and the host handles the user interface, so you can embed the same adventure in your own app or website without rewriting it.
 
 ## Longer description
 
@@ -40,7 +42,7 @@ The **host** handles player input and displays the results. Keeping the host sep
 
 The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
 
-You could extend the AI parser to plan several moves. Suppose a player types “Go back to the lair.” Given a short history of the player’s travels, the AI could work out the route and return a sequence of actions. The host would pass those actions to the engine, which would execute them in order and stop if the way was blocked.
+Take a Lantern’s optional AI parser can also plan several moves. Suppose a player types “Go back to the lair.” The AI uses a short history of recent moves to suggest a route. The engine checks each step and stops if the way is blocked or the game asks for a decision.
 
 The kit includes two **terminal hosts** for playing JSON and TypeScript adventures. Both use the kit’s built-in command parser and work without an internet connection or an AI service.
 
@@ -55,9 +57,3 @@ Both JSON and TypeScript adventures use the same **application programming inter
 The host can store a compact snapshot of the game state in a shared database. Any server running the same edition of the adventure can restore it and handle the next move. This lets you spread the work across multiple copies of your app as more people play.
 
 For example, [Take a Lantern](https://www.takealantern.com/) uses [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s snapshot, asks the engine to process the command and saves the updated snapshot. The function can then shut down between moves.
-
-## Keep claims precise
-
-- An author can use an AI assistant to write a game. Playing it requires no AI service.
-- AI Adventure runs Thinking adventures from a plain-English module. Classic Adventure Kit runs authored rules. Older Classic games written for AI Adventure need to be converted to the kit’s JSON format or rewritten in TypeScript.
-- Describe Take a Lantern integration and historical ports according to what has actually shipped. The two terminal hosts are included here.
