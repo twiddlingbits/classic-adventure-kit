@@ -9,11 +9,11 @@ The kit gives you two ways to write your adventure.
 
 Play Classic adventures built with this toolkit on [Take a Lantern](https://www.takealantern.com/#classic-shelf). See how we wrote *The Hollow That Answers* in [JSON](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/adventure.json) and [TypeScript](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/game.ts).
 
-Both engines apply your rules one action at a time and track the game state. The **host** handles the user interface. Keeping them separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/architecture.md).
+Both engines apply your rules one action at a time and track the game state. The **host** handles the user interface. Keeping them separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/hosting.md).
 
 The host uses a **command parser** to turn the player’s words into actions the engine can run. For example, the parser recognizes “Pick up the brass key” as the action `TAKE` and identifies the brass key as the object. Both terminal hosts use the kit’s built-in parser and work without an internet connection.
 
-In your own host, you can use an AI model as a **sophisticated natural-language parser**. If the player types “Go back to the lair,” the AI can use recent moves to [work out a route](docs/architecture.md#plan-several-actions-in-the-host). The same engine processes each move as if the player had typed it separately.
+In your own host, you can use an AI model as a **sophisticated natural-language parser**. If the player types “Go back to the lair,” the AI can use recent moves to [work out a route](docs/hosting.md#plan-several-actions-in-the-host). The same engine processes each move as if the player had typed it separately.
 
 Our sister project, [AI Adventure](https://github.com/twiddlingbits/ai-adventure), lets you build games with the **Thinking engine**, where an AI Game Master uses your plain-English adventure module to decide what happens.
 
@@ -56,7 +56,7 @@ Run these commands in the folder where you installed the kit. Replace `game.ts` 
 | --- | --- |
 | `npx cak play game.ts` | Play in a scrolling terminal or pipe in commands. |
 | `npx cak play game.ts --ansi` | Keep the room, exits and inventory above the story. |
-| `npx cak play game.ts --log` | Record a private transcript. Add [notes](docs/testing.md#add-a-player-note) with `/note`. |
+| `npx cak play game.ts --log` | Record a private transcript. Add [notes](docs/playtesting.md#add-a-player-note) with `/note`. |
 | `npx cak test game.ts` | Check the JSON walkthroughs beside the game. |
 | `npx cak test game.ts tests/escape.json` | Run one walkthrough. |
 | `npx cak test orchard --both` | Run the same walkthroughs against both formats. |
@@ -67,16 +67,16 @@ In [either terminal](docs/terminal.md), join commands with `THEN` and undo the w
 
 ## Write an adventure
 
-The kit is simple enough that you can write and test your adventure yourself. Or you can ask an AI coding assistant to help. Start with the [shared authoring guide](docs/authoring.md) to choose a format and see how the parser turns words into object IDs.
+[Start with The Orchard](docs/authoring.md). Change a clue, teach the game a new name for the key and check that you can still win. Work on your own or ask a coding assistant to help.
 
-For a complete one-room TypeScript game, start with [The Midnight Aviary](examples/aviary/game.ts). Run it from the repository root.\
-`npm run play -- examples/aviary/game.ts`
+| Choose one format | First edit | Build a puzzle | Look up details |
+| --- | --- | --- | --- |
+| JSON | [Write in JSON](docs/json-rules.md) | [Actions and events](docs/json-actions.md) | [JSON reference](docs/json-reference.md) |
+| TypeScript | [Write in TypeScript](docs/typescript.md) | [Actions and events](docs/typescript-actions.md) | [TypeScript reference](docs/typescript-reference.md) |
 
-To compare both formats, try The Orchard. Its [JSON rules](examples/orchard/adventure.json) and [TypeScript source](examples/orchard/game.ts) share one [set of walkthroughs](examples/orchard/tests). Choose one format for your own game.
-
-- Look up operations and results in the [TypeScript reference](docs/typescript-reference.md).
-- [Design puzzles](docs/puzzle-design.md) and [test the adventure](docs/testing.md).
-- [Record and review playtests](docs/testing.md#record-a-playtest) with human or AI players.
+- Design [rooms, objects and time](docs/world.md), [player commands](docs/commands.md) and [fair puzzles](docs/puzzle-design.md).
+- [Play in a terminal](docs/terminal.md), [test the adventure](docs/testing.md) and [review playtests](docs/playtesting.md).
+- [Build a host](docs/hosting.md), [save sessions](docs/sessions.md) or [explore the engine](docs/architecture.md).
 
 The source checkout includes 13 additional games under `games/`. Try *Paper Moon* for a theater puzzle with two solutions.\
 `npm run play -- games/paper-moon/game.ts --ansi`

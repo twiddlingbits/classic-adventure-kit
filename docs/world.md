@@ -1,0 +1,54 @@
+# Rooms, objects and time
+
+A player can see the brass key through the gate in *The Orchard*. They can examine it, but they can’t pick it up yet. To build a puzzle like this, decide where things are, what the player can reach and what changes when the gate opens.
+
+## Map the route
+
+Sketch the courtyard, orchard and south path. Draw an east exit from the courtyard and a west exit back. From the orchard, south leads to the beekeeper. Walk the return route on paper before you add a locked door.
+
+A **room** describes one place. An **exit** leads to another room. An **object** can stay in one place, like the gate, or travel with the player, like the key. The **state** records changing facts. Both the check for taking the key and the check for going east read the same fact, `gateOpen`.
+
+## Define stable IDs and state
+
+Use distinct IDs for the adventure, rooms and objects. Choose ASCII letters, digits, underscores and hyphens, beginning with a letter or digit. Exit IDs are local to a room. Give the reverse trip its own exit. Reserve `carried` and `nowhere` for placements. Choose names and aliases for players independently of the IDs.
+
+Declare mutable variables in `initial` as safe integers or booleans. Keep their names and types fixed. Use the kit's room, placement and inventory operations for the rest of the world. Test creating and starting a session as well as loading a file. Registration can uncover conflicts such as two verbs sharing an alias.
+
+## What the player can use
+
+For GIVE and UNLOCK, usually accept an item within reach whether it is in the room or in inventory. Requiring an extra TAKE can spend a turn and change what IT refers to. Require possession when it matters to the puzzle. The game must enforce any special barriers, such as a visible key behind bars.
+
+### Placement, visibility and reach
+
+The game can know that a key is in a room even when the player cannot see it. Choose the check that matches the puzzle.
+
+| Question | TypeScript | JSON condition |
+| --- | --- | --- |
+| Where exactly is it, even if hidden? | `g.objects.key.at` | `{"placed":{"key":"in:box"}}` |
+| Is it carried directly, even if hidden? | `g.held('key')` | `{"carrying":"key"}` |
+| Is it here, directly or in an accessible room container? | `g.here('key')` | `{"here":"key"}` |
+| Can the player name it? | `g.inScope('key')` | `{"visible":"key"}` |
+
+A hidden object can still be here. Scope includes visible inventory and accessible contents of a carried container. An item marked `distant`, or in a distant container, is in scope if visible. The engine allows EXAMINE but refuses other object interactions before the handler runs. This also applies to the target. A cost declared on the verb can charge for that refusal.
+
+### Containers
+
+Use the object's ID as the key in `containers`. Store an item with `at` set to `in:box` for a container named `box`. Only portable items fit. Containers cannot nest. Contents move with their container and stay out of direct inventory.
+
+| Option | Meaning |
+| --- | --- |
+| `open` | Name a boolean variable controlling the lid. Without a lid the container is normally accessible. |
+| `depositOnly` | Accept deposits but keep contents inaccessible. Cannot be combined with `open`. |
+| `capacity` | Positive integer item limit. Omit for unlimited capacity. |
+| `accepts` | List of allowed portable item IDs. Omit to accept any eligible item. |
+| `onPut` | Fixed reply after a successful standard PUT. |
+
+A closed or hidden container hides its contents. Standard PUT requires the player to hold the item directly and use IN or INTO. Opening a lid lists accessible contents. Test a full container, a rejected item and taking an object back out.
+
+## Decide when time passes
+
+An input line can contain several actions. Try `LIFT LATCH THEN TAKE KEY` in a fresh game. Opening the gate and picking up the key each spend one turn. One `UNDO` reverses the whole line. A request for clarification spends no time.
+
+Use an **event** when the game should respond to something that just happened. In *The Orchard*, the game checks after a successful action whether the player has reached the beekeeper with the key. For a deadline, count elapsed turns instead. A free examination can be a successful action without advancing a clock.
+
+**Try it.** Sketch the key’s location before and after TAKE, then after UNDO. Which facts belong to the key and which belong to the gate? Next, decide [what players might type](commands.md).

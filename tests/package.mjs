@@ -14,8 +14,11 @@ try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',cwd],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
   for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md',
-    'examples/aviary/game.ts','docs/typescript.md','docs/typescript-reference.md','examples/orchard/adventure.json','docs/json-rules.md','docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/terminal.md','docs/architecture.md'])
+    'examples/aviary/game.ts','docs/guides.json'])
     assert.ok(shipped.includes(path), 'Missing '+path)
+  const sections=JSON.parse(readFileSync('docs/guides.json','utf8'))
+  for (const [page] of sections.flatMap(section=>section.pages))
+    assert.ok(shipped.includes('docs/'+page+'.md'), 'Missing guide '+page)
   assert.ok(!shipped.some(f=>f.startsWith('games/')||f.startsWith('tests/')||f.includes('.local/')||f.endsWith('.log')))
   writeFileSync(join(cwd,'package.json'),JSON.stringify({private:true,type:'module',scripts:{cak:'cak'}}))
   npm(['install','--offline','--ignore-scripts','--no-audit','--no-fund','./'+pack.filename])
@@ -57,17 +60,35 @@ try {
     const guide=readFileSync(join(kit,'docs',page+'.md'),'utf8').replaceAll('\r','')
     return guide.split('```'+lang+'\n')[index+1].split('```')[0]
   }
-  writeFileSync(join(cwd,'adventure.json'),example('json-rules','json'))
+  // Apply the two object edits exactly as printed in each first tutorial.
+  const jsonFile=join(cwd,'orchard/adventure.json')
+  const tsFile=join(cwd,'orchard/game.ts')
+  const orchard=JSON.parse(readFileSync(jsonFile,'utf8'))
+  let source=readFileSync(tsFile,'utf8')
+  for (const [index,id] of ['gate','brass-key'].entries()) {
+    const entry=JSON.parse(example('json-rules','json',index))
+    assert.equal(entry.id,id)
+    orchard.objects[orchard.objects.findIndex(o=>o.id===id)]=entry
+    source=source.replace(new RegExp("{ id:'"+id+"',[^}]+}"),example('typescript','ts',index).trim())
+  }
+  writeFileSync(jsonFile,JSON.stringify(orchard))
+  writeFileSync(tsFile,source)
+  for (const play of [run,jsonRun]) {
+    const story=play('play','examine gate\ntake bee key\nlift latch\ntake bee key\neast\nsouth\n')
+    assert.match(story,/arrow points up[\s\S]*through the bars[\s\S]*I got the brass key[\s\S]*VICTORY/)
+    assert.match(play('test'),/4\/4 walkthroughs passed/)
+  }
+  writeFileSync(join(cwd,'adventure.json'),example('json-actions','json'))
   const delivery=npm(['run','--silent','cak','--','p','adventure.json'],cwd,'take parcel\nexamine latch\nlift latch\ntake parcel\n')
   assert.match(delivery,/latch holds the hatch shut/)
   assert.match(delivery,/VICTORY/)
-  const parcelRules=JSON.parse(example('json-rules','json'))
-  parcelRules.actions.examine=JSON.parse(example('json-rules','json',1)).examine
+  const parcelRules=JSON.parse(example('json-actions','json'))
+  parcelRules.actions.examine=JSON.parse(example('json-reference','json')).examine
   writeFileSync(join(cwd,'fog.json'),JSON.stringify(parcelRules))
   const fog=npm(['run','--silent','cak','--','p','fog.json'],cwd,'x\nread latch\nquit\n')
   assert.match(fog,/Examine what\?[\s\S]*The fog hides the details\./)
-  writeFileSync(join(cwd,'game.ts'),example('typescript','ts'))
-  writeFileSync(join(cwd,'host.ts'),[example('architecture','ts'), example('architecture','ts',1),
+  writeFileSync(join(cwd,'game.ts'),example('typescript-actions','ts'))
+  writeFileSync(join(cwd,'host.ts'),[example('hosting','ts'), example('sessions','ts'),
     "const saved = createSession(game)", "saved.start()", "console.log(applyLine(saved, saved.snapshot(), 'open gate').response.text)"].join('\n'))
   // Supply the surrounding world for the three documented TypeScript fragments.
   writeFileSync(join(cwd,'fragments.ts'),`
@@ -81,7 +102,7 @@ try {
         {id:'red-dragon', name:'Red dragon', at:'yard'}
       ],
       register(g) {
-        ${example('typescript','ts',1)}
+        ${example('typescript-actions','ts',1)}
         ${example('typescript-reference','ts')}
       }
     }))
@@ -89,7 +110,7 @@ try {
     console.log(s.submit('get key').text, s.submit('ride the red dragon').text)
     const box = createSession(defineGame({
       ...world,
-      ${example('typescript','ts',2)}
+      ${example('typescript-actions','ts',2)}
       objects: [
         {id:'chest', name:'Chest', at:'yard'},
         {id:'ruby', name:'Ruby', at:'in:chest', portable:true}
@@ -117,7 +138,7 @@ try {
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
     'host.ts','fragments.ts','game.ts','orchard/game.ts','aviary/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
-  const parcel=npm(['run','--silent','cak','--','p','game.ts'],cwd,'north\nunlatch green door\nnorth\nsouth\nget parcel\nnorth\n')
+  const parcel=npm(['run','--silent','cak','--','p','game.ts'],cwd,'north\nlift latch\nnorth\nsouth\nget parcel\nnorth\n')
   assert.match(parcel,/The door is closed/)
   assert.match(parcel,/VICTORY/)
   if (process.argv.includes('--keep-archive')) {

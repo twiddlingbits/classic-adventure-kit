@@ -6,7 +6,7 @@ For subsequent shell, parser and documentation checks see [playtest logging resu
 
 ## What changed for authors
 
-- The [parser](authoring.md#how-the-parser-turns-words-into-ids) supplies IDs in `noun` and `target`. It resolves articles, adjectives, aliases, pronouns and answers to questions. A host can also supply the IDs directly. A preposition is optional. Literal answers retain their spelling.
+- The [parser](commands.md#how-the-parser-turns-words-into-ids) supplies IDs in `noun` and `target`. It resolves articles, adjectives, aliases, pronouns and answers to questions. A host can also supply the IDs directly. A preposition is optional. Literal answers retain their spelling.
 - In [TypeScript](typescript.md) a single function checks a verb, makes any changes and returns a result. Global checks, extra check callbacks, automatic verb registration, pre-action hooks and separate timing flags are gone. Choose standard verbs explicitly. Use `g.exit(id, room)` to identify a route even if the map is reordered.
 - [JSON](json-rules.md) keeps standard actions by default. A blocker or action row can specify its cost. Both formats share the [lifecycle](architecture.md#from-one-line-to-one-action). A refusal normally costs zero. An accepted action normally costs one. An override on an individual result takes priority over the verb. The line runner only attempts the next action after `ok`.
 - The [walkthrough format](testing.md#write-a-walkthrough-step) distinguishes an individual action from a sequence with a single undo boundary. The controller owns the line. A handler sees only its own action.

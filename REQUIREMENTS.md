@@ -51,7 +51,7 @@ The two shells must exchange saves. Verify browser compatibility by running the 
 
 #### Playtest logs
 
-Provide `--log [file.log]` in both shell hosts and both game formats. When requested, create a fresh local text file and print its path on standard error. Keep ordinary play unrecorded. Capture submitted commands, interpreted actions when resolved, replies, choices, location, changes to the public scene and inventory, timing, controls and endings. Keep logs independent of saves and exclude them from distribution. A write failure during play must warn the player without running a move twice. Recommend [recording and reviewing](docs/testing.md#record-a-playtest) human and AI playtests.
+Provide `--log [file.log]` in both shell hosts and both game formats. When requested, create a fresh local text file and print its path on standard error. Keep ordinary play unrecorded. Capture submitted commands, interpreted actions when resolved, replies, choices, location, changes to the public scene and inventory, timing, controls and endings. Keep logs independent of saves and exclude them from distribution. A write failure during play must warn the player without running a move twice. Recommend [recording and reviewing](docs/playtesting.md#record-a-playtest) human and AI playtests.
 
 During a recorded playtest, `/note <comment>` adds a timestamped player note to the previous command or the opening. Allow notes during a clarification and after an ending. Keep the text out of the parser, game state, turn count and Undo. Retain notes across Undo and Restart. Confirm each successful write and tell the player if logging is off or writing fails.
 
@@ -179,7 +179,7 @@ Use descriptive verb names such as `insert-fare`. Keep hidden objects and locati
 
 The kit’s `submitWithParser` callback accepts one proposed action with the same fields as the default parser, or a decline. The kit validates the proposal against the current world and handles any clarification. If neither parser recognizes the request, return `unknown`. The model cannot invoke host controls, change state, decide success or write the reply. No narration call is needed.
 
-A host can separately ask its AI parser to [plan several actions](docs/architecture.md#plan-several-actions-in-the-host) for one request. For “Go back to the lair,” Take a Lantern supplies recent public observations and the AI suggests a route. The host validates the sequence before submitting it through `executeLine`. The same engine processes one action at a time and the normal stopping and undo rules apply.
+A host can separately ask its AI parser to [plan several actions](docs/hosting.md#plan-several-actions-in-the-host) for one request. For “Go back to the lair,” Take a Lantern supplies recent public observations and the AI suggests a route. The host validates the sequence before submitting it through `executeLine`. The same engine processes one action at a time and the normal stopping and undo rules apply.
 
 ### Magic words and puzzle answers
 
@@ -284,7 +284,7 @@ Every playthrough has its own state. The host can capture an independent, serial
 
 ### Compact save format
 
-Each engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. TypeScript can read the earlier kit’s version 1 saves. Write version 2 compact saves and distinguish JSON rules saves explicitly. See [compact saves](docs/architecture.md#compact-saves).
+Each engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. TypeScript can read the earlier kit’s version 1 saves. Write version 2 compact saves and distinguish JSON rules saves explicitly. See [compact saves](docs/sessions.md#compact-saves).
 
 ## 7. Hosting and trust
 
@@ -299,7 +299,7 @@ Hosts that accept retries give each submission a distinct request ID and reuse i
 
 A request may land on any replica. Open a fresh session for the same engine and game revision, restore its private snapshot and apply one input. Commit the next snapshot, undo change, new revision and reply together only if the stored revision still matches. Reject a stale writer. The revision advances even if the game clock does not. Preserve questions and pronoun focus on free actions. Keep the previous snapshot for undo only when `createsUndoPoint` is true. An undo restores that snapshot and removes it from the host’s history.
 
-A completed request has one stored reply. Concurrent copies may compute more than once, but only one may commit. Reserve a request before a paid parser call to avoid duplicate work. Keep storage and transaction code in the host. See [a replicated host](docs/architecture.md#a-replicated-host).
+A completed request has one stored reply. Concurrent copies may compute more than once, but only one may commit. Reserve a request before a paid parser call to avoid duplicate work. Keep storage and transaction code in the host. See [a replicated host](docs/sessions.md#a-replicated-host).
 
 For Take a Lantern, start with the existing function and database model for reviewed, trusted games that need it. A browser game can use a separate server function just for AI parsing. Keep model credentials, request limits and spending controls on the server. A database alone cannot protect the site from executable game code. Source published in a public catalog is readable regardless of where it runs.
 

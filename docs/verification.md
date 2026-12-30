@@ -40,7 +40,7 @@ Across all 332 steps in the 41 port walkthroughs, a JSON round trip through vers
 | Median | 2,222.5 B | 831 B |
 | Largest | 6,048 B | 1,778 B |
 
-An independent review loaded the previous engine at `309e69b` directly from Git and compared all 79 commands on the 13 winning routes, including reloads, undo and replay. The [snapshot tests](../tests/snapshots.test.ts) also cover removal of overrides, nested exit and alias edits, optional field deletion, rollback and malformed saves. See the [storage design](architecture.md#compact-saves).
+An independent review loaded the previous engine at `309e69b` directly from Git and compared all 79 commands on the 13 winning routes, including reloads, undo and replay. The [snapshot tests](../tests/snapshots.test.ts) also cover removal of overrides, nested exit and alias edits, optional field deletion, rollback and malformed saves. See the [storage design](sessions.md#compact-saves).
 
 ## What changed from the requirements
 
@@ -61,4 +61,4 @@ The player found the tram clues fair and the theater characters memorable. Their
 
 ## Remaining scope
 
-The [replicated host design](architecture.md#a-replicated-host) has been tested in memory. No database, Turn Zero function, website host or JSON engine adapter has been deployed or implemented here. Physical terminal behavior on other platforms is unverified. The next decision follows the owner's personal playtest. Both Colossal Cave adventures remain in phase two.
+The [replicated host design](sessions.md#a-replicated-host) has been tested in memory. No database, Turn Zero function, website host or JSON engine adapter has been deployed or implemented here. Physical terminal behavior on other platforms is unverified. The next decision follows the owner's personal playtest. Both Colossal Cave adventures remain in phase two.

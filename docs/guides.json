@@ -1,0 +1,30 @@
+[
+  { "title": "Getting started", "pages": [
+    ["authoring", "First text adventure"]
+  ] },
+  { "title": "Design", "pages": [
+    ["world", "Rooms, objects and time"],
+    ["commands", "Player commands"],
+    ["puzzle-design", "Design puzzles"]
+  ] },
+  { "title": "JSON", "pages": [
+    ["json-rules", "Write in JSON"],
+    ["json-actions", "JSON actions and events"],
+    ["json-reference", "JSON reference"]
+  ] },
+  { "title": "TypeScript", "pages": [
+    ["typescript", "Write in TypeScript"],
+    ["typescript-actions", "TypeScript actions and events"],
+    ["typescript-reference", "TypeScript reference"]
+  ] },
+  { "title": "Play and test", "pages": [
+    ["terminal", "Play in a terminal"],
+    ["testing", "Automated walkthroughs"],
+    ["playtesting", "Playtesting"]
+  ] },
+  { "title": "Build an app", "pages": [
+    ["hosting", "Build a host"],
+    ["sessions", "Sessions and saves"],
+    ["architecture", "Engine architecture"]
+  ] }
+]
