@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { createSession, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
-import { validAction } from '../src/parser.ts'
+import { validAction } from '../src/action.ts'
 
 function record(value: unknown): value is Record<string,unknown> {
   return !!value && typeof value==='object' && !Array.isArray(value)

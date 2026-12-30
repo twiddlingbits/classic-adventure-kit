@@ -2,14 +2,14 @@
 
 ## Find the relevant source
 
-Read [the requirements](REQUIREMENTS.md), [host and engine architecture](docs/architecture.md) and the [two-format plan](docs/dual-engine-plan.md) before changing the kit. For public copy use [Describing Classic Adventure Kit](docs/project-description.md). Keep shared facts in their owning repository. Link to the source or derive a copy at build time. Review dependent guides, examples and packaging after a change.
+Read [the requirements](REQUIREMENTS.md), [host and engine architecture](docs/architecture.md) and the [two-format plan](docs/dual-engine-plan.md) before changing the kit. For verbs and time, also read the [direct action plan](docs/action-plan.md) and [TypeScript reference](docs/typescript-reference.md). For public copy use [Describing Classic Adventure Kit](docs/project-description.md). Keep shared facts in their owning repository. Link to the source or derive a copy at build time. Review dependent guides, examples and packaging after a change.
 
-For adventure work, read [puzzle design](docs/puzzle-design.md), [testing](docs/testing.md) and the relevant [TypeScript](docs/authoring.md) or [JSON rules](docs/json-rules.md) guide. Read the [port comparison notes](docs/ports.md) before changing a port.
+For adventure work, read the [shared authoring guide](docs/authoring.md), [puzzle design](docs/puzzle-design.md), [testing](docs/testing.md) and the relevant [TypeScript](docs/typescript.md) or [JSON rules](docs/json-rules.md) guide. Read the [port comparison notes](docs/ports.md) before changing a port.
 
 ## Boundaries
 
 - Keep the host contract, parser, movement, visibility, timing, save format and line runner common. Put story rules and wording in the game. Keep Node APIs and terminal details in the host.
-- Use the documented single-action lifecycle. Get the owner's agreement before changing the behavior that the requirements specify. Record approved changes and the tests that verify them.
+- Use the [single-action lifecycle](docs/architecture.md#from-one-line-to-one-action). Keep one handler per verb. The parser resolves words to IDs. Game rules should normally accept objects in reach whether carried or nearby. Get the owner's agreement before changing the behavior that the requirements specify. Record approved changes and the tests that verify them.
 - The optional AI parser receives public vocabulary, action meanings and visible references. Keep puzzle answers, conditions, saves and tests out of requests. A magic verb can be listed, but the player must supply it.
 - Treat TypeScript games as trusted code. Keep JSON declarative. Keep local builds, saves, private drafts, raw transcripts, credentials and scratch work out of Git. Use ignored project-local scratch space. Avoid creating work folders at the root of a drive.
 

@@ -72,16 +72,21 @@
       {"if":{"state":{"paid":true}},"text":"The chain hangs loose beside the east gangway."}
     ]
   },
+  "phrases": [
+    {"input":["give","pay","offer"],"action":{"verb":"give","noun":"snack","target":"ferryman"}}
+  ],
   "actions": {
     "go": {"blockers":[{"if":{"noun":"east","state":{"paid":false}},"text":"The chain bars the gangway."}]},
     "give": {
       "aliases": ["pay","offer"],
-      "meaning": "Offer a carried object to someone.",
-      "inventoryOnly": true,
+      "meaning": "Offer a reachable object to someone.",
       "blockers": [
-        {"if":{"not":{"target":"ferryman"}},"text":"Give it to whom?"},
+        {"if":{"not":{"here":"ferryman"}},"text":"Give it to whom?"},
+        {"if":{"target":true,"not":{"target":"ferryman"}},"text":"Give it to whom?"},
+        {"if":{"target":false,"noun":false},"text":"Give it to whom?"},
         {"if":{"state":{"paid":true}},"text":"The ferryman has already accepted a snack."},
-        {"if":{"not":{"noun":["pear","bun"]}},"text":"You have no snack in hand."}
+        {"if":{"noun":false},"text":"Which snack do you want to give?"},
+        {"if":{"not":{"noun":["pear","bun"]}},"text":"The ferryman considers it, then shakes his head."}
       ],
       "rules": [
         {
@@ -113,70 +118,5 @@
   },
   "events": {
     "after": [{"if":{"verb":"examine","noun":"chart"},"effects":[{"room":"deck","exit":"shortcut","hidden":false}]}]
-  },
-  "phrases": [
-    {
-      "input": [
-        "give snack",
-        "give a snack",
-        "give the snack",
-        "give",
-        "offer snack",
-        "offer a snack",
-        "offer the snack",
-        "offer",
-        "pay snack",
-        "pay a snack",
-        "pay the snack",
-        "pay"
-      ],
-      "if": {"not":{"any":[{"carrying":"pear"},{"carrying":"bun"}]}},
-      "action": {"verb":"give","target":"ferryman"}
-    },
-    {
-      "input": [
-        "give snack",
-        "give a snack",
-        "give the snack",
-        "give",
-        "offer snack",
-        "offer a snack",
-        "offer the snack",
-        "offer",
-        "pay snack",
-        "pay a snack",
-        "pay the snack",
-        "pay"
-      ],
-      "action": {"verb":"give","noun":"snack","target":"ferryman","preposition":"to"}
-    },
-    {
-      "input": [
-        "give pear",
-        "give a pear",
-        "give the pear",
-        "offer pear",
-        "offer a pear",
-        "offer the pear",
-        "pay pear",
-        "pay a pear",
-        "pay the pear"
-      ],
-      "action": {"verb":"give","noun":"pear","target":"ferryman","preposition":"to"}
-    },
-    {
-      "input": [
-        "give bun",
-        "give a bun",
-        "give the bun",
-        "offer bun",
-        "offer a bun",
-        "offer the bun",
-        "pay bun",
-        "pay a bun",
-        "pay the bun"
-      ],
-      "action": {"verb":"give","noun":"bun","target":"ferryman","preposition":"to"}
-    }
-  ]
+  }
 }

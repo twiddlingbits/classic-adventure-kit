@@ -22,11 +22,12 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
     return result;
   }
 
-  test('a snack offered without naming it comes from inventory', async () => {
+  test('the ferry accepts an explicitly chosen snack even if the other is carried', async () => {
     const s = await open('night-ferry');
-    assert.equal(s.submit('offer snack').status, 'blocked');
+    assert.equal(s.submit('offer snack').status, 'clarify');
     act(s, 'take', 'pear');
-    assert.equal(s.submit('offer snack to ferryman').status, 'ok');
+    assert.equal(s.submit('offer snack to ferryman').status, 'clarify');
+    assert.equal(s.submit('pear').status, 'ok');
     assert.equal(s.inspectWorld().objects.pear.at, 'nowhere');
     assert.equal(s.inspectWorld().objects.bun.at, 'landing');
   });

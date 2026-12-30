@@ -1,3 +1,4 @@
+import { validAction } from './action.ts'
 import { inScope, checkContainers } from './containers.ts'
 import type { Definition, Changes, Room, Snapshot, Thing, Variables, WorldData } from './types.ts'
 
@@ -71,7 +72,7 @@ export function validate<S extends Variables>(game: Definition<S>, data: WorldDa
   const q = data.pending
   if (q !== undefined) {
     assert((q.typedTarget===undefined || typeof q.typedTarget==='boolean') && ['noun','target'].includes(q.field) && typeof q.prompt === 'string' &&
-      typeof q.action.verb === 'string' && Object.values(q.action).every(x => typeof x === 'string') &&
+      validAction(q.action) &&
       Array.isArray(q.choices) && q.choices.length > 1 &&
       q.choices.every(c => inScope(game,data,c.id) && data.objects[c.id].name===c.name), 'Invalid pending question')
   }

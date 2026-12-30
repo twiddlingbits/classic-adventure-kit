@@ -32,10 +32,14 @@ Try `LOOK`, `EXAMINE GATE`, `INVENTORY` and `HELP`. Separate commands with `THEN
 
 ## Write an adventure
 
-Start with The Orchard. Its [JSON rules](examples/orchard/adventure.json) and [TypeScript source](examples/orchard/game.ts) share one [set of walkthroughs](examples/orchard/tests). Choose one format for your own game.
+Start with the [shared authoring guide](docs/authoring.md) to choose a format and see how the parser turns words into object IDs.
+
+For a complete one-room TypeScript game, start with [The Midnight Aviary](examples/aviary/game.ts). Play with `npm run play -- examples/aviary/game.ts` from the checkout. See the [TypeScript reference](docs/typescript-reference.md) for operations and results.
+
+To compare both formats, try The Orchard. Its [JSON rules](examples/orchard/adventure.json) and [TypeScript source](examples/orchard/game.ts) share one [set of walkthroughs](examples/orchard/tests). Choose one format for your own game.
 
 - [Write a JSON game](docs/json-rules.md) for puzzles with conditions, actions and consequences.
-- [Write a TypeScript game](docs/authoring.md) for custom mechanics or simulations.
+- [Write a TypeScript game](docs/typescript.md) for custom mechanics or simulations.
 - [Design puzzles](docs/puzzle-design.md) and [test the adventure](docs/testing.md).
 - [Write a host](docs/architecture.md) that runs either format.
 
@@ -45,4 +49,4 @@ Only load games whose code you trust. A TypeScript game has the permissions of t
 
 ## Credits
 
-The ported games and parts of the writing guides are adapted from [AI Adventure](https://github.com/twiddlingbits/ai-adventure) and its [adventure catalog](https://github.com/twiddlingbits/ai-adventure-catalog). The current JSON format is a fresh design. The historical interpreter is only needed to regenerate the original comparison data. [MIT license](LICENSE).
+See the [MIT license](LICENSE). The source checkout records game origins and comparison notes in `docs/ports.md`.

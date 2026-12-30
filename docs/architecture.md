@@ -1,6 +1,16 @@
 # Write a host for an adventure
 
+**The framework manages the world and the programmer writes the game.** The kit resolves names, keeps track of objects and advances time. The author decides whether the player can reach a key through the bars and what happens when the gate opens.
+
 A **game** defines places, objects and the rules that connect them. An **engine** applies those rules to one playthrough. A **host** accepts input, displays the result and keeps the playthrough between inputs. The same game definition can serve multiple players. Give each player a separate session.
+
+## Design philosophy
+
+**JSON rules** make a puzzle easy to inspect. Read the conditions in order, see what changes and find the exact reply. Keep the vocabulary small. Use conditions and effects for recurring adventure mechanics. When a puzzle needs an algorithm, a simulation, a loop or many variations of one command, use TypeScript. A small format that covers common adventures is more useful than a second general-purpose programming language.
+
+**TypeScript** lets the programmer express the rule as an ordinary function. Keep the checks, changes and reply for one verb together. Use the language for branching, arithmetic and reusable functions. Use the kit for world operations whose details every author would otherwise need to get right, such as resolving two keys, moving one and undoing the move.
+
+Both approaches share one player contract. The author decides whether a gate opens, the parser identifies what the player means and the host displays the result. The same adventure works in either shell. The same walkthrough can test both implementations of a puzzle.
 
 ## The host interface
 
@@ -85,13 +95,13 @@ For example, if a player picks up the bell, the `objects` part of the save can b
 
 The engine compares the working world with the original definition after each submitted line and keeps the resulting snapshot for the next save or undo. The save contains all author variables, the clock and the other session facts needed to resume. Each save stands alone against its game build, so loading one requires no transcript, history or previous saves. The comparison still visits the rooms and objects in memory. There are no database lookups in game handlers.
 
-Version 2 is the compact storage format. TypeScript also reads version 1 full-world saves from earlier kit builds. JSON rules saves carry an explicit format identifier. The earlier AI Adventure JSON engine used a different game and save format. The author's `saveVersion` is separate. Pin the adventure build for a continuing game and raise `saveVersion` when changes to the defaults or rules would invalidate progress. For private TypeScript tests, `session.inspectWorld()` returns a detached full world, including hidden objects. Keep that out of host responses.
+Version 2 is the compact storage format. TypeScript also reads version 1 full-world saves from earlier kit builds. JSON rules saves carry an explicit format identifier. The author's `saveVersion` is separate. Pin the adventure build for a continuing game and raise `saveVersion` when changes to the defaults or rules would invalidate progress. For private TypeScript tests, `session.inspectWorld()` returns a detached full world, including hidden objects. Keep that out of host responses.
 
 ## Two ways to define a game
 
 Each port keeps `game.ts` and its TypeScript map in `setting.ts` next to a standalone `adventure.json`. Neither edition imports the other. Both use a shared `tests/` folder. In a normal project, choose just one format.
 
-The shared engine creates the world and installs standard verbs and container behavior. A TypeScript game's `register` function attaches callbacks. A JSON game installs a rule interpreter that evaluates conditions and applies data effects. Both paths use the same reference resolution, permission checks, clock, events, display and persistence. A JSON action can supplement a standard verb with blockers or replace it with ordered rules. Keep custom simulations in TypeScript.
+The shared engine creates a world for each session. A TypeScript author registers one handler per verb, optionally selecting standard handlers. A JSON game starts with standard verbs, then installs ordered blockers and rules. Both formats use the same parser, world operations, results, clock and save machinery. The kit tags saves by format so one edition cannot load the other’s private state. Authors can use the same walkthroughs without sharing save files. See the [TypeScript reference](typescript-reference.md) and [JSON rules](json-rules.md).
 
 ### Source map
 
@@ -105,7 +115,9 @@ The following files live under `src/`. The npm entry point exports the supported
 | `json-rules/schema.ts`, `load.ts`, `interpreter.ts` | JSON vocabulary, validation and rule evaluation. |
 | `index.ts` | Session creation, line execution, rollback and optional in-memory undo. |
 | `parser.ts` | Commands, phrases, ambiguity, pronouns and checks on interpreted actions. |
-| `engine.ts` | Standard actions and the lifecycle of one action. |
+| `engine.ts` | One action, its cost and the event sequence. |
+| `standard.ts` | Optional standard verb registrations. |
+| `action.ts` | Shared action, result and turn validation. |
 | `world.ts` | Per-session state, registrations, queries, public view and briefing. |
 | `containers.ts` | Contents, capacity, reach and visibility for one level of storage. |
 | `snapshot.ts` | Initial state, compact saves and validation. Restore uses declaration order so a database reordering object keys cannot change numbered choices. |
@@ -116,8 +128,16 @@ Register handlers once per new session. Read changing data through the world ins
 
 The line runner resolves each command against the world left by the previous one. It attempts the next command only when the previous result is `ok`. A refusal, ambiguity, unknown verb, warning or ending stops the line. Earlier successful actions stand. An unexpected exception rolls back the entire input.
 
-For a recognized action the engine resolves references and checks conditions. An ordinary refusal costs no time. If the action spends time, `turnStart` runs first. Then `before` runs and the engine rechecks permission, including the destination for ordinary movement. A successful handler can trigger `leave` and `enter`. The `after` hook follows a successful handler while the game is active. A paid turn increments the clock, then runs `turnEnd` if play continues. An ending skips remaining ordinary events and runs `end`.
+The [parser](authoring.md#how-the-parser-turns-words-into-ids) maps verb aliases to the registered verb and noun phrases to object IDs. A host can call `session.execute({verb:'unlock', noun:'iron-gate', preposition:'with', target:'brass-key'})`. The corresponding handler receives the same fields. Adjectives and pronouns are resolved before dispatch. The optional preposition distinguishes IN from ON when a game needs that distinction.
 
-The [AI Adventure Classic engine guide](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/classic/ENGINE.md) describes the earlier JSON engine. In this kit, both formats can attach a short public `meaning` to a verb. Describe what it means without exposing consequences or the solution. When a host supplies an AI interpreter, it receives the unresolved command and a fresh briefing, including allowed verbs and referable objects. Return one action or `null`. A magic verb must be explicit in the input. Do not give the interpreter a save, solution or hidden condition. Keep model credentials in the host. The default parser works offline.
+1. Resolve the verb and references. A question, missing object or unknown word returns immediately. A visible object outside reach can cost time if the author charges for the attempt.
+2. Run one action handler. It can call a world operation directly. GO triggers `leave`, verifies the exit again, moves and triggers `enter`. A blocked move cannot run the remaining JSON effects in that row.
+3. Apply the result, remember the noun on success and emit `after` once if the action succeeded and play continues. A refusal leaves the previous pronoun focus intact.
+4. Use the result's `turns`, then the verb's cost, then the status default. A refusal defaults to zero and other action results to one. Increment the turn before each `turnEnd`. An event warning, refusal or ending interrupts further ticks. A paid action that ends play immediately counts its cost and skips ordinary timed events.
+5. Show the updated room on arrival. An ending runs `end` once. Return the messages and actual elapsed turns to the host.
+
+A TypeScript handler returns an `ActionResult`. Only the parser produces `unknown` and `clarify`. The host receives a `Result` with the combined messages, final status and actual cost. Invalid replies, bad costs and thrown errors roll back the whole input.
+
+Both formats can attach a short public `meaning` to a verb. Describe what it means without exposing consequences or the solution. When a host supplies an AI interpreter, it receives the unresolved command and a fresh briefing, including allowed verbs and referable objects. Return one action or `null`. A magic verb must be explicit in the input. Do not give the interpreter a save, solution or hidden condition. Keep model credentials in the host. The default parser works offline.
 
 See also [writing a game](authoring.md) and [testing it](testing.md).

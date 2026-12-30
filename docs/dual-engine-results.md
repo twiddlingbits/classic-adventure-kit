@@ -1,6 +1,6 @@
 # TypeScript and JSON rules verification
 
-This milestone implements the [two-format plan](dual-engine-plan.md). The [original TypeScript milestone](verification.md) records the earlier shell and playtest work.
+For current behavior and test counts see [direct actions and time](action-results.md). This earlier milestone implements the [two-format plan](dual-engine-plan.md). The [original TypeScript milestone](verification.md) records the earlier shell and playtest work.
 
 ## Changes to the requirements
 

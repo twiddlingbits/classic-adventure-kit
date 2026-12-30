@@ -17,28 +17,34 @@ export default defineGame({
       exits:[{ id:'north', to:'orchard', name:'North' }] }
   ],
   objects: [
-    { id:'gate', name:'Iron gate', at:'courtyard', description:'A latch sits on your side.' },
+    { id:'gate', name:'Iron gate', aliases:['grille'], at:'courtyard', description:'A latch sits on your side.' },
     { id:'fountain', name:'Stone fountain', at:'courtyard', portable:false, description:'A sparrow drinks from the basin.' },
     { id:'brass-key', name:'Brass key', at:'courtyard', portable:true, description:'A bee is stamped into the brass.' },
     { id:'white', name:'White hive', at:'orchard', description:'A steady humming comes from inside.' },
     { id:'red', name:'Red hive', at:'orchard', description:'A worker bee slips past your ear.' }
   ],
   register(g) {
-    g.check(a => {
-      if (g.state.gateOpen) return
-      if (a.verb==='take' && a.noun==='brass-key') return 'You can’t reach through the bars.'
-      if (a.verb==='go' && a.noun==='east') return 'The gate is closed.'
-    })
-    g.action('open|unlatch', () => {
+    g.standard(['look', 'inventory', 'examine', 'drop', 'wait'])
+    g.action('take|get|pick up', ({noun}) => {
+      if (noun==='brass-key' && !g.state.gateOpen) return g.fail('You can’t reach through the bars.')
+      return g.take(noun)
+    }, {args:'noun'})
+    g.action('go|walk', a => {
+      if (a.noun==='east' && !g.state.gateOpen) return g.fail('The gate is closed.')
+      return g.go(a)
+    }, {args:'noun'})
+    g.action('open|unlatch', a => {
+      if (a.noun!=='gate') return g.fail('Open what?')
+      if (g.state.gateOpen) return g.fail('It is already open.')
       g.state.gateOpen = true
       g.location.description = 'The gate stands open to the east.'
-      g.say('The latch lifts. The gate swings open.')
-    }, {meaning:"Lift a latch or open a gate.",  check:a => a.noun!=='gate' ? 'Open what?' : g.state.gateOpen && 'It is already open.' })
+      return g.ok('The latch lifts. The gate swings open.')
+    }, {meaning:"Lift a latch or open a gate."})
     g.on('after', a => {
       if (a.verb==='wait' && g.room==='orchard')
         g.say(['A pear drops into the grass.', 'A branch taps the fence.'][g.random(2)])
       if (g.room==='path' && g.held('brass-key'))
-        g.end('victory','The beekeeper opens the shed and hands you a jar of honey.')
+        return g.win('The beekeeper opens the shed and hands you a jar of honey.')
     })
   }
 })

@@ -7,6 +7,8 @@ Test the winning path, alternate solutions, refusals, losses and recovery. Check
 - **Structured actions** specify the verb and objects directly. Use them for most game rules and puzzle tests.
 - **Player commands** pass typed text through the parser. Use a smaller set for synonyms, pronouns, ambiguous commands and a complete win.
 
+Use stable IDs in structured actions. For example, `{"action":{"verb":"unlock","noun":"iron-gate","target":"brass-key"},"expect":{"status":"ok","turnsSpent":1}}` tests the lock. A separate `"command":"open iron grille with brass key"` tests [how the parser resolves words](authoring.md#how-the-parser-turns-words-into-ids). Specify a preposition when the rule distinguishes placements such as IN and ON. See [The Midnight Aviary](../examples/aviary/tests) for two complete walkthroughs.
+
 You can mix both in one walkthrough. If a command fails, try the equivalent structured action to isolate a parser problem.
 
 ## A walkthrough example for The Orchard
@@ -18,7 +20,6 @@ In *The Orchard*, the kit’s sample game, a closed gate separates the player fr
 ```json
 {
   "name": "The gate blocks the key until opened",
-  "seed": 42,
   "steps": [
     { "action": {"verb":"take","noun":"brass-key"},
       "expect": {"status":"blocked","textContains":"bars","turn":0,"inventory":[],
@@ -53,7 +54,11 @@ npx cak t orchard/adventure.json
 npx cak t orchard --both
 ```
 
-Each file starts a new session. The optional `seed` controls random events and defaults to zero. If a check fails, the runner reports the step number, input, expected result and actual result. It continues with the next file and returns a nonzero exit code if any file failed.
+Each file starts a new session. If a check fails, the runner reports the step number, input, expected result and actual result. It continues with the next file and returns a nonzero exit code if any file failed.
+
+### Repeat a random event
+
+Omit `seed` for most tests. Walkthroughs use zero by default. In The Orchard, WAIT under the pear tree randomly prints one of two text replies, “A pear drops into the grass.” or “A branch taps the fence.” Set `"seed": 42` beside `"name"` to try a specific sequence. The same seed and moves repeat the same choices. Compare [the branch with seed 42](../examples/orchard/tests/gate-and-hives.json) and [the pear with seed 0](../examples/orchard/tests/windfall.json). Any integer from 0 through 4,294,967,295 works. Ordinary play starts with a random seed unless the host sets one.
 
 ## Write a walkthrough step
 
@@ -61,8 +66,8 @@ Each step specifies one input and, optionally, an `expect` object. Use `expect` 
 
 | Input | When to use it |
 | --- | --- |
-| `action` | Test one move by naming its verb and objects. |
-| `actions` | Test several moves as one line with one undo point. |
+| `action` | Use for most moves. Check the result of one verb and its objects. |
+| `actions` | Group moves on one line to test interruption or Undo. The runner attempts the next move only after `ok`. |
 | `command` | Test how the parser handles the player's words. |
 | `control` | Use `save`, `restore` or `undo`. The runner has one in-memory save slot. |
 
@@ -98,6 +103,10 @@ Use `status` to check how the game handled the last attempted action. On a line 
 
 Use `blocked` for a refusal test. If you get `unknown`, the test may never have reached the intended rule. Check `turnsSpent` separately. A refusal can cost time, while an observation can succeed for free.
 
+## Check timing and interruptions
+
+Assert `turnsSpent` for the current input and `turn` for the total. A refusal can change the world and spend a turn. A clarification costs nothing and keeps the question pending. Check a successful action with zero cost and a paid failure that stops the rest of a command line. A three-turn result runs one handler, while three WAIT commands run three. Test a warning partway through both and undo the entire line.
+
 ## Choose which paths to test
 
 Use the winning route as a starting point. For each puzzle, add a short test for the most likely mistake and a way to recover.
@@ -118,7 +127,7 @@ Use `session.snapshot()` to test persistence and `session.inspectWorld()` to ins
 
 Use the TypeScript coverage report to find branches the walkthroughs missed. Add cases for those branches to the shared `tests/` folder and run them against both versions. This checks the corresponding JSON behavior even though code coverage cannot measure individual JSON rules.
 
-For example, a missed branch in *The Night Ferry* suggested trying `offer snack` with empty hands. Both versions refused, but only one explained why. The shared test now checks the explanation, the turn cost and a successful payment afterward.
+For example, in *The Night Ferry* try GIVE PEAR TO FERRYMAN directly from the landing, then again with a carried pear. Each should charge one turn and remove the pear exactly once. OFFER SNACK should ask which snack when two qualify. Check that GIVE IT respects the same rules as a name.
 
 These commands run from the kit source checkout after `npm ci` and `npm run build`.
 
@@ -141,5 +150,3 @@ Identical wording counts once per game, including matches inside longer replies.
 Ask someone who has never seen the solution to try the game. A blind playtest checks whether players can discover the commands and understand the clues. Give the player only the game and its normal instructions. Ask where they first felt stuck, what they expected and what the game actually said. For an AI player, start a fresh session without the solution and expose only the play interface.
 
 Report observed bugs separately from opinions on entertainment and optional challenges. Include the smallest failing sequence and enough state to reproduce it. Label scripted input, independent play and any live interpreter calls separately.
-
-Adapted from AI Adventure's [play guide](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/PLAY.md) and [playtest review](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/PLAYTEST.md).

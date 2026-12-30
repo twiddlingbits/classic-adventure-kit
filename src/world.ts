@@ -1,6 +1,8 @@
+import { checkResult, checkTurns } from './action.ts'
+import { registerStandard, type StandardVerb } from './standard.ts'
 import { accessible, inScope } from './containers.ts'
 import type {
-  Action, Definition, Briefing, Choice, Condition, EventName, Handler, Outcome, PlayerView,
+  Action, ResolvedAction, Definition, Briefing, Choice, ActionResult, EventName, Handler, Hook, Timing, PlayerView,
   WorldData, Status, Thing, Variables, Verb, VerbOptions
 } from './types.ts'
 import { initial } from './snapshot.ts'
@@ -10,12 +12,9 @@ const choice = ({id, name}: Choice): Choice => ({id, name})
 
 /** One world per session. Handlers read current data through the world even after restore. */
 export class World<S extends Variables> {
-  // Data-driven actions and events have their own dispatcher. Built-ins and
-  // TypeScript actions supply direct handlers.
   rules?: {
-    run(action: Action): void
-    emit(event: EventName, action: Action): void
-    refusal(action: Action): string | undefined
+    emit(event: EventName, action: ResolvedAction): boolean
+    refreshDetails(action: ResolvedAction): void
     touch(id:string): string | undefined
     roomText(): string | undefined
     obscured(id:string): boolean
@@ -24,8 +23,9 @@ export class World<S extends Variables> {
   readonly game: Definition<S>
   data: WorldData<S>
   readonly verbs = new Map<string, Verb>()
-  readonly conditions: Condition[] = []
-  readonly hooks = new Map<EventName, Handler[]>()
+  arrival?: string
+  interrupted = false
+  readonly hooks = new Map<EventName, Hook[]>()
   readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action }[] = []
   messages: string[] = []
   status: Status = 'ok'
@@ -42,6 +42,12 @@ export class World<S extends Variables> {
   get turn() { return this.data.turn }
   get location() { return this.rooms[this.room] }
   get exits() { return this.location.exits?.filter(e => !e.hidden) ?? [] }
+  /** Look up a declared exit, including one hidden from the player. */
+  exit(id: string, room = this.room) {
+    const exit = this.rooms[room]?.exits?.find(e => e.id === id)
+    if (!exit) throw Error('Unknown exit ' + id + ' in ' + room)
+    return exit
+  }
   get inventory() { return Object.values(this.objects).filter(o => o.at === 'carried' && !o.hidden) }
   private get roomText() { return this.rules?.roomText() ?? this.location.description }
   get visible() { return Object.values(this.objects).filter(o => this.here(o.id) && this.inScope(o.id)) }
@@ -68,24 +74,71 @@ export class World<S extends Variables> {
     this.objects[id].at = at
   }
   say(message: string) { if (message) this.messages.push(message) }
-  block(message: string) {
-    if (!this.data.outcome) this.status = 'blocked'
-    this.say(message)
+  ok(text = '', timing: Timing = {}): ActionResult { return {status:'ok', text, ...timing} }
+  fail(text = '', timing: Timing = {}): ActionResult { return {status:'blocked', text, ...timing} }
+  attention(text = '', timing: Timing = {}): ActionResult { return {status:'attention', text, ...timing} }
+  win(text = '', timing: Timing = {}): ActionResult { return {status:'ended', outcome:'victory', text, ...timing} }
+  lose(text = '', timing: Timing = {}): ActionResult { return {status:'ended', outcome:'defeat', text, ...timing} }
+  quit(text = '', timing: Timing = {}): ActionResult { return {status:'ended', outcome:'quit', text, ...timing} }
+
+  beginAction() {
+    this.messages = []
+    this.status = 'ok'
+    this.arrival = undefined
+    this.interrupted = false
   }
-  timing(name: string, options: Pick<VerbOptions,'free'|'timedRefusal'>) {
-    const verb = this.verbs.get(name)
-    if (!verb) throw new Error('Unknown verb ' + name)
-    Object.assign(verb,options)
+
+  /** Apply a returned result exactly once. Only an action can request time. */
+  accept(result: ActionResult, event?: EventName) {
+    checkResult(result,event !== undefined)
+    if (this.data.outcome && event !== 'end') return
+    if (!this.data.outcome) {
+      if (event && result.status !== 'ok') this.interrupted = true
+      if (result.status === 'ended') {
+        this.describeArrival()
+        this.data.outcome = result.outcome
+        this.status = 'ended'
+      } else if (result.status === 'blocked' || this.status === 'ok') this.status = result.status
+    }
+    this.say(result.text ?? '')
   }
-  attention(message: string) {
-    this.say(message)
-    if (this.status === 'ok') this.status = 'attention'
+  standard(names?: StandardVerb[], timing: Timing = {}) { registerStandard(this,names,timing) }
+  take(noun?: string) {
+    if (!noun) return this.fail('Take what?')
+    if (!this.inScope(noun)) return this.fail('You can’t see that here.')
+    if (this.held(noun)) return this.fail('You already have it.')
+    if (this.distant(noun)) return this.fail('That is out of reach.')
+    if (!this.objects[noun].portable) return this.fail('You can’t take that.')
+    this.place(noun,'carried')
+    return this.ok('Taken.')
   }
-  end(outcome: Outcome, message: string) {
-    if (this.data.outcome) return
-    this.data.outcome = outcome
-    this.status = 'ended'
-    this.say(message)
+  distant(id:string) {
+    const item = this.objects[id]
+    return item.distant || item.at.startsWith('in:') && this.objects[item.at.slice(3)].distant
+  }
+  drop(noun?: string) {
+    if (!noun || !this.held(noun)) return this.fail('You aren’t carrying that.')
+    this.place(noun,this.room)
+    return this.ok('Dropped.')
+  }
+  examine(noun?: string) {
+    if (!noun) return this.fail('Examine what?')
+    if (!this.inScope(noun)) return this.fail('You can’t see that here.')
+    return this.ok(this.rules?.touch(noun) ?? this.objects[noun].description ?? 'Nothing special.')
+  }
+  go(a: ResolvedAction) {
+    if (!a.noun) return this.fail('Go where?')
+    const destination = this.exits.find(e => e.id === a.noun)?.to
+    if (!destination) return this.fail('That way is closed.')
+    this.move(destination,a,() => this.exits.some(e => e.id === a.noun && e.to === destination))
+    if (this.status === 'blocked') return this.fail('')
+    if (!this.data.outcome) this.arrival = this.room
+    return this.ok()
+  }
+  /** Show the room as the player finds it after timed changes. */
+  describeArrival() {
+    if (this.arrival === this.room) this.say(this.describe())
+    this.arrival = undefined
   }
   /** Seeded 32-bit generator. A snapshot stores the entire sequence position. */
   random(limit: number) {
@@ -96,42 +149,48 @@ export class World<S extends Variables> {
     return Math.floor(((z ^ z >>> 14) >>> 0) / 0x100000000 * limit)
   }
   action(names: string, run: Handler, options: VerbOptions = {}) {
+    for (const key of Object.keys(options))
+      if (!['turns','args','inventoryOnly','literal','magic','meaning'].includes(key)) throw Error('Unknown verb option '+key)
+    if (options.args !== undefined && !['noun','none'].includes(options.args)) throw Error('Invalid verb arguments')
     const [name, ...aliases] = names.split('|').map(normalize)
     if (!name || aliases.some(a => !a)) throw new Error('Empty verb')
-    const old = this.verbs.get(name)
-    this.verbs.set(name, { ...options, name, aliases: [...new Set([...(old?.aliases ?? []), ...aliases])], run })
+    if (this.verbs.has(name)) throw Error('Duplicate verb ' + name)
+    if (options.turns !== undefined) checkTurns(options.turns)
+    this.verbs.set(name, { ...options, name, aliases, run })
   }
   /** A game can translate its own idioms. The result still passes the normal checks. */
   phrase(pattern: RegExp, parse: (match: RegExpMatchArray) => Action) {
     this.phrases.push({pattern, parse})
   }
-  check(condition: Condition) { this.conditions.push(condition) }
-  on(event: EventName, handler: Handler) {
+  on(event: EventName, handler: Hook) {
+    if (!['start','leave','enter','after','turnEnd','end'].includes(event)) throw Error('Unknown event '+event)
     const hooks = this.hooks.get(event) ?? []
     hooks.push(handler)
     this.hooks.set(event, hooks)
   }
-  emit(event: EventName, action: Action) {
-    this.rules?.emit(event,action)
+  emit(event: EventName, action: ResolvedAction) {
+    let blocked = this.rules?.emit(event,action) ?? false
     for (const hook of this.hooks.get(event) ?? []) {
       if (this.data.outcome && event !== 'end') break
-      hook(action)
+      const result = hook(action)
+      if (result?.status === 'blocked') blocked = true
+      if (result !== undefined) this.accept(result,event)
     }
+    return blocked
   }
   /** A scripted relocation, such as a fall, can bypass an ordinary exit. */
-  move(to: string, action: Action = {verb:'go'}, stillOpen?: () => boolean) {
+  move(to: string, action: ResolvedAction = {verb:'go'}, stillOpen?: () => boolean) {
     if (!Object.hasOwn(this.rooms, to)) throw new Error('Unknown destination ' + to)
-    const wasBlocked = this.status==='blocked'
     const from = this.room
-    this.emit('leave', action)
-    if (this.data.outcome || !wasBlocked && this.status==='blocked' || this.room !== from) return
+    const blocked = this.emit('leave', action)
+    if (this.data.outcome || blocked || this.room !== from) return false
     if (stillOpen && !stillOpen()) {
-      this.status = 'blocked'
-      this.say('That route is no longer open.')
-      return
+      this.accept(this.fail('That route is no longer open.'),'leave')
+      return false
     }
     this.data.room = to
     this.emit('enter', action)
+    return true
   }
   describe() {
     const here = this.visible.map(o => o.name)
@@ -153,8 +212,8 @@ export class World<S extends Variables> {
     }
   }
   vocabulary() {
-    return Array.from(this.verbs.values(), ({name, aliases, meaning, literal, magic, inventoryOnly}) =>
-      ({name, aliases:[...aliases], meaning, literal, magic, inventoryOnly}))
+    return Array.from(this.verbs.values(), ({name, aliases, meaning, args, literal, magic, inventoryOnly}) =>
+      ({name, aliases:[...aliases], meaning, args, literal, magic, inventoryOnly}))
   }
   briefing(): Briefing {
     const {location, exits} = this.view()

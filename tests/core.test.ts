@@ -14,7 +14,7 @@ function fixture(register:(g:World<{ticks:number}>)=>void, parser={}) {
       {id:'gloves',name:'soft gloves',at:'hall',portable:true},
       {id:'bow',name:'hidden bow',at:'nowhere',portable:true},
       {id:'sign',name:'wood sign',at:'hall',description:'Walk.',distant:true}
-    ],register
+    ],register(g){ g.standard(); register(g) }
   }),{seed:123})
   s.start()
   return s
@@ -23,27 +23,27 @@ function fixture(register:(g:World<{ticks:number}>)=>void, parser={}) {
 test('ordered hooks, one counted turn per action and no events on an initial stale target',()=>{
   const events:string[]=[]
   const s=fixture(g=>{
-    for (const e of ['start','turnStart','before','leave','enter','after','turnEnd'] as const)
-      g.on(e,()=>events.push(e+'/'+g.turn+'/'+g.room))
+    for (const e of ['start','leave','enter','after','turnEnd'] as const)
+      g.on(e,()=>{ events.push(e+'/'+g.turn+'/'+g.room) })
   })
   assert.equal(s.execute({verb:'take',noun:'bow'}).status,'blocked')
   assert.equal(s.execute({verb:'go',noun:'north'}).status,'ok')
-  assert.deepEqual(events,['start/0/hall','turnStart/0/hall','before/0/hall','leave/0/hall','enter/0/court','after/0/court','turnEnd/1/court'])
+  assert.deepEqual(events,['start/0/hall','leave/0/hall','enter/0/court','after/0/court','turnEnd/1/court'])
   s.reset()
   assert.equal(events.filter(e=>e.startsWith('start')).length,2)
 })
 
 test('an early end suppresses later events and commands, undo covers the whole line',()=>{
   const s=fixture(g=>{
-    g.on('turnStart',()=>g.end('defeat','Fall.'))
-    g.on('turnStart',()=>assert.fail())
+    g.on('after',()=>g.lose('Fall.'))
+    g.on('after',()=>assert.fail())
     g.on('turnEnd',()=>assert.fail())
-    g.on('end',()=>g.say('End.'))
+    g.on('end',()=>g.ok('End.'))
   })
   const line=s.executeLine([{verb:'wait'},{verb:'wait'}])
   assert.equal(line.turnsSpent,1)
   assert.equal(line.results.length,1)
-  assert.equal(line.text,'Fall.\nEnd.')
+  assert.equal(line.text,'Time passes.\nFall.\nEnd.')
   s.undo()
   assert.equal(s.getPlayerView().turn,0)
   assert.equal(s.getPlayerView().outcome,undefined)
@@ -51,14 +51,17 @@ test('an early end suppresses later events and commands, undo covers the whole l
 
 test('a vanished object can’t be taken, a timed refusal ticks and attention halts repeated WAIT',()=>{
   const s=fixture(g=>{
-    g.on('turnStart',()=>g.place('lamp','nowhere'))
-    g.timing('inventory',{free:false})
-    g.action('climb',()=>assert.fail(),{check:()=> 'No grip.',timedRefusal:true})
-    g.on('turnEnd',()=>{ if (++g.state.ticks===4) g.attention('A bell sounds.') })
+    g.action('vanish',()=>{
+      g.place('lamp','nowhere')
+      return g.ok('Gone.')
+    })
+    g.action('climb',()=>g.fail('No grip.',{turns:1}))
+    g.on('turnEnd',()=>{ if (++g.state.ticks===4) return g.attention('A bell sounds.') })
   })
+  assert.equal(s.submit('vanish').turnsSpent,1)
   assert.equal(s.execute({verb:'take',noun:'lamp'}).status,'blocked')
   assert.equal(s.snapshot().objects.lamp.at,'nowhere')
-  assert.equal(s.execute({verb:'inventory'}).turnsSpent,1)
+  assert.equal(s.execute({verb:'inventory'}).turnsSpent,0)
   assert.equal(s.execute({verb:'climb'}).turnsSpent,1)
   assert.equal(s.executeLine([{verb:'wait'},{verb:'wait'}]).status,'attention')
   assert.equal(s.getPlayerView().turn,4)
@@ -100,32 +103,32 @@ test('look, stale selections, pending view reads and independent games',()=>{
 
 test('parser resolves adjectives, pronouns, prepositions and quoted literals',()=>{
   const s=fixture(g=>{
-    g.action('put',a=>g.say(a.noun+' '+a.preposition+' '+a.target))
-    g.action('say',a=>g.say(a.literal!),{literal:true})
+    g.action('put',a=>g.ok(a.noun+' '+a.preposition+' '+a.target))
+    g.action('say',a=>g.ok(a.literal!),{literal:true})
   })
   assert.equal(s.submit('take red lamp and gloves').turnsSpent,0)
   assert.equal(s.submit('get gloves then drop them').turnsSpent,2)
   assert.equal(s.submit('take red lamp then put it on the green lamp').text,'Taken.\nlamp on light')
-  assert.equal(s.execute({verb:'put',noun:'lamp',nounAdjective:'green',target:'lamp',targetAdjective:'red',preposition:'in'}).text,'light in lamp')
+  assert.equal(s.execute({verb:'put',noun:'light',target:'lamp',preposition:'in'}).text,'light in lamp')
   assert.equal(s.submit('say "Wait THEN run, now."').text,'Wait THEN run, now.')
   assert.equal(s.submit('take sign').status,'blocked')
   assert.equal(s.submit('look sign').text,'Walk.')
 })
 
 test('retro vocabulary conflicts and clarifications',()=>{
-  const s=fixture(g=>g.action('enter',a=>g.say(a.literal!),{literal:true}),{threeLetters:true,twoWords:true})
+  const s=fixture(g=>g.action('enter',a=>g.ok(a.literal!),{literal:true}),{threeLetters:true,twoWords:true})
   assert.equal(s.submit('get red lamp').status,'unknown')
   assert.equal(s.submit('GET LAM').status,'clarify')
   assert.equal(s.submit('gre').status,'ok')
   assert.equal(s.submit('dro it').status,'ok')
   assert.equal(s.submit('ENT 0015').text,'0015')
-  assert.throws(()=>fixture(g=>g.action('taken',()=>{}),{threeLetters:true}),/conflicting/)
+  assert.throws(()=>fixture(g=>g.action('taken',()=>g.ok()),{threeLetters:true}),/conflicting/)
 })
 
 test('local recognition, private vocabulary, explicit spells and untrusted proposals',async()=>{
   const s=fixture(g=>{
-    for (const word of ['plugh','xyzzy']) g.action(word,()=>{g.state.ticks++},{magic:true})
-    g.action('enter',a=>g.say(a.literal!),{literal:true})
+    for (const word of ['plugh','xyzzy']) g.action(word,()=>{g.state.ticks++;return g.ok()},{magic:true})
+    g.action('enter',a=>g.ok(a.literal!),{literal:true})
   })
   let called=0
   const suggest=async()=>{called++;return {verb:'plugh'}}
@@ -159,8 +162,8 @@ test('model sees updated scene, a failed provider cannot repeat committed action
 
 test('restore and rollback preserve placements, author data and deterministic random sequence',()=>{
   const s=fixture(g=>{
-    g.action('discover',()=>{g.place('bow',g.room);g.state.ticks++;g.say(String(g.random(1000)))})
-    g.action('bad',()=>{g.state.ticks=0.5})
+    g.action('discover',()=>{g.place('bow',g.room);g.state.ticks++;return g.ok(String(g.random(1000)))})
+    g.action('bad',()=>{g.state.ticks=0.5;return g.ok()})
     g.unknown=w=>'No '+w
   })
   s.execute({verb:'take',noun:'lamp'})

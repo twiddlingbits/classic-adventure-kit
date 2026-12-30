@@ -1,0 +1,13 @@
+{
+  "name":"Use one key from the rack and carry the other",
+  "steps":[
+    {"action":{"verb":"unlock","noun":"iron-gate"},"expect":{"status":"blocked","turn":0}},
+    {"action":{"verb":"unlock","noun":"iron-gate","target":"wooden-gate"},"expect":{"status":"blocked","turn":0}},
+    {"action":{"verb":"unlock","noun":"iron-gate","target":"silver-key"},"expect":{"status":"blocked","turn":1}},
+    {"action":{"verb":"unlock","noun":"iron-gate","target":"brass-key"},"expect":{"status":"ok","turn":2,"inventory":[],"state":{"iron-gate":true}}},
+    {"action":{"verb":"examine","noun":"iron-gate"},"expect":{"text":"The gate stands open.","turn":2}},
+    {"action":{"verb":"unlock","noun":"iron-gate"},"expect":{"status":"blocked","turn":2}},
+    {"action":{"verb":"take","noun":"silver-key"},"expect":{"status":"attention","turn":3,"inventory":["silver-key"]}},
+    {"action":{"verb":"unlock","noun":"wooden-gate","target":"silver-key"},"expect":{"status":"ended","outcome":"victory","turn":4}}
+  ]
+}

@@ -1,6 +1,5 @@
 {
   "name": "Recover the brass key",
-  "seed": 42,
   "steps": [
     { "action": {"verb":"take","noun":"brass-key"}, "expect":{"status":"blocked","textContains":"through the bars","turn":0,"inventory":[]} },
     { "action": {"verb":"open","noun":"gate"}, "expect":{"status":"ok","state":{"gateOpen":true},"turn":1} },

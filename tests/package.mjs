@@ -14,7 +14,7 @@ try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',cwd],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
   for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md',
-    'examples/orchard/adventure.json','docs/json-rules.md','docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/architecture.md'])
+    'examples/aviary/game.ts','docs/typescript.md','docs/typescript-reference.md','examples/orchard/adventure.json','docs/json-rules.md','docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/architecture.md'])
     assert.ok(shipped.includes(path), 'Missing '+path)
   assert.ok(!shipped.some(f=>f.startsWith('games/')||f.startsWith('tests/')||f.includes('.local/')))
   writeFileSync(join(cwd,'package.json'),JSON.stringify({private:true,type:'module',scripts:{cak:'cak'}}))
@@ -23,38 +23,77 @@ try {
   const manifest=JSON.parse(readFileSync(join(kit,'package.json'),'utf8'))
   assert.equal(manifest.bin.cak,'dist/cli/main.js')
   cpSync(join(kit,'examples','orchard'),join(cwd,'orchard'),{recursive:true})
+  cpSync(join(kit,'examples','aviary'),join(cwd,'aviary'),{recursive:true})
+  assert.match(npm(['run','--silent','cak','--','test','aviary/game.ts']),/2\/2 walkthroughs passed/)
   const run=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/game.ts'],cwd,input)
   const moves='open gate\ntake key\neast\nsouth\n'
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
-  for (const op of ['t','test']) assert.match(run(op),/3\/3 walkthroughs passed/)
+  for (const op of ['t','test']) assert.match(run(op),/4\/4 walkthroughs passed/)
   const jsonRun=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/adventure.json'],cwd,input)
   assert.match(jsonRun('play',moves),/VICTORY/)
-  assert.match(jsonRun('test'),/3\/3 walkthroughs passed/)
+  assert.match(jsonRun('test'),/4\/4 walkthroughs passed/)
   execFileSync(process.execPath,['--test','orchard/game.test.ts'],{cwd,windowsHide:true})
-  function example(page,lang) {
+  function example(page,lang, index = 0) {
     const guide=readFileSync(join(kit,'docs',page+'.md'),'utf8').replaceAll('\r','')
-    return guide.split('```'+lang+'\n')[1].split('```')[0]
+    return guide.split('```'+lang+'\n')[index+1].split('```')[0]
   }
   writeFileSync(join(cwd,'adventure.json'),example('json-rules','json'))
   const delivery=npm(['run','--silent','cak','--','p','adventure.json'],cwd,'take parcel\nexamine latch\nlift latch\ntake parcel\n')
   assert.match(delivery,/latch holds the hatch shut/)
   assert.match(delivery,/VICTORY/)
-  writeFileSync(join(cwd,'game.ts'),example('authoring','ts'))
-  writeFileSync(join(cwd,'host.ts'),example('architecture','ts'))
+  writeFileSync(join(cwd,'game.ts'),example('typescript','ts'))
+  writeFileSync(join(cwd,'host.ts'),[example('architecture','ts'), example('architecture','ts',1),
+    "const saved = createSession(game)", "saved.start()", "console.log(applyLine(saved, saved.snapshot(), 'open gate').response.text)"].join('\n'))
+  // Supply the surrounding world for the three documented TypeScript fragments.
+  writeFileSync(join(cwd,'fragments.ts'),`
+    import { defineGame, createSession } from 'classic-adventure-kit'
+    const room = { id:'yard', name:'Yard', description:'An empty yard.' }
+    const world = { id:'trial', title:'Trial', start:'yard', rooms:[room] }
+    const s = createSession(defineGame({
+      ...world, initial: {gateOpen:false, saddled:false},
+      objects: [
+        {id:'brass-key', name:'Brass key', at:'yard', portable:true},
+        {id:'red-dragon', name:'Red dragon', at:'yard'}
+      ],
+      register(g) {
+        ${example('typescript','ts',1)}
+        ${example('typescript-reference','ts')}
+      }
+    }))
+    s.start()
+    console.log(s.submit('get key').text, s.submit('ride the red dragon').text)
+    const box = createSession(defineGame({
+      ...world,
+      ${example('typescript','ts',2)}
+      objects: [
+        {id:'chest', name:'Chest', at:'yard'},
+        {id:'ruby', name:'Ruby', at:'in:chest', portable:true}
+      ],
+      register(g) { g.standard() }
+    }))
+    box.start()
+    console.log(box.submit('open chest').text, box.submit('take ruby').status)
+  `)
+  const fragments=execFileSync(process.execPath,['fragments.ts'],{cwd,encoding:'utf8',windowsHide:true})
+  assert.match(fragments,/through the bars/)
+  assert.match(fragments,/needs a saddle/)
+  assert.match(fragments,/Ruby ok/)
   writeFileSync(join(cwd,'orchard','tests','recovery.json'),example('testing','json'))
   for (const entry of ['orchard/game.ts','orchard/adventure.json']) {
     const one=npm(['run','--silent','cak','--','test',entry,'orchard/tests/recovery.json'])
     assert.match(one,/1\/1 walkthroughs passed/)
   }
-  assert.match(run('test'),/4\/4 walkthroughs passed/)
+  assert.match(run('test'),/5\/5 walkthroughs passed/)
   const paired=npm(['run','--silent','cak','--','t','orchard','--both'])
-  assert.equal(paired.match(/4\/4 walkthroughs passed/g)?.length,2)
+  assert.equal(paired.match(/5\/5 walkthroughs passed/g)?.length,2)
   const output=execFileSync(process.execPath,['host.ts'],{cwd,encoding:'utf8',windowsHide:true})
   assert.match(output,/jar of honey/)
+  assert.match(output,/latch lifts/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
-    'host.ts','game.ts','orchard/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
-  const parcel=npm(['run','--silent','cak','--','p','game.ts'],cwd,'open door\nget parcel\nnorth\n')
+    'host.ts','fragments.ts','game.ts','orchard/game.ts','aviary/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
+  const parcel=npm(['run','--silent','cak','--','p','game.ts'],cwd,'north\nunlatch green door\nnorth\nsouth\nget parcel\nnorth\n')
+  assert.match(parcel,/The door is closed/)
   assert.match(parcel,/VICTORY/)
   console.log('Installed '+pack.filename+' offline. cak play, p, test, t and both the guide and example tests passed.')
 } finally {

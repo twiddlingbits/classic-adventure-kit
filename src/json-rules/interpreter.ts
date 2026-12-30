@@ -1,4 +1,4 @@
-import type { Action, EventName, Variables } from '../types.ts'
+import type { ResolvedAction, ActionResult, EventName, Variables } from '../types.ts'
 import { normalize, type World } from '../world.ts'
 import type { Effect, Rule, Rules, RulesGame, Test } from './schema.ts'
 
@@ -6,6 +6,7 @@ import type { Effect, Rule, Rules, RulesGame, Test } from './schema.ts'
 export class RuleInterpreter<S extends Variables> {
   private readonly g: World<S>
   private readonly rules: Rules
+  private arrival?: { action: ResolvedAction; room: string }
 
   constructor(game: RulesGame<S>, g: World<S>) {
     this.g = g
@@ -16,6 +17,13 @@ export class RuleInterpreter<S extends Variables> {
       if (!rules && !original) throw Error('actions.'+name+' needs rules')
       g.verbs.set(name, {
         ...(rules ? {} : original), ...options, name,
+        run: a => {
+          const blocker = blockers?.find(b=>this.matches(b.if,a))
+          if (blocker) return this.apply({result:'blocked', ...blocker},a)
+          if (!rules) return original!.run(a)
+          const row = rules.find(r=>this.matches(r.if,a))
+          return row ? this.apply(row,a) : g.fail('That doesn’t work here.')
+        },
         aliases:[...new Set([...(original?.aliases ?? []), ...aliases ?? []])]
       })
     }
@@ -31,7 +39,7 @@ export class RuleInterpreter<S extends Variables> {
     return !light.sources.some(s=>this.g.state[s.active] &&
       (this.g.held(s.object) || this.g.objects[s.object].at===room))
   }
-  private matches(test: Test | undefined, a: Action): boolean {
+  private matches(test: Test | undefined, a: ResolvedAction): boolean {
     if (!test) return true
     const g = this.g
     for (const k of ['verb','noun','target','literal','preposition','at'] as const) {
@@ -48,11 +56,13 @@ export class RuleInterpreter<S extends Variables> {
       const words=Array.isArray(test.words)?test.words:[test.words]
       if (!a.literal || !words.some(w=>normalize(w)===normalize(a.literal!))) return false
     }
-    if (test.to && (a.verb !== 'go' || !g.exits.some(e=>e.id===a.noun && e.to===test.to))) return false
     if (test.dark!==undefined && test.dark!==this.dark(g.room)) return false
-    if (test.darkDestination!==undefined) {
-      const exit = a.verb==='go' && g.exits.find(e=>e.id===a.noun)
-      if (!exit || test.darkDestination!==this.dark(exit.to)) return false
+    if (test.to || test.darkDestination!==undefined) {
+      if (a.verb!=='go') return false
+      // An exit ID is local to its room. After travel, use the room actually entered.
+      const to = this.arrival?.action===a ? this.arrival.room : g.exits.find(e=>e.id===a.noun)?.to
+      if (!to || (test.to && to!==test.to)) return false
+      if (test.darkDestination!==undefined && test.darkDestination!==this.dark(to)) return false
     }
     if (test.status && test.status !== g.status) return false
     if (test.carrying && !g.held(test.carrying)) return false
@@ -82,22 +92,20 @@ export class RuleInterpreter<S extends Variables> {
     return value.replace(/\{([\w-]+)(?::(\d))?\}/g, (_, key, width) =>
       String(this.g.state[key]).padStart(Number(width ?? 0),'0'))
   }
-  refusal(a: Action) {
-    const actions = this.rules.actions
-    if (!actions || !Object.hasOwn(actions,a.verb)) return
-    const why = actions[a.verb].blockers?.find(b=>this.matches(b.if,a))
-    if (why) return this.text(why.text)
-  }
-  run(a: Action) {
-    const row = this.rules.actions![a.verb].rules!.find(r=>this.matches(r.if,a))
-    if (row) this.apply(row,a)
-    else this.g.block('That doesn’t work here.')
-  }
-  emit(event: EventName, a: Action) {
+  emit(event: EventName, a: ResolvedAction) {
+    if (event==='enter' && a.verb==='go') this.arrival = {action:a,room:this.g.room}
+    let blocked = false
     for (const row of this.rules.events?.[event] ?? []) {
       if (this.g.data.outcome && event !== 'end') break
-      if (this.matches(row.if,a)) this.apply(row,a)
+      if (!this.matches(row.if,a)) continue
+      const result = this.apply(row,a)
+      if (result.status === 'blocked') blocked = true
+      this.g.accept(result,event)
     }
+    this.refreshDetails(a)
+    return blocked
+  }
+  refreshDetails(a: ResolvedAction) {
     for (const [id,rows] of Object.entries(this.rules.details ?? {})) {
       const item = this.g.rooms[id] ?? this.g.objects[id]
       const base = this.g.game.rooms.find(r=>r.id===id) ?? this.g.game.objects!.find(o=>o.id===id)!
@@ -113,19 +121,21 @@ export class RuleInterpreter<S extends Variables> {
   obscured(id:string) {
     return this.dark(this.g.room) && this.g.here(id) && !this.rules.lighting!.visibleInDark?.includes(id)
   }
-  private apply(row:Rule,a:Action) {
+  private apply(row:Rule & { turns?:number },a:ResolvedAction):ActionResult {
     const ended = !!this.g.data.outcome
     for (const effect of row.effects ?? []) {
-      this.effect(effect,a)
-      if (!ended && this.g.data.outcome) return
+      const moved = this.effect(effect,a)
+      if (!ended && this.g.data.outcome) return this.g.ok('',{turns:row.turns})
+      if (moved === false)
+        return this.g.fail('',{turns:row.turns})
     }
     const text = this.text(row.text ?? '')
-    if (row.result==='blocked') this.g.block(text)
-    else if (row.result==='attention') this.g.attention(text)
-    else if (row.result) this.g.end(row.result,text)
-    else this.g.say(text)
+    const turns = row.turns
+    if (row.result==='blocked' || row.result==='attention') return {status:row.result,text,turns}
+    if (row.result) return {status:'ended',outcome:row.result,text,turns}
+    return {status:'ok',text,turns}
   }
-  private effect(e:Effect,a:Action) {
+  private effect(e:Effect,a:ResolvedAction) {
     const g = this.g
     const state: Variables = g.state
     if ('set' in e) Object.assign(state,e.set)
@@ -138,10 +148,10 @@ export class RuleInterpreter<S extends Variables> {
     } else if ('choose' in e) g.say(this.text(e.choose[g.random(e.choose.length)]))
     else if ('moveObject' in e) {
       g.place(e.moveObject,e.to === '$here' ? g.room : e.to)
-    } else if ('movePlayer' in e) g.move(e.movePlayer,a)
+    } else if ('movePlayer' in e) return g.move(e.movePlayer,a)
     else if ('score' in e) g.data.score = e.score
     else if ('objective' in e) g.data.objective = this.text(e.objective)
-    else if ('exit' in e) g.rooms[e.room].exits!.find(x=>x.id===e.exit)!.hidden = e.hidden
+    else if ('exit' in e) g.exit(e.exit,e.room).hidden = e.hidden
     else if ('room' in e) g.rooms[e.room].description = this.text(e.description)
     else {
       const item = g.objects[e.object]

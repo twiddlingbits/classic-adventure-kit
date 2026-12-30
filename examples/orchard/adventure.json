@@ -4,7 +4,7 @@
   "titleArt": "\u001b[32m   .-^^-.\n  ( o  o )\n   '-||-'\n     ||\u001b[0m",
   "opening": "Find the brass key and bring it to the beekeeper by the south path.",
   "start": "courtyard",
-  "initial": {"gateOpen": false},
+  "initial": {"gateOpen":false},
   "rooms": [
     {
       "id": "courtyard",
@@ -16,7 +16,7 @@
       "id": "orchard",
       "name": "The orchard",
       "description": "You stand beneath a pear tree. Beyond the hives, a path winds south. An open gate leads back west.",
-      "exits": [{"id":"west","to":"courtyard","name":"West"}, {"id":"south","to":"path","name":"South"}]
+      "exits": [{"id":"west","to":"courtyard","name":"West"},{"id":"south","to":"path","name":"South"}]
     },
     {
       "id": "path",
@@ -26,7 +26,13 @@
     }
   ],
   "objects": [
-    {"id": "gate", "name": "Iron gate", "at": "courtyard", "description": "A latch sits on your side."},
+    {
+      "id": "gate",
+      "name": "Iron gate",
+      "at": "courtyard",
+      "description": "A latch sits on your side.",
+      "aliases": ["grille"]
+    },
     {
       "id": "fountain",
       "name": "Stone fountain",
@@ -41,20 +47,20 @@
       "portable": true,
       "description": "A bee is stamped into the brass."
     },
-    {"id": "white", "name": "White hive", "at": "orchard", "description": "A steady humming comes from inside."},
-    {"id": "red", "name": "Red hive", "at": "orchard", "description": "A worker bee slips past your ear."}
+    {"id":"white","name":"White hive","at":"orchard","description":"A steady humming comes from inside."},
+    {"id":"red","name":"Red hive","at":"orchard","description":"A worker bee slips past your ear."}
   ],
   "actions": {
     "open": {
       "aliases": ["unlatch"],
       "meaning": "Lift a latch or open a gate.",
       "blockers": [
-        {"if": {"not":{"noun":"gate"}}, "text": "Open what?"},
-        {"if": {"state":{"gateOpen":true}}, "text": "It is already open."}
+        {"if":{"not":{"noun":"gate"}},"text":"Open what?"},
+        {"if":{"state":{"gateOpen":true}},"text":"It is already open."}
       ],
       "rules": [
         {
-          "effects": [{"set":{"gateOpen":true}}, {"room":"courtyard","description":"The gate stands open to the east."}],
+          "effects": [{"set":{"gateOpen":true}},{"room":"courtyard","description":"The gate stands open to the east."}],
           "text": "The latch lifts. The gate swings open."
         }
       ]
@@ -62,16 +68,16 @@
     "take": {
       "blockers": [{"if":{"noun":"brass-key","state":{"gateOpen":false}},"text":"You can’t reach through the bars."}]
     },
-    "go": {"blockers": [{"if":{"noun":"east","state":{"gateOpen":false}},"text":"The gate is closed."}]}
+    "go": {"blockers":[{"if":{"noun":"east","state":{"gateOpen":false}},"text":"The gate is closed."}]}
   },
   "events": {
     "after": [
       {
-        "if": {"verb": "wait", "at": "orchard"},
+        "if": {"verb":"wait","at":"orchard"},
         "effects": [{"choose":["A pear drops into the grass.","A branch taps the fence."]}]
       },
       {
-        "if": {"at": "path", "carrying": "brass-key"},
+        "if": {"at":"path","carrying":"brass-key"},
         "text": "The beekeeper opens the shed and hands you a jar of honey.",
         "result": "victory"
       }

@@ -1,6 +1,6 @@
 # First playable version
 
-This is the original TypeScript milestone. For the current two-format suite see [paired engine results](dual-engine-results.md).
+This is the original TypeScript milestone. For current tests see [direct actions and time](action-results.md).
 
 The [build plan](../PLAN.md) was committed at `bdb943f` before the first implementation. It was refined at `3f9e536` to emphasize structured tests and the personal playtest before either Cave port. The starting [requirements](../REQUIREMENTS.md) were at `ee77102`.
 

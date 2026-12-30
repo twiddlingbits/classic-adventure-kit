@@ -27,9 +27,9 @@ test('invalid JSON fields, references and effects fail before the first move',()
     {actions:{wish:{rules:[{effects:[{set:{light:1}}]}]}}},
     {actions:{wish:{rules:[{effects:[{add:{light:1}}]}]}}},
     {actions:{wish:{rules:[{effects:[{moveObject:'red',to:'outside'}]}]}}},
-    {events:{before:[{effects:[{room:'hall',exit:'north',hidden:true}]}]}},
+    {events:{after:[{effects:[{room:'hall',exit:'north',hidden:true}]}]}},
     {events:{leave:[{effects:[{movePlayer:'hall'}]}]}},
-    {events:{turnStart:[{effects:[{choose:[]}]}]}},
+    {events:{turnEnd:[{effects:[{choose:[]}]}]}},
     {events:{after:[{effects:[{movePlayer:'vault',score:9}]}]}},
     {limits:{attempts:{min:1}}}, {limits:{light:{max:1}}},
     {details:{hall:[{if:{at:'hall'},text:'Here.'}]}, events:{start:[{effects:[{room:'hall',description:'Oops.'}]}]}},
@@ -72,7 +72,7 @@ test('both formats expose verb meanings, keep rules private and require explicit
   const meaning='Speak a word.'
   const json=loadRules({...base,actions:{plugh:{meaning,magic:true,rules:[{text:'Hidden result.',result:'victory'}]}}})
   const ts=defineGame({...base,register(g){
-    g.action('plugh',()=>g.end('victory','Hidden result.'),{magic:true,meaning})
+    g.action('plugh',()=>g.win('Hidden result.'),{magic:true,meaning})
   }})
   for(const s of [createSession(json),createSession(ts)]){
     let calls=0
@@ -113,7 +113,7 @@ test('a container opened in darkness hides its concealed contents',()=>{
 test('same game ID and slot keep two independent saves',()=>{
   const temp=mkdtempSync(join(tmpdir(),'cak-slots-'))
   try {
-    const a=session({}), b=createSession(defineGame({...base,register(){}}))
+    const a=session({}), b=createSession(defineGame({...base,register(g){g.standard()}}))
     const first=host(a,temp), second=host(b,temp)
     first.start()
     second.start()
@@ -129,4 +129,43 @@ test('same game ID and slot keep two independent saves',()=>{
     assert.deepEqual(first.view().inventory.map(o=>o.id),['lamp'])
     assert.equal(second.view().location.id,'vault')
   } finally { rmSync(temp,{recursive:true}) }
+})
+
+test('a free refusal updates room and object details without success events or a clock tick',()=>{
+  const detail = [{if:{state:{stuck:false}},text:'Unlocked.'},{if:{state:{stuck:true}},text:'Jammed.'}]
+  const s=session({
+    initial:{stuck:false}, details:{hall:detail,red:detail},
+    actions:{push:{blockers:[{if:{at:'hall'},effects:[{set:{stuck:true}}],text:'It jams.'}],rules:[{text:'OK'}]}},
+    events:{after:[{text:'Success.'}],turnEnd:[{text:'Tick.'}]}
+  })
+  s.start()
+  assert.match(s.getPlayerView().location.description,/Unlocked/)
+  const r=s.submit('push')
+  assert.equal(r.status,'blocked')
+  assert.equal(r.turnsSpent,0)
+  assert.equal(r.text,'It jams.')
+  const jammed=s.snapshot()
+  assert.equal(s.getPlayerView().location.description,'A stone hall. Jammed.')
+  s.undo()
+  assert.match(s.getPlayerView().location.description,/Unlocked/)
+  s.restore(jammed)
+  assert.match(s.submit('look').text,/A stone hall. Jammed/)
+  assert.match(s.submit('examine red key').text,/Jammed/)
+})
+
+test('GO conditions retain the arrival room when successive rooms reuse the same exit ID',()=>{
+  const s=session({
+    rooms:[base.rooms[0],{...base.rooms[1],exits:[{id:'east',to:'garden'}]},
+      {id:'garden',name:'Garden',description:'Daylight.'}],
+    lighting:{darkRooms:['vault'],sources:[{object:'lamp',active:'light'}],description:'Dark.'},
+    events:{
+      leave:[{if:{to:'vault',darkDestination:true},text:'Leaving hall.'}],
+      enter:[{if:{to:'vault',darkDestination:true},text:'Entering vault.'},{if:{to:'garden'},text:'Entering garden.'}],
+      after:[{if:{to:'vault'},text:'In vault.'}],
+      turnEnd:[{if:{to:'vault',darkDestination:true},text:'Still dark.'}]
+    }
+  })
+  s.start()
+  assert.deepEqual(s.submit('east').messages.slice(0,4),['Leaving hall.','Entering vault.','In vault.','Still dark.'])
+  assert.deepEqual(s.submit('east').messages,['Entering garden.','Daylight.'])
 })

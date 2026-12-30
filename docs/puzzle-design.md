@@ -31,6 +31,10 @@ When a call sheet mentions “one tug,” a player may type TUG CORD. If the onl
 
 Use literal input for a combination such as `0015`. Leading zeroes can matter. A magic word belongs in the parser vocabulary so the player can say it. Keep the word's effect and solution out of parser hints. Test that a request for advice cannot perform the action for the player.
 
+## Let players use what they can reach
+
+GIVE PEAR TO FERRYMAN should normally work with a pear on the landing or in the player's hand. Check that the giver can reach the pear and that the ferryman is present. Transfer it once. Require a separate TAKE when carrying the item is a meaningful part of the puzzle. Test the named object and IT, an inaccessible object and two possible choices.
+
 ## Give mistakes consequences the player can understand
 
 - Warn before a last chance. Use `attention` when the player needs to see a changed situation before a queued action can continue.
@@ -39,5 +43,3 @@ Use literal input for a combination such as `0015`. Leading zeroes can matter. A
 - Keep optional feats separate from the win condition. A difficult encore can reward exploration without requiring every player to discover it.
 
 Try the puzzle with someone who has seen only the opening. Write down their first reasonable command that failed. Turn the smallest useful reproduction into a [walkthrough](testing.md).
-
-Adapted from [Design puzzles](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/classic/PRINCIPLES.md) and [The Last Tram](https://github.com/twiddlingbits/ai-adventure/blob/7eaa52e/authoring/classic/TRAM.md) in AI Adventure. See [the license](../LICENSE).

@@ -14,6 +14,7 @@ const game = defineGame({
     {id:'constructor',name:'Boat builder',at:'bay'}
   ],
   register(g) {
+    g.standard()
     g.action('tide',()=>{
       g.state.high=true
       const exit=g.exits[0]
@@ -22,6 +23,7 @@ const game = defineGame({
       g.objects.bell.aliases!.push('chime')
       delete g.objects.bell.description
       g.objects['constructor'].name = 'Shipwright'
+      return g.ok()
     })
     g.action('fail',()=>{
       g.location.exits!.length=0

@@ -1,4 +1,4 @@
-import { validAction } from '../parser.ts'
+import { checkTurns, validAction } from '../action.ts'
 import { initial } from '../snapshot.ts'
 import type { RulesGame } from './schema.ts'
 
@@ -128,16 +128,21 @@ export function loadRules(input:unknown): RulesGame {
     if(Object.keys(row).length!==1)fail(p,'one effect')
     fields({set:states(),add:map(numeric,int),movePlayer:location,choose:list(text,true),score:int,objective:text})(row,p)
   }
-  const rule:Check=(v,p)=>{
-    fields({if:test,effects:list(effect,true),text,result:oneOf(['victory','defeat','quit','blocked','attention'])})(v,p)
-    const row=record(v,p)
-    if(!row.effects&&!row.text&&!row.result)fail(p,'text, effects or result')
+  const rowFields = {if:test,effects:list(effect,true),text,result:oneOf(['victory','defeat','quit','blocked','attention'])}
+  function rule(action:boolean):Check {
+    const validate = fields(action ? {...rowFields,turns:checkTurns} : rowFields)
+    return (v,p)=>{
+      validate(v,p)
+      const row=record(v,p)
+      if(!row.effects&&!row.text&&!row.result)fail(p,'text, effects or result')
+    }
   }
   const conditional=fields({if:test,text},['if','text'])
-  const checkAction=fields({aliases,meaning:string,magic:bool,literal:bool,inventoryOnly:bool,free:bool,
-    timedRefusal:bool,blockers:list(conditional,true),rules:list(rule,true)})
+  const blocker=fields({...rowFields,turns:checkTurns,result:oneOf(['blocked','victory','defeat','quit'])},['if','text'])
+  const checkAction=fields({aliases,args:oneOf(['none','noun']),meaning:string,magic:bool,literal:bool,inventoryOnly:bool,turns:checkTurns,
+    blockers:list(blocker,true),rules:list(rule(true),true)})
   if(actions!==undefined)map(id,checkAction)(actions,'actions')
-  if(events!==undefined)map(oneOf(['start','turnStart','before','leave','enter','after','turnEnd','end']),list(rule,true))(events,'events')
+  if(events!==undefined)map(oneOf(['start','leave','enter','after','turnEnd','end']),list(rule(false),true))(events,'events')
   for(const name of ['leave','enter'] as const)
     if(game.rules.events?.[name]?.some(r=>r.effects?.some(e=>'movePlayer' in e)))fail('events.'+name,'no recursive movement')
   if(details!==undefined)map(oneOf([...objects,...rooms]),list(conditional,true))(details,'details')

@@ -1,0 +1,17 @@
+{
+  "name": "A reachable snack can be offered from the landing or from inventory",
+  "steps": [
+    {"action":{"verb":"give","noun":"ferryman","target":"ferryman"},"expect":{"status":"blocked","textContains":"shakes his head"}},
+    {"command":"offer fruit","expect":{"status":"ok","turnsSpent":1,"objects":["bun","ferryman"]}},
+    {"control":"undo","expect":{"state":{"paid":false}}},
+    {"command":"examine pear","expect":{"status":"ok"}},
+    {"command":"give it","expect":{"status":"ok","turnsSpent":1,"state":{"paid":true}}},
+    {"control":"undo","expect":{"state":{"paid":false}}},
+    {"command":"give it to ferryman","expect":{"status":"ok","turnsSpent":1,"state":{"paid":true},"objects":["bun","ferryman"]}},
+    {"control":"undo","expect":{"state":{"paid":false},"objects":["bun","ferryman","pear"]}},
+    {"action":{"verb":"give","noun":"pear","target":"ferryman"},"expect":{"status":"ok","turnsSpent":1,"state":{"paid":true}}},
+    {"control":"undo","expect":{"state":{"paid":false}}},
+    {"action":{"verb":"take","noun":"pear"},"expect":{"status":"ok","inventory":["pear"]}},
+    {"command":"give it to ferryman","expect":{"status":"ok","state":{"paid":true},"inventory":[]}}
+  ]
+}

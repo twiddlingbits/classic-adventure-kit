@@ -39,11 +39,17 @@ export type Snapshot<S extends Variables> = Omit<WorldData<S>, 'version' | 'room
   rooms: Record<string, Changes<Room>>
   objects: Record<string, Changes<Thing>>
 }
-export type EventName = 'start' | 'turnStart' | 'before' | 'leave' | 'enter' | 'after' | 'turnEnd' | 'end'
-export type Handler = (action: Action) => void
-export type Condition = (action: Readonly<Action>) => string | undefined | false
-export type VerbOptions = {
-  inventoryOnly?: boolean; free?: boolean; timedRefusal?: boolean; literal?: boolean; magic?: boolean
-  meaning?: string; check?: Condition
+export type EventName = 'start' | 'leave' | 'enter' | 'after' | 'turnEnd' | 'end'
+export type Timing = { turns?: number }
+export type ActionResult = Timing & { text?: string } & (
+  | { status:'ok' | 'blocked' | 'attention' }
+  | { status:'ended'; outcome:Outcome }
+)
+/** The parser has resolved both references to IDs, including any adjectives or pronouns. */
+export type ResolvedAction = Readonly<Action>
+export type Handler = (action: ResolvedAction) => ActionResult
+export type Hook = (action: ResolvedAction) => ActionResult | void
+export type VerbOptions = Timing & {
+  args?:'none'|'noun'; inventoryOnly?: boolean; literal?: boolean; magic?: boolean; meaning?: string
 }
-export type Verb = VerbOptions & { name: string; aliases: string[]; run?: Handler }
+export type Verb = VerbOptions & { name: string; aliases: string[]; run: Handler; standard?: boolean }

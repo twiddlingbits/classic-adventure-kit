@@ -73,7 +73,7 @@ test('an ending during the opening shows the result and score on both start and 
   const game = host(createSession({...moon, register(g) {
     g.on('start',()=>{
       g.data.score = 5
-      g.end('victory','The audience cheers.')
+      return g.win('The audience cheers.')
     })
   }}),'.local')
   assert.match(game.start(true),/The audience cheers\.\nVICTORY\nScore 5/)

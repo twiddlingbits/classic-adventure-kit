@@ -10,7 +10,7 @@ const solutions:Record<string,string> = {
   'kite-line':'slide bolt|get kite|south',
   'last-proof':'west|get roller|east|align guide|ink block|print',
   'mouse-matinee':'up|play long short short|play short short long|down|east',
-  'night-ferry':'get pear|offer snack|east|ring bell',
+  'night-ferry':'get pear|offer snack|pear|east|ring bell',
   'one-heartbeat':'take sword|up|up|wait|jump|strike eye',
   'paper-moon':'paste moon|wait|wait|raise moon|open curtain',
   'salt-on-the-horn':'west|get weight|east|north|put weight in cradle|sound lever',

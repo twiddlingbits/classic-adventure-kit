@@ -5,6 +5,7 @@ export default defineGame({
   ...setting,
   initial: { paid:false, ringCount:0, readBox:false, departed:false },
   register(g) {
+    g.standard()
     function platform() {
       if (g.state.departed) {
         g.rooms.platform.description = setting.rooms.find(r=>r.id==='platform')!.description + ' The last tram has left the station.'
@@ -20,7 +21,7 @@ export default defineGame({
     }
     g.on('start', () => {
       platform()
-      g.rooms['bench-seat'].exits!.push(structuredClone(g.rooms['waiting-room'].exits![0]))
+      g.rooms['bench-seat'].exits!.push(structuredClone(g.exit('east', 'waiting-room')))
     })
     g.on('enter', () => {
       for (const item of Object.values(g.objects)) {
@@ -43,23 +44,27 @@ export default defineGame({
     g.phrase(/^head out to (?:the )?platform$/i, () => ({verb:'go',noun:'east'}))
     g.phrase(/^(?:pay|insert|put)(?: with)?(?: the)?(?: (?:brass )?token)?(?: (?:in|into) (?:the )?(?:brass |signal )?(?:slot|box))?$/i,
       () => ({verb:'insert-fare',noun:'token',target:'box',preposition:'in'}))
-    g.action('insert-fare', () => {
+    g.action('insert-fare', a => {
+      if (a.target!=='box') return g.fail('There is nowhere to pay here.')
+      if (g.state.paid) return g.fail('The signal box already holds your fare.')
+      if (a.noun!=='token' || !g.held('token')) return g.fail('You have no fare to put in the slot.')
       g.state.paid = true
       g.place('token','nowhere')
-      g.say('The brass token slides into the slot and drops out of reach. The bell mechanism clicks free.')
-    }, {meaning:"Pay a fare or insert something into a slot.", check:a => a.target!=='box' ? 'There is nowhere to pay here.' :
-      g.state.paid ? 'The signal box already holds your fare.' :
-      (a.noun!=='token' || !g.held('token')) && 'You have no fare to put in the slot.'})
-    g.action('ring', () => {
+      return g.ok('The brass token slides into the slot and drops out of reach. The bell mechanism clicks free.')
+    }, {meaning:"Pay a fare or insert something into a slot."})
+    g.action('ring', a => {
+      if (a.noun!=='bell') return g.fail('Ring what?')
+      if (!g.state.paid) return g.fail('The bell gives a dry click. Beside it, the round brass slot is empty.')
       g.state.ringCount++
-      g.say(g.state.ringCount===1 ? "The bell rings. Across the gorge, the tram hasn't moved." :
+      return g.ok(g.state.ringCount===1 ? "The bell rings. Across the gorge, the tram hasn't moved." :
         g.state.ringCount===2 ? 'The bell rings. The tram glides up to the platform and opens its doors.' :
         'The bell rings. The tram stays at the platform. Its doors stay open.')
-    }, {meaning:"Ring a bell once.", check:a => a.noun!=='bell' ? 'Ring what?' :
-      !g.state.paid && 'The bell gives a dry click. Beside it, the round brass slot is empty.'})
-    g.action('board|ride|enter|get on', () => {
+    }, {meaning:"Ring a bell once."})
+    g.action('board|ride|enter|get on', a => {
+      if (a.noun!=='tram') return g.fail('Board what?')
+      if (g.state.ringCount<2) return g.fail('The tram is still across the ravine.')
       g.state.departed=true
-      g.end('victory',"You're aboard. The doors fold shut and the tram carries you out over the ravine toward home.")
-    }, {meaning:"Get aboard a vehicle.", check:a => a.noun!=='tram' ? 'Board what?' : g.state.ringCount<2 && 'The tram is still across the ravine.'})
+      return g.win("You're aboard. The doors fold shut and the tram carries you out over the ravine toward home.")
+    }, {meaning:"Get aboard a vehicle."})
   }
 })

@@ -15,25 +15,21 @@ function play(register: (g: World<{ count: number }>) => void = () => {}) {
       { id: 'silver', name: 'silver key', at: 'hall', portable: true },
       { id: 'secret', name: 'secret key', at: 'hall', hidden: true }
     ],
-    register
+    register(g){ g.standard(); register(g) }
   })
   const s = createSession(game, { seed: 42 })
   s.start()
   return s
 }
 
-for (const hook of ['turnStart', 'before', 'leave'] as const) {
-  test(`changing the destination in ${hook} invalidates the original move`, () => {
-    const s = play(g => g.on(hook, a => {
-      if (a.verb === 'go') g.exits[0].to = 'cellar'
-    }))
-    const r = s.submit('east THEN wait')
-    assert.equal(r.status, 'blocked')
-    assert.equal(r.turnsSpent, 1)
-    assert.equal(s.snapshot().room, 'hall')
-    assert.equal(s.inspectWorld().rooms.hall.exits![0].to, 'cellar')
-  })
-}
+test('a leave event that changes the route prevents movement', () => {
+  const s = play(g => g.on('leave', () => { g.exits[0].to = 'cellar' }))
+  const r = s.submit('east THEN wait')
+  assert.equal(r.status, 'blocked')
+  assert.equal(r.turnsSpent, 0)
+  assert.equal(s.snapshot().room, 'hall')
+  assert.equal(s.inspectWorld().rooms.hall.exits![0].to, 'cellar')
+})
 
 test('an object ID matching the typed noun does not settle ambiguity', () => {
   const s = play()
@@ -44,14 +40,14 @@ test('an object ID matching the typed noun does not settle ambiguity', () => {
 })
 
 test('quoted prepositions and separators both belong to the literal', () => {
-  const s = play(g => g.action('chant', a => g.say(a.literal!), { literal: true }))
+  const s = play(g => g.action('chant', a => g.ok(a.literal!), { literal: true }))
   const r = s.submit('chant "Wait in place THEN run"')
   assert.equal(r.text, 'Wait in place THEN run')
   assert.equal(r.turnsSpent, 1)
 })
 
 test('a clarification retains the original literal after saving', () => {
-  const s = play(g => g.action('write', a => g.say(a.literal + ' on ' + a.target), { literal: true }))
+  const s = play(g => g.action('write', a => g.ok(a.literal + ' on ' + a.target), { literal: true }))
   assert.equal(s.submit('write 0015 on key').status, 'clarify')
   s.restore(s.snapshot())
   const r = s.submit('silver')
@@ -61,7 +57,7 @@ test('a clarification retains the original literal after saving', () => {
 
 test('a model cannot convert a negation or question into a puzzle answer', async () => {
   for (const text of ["Don't chant 0015", 'What if I chant 0015 today?']) {
-    const s = play(g => g.action('chant', () => { g.state.count++ }, { literal: true }))
+    const s = play(g => g.action('chant', () => { g.state.count++; return g.ok() }, { literal: true }))
     const before = s.snapshot()
     await s.submitWithParser(text, async () => ({ verb: 'chant', literal: '0015' }))
     assert.deepEqual(s.snapshot(), before, text)
@@ -91,18 +87,19 @@ test('a malformed exit list cannot replace the game or erase undo history', () =
   assert.equal(s.undo().status, 'ok')
 })
 
-test('a before hook that blocks TAKE prevents the transfer', () => {
-  const s = play(g => g.on('before', () => g.block('The gate closes.')))
-  const r = s.submit('take gold')
+test('a leave event can stop movement and the rest of a line', () => {
+  const s = play(g => g.on('leave', () => g.fail('The gate closes.')))
+  const r = s.submit('east then take gold')
   assert.equal(r.status, 'blocked')
-  assert.equal(r.turnsSpent, 1)
+  assert.equal(r.turnsSpent, 0)
+  assert.equal(s.snapshot().room, 'hall')
   assert.equal(s.inspectWorld().objects.key.at, 'hall')
 })
 
 test('author variables captured during registration still work after restore', () => {
   const s = play(g => {
     const { state } = g
-    g.action('count', () => { state.count++ })
+    g.action('count', () => { state.count++; return g.ok() })
   })
   const before = s.snapshot()
   s.submit('count')

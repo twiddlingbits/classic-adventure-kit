@@ -56,14 +56,13 @@
   ],
   "initial": {"wound":false,"raised":false,"open":false,"focused":false,"round":false,"seam":0,"readSheet":false},
   "actions": {
-    "take": {"timedRefusal":true},
-    "go": {"timedRefusal":true},
-    "drop": {"timedRefusal":true},
-    "wait": {"timedRefusal":true},
+    "take": {"turns":1},
+    "go": {"turns":1},
+    "drop": {"turns":1},
+    "wait": {"turns":1},
     "paste": {
       "aliases": ["glue","mend","fix"],
       "meaning": "Mend a tear with glue.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"noun":"moon"}},"text":"Paste what?"},
         {"if":{"state":{"seam":{"gt":0}}},"text":"The halves are already joined."}
@@ -73,12 +72,12 @@
           "effects": [{"set":{"seam":1}}],
           "text": "You brush paste along the tear and press the edges together. The seam glistens white."
         }
-      ]
+      ],
+      "turns": 1
     },
     "hoist": {
       "aliases": ["raise","lift","fly"],
       "meaning": "Lift a stage prop into position.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"noun":"moon"}},"text":"Hoist what?"},
         {"if":{"state":{"raised":true}},"text":"The moon is already up."},
@@ -101,11 +100,11 @@
           "effects": [{"set":{"raised":true}}],
           "text": "The paper moon rises over the lake. A ballerina adjusts her whiskers in its reflection."
         }
-      ]
+      ],
+      "turns": 1
     },
     "wind": {
       "meaning": "Wind up a mechanism.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"noun":"orchestra"}},"text":"Wind what?"},
         {"if":{"state":{"wound":true}},"text":"The key has reached its stop."}
@@ -115,21 +114,21 @@
           "effects": [{"set":{"wound":true}}],
           "text": "The key turns. A single polite cymbal confirms the encore."
         }
-      ]
+      ],
+      "turns": 1
     },
     "open-shutter": {
       "meaning": "Open a light shutter.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"noun":"lantern"}},"text":"Which shutter?"},
         {"if":{"state":{"open":true}},"text":"The shutter is already open."},
         {"if":{"state":{"raised":true}},"text":"The paper moon fills the mark."}
       ],
-      "rules": [{"effects":[{"set":{"open":true}}],"text":"Light spills onto the cloth in a pale blur."}]
+      "rules": [{"effects":[{"set":{"open":true}}],"text":"Light spills onto the cloth in a pale blur."}],
+      "turns": 1
     },
     "focus": {
       "meaning": "Bring a projection into focus.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"noun":"lantern"}},"text":"Focus what?"},
         {"if":{"state":{"focused":true}},"text":"The edge is already sharp."},
@@ -146,12 +145,12 @@
           "effects": [{"set":{"focused":true}}],
           "text": "A sharp five-pointed star lights the cloth. The mice have rehearsed for a full moon."
         }
-      ]
+      ],
+      "turns": 1
     },
     "turn-mask": {
       "aliases": ["turn"],
       "meaning": "Turn a wheel or change a mask.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"noun":"lantern"}},"text":"Turn what?"},
         {"if":{"state":{"round":true}},"text":"The wheel is already set to the circle."}
@@ -163,12 +162,12 @@
           "text": "The wheel clicks over. A silver disc takes the place of the star."
         },
         {"effects":[{"set":{"round":true}}],"text":"The wheel clicks into the round setting."}
-      ]
+      ],
+      "turns": 1
     },
     "open-curtain": {
       "aliases": ["pull","tug"],
       "meaning": "Pull a curtain cord.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"noun":"cord"}},"text":"Where is the curtain cord?"},
         {
@@ -192,7 +191,8 @@
           "text": "The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat.",
           "result": "victory"
         }
-      ]
+      ],
+      "turns": 1
     }
   },
   "details": {

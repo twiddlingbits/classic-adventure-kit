@@ -5,6 +5,7 @@ export default defineGame({
   ...setting,
   initial: { fed:false, drunk:false, defeated:false, strength:1 },
   register(g) {
+    g.standard(['look', 'inventory', 'examine', 'drop', 'wait', 'go'])
     function scene() {
       g.rooms.approach.description = setting.rooms[0].description + (g.state.fed ?
         ' The friendly dog waves you north with a paw.' : ' The dog watches the lunch counter with professional interest.')
@@ -14,30 +15,37 @@ export default defineGame({
     }
     g.on('start',scene)
     g.on('after',scene)
-    g.action('feed', () => {
+    g.action('feed', a => {
+      if (a.noun!=='dog' || a.target && a.target!=='meat') return g.fail('The dog sniffs the offering and turns away.')
+      if (!g.held('meat')) return g.fail('You have no food in hand.')
       g.place('meat','nowhere')
       g.state.fed = true
-      g.location.exits![0].hidden = false
-      g.say('The dog eats one serving, wags its tail and releases the north turnstile.')
-    }, {meaning:"Give food to an animal.", check:a => a.noun!=='dog' || a.target && a.target!=='meat' ? 'The dog sniffs the offering and turns away.' :
-      !g.held('meat') && 'You have no food in hand.'})
-    g.action('drink', () => {
+      g.exit('north').hidden = false
+      return g.ok('The dog eats one serving, wags its tail and releases the north turnstile.')
+    }, {meaning:"Give food to an animal."})
+    g.action('drink', a => {
+      if (a.noun!=='potion' || !g.held('potion')) return g.fail('The bottle is not in your hand.')
+      if (g.state.drunk) return g.fail('The bottle is empty.')
       g.state.drunk = true
       g.state.strength = 2
       g.objects.potion.description = 'The bottle is empty.'
-      g.say('You drain the bottle. A great strength surges through your arms.')
-    }, {meaning:"Drink the contents of a vessel.", check:a => a.noun!=='potion' || !g.held('potion') ? 'The bottle is not in your hand.' :
-      g.state.drunk && 'The bottle is empty.'})
-    g.check(a => ['take','throw'].includes(a.verb) && a.noun==='boulder' && g.state.strength<2 &&
-      'The boulder will not budge. You lack the strength to move it.')
-    g.action('throw|hurl|roll', () => {
+      return g.ok('You drain the bottle. A great strength surges through your arms.')
+    }, {meaning:"Drink the contents of a vessel."})
+    const tooHeavy = (id?:string) => id==='boulder' && g.state.strength<2
+    const heavy = 'The boulder will not budge. You lack the strength to move it.'
+    g.action('take|get|pick up', a => {
+      return tooHeavy(a.noun) ? g.fail(heavy) : g.take(a.noun)
+    }, {args:'noun'})
+    g.action('throw|hurl|roll', a => {
+      if (tooHeavy(a.noun)) return g.fail(heavy)
+      if (a.noun!=='boulder' || a.target!=='troll') return g.fail('That cannot reach its mark.')
       g.place('boulder','nowhere')
       g.state.defeated = true
-      g.location.exits!.find(e=>e.id==='north')!.hidden = false
-      g.say('The boulder strikes the troll. Both tumble into the river. The way north is clear.')
-    }, {meaning:"Throw something at a target.", check:a => (a.noun!=='boulder' || a.target!=='troll') && 'That cannot reach its mark.'})
+      g.exit('north').hidden = false
+      return g.ok('The boulder strikes the troll. Both tumble into the river. The way north is clear.')
+    }, {meaning:"Throw something at a target."})
     g.on('enter', () => {
-      if (g.room==='bank') g.end('victory','You cross just in time. The judges are one fork short, and you look qualified.')
+      if (g.room==='bank') return g.win('You cross just in time. The judges are one fork short, and you look qualified.')
     })
   }
 })

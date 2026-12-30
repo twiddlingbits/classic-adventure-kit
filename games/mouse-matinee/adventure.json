@@ -53,7 +53,6 @@
       "aliases": ["beat"],
       "meaning": "Play the specified rhythm.",
       "literal": true,
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"here":"drum"}},"text":"There is no drum here."},
         {"if":{"state":{"phrases":2}},"text":"The drum is already turning."},
@@ -73,30 +72,26 @@
           "text": "The pawl clicks halfway in. The moon glows. The winch waits."
         },
         {"effects":[{"add":{"phrases":1}}],"text":"The pawl catches. The winch turns."}
-      ]
+      ],
+      "turns": 1
     },
-    "look": {"free":false,"timedRefusal":true},
-    "examine": {"free":false,"timedRefusal":true},
-    "take": {"free":false,"timedRefusal":true}
+    "look": {"turns":1},
+    "examine": {"turns":1},
+    "take": {"turns":1}
   },
   "events": {
-    "turnStart": [
-      {
-        "if": {"state":{"phrases":2,"lift":1}},
-        "effects": [{"add":{"lift":1}}],
-        "text": "The curtain climbs a paw's breadth."
-      }
-    ],
     "after": [
-      {
-        "if": {"verb":"play","state":{"phrases":2}},
-        "effects": [{"add":{"lift":1}}],
-        "text": "The curtain climbs a paw's breadth."
-      },
       {
         "if": {"at":"floor"},
         "text": "A hundred tails tap the boards in time with your first step.",
         "result": "victory"
+      }
+    ],
+    "turnEnd": [
+      {
+        "if": {"state":{"phrases":2,"lift":{"lt":2}}},
+        "effects": [{"add":{"lift":1}}],
+        "text": "The curtain climbs a paw's breadth."
       }
     ]
   }

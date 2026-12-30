@@ -1,12 +1,11 @@
 export type Status = 'ok' | 'blocked' | 'clarify' | 'unknown' | 'attention' | 'ended'
 export type Outcome = 'victory' | 'defeat' | 'quit'
+/** Public verb and object IDs. GO uses an exit ID. The parser resolves descriptive words. */
 export type Action = {
   verb: string
   noun?: string
-  nounAdjective?: string
   preposition?: string
   target?: string
-  targetAdjective?: string
   literal?: string
 }
 export type Choice = { id: string; name: string }
@@ -26,7 +25,7 @@ export type LineResult = Result & { results: Result[] }
 export type Briefing = {
   verbs: {
     name: string; aliases: string[]; meaning?: string
-    literal?: boolean; magic?: boolean; inventoryOnly?: boolean
+    args?: 'none' | 'noun'; literal?: boolean; magic?: boolean; inventoryOnly?: boolean
   }[]
   location: PlayerView['location']; exits: Choice[]
   objects: (Choice & { aliases: string[]; carried: boolean; inside?:string })[]

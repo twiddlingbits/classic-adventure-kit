@@ -9,7 +9,12 @@ export function host<Save>(session: GameSession<Save>, saves: string) {
     const command = line.trim()
     if (!command) return ''
     if (/^quit$/i.test(command)) return null
-    if (/^help$/i.test(command)) return 'LOOK, EXAMINE, INVENTORY, TAKE, DROP, GO, WAIT. Try directions or join actions with THEN.\nSAVE [slot], RESTORE [slot], LOAD [slot], UNDO, RESTART, QUIT.'
+    if (/^help$/i.test(command)) {
+      const common = ['look','examine','inventory','take','drop','go','wait','put','open','close']
+      const names = session.verbs().filter(v=>!v.magic && common.includes(v.name)).map(v=>v.name)
+      return [names.join(', ').toUpperCase(), 'Join actions with THEN.',
+        'SAVE [slot], RESTORE [slot], LOAD [slot], UNDO, RESTART, QUIT.'].filter(Boolean).join('\n')
+    }
     if (/^undo$/i.test(command)) return session.undo().text
     if (/^restart$/i.test(command)) return display(session.reset().text)
     const control = /^(save|restore|load)(?:\s+(.+))?$/i.exec(command)

@@ -1,0 +1,9 @@
+{
+  "name": "Spoiling a sheet costs time and keeps the previous focus",
+  "steps": [
+    {"action":{"verb":"examine","noun":"block"},"expect":{"status":"ok"}},
+    {"action":{"verb":"print","noun":"guide"},"expect":{"status":"blocked","turnsSpent":0,"state":{"spoiled":0}}},
+    {"action":{"verb":"print","noun":"press"},"expect":{"status":"blocked","turnsSpent":1,"state":{"spoiled":1}}},
+    {"command":"examine it","expect":{"status":"ok","textContains":"ridges of the carving"}}
+  ]
+}

@@ -51,14 +51,14 @@
   "actions": {
     "journal": {
       "meaning": "Recall notes from earlier discoveries.",
-      "free": true,
       "rules": [
         {
           "if": {"state":{"readPoster":true}},
           "text": "A gold laurel curls around a single red dot.\nTHE CHASE. One screening only at 00:15."
         },
         {"text":"No notes yet."}
-      ]
+      ],
+      "turns": 0
     },
     "enter": {
       "aliases": ["type","unlock"],

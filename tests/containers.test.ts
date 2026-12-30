@@ -12,7 +12,7 @@ const game=defineGame({
     {id:'silver',name:'Silver box',at:'vault'}
   ],
   containers:{box:{capacity:1,open:'open'},silver:{depositOnly:true,accepts:['square']}},
-  register(){}
+  register(g){g.standard()}
 })
 
 test('both choices require explicit answers across resume, with one charge and one undo',()=>{

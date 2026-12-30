@@ -1,4 +1,4 @@
-import type { Definition, WorldData, Variables } from './types.ts'
+import type { ResolvedAction, Definition, WorldData, Variables } from './types.ts'
 import type { World } from './world.ts'
 
 /** One level only. A container moves with its contents, without a second inventory. */
@@ -36,34 +36,24 @@ export function checkContainers<S extends Variables>(game:Definition<S>, data:Wo
   }
 }
 
-export function containers<S extends Variables>(g:World<S>) {
-  const boxes=g.game.containers
-  if (!boxes) return
-  if (Object.values(boxes).some(box=>box.open)) {
-    for (const verb of ['open','close']) {
-      const opening=verb==='open'
-      g.action(verb,a=>{
-        const id=a.noun!
-        const state: Variables = g.state
-        state[boxes[id].open!] = opening
-        const contents=g.contents(id).filter(o=>g.inScope(o.id)).map(o=>o.name)
-        g.say(!opening ? 'Closed.' : contents.length ? 'Inside: '+contents.join(', ') : 'It is empty.')
-      }, {check:a=>{
-        const key=a.noun && boxes[a.noun]?.open
-        if (!key) return 'That has no lid.'
-        if (g.state[key]===opening) return opening ? 'It is already open.' : 'It is already closed.'
-      }})
-    }
-  }
-  g.action('put|insert', a=>{
-    g.place(a.noun!,'in:'+a.target)
-    g.say(boxes[a.target!].onPut ?? 'Done.')
-  }, {check:a=>{
-    if (!a.noun || !g.held(a.noun)) return 'You need it in hand.'
-    if (!a.target || !boxes[a.target] || !['in','into'].includes(a.preposition??'')) return 'Put it in what?'
-    const box=boxes[a.target]
-    if (box.open && !g.state[box.open]) return 'It is closed.'
-    if (!g.objects[a.noun].portable || boxes[a.noun] || box.accepts && !box.accepts.includes(a.noun)) return 'That does not fit.'
-    if (box.capacity && g.contents(a.target).length>=box.capacity) return 'It is full.'
-  }})
+export function lid<S extends Variables>(g:World<S>, id:string | undefined, opening:boolean) {
+  const key = id && g.game.containers?.[id]?.open
+  if (!id || !key) return g.fail('That has no lid.')
+  if (g.state[key] === opening) return g.fail(opening ? 'It is already open.' : 'It is already closed.')
+  const state: Variables = g.state
+  state[key] = opening
+  const contents = g.contents(id).filter(o=>g.inScope(o.id)).map(o=>o.name)
+  return g.ok(!opening ? 'Closed.' : contents.length ? 'Inside: '+contents.join(', ') : 'It is empty.')
+}
+
+export function put<S extends Variables>(g:World<S>, a:ResolvedAction) {
+  const boxes = g.game.containers
+  if (!a.noun || !g.held(a.noun)) return g.fail('You need it in hand.')
+  if (!a.target || !boxes?.[a.target] || !['in','into'].includes(a.preposition??'')) return g.fail('Put it in what?')
+  const box = boxes[a.target]
+  if (box.open && !g.state[box.open]) return g.fail('It is closed.')
+  if (!g.objects[a.noun].portable || boxes[a.noun] || box.accepts && !box.accepts.includes(a.noun)) return g.fail('That does not fit.')
+  if (box.capacity && g.contents(a.target).length>=box.capacity) return g.fail('It is full.')
+  g.place(a.noun,'in:'+a.target)
+  return g.ok(box.onPut ?? 'Done.')
 }

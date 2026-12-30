@@ -1,6 +1,6 @@
 # Write a game in JSON
 
-Use JSON for an adventure built from rooms, objects, conditions and effects. Choose [TypeScript](authoring.md) if you need custom algorithms, loops or more involved simulations. Both formats use the same parser, clock, hosts, saves and [walkthrough runner](testing.md). Each saved game belongs to its original format and game build.
+Use JSON for an adventure built from rooms, objects, conditions and effects. Choose [TypeScript](typescript.md) if you need custom algorithms, loops, simulations or many variations of a phrase. Both formats use the same parser, clock, hosts, saves and [walkthrough runner](testing.md). Each saved game belongs to its original format and game build.
 
 ## A first puzzle
 
@@ -23,6 +23,7 @@ Use JSON for an adventure built from rooms, objects, conditions and effects. Cho
   "actions": {
     "lift": {
       "meaning": "Raise an object.",
+      "args": "noun",
       "blockers": [
         {"if":{"not":{"noun":"latch"}},"text":"Lift what?"},
         {"if":{"state":{"open":true}},"text":"The hatch is already open."}
@@ -68,13 +69,17 @@ Each key in `actions` is a lowercase verb ID. Supply `aliases`, a short public `
 | --- | --- |
 | `blockers` | Try each `if` in order. The first match refuses the action with its `text`. |
 | `rules` | Run the first matching row. A row without `if` is a fallback. Omitting the list retains the standard handler. New verbs need rules. |
-| `free` | Skip the clock on a successful action. |
-| `timedRefusal` | A failed action check also costs a turn. Resolution errors and questions stay free. |
+| `turns` | Integer cost from 0 to 10,000. A row or blocker overrides the verb. |
+| `args` | Use `"none"` for a bare verb or `"noun"` to disallow a target. Omit for longer commands. |
 | `inventoryOnly` | Resolve the noun among carried objects. |
 | `literal` | Accept a string answer instead of a noun. Keep leading zeros and spelling. |
 | `magic` | Require the player to supply the magic verb explicitly. Its presence in the vocabulary gives the parser no right to guess it. |
 
-Use `blockers` for ordinary refusals. By the time a replacement rule runs, the engine has decided whether the attempt spends a turn. A rule with no matching row refuses the attempt.
+Match `noun` and `target` against object IDs. UNBOLT THE IRON GRILLE WITH THE BRASS KEY can resolve to `{"verb":"unlock","noun":"iron-gate","preposition":"with","target":"brass-key"}`. Declare `unbolt` as a verb alias and `grille` as an alias of Iron gate. The [parser resolves names, adjectives and IT](authoring.md#how-the-parser-turns-words-into-ids). Test `preposition` only when it changes the meaning, such as putting something IN a box or ON it.
+
+For GIVE, allow an item within reach in the room or in inventory. Put `"inventoryOnly": true` on a verb when the story requires carrying the item. A choice between two snacks remains a question until the player picks one.
+
+A blocker needs `if` and `text`. It can apply effects or end the game. Otherwise it returns `blocked`. No matching action row also means a refusal. Refusals normally cost zero and success, attention and endings cost one. Set a cost on the verb for all resolved attempts or override it on one row. For example, `{"if":{"state":{"wet":true}},"text":"The seam peels.","turns":1}` in `blockers` charges for a failed attempt. Missing objects and questions stay free.
 
 The optional `parser` settings `twoWords` and `threeLetters` work independently. The `phrases` list maps an exact normalized `input` string or list of strings to an `action`, optionally guarded by `if`. Use ordinary verbs and aliases first. A phrase still goes through the regular checks. It cannot invoke a magic verb.
 
@@ -87,7 +92,7 @@ All fields of one `if` must hold. Use `not` for one nested condition or `any` fo
 | `at`, `verb`, `noun`, `target`, `preposition` | Match the current room or resolved action field against a string or any value in a list. A movement noun is an exit ID. |
 | `literal`, `words` | Match an exact literal, or compare with case and spacing normalized. Each accepts a string or list. |
 | `noun`, `target`, `literal` as booleans | Require the field to be present or absent. |
-| `to` | Match a GO destination by room ID. |
+| `to` | Match the destination room of this GO. On arrival it is the room just entered, even if it also has an exit with the same name. |
 | `state` | Match named variables by value. For numbers, `lt` and `gt` are strict, `min` and `max` are inclusive. |
 | `carrying`, `here`, `visible` | Check one object ID for direct possession, presence in the room or current scope. |
 | `placed` | Match exact placements, such as `{"placed":{"coin":"in:box"}}`. |
@@ -109,12 +114,10 @@ A matching row applies its `effects` in order, then its `text` and optional `res
 | `{"score":10}` or `{"objective":"Return home."}` | Set score or current goal. |
 | `{"choose":["A tap.","A knock."]}` | Emit one reply using the session's seeded generator. |
 
-In rule text and text effects, `{oil}` inserts a declared variable. `{oil:2}` pads to two digits. Use `details` to append conditional text to a room or object. For each ID supply a list of `if` and `text` pairs. The interpreter recomputes the description from its base and all matching details at events. Avoid replacing the same description with an effect.
+In rule text and text effects, `{oil}` inserts a declared variable. `{oil:2}` pads to two digits. Use `details` to append conditional text to a room or object. For each ID supply a list of `if` and `text` pairs. The interpreter recomputes the description from its base and all matching details at events and after free refusals. Avoid replacing the same description with an effect.
 
 ## Events and lighting
 
-The `events` object maps lifecycle names to lists of rules. All matching rows run in order until the game ends. Use `start` for initialization, `turnStart` for a ticking hazard, `before` for a last check, `leave` and `enter` for movement, `after` for consequences, `turnEnd` after the clock advances and `end` for final effects. A movement hook cannot recursively move the player. See the [action lifecycle](architecture.md#from-one-line-to-one-action).
+The `events` object maps event names to lists of rules. Matching rows run in order until play ends. Use `start` for initialization, `leave` and `enter` for movement, `after` once after a successful action, `turnEnd` after each clock tick and `end` for final effects. An interrupted move skips later effects and text in that row. Movement hooks cannot recursively move the player. Events cannot assign `turns`. A clock warning stops a longer wait. See the [action lifecycle](architecture.md#from-one-line-to-one-action).
 
 An optional `lighting` object lists `darkRooms`, a darkness `description` and `sources` such as `[{"object":"lamp","active":"lit"}]`. A source lights the room when its boolean switch is on and the object is carried or placed there. Use `visibleInDark` for object IDs that remain in scope and `touch` for alternate examination text. Add movement restrictions explicitly if needed.
-
-For the earlier AI Adventure data format, use the [historical guide](https://github.com/twiddlingbits/ai-adventure/tree/7eaa52e/authoring/classic). Rebuild games with the fields above when porting. This kit has no GM narration directives, parameter dictionary or legacy JSON loader.

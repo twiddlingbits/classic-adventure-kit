@@ -1,0 +1,248 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createSession, defineGame, loadRules, type Action, type ActionResult } from '../src/index.ts'
+import { host } from '../cli/host.ts'
+
+const yard = {
+  id:'yard', title:'Courtyard', start:'outside',
+  rooms:[
+    {id:'outside',name:'Yard',description:'Two gates.',exits:[{id:'east',to:'inside'}]},
+    {id:'inside',name:'Hall',description:'Home.'}
+  ],
+  objects:[
+    {id:'iron-gate',name:'Iron gate',aliases:['grille'],at:'outside'},
+    {id:'wooden-gate',name:'Wooden gate',aliases:['grille'],at:'outside'},
+    {id:'brass-key',name:'Brass key',aliases:['lock pick'],at:'carried',portable:true},
+    {id:'silver-key',name:'Silver key',aliases:['lock pick'],at:'carried',portable:true},
+    {id:'panel',name:'Red keypad',at:'outside'}
+  ],
+  initial:{'iron-gate':false,'wooden-gate':false,count:0}
+}
+const unlock = {verb:'unlock',noun:'iron-gate',preposition:'with',target:'brass-key'}
+const enter = {verb:'enter',literal:'0015',preposition:'on',target:'panel'}
+
+test('one handler receives the same IDs for names, synonyms, pronouns and direct selections',async()=>{
+  const calls:Action[]=[]
+  const session = createSession(defineGame({...yard,register(g) {
+    g.standard(['examine'])
+    g.action('unlock|unbolt', a=>{
+      calls.push(a)
+      const {noun,target}=a
+      if (noun!=='iron-gate' && noun!=='wooden-gate') return g.fail('Which gate?')
+      const key = noun==='iron-gate' ? 'brass-key' : 'silver-key'
+      if (target!==key) return g.fail('The key won’t turn.')
+      g.state[noun]=true
+      return g.ok('Click.')
+    })
+    g.action('enter', a=>{calls.push(a); return g.ok()}, {literal:true})
+  }}))
+  session.start()
+  assert.equal(session.submit('unlock gate with key').status,'clarify')
+  assert.equal(session.submit('iron').status,'clarify')
+  assert.equal(calls.length,0)
+  session.restore(session.snapshot())
+  assert.equal(session.submit('brass').status,'ok')
+  session.submit('unbolt the iron grille with the brass key')
+  session.submit('unlock it with brass lock pick')
+  session.execute(unlock)
+  await session.submitWithParser('please let me in', async()=>({...unlock,preposition:'WITH'}))
+  assert.deepEqual(calls, Array(5).fill(unlock))
+  assert.equal(session.submit('unlock wooden gate using brass key').status,'blocked')
+  assert.equal(session.submit('unlock wooden gate using silver key').status,'ok')
+  assert.equal(session.snapshot().state['wooden-gate'],true)
+  session.submit('enter 0015 on the red keypad')
+  session.execute(enter)
+  assert.deepEqual(calls.slice(-2),[enter,enter])
+})
+
+test('a TypeScript game opts into verbs and their aliases, independently of objects and exits',()=>{
+  const s = createSession(defineGame({...yard,containers:{panel:{}},register(g) {
+    g.action('wait',a=>g.ok(a.noun))
+    g.action('look',a=>g.ok(a.noun))
+    g.action('secret',()=>g.win(),{magic:true})
+  }}))
+  s.start()
+  assert.equal(s.submit('east').status,'unknown')
+  assert.equal(s.submit('put key in panel').status,'unknown')
+  assert.equal(s.submit('wait brass key').text,'brass-key')
+  assert.equal(s.submit('look wooden gate').text,'wooden-gate')
+  assert.doesNotMatch(host(s,'.').input('help')!, /SECRET|GO|PUT|TAKE/)
+  assert.throws(()=>createSession(defineGame({...yard,register(g) {
+    g.standard(['take'])
+    g.action('take',()=>g.ok())
+  }})), /Duplicate/)
+  const magic = createSession(defineGame({...yard,register(g){
+    g.standard(['look'])
+    g.action('xyzzy|examine',()=>g.win(),{magic:true})
+  }}))
+  magic.start()
+  assert.equal(magic.submit('look gate').status,'blocked')
+  assert.equal(magic.submit('xyzzy').outcome,'victory')
+})
+
+test('multi-turn results resolve once and stop on a clock warning in both formats',()=>{
+  const ts=defineGame({...yard,register(g){
+    g.action('rest',()=>g.ok('Rest.',{turns:5}))
+    g.action('push',()=>g.fail('Stuck.',{turns:1}))
+    g.on('after',()=>{g.state.count++})
+    g.on('turnEnd',()=>{
+      g.state.count++
+      if (g.state.count===3) return g.attention('Wake up!')
+    })
+  }})
+  const json=loadRules({...yard,actions:{
+    rest:{turns:9,rules:[{text:'Rest.',turns:5}]},
+    push:{turns:0,blockers:[{if:{at:'outside'},text:'Stuck.',turns:1}],rules:[{text:'Clear.'}]}
+  }, events:{
+    after:[{effects:[{add:{count:1}}]}],
+    turnEnd:[{effects:[{add:{count:1}}]},{if:{state:{count:3}},result:'attention',text:'Wake up!'}]
+  }})
+  for (const s of [createSession(ts),createSession(json)]) {
+    s.start()
+    const r=s.submit('rest then push')
+    assert.equal(r.status,'attention')
+    assert.equal(r.turnsSpent,2)
+    assert.equal(r.text,'Rest.\nWake up!')
+    assert.equal(s.snapshot().state.count,3)
+    s.undo()
+    assert.equal(s.snapshot().turn,0)
+    assert.equal(s.submit('push').turnsSpent,1)
+    assert.equal(s.snapshot().state.count,1)
+  }
+})
+
+test('movement hooks can refuse a fall, interrupt a long action or supply the only ending',()=>{
+  const ts=defineGame({...yard,register(g){
+    g.action('slip',()=>g.fail('Slip.',{turns:1}))
+    g.action('jump',a=>{g.move('inside',a);return g.lose('Wrong ending.',{turns:0})})
+    g.action('rest',()=>g.ok('Rest.',{turns:3}))
+    g.on('after',()=>g.attention('Alarm!'))
+    g.on('turnEnd',a=>{if(a.verb==='slip') g.move('inside',a)})
+    g.on('leave',a=>{if(a.verb==='slip') return g.fail('Shut.')})
+    g.on('enter',()=>g.win('Safe!'))
+    g.on('end',()=>g.say('End.'))
+  }})
+  const json=loadRules({...yard,actions:{
+    slip:{rules:[{result:'blocked',text:'Slip.',turns:1}]},
+    jump:{rules:[{effects:[{movePlayer:'inside'}],result:'defeat',text:'Wrong ending.',turns:0}]},
+    rest:{rules:[{text:'Rest.',turns:3}]}
+  },events:{
+    after:[{result:'attention',text:'Alarm!'}],
+    turnEnd:[{if:{verb:'slip'},effects:[{movePlayer:'inside'},{set:{count:5}}],text:'Wrong room.'}],
+    leave:[{if:{verb:'slip'},result:'blocked',text:'Shut.'}],
+    enter:[{result:'victory',text:'Safe!'}],end:[{text:'End.'}]
+  }})
+  for (const s of [createSession(ts),createSession(json)]) {
+    s.start()
+    assert.equal(s.submit('rest').turnsSpent,1)
+    assert.equal(s.submit('slip').text,'Slip.\nShut.')
+    assert.equal(s.snapshot().room,'outside')
+    assert.equal(s.snapshot().state.count,0)
+    const jump=s.submit('jump')
+    assert.equal(jump.outcome,'victory')
+    assert.equal(jump.turnsSpent,0)
+    assert.equal(jump.text,'Safe!\nEnd.')
+  }
+})
+
+test('malformed replies roll back the line and clock hooks cannot schedule more time',()=>{
+  for (const invalid of [null,undefined,{},['ok'],{status:'clarify'},{status:'ended'},
+    {status:'ok',text:1},{status:'ok',outcome:'quit'},{status:'blocked',turns:-1},
+    {status:'ok',turns:1.5},{status:'ok',turns:10001}]) {
+    const s=createSession(defineGame({...yard,register(g) {
+      g.standard()
+      g.action('bad',()=>{g.state.count++; return invalid as ActionResult})
+      g.on('turnEnd',()=>g.ok('',{turns:1}))
+    }}))
+    s.start()
+    const save=s.snapshot()
+    assert.throws(()=>s.submit('examine panel then bad'),/result|turns/)
+    assert.throws(()=>s.submit('wait'),/Events cannot/)
+    assert.deepEqual(s.snapshot(),save)
+  }
+  for (const turns of [-1,0.1,10001,'0',false]) assert.throws(()=>loadRules({...yard,actions:{look:{turns}}}),/turns/)
+  assert.throws(()=>loadRules({...yard,events:{after:[{turns:1,text:'No.'}]}}),/turns/)
+})
+
+
+test('inventoryOnly restricts both a pronoun and an explicit object in either format',()=>{
+  const ts=defineGame({...yard,register(g) {
+    g.standard()
+    g.action('polish',()=>g.ok('Shiny.'),{inventoryOnly:true})
+  }})
+  const json=loadRules({...yard,actions:{polish:{inventoryOnly:true,rules:[{text:'Shiny.'}]}}})
+  for (const s of [createSession(ts),createSession(json)]) {
+    s.start()
+    s.submit('drop brass key')
+    assert.equal(s.submit('polish brass key').status,'blocked')
+    assert.equal(s.submit('polish it').status,'blocked')
+    assert.equal(s.submit('take it then polish it').text,'Taken.\nShiny.')
+  }
+})
+
+test('a direct ID takes precedence over other exits’ aliases and a pronoun',()=>{
+  const game=defineGame({...yard,objects:[...yard.objects,{id:'it',name:'Odd bird',at:'outside',portable:true}],
+    rooms:[{...yard.rooms[0],exits:[{id:'red',aliases:['blue'],to:'outside'},{id:'blue',to:'inside'}]},yard.rooms[1]],
+    register(g){g.standard()}
+  })
+  const s=createSession(game)
+  s.start()
+  s.submit('x grille')
+  s.execute({verb:'take',noun:'it'})
+  assert.equal(s.inspectWorld().objects.it.at,'carried')
+  s.execute({verb:'go',noun:'blue'})
+  assert.equal(s.snapshot().room,'inside')
+})
+
+test('old flags, old hooks and extra action fields fail visibly',()=>{
+  for (const key of ['check','free','timedRefusal']) {
+    assert.throws(()=>createSession(defineGame({...yard,register(g){
+      g.action('open',()=>g.ok(),{[key]:true})
+    }})), /Unknown verb option/)
+    assert.throws(()=>loadRules({...yard,actions:{look:{[key]:true}}}))
+  }
+  assert.throws(()=>createSession(defineGame({...yard,register(g){
+    g.on('before' as never,()=>{})
+  }})), /Unknown event/)
+  const s=createSession(loadRules(yard))
+  s.start()
+  assert.equal(s.execute({verb:'wait',preposition:'in'}).turnsSpent,0)
+  assert.equal(s.execute({verb:'take',noun:'key',nounAdjective:'red'} as Action).status,'unknown')
+})
+
+
+test('an exit alias cannot split a noun list if GO is disabled',()=>{
+  const s=createSession(defineGame({...yard,
+    rooms:[{...yard.rooms[0],exits:[{id:'key',to:'outside'}]}],
+    register(g){g.standard(['drop'])}
+  }))
+  s.start()
+  assert.equal(s.submit('drop brass key and key').status,'unknown')
+  assert.equal(s.snapshot().turn,0)
+  assert.equal(s.getPlayerView().inventory.length,2)
+})
+
+test('a restore cannot inject unsupported fields into a pending action',()=>{
+  const s=createSession(loadRules(yard))
+  s.start()
+  assert.equal(s.submit('examine gate').status,'clarify')
+  const bad=s.snapshot()
+  Object.assign(bad.pending!.action,{nounAdjective:'iron'})
+  assert.throws(()=>s.restore(bad),/Invalid pending/)
+  assert.equal(s.submit('iron').status,'ok')
+})
+
+test('RIDE THE RED DRAGON looks up a declared ID even when it differs from the name',()=>{
+  for (const id of ['red-dragon','ember']) {
+    const s=createSession(defineGame({...yard,objects:[
+      {id,name:'Red dragon',at:'outside'},{id:'blue-dragon',name:'Blue dragon',at:'outside'}
+    ],register(g) {
+      g.action('ride', ({noun})=>g.ok(noun))
+    }}))
+    s.start()
+    assert.equal(s.submit('ride dragon').status,'clarify')
+    assert.equal(s.submit('red').text,id)
+    assert.equal(s.submit('ride the red dragon').text,id)
+    assert.equal(s.submit('ride it').text,id)
+  }
+})

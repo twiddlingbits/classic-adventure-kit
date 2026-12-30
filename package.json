@@ -19,6 +19,9 @@
   "files": [
     "dist",
     "examples/orchard",
+    "examples/aviary",
+    "docs/typescript.md",
+    "docs/typescript-reference.md",
     "docs/authoring.md",
     "docs/puzzle-design.md",
     "docs/testing.md",

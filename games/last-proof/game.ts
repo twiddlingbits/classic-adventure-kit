@@ -5,6 +5,7 @@ export default defineGame({
   ...setting,
   initial: { aligned:false, inked:false, spoiled:0 },
   register(g) {
+    g.standard()
     function shop() {
       g.rooms.shop.description = setting.rooms[0].description +
         (g.state.aligned ? ' The paper guide sits square in its slot.' : ' The paper guide sits crooked in its slot.') +
@@ -20,23 +21,27 @@ export default defineGame({
     g.phrase(/^(?:run .*roller across .*whale|give it another coat)$/i, () => ({verb:'ink',noun:'block'}))
     g.phrase(/^(?:pull a proof|try printing again)$/i, () => ({verb:'print',noun:'press'}))
     g.phrase(/^straighten that (.+)$/i, m => ({verb:'align',noun:m[1]}))
-    g.action('ink', () => {
+    g.action('ink', a => {
+      if (a.noun!=='block') return g.fail('Ink the block?')
+      if (g.state.inked) return g.fail('The whale already has an even coat of ink.')
+      if (!g.held('roller')) return g.fail('You need a roller in hand to spread the ink.')
       g.state.inked = true
-      g.say('The roller hisses across the grain. The whale shines blue.')
-    }, {meaning:"Spread ink over a surface.", check:a => a.noun!=='block' ? 'Ink the block?' : g.state.inked ? 'The whale already has an even coat of ink.' :
-      !g.held('roller') && 'You need a roller in hand to spread the ink.'})
-    g.action('align|straighten', () => {
+      return g.ok('The roller hisses across the grain. The whale shines blue.')
+    }, {meaning:"Spread ink over a surface."})
+    g.action('align|straighten', a => {
+      if (a.noun!=='guide') return g.fail('Align what?')
+      if (g.state.aligned) return g.fail('The guide is already square.')
       g.state.aligned = true
-      g.say('The guide clicks into line with the edge of the paper.')
-    }, {meaning:"Straighten or adjust a part.", check:a => a.noun!=='guide' ? 'Align what?' : g.state.aligned && 'The guide is already square.'})
-    g.action('print|pull', () => {
+      return g.ok('The guide clicks into line with the edge of the paper.')
+    }, {meaning:"Straighten or adjust a part."})
+    g.action('print|pull', a => {
+      if (!g.here('press') || !!a.noun && a.noun!=='press') return g.fail('You need the press.')
       if (g.state.inked && g.state.aligned) {
-        g.end('victory','Out slips a whale the color of the deep sea. Even the tiny eye has come through.')
-        return
+        return g.win('Out slips a whale the color of the deep sea. Even the tiny eye has come through.')
       }
       g.state.spoiled = Math.min(99,g.state.spoiled+1)
-      g.block(g.state.inked ? 'Only the tip of a blue tail prints at the edge of the sheet. The paper guide sits crooked.' :
-        'A blank sheet slides out. The whale on the block has no ink.')
-    }, {meaning:"Operate the printing press.", check:a => (!g.here('press') || !!a.noun && a.noun!=='press') && 'You need the press.'})
+      return g.fail(g.state.inked ? 'Only the tip of a blue tail prints at the edge of the sheet. The paper guide sits crooked.' :
+        'A blank sheet slides out. The whale on the block has no ink.', {turns:1})
+    }, {meaning:"Operate the printing press."})
   }
 })

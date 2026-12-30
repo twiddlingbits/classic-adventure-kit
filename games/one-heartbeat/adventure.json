@@ -257,15 +257,14 @@
     }
   ],
   "actions": {
-    "look": {"free":false,"timedRefusal":true},
-    "take": {"free":false,"timedRefusal":true},
-    "drop": {"free":false,"timedRefusal":true},
-    "examine": {"free":false,"timedRefusal":true},
-    "go": {"free":false,"timedRefusal":true},
+    "look": {"turns":1},
+    "take": {"turns":1},
+    "drop": {"turns":1},
+    "examine": {"turns":1},
+    "go": {"turns":1},
     "strike": {
       "aliases": ["stab","hit"],
       "meaning": "Attack the named opponent or body part.",
-      "timedRefusal": true,
       "blockers": [
         {"if":{"not":{"carrying":"sword"}},"text":"You need the blade in hand."},
         {"if":{"not":{"noun":["dragon","eye"]}},"text":"Strike what?"}
@@ -293,7 +292,8 @@
           "text": "Steel skids across bronze. The dragon turns on you.\nThe dragon answers with fire.",
           "result": "defeat"
         }
-      ]
+      ],
+      "turns": 1
     }
   },
   "events": {

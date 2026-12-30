@@ -21,10 +21,10 @@ export type Effect =
 export type Rule = {
   if?:Test; effects?:Effect[]; text?:string; result?:'blocked'|'attention'|Outcome
 }
-type ActionRules = Omit<VerbOptions,'check'> & {
+type ActionRules = VerbOptions & {
   aliases?:string[]
-  blockers?:{ if:Test; text:string }[]
-  rules?:Rule[]
+  blockers?:(Rule & { if:Test; text:string; turns?:number })[]
+  rules?:(Rule & { turns?:number })[]
 }
 export type Rules = {
   actions?:Record<string,ActionRules>

@@ -1,5 +1,5 @@
 import { normalize, type World } from './world.ts'
-import type { Action, Question, Thing, Variables, Verb } from './types.ts'
+import type { Action, ResolvedAction, Question, Thing, Variables, Verb } from './types.ts'
 
 const directions: Record<string,string> = {
   n:'north', ne:'northeast', e:'east', se:'southeast', s:'south', sw:'southwest',
@@ -13,16 +13,6 @@ const clean = (s: string) => normalize(s).replace(articles,'')
 const words = (s: string) => s.split(' ')
 const rawDirection = (word: string) => Object.hasOwn(directions, word) ? directions[word] : word
 const compass = [...Object.values(directions),'in','out']
-
-export function validAction(value: unknown): value is Action {
-  return !!value && typeof value === 'object' && !Array.isArray(value) &&
-    Object.hasOwn(value,'verb') && Object.entries(value).every(([k,v]) =>
-      ['verb','noun','nounAdjective','target','targetAdjective','literal','preposition'].includes(k) &&
-      typeof v === 'string' && !!v.trim()) &&
-    !(Object.hasOwn(value,'literal') && Object.hasOwn(value,'noun')) &&
-    (!Object.hasOwn(value,'nounAdjective') || Object.hasOwn(value,'noun')) &&
-    (!Object.hasOwn(value,'targetAdjective') || Object.hasOwn(value,'target'))
-}
 
 export class Parser<S extends Variables> {
   readonly world: World<S>
@@ -67,6 +57,11 @@ export class Parser<S extends Variables> {
       s => s && this.key(rawDirection(clean(s))) === this.key(value)))
   }
 
+  private direction(input:string) {
+    const go = this.world.verbs.get('go')
+    return go && !go.magic && (this.route(input) || compass.includes(rawDirection(normalize(input))))
+  }
+
   private prefix(input: string) {
     const parts = input.split(/\s+/,this.longest)
     for (let n=parts.length; n>0; n--) {
@@ -88,13 +83,13 @@ export class Parser<S extends Variables> {
       const before = line.slice(start,m.index).trim()
       if (m[0]==='.' && this.prefix(line.slice(start).trim())?.verb.literal && /^[. -]+$/.test(line.slice(m.index))) continue
       if (m[0].toLowerCase()==='and' && this.prefix(before)?.verb.literal &&
-          !this.prefix(line.slice(m.index+3).trim()) && !this.route(line.slice(m.index+3).trim())) continue
+          !this.prefix(line.slice(m.index+3).trim()) && !this.direction(line.slice(m.index+3).trim())) continue
       if (before) commands.push(before)
       start = m.index + m[0].length
       if (/^(and|,)$/i.test(m[0])) {
         const next = line.slice(start).trim().split(/[,\.]|\b(?:then|and)\b/i)[0].trim()
-        if (next && !this.prefix(next) && !this.route(next) &&
-            !compass.includes(rawDirection(normalize(next))) && !this.world.rules?.phrase(next,true) && !this.world.phrases.some(p => p.pattern.test(next))) return
+        if (next && !this.prefix(next) && !this.direction(next) &&
+            !this.world.rules?.phrase(next,true) && !this.world.phrases.some(p => p.pattern.test(next))) return
       }
     }
     const last = line.slice(start).trim()
@@ -107,10 +102,12 @@ export class Parser<S extends Variables> {
 
   matches(o: Thing, name: string) {
     const wanted = this.key(clean(name))
-    return [o.name,o.id,...o.aliases ?? []].some(alias => {
-      const terms = this.key(clean(alias))
-      return terms === wanted || (alias===o.name && words(wanted).every(w => words(terms).includes(w)))
-    })
+    const names = [o.name,o.id,...o.aliases ?? []].map(s => this.key(clean(s)))
+    if (names.includes(wanted)) return true
+    const terms = words(names[0])
+    if (words(wanted).every(word => terms.includes(word))) return true
+    return names.some(alias => wanted.endsWith(' '+alias) &&
+      words(wanted.slice(0,-alias.length-1)).every(word => terms.includes(word)))
   }
   answer(input: string) {
     const q = this.world.data.pending
@@ -118,7 +115,6 @@ export class Parser<S extends Variables> {
     const matches = q.choices.filter((c,i)=>String(i+1)===input || this.matches(this.world.objects[c.id],input))
     if (matches.length === 1) {
       const action = {...q.action,[q.field]:matches[0].id}
-      delete action[q.field==='noun'?'nounAdjective':'targetAdjective']
       return action
     }
   }
@@ -137,7 +133,7 @@ export class Parser<S extends Variables> {
       if (m) return parse(m)
     }
     const found = this.prefix(input)
-    if (!found && (this.route(input) || compass.includes(rawDirection(normalize(input)))))
+    if (!found && this.direction(input))
       return {verb:'go',noun:input}
     if (!found) return
     const {verb,rest} = found
@@ -145,7 +141,7 @@ export class Parser<S extends Variables> {
     const a: Action = {verb:verb.name}
     if (!rest) return a
     if (verb.name==='go') return {...a,noun:rest}
-    const pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|at|to|from|under|through|over)\s+(.+)$/i)
+    const pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|using|at|to|from|under|through|over)\s+(.+)$/i)
     const main = pair?.[1] ?? rest
     if (verb.literal) a.literal = unquote(main)
     else a.noun = clean(main)
@@ -165,29 +161,31 @@ export class Parser<S extends Variables> {
     return true
   }
 
-  resolve(request: Action, typed: boolean | 'target' = false): Action | Question | string {
+  resolve(request: Action, typed: boolean | 'target' = false): ResolvedAction | Question | string {
     const w = this.world
     const a = {...request}
+    if (a.preposition) a.preposition = normalize(a.preposition)
     for (const field of ['noun','target'] as const) {
       const word = a[field]
       if (!word) continue
+      const name = clean(word)
+      const direct = typed!==true && typed!==field
       if (a.verb === 'go' && field === 'noun') {
-        const exit = this.route(word)
+        const exact = direct && w.exits.find(e=>e.id===word)
+        const exit = exact || this.route(name)
         if (!exit) return 'You can’t go that way.'
         a.noun = exit.id
         continue
       }
-      const adj = field === 'noun' ? a.nounAdjective : a.targetAdjective
-      const name = clean(adj ? adj+' '+word : word)
+      const options = field==='noun' && this.verb(a.verb)?.inventoryOnly ? w.inventory : [...w.visible,...w.inventory,...w.packed]
       const focus = w.data.focus
-      if (['it','them'].includes(name)) {
-        if (!focus || !w.inScope(focus)) return 'Which object do you mean?'
+      const byId = direct && Object.hasOwn(w.objects,word)
+      if (!byId && ['it','them'].includes(name)) {
+        if (!focus || !options.some(o=>o.id===focus)) return 'Which object do you mean?'
         a[field] = focus
         continue
       }
-      const options = field==='noun' && this.verb(a.verb)?.inventoryOnly ? w.inventory : [...w.visible,...w.inventory,...w.packed]
-      const typedField = typed===true || typed===field
-      const matches = !typedField && Object.hasOwn(w.objects,word) && !adj
+      const matches = byId
         ? options.filter(o=>o.id===word)
         : options.filter(o => this.matches(o,name))
       if (!matches.length) return 'You can’t see that here.'
@@ -196,6 +194,6 @@ export class Parser<S extends Variables> {
       }
       a[field] = matches[0].id
     }
-    return a
+    return Object.freeze(a)
   }
 }

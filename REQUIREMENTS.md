@@ -1,6 +1,6 @@
 # Classic Adventure Kit
 
-**First playable version** · [Plan](PLAN.md) · [How the kit works](docs/architecture.md) · [Verification and changes](docs/verification.md)
+[Action plan](docs/action-plan.md) · [How the kit works](docs/architecture.md) · [TypeScript reference](docs/typescript-reference.md) · [Verification and changes](docs/action-results.md)
 
 The TypeScript and JSON rules engines share a single-action lifecycle and two terminal hosts. Take a Lantern remains a future host. The two Colossal Cave ports follow a personal playtest of the first 13 ports.
 
@@ -28,7 +28,7 @@ Distribute `classic-adventure-kit` on npm with TypeScript types, author guides, 
 
 Each adventure supplies an ID, title, starting room, rooms, optional objects and declared initial variables. The author chooses one of two formats. A paired example keeps `game.ts`, `adventure.json` and one `tests/` directory together.
 
-- **TypeScript** exports a typed definition with a registration function. Authors can split a game into modules and use normal calculations, pattern matching and custom logic. See the [TypeScript guide](docs/authoring.md).
+- **TypeScript** exports a typed definition with a registration function. Authors can split a game into modules and use normal calculations, pattern matching and custom logic. See the [TypeScript guide](docs/typescript.md).
 - **JSON rules** are standalone data. Validate field names, references, types and effects. Support common puzzles with ordered conditions, blockers, state updates, movement, descriptions and endings. Keep custom code, general parameter dictionaries and Game Master instructions outside the format. See the [rules reference](docs/json-rules.md). There is no compatibility layer for AI Adventure's earlier JSON schema.
 
 Both implementations use the same default actions, parser, clock, state model, host and tests. JSON evaluates its own rules directly. Implementing it with TypeScript game callbacks is a separate design question. Prefer TypeScript for unusual mechanics over expanding JSON into a programming language.
@@ -118,19 +118,17 @@ The host can read the view at any time. Reading it never issues LOOK or INVENTOR
 
 ## 3. What the parser sends
 
-An action requires `verb`. Optional fields are `nounAdjective`, `noun`, `preposition`, `targetAdjective`, `target` and `literal`. Both formats can give a verb a short public `meaning` to distinguish the intended action without disclosing its solution.
+Use one action format for TypeScript handlers, JSON rules, direct host calls, walkthroughs and AI parser proposals. Only `verb` is required. Use `noun` and `target` for stable object IDs. For GO, the noun is an exit ID. Use `literal` in place of the noun for an exact answer. The optional `preposition` matters only when it changes what the action does.
 
-The engine accepts **one action per call**. Only the verb is required. A preposition distinguishes PUT COIN IN BOX from PUT COIN ON BOX.
+| Player types | Resolved action |
+| --- | --- |
+| LOOK | `{verb:'look'}` |
+| LOOK WHITE HIVE | `{verb:'examine', noun:'white-hive'}` |
+| UNBOLT THE IRON GRILLE WITH THE BRASS KEY | `{verb:'unlock', noun:'iron-gate', preposition:'with', target:'brass-key'}` |
+| PUT GOLD COIN IN BOX | `{verb:'put', noun:'gold-coin', preposition:'in', target:'box'}` |
+| ENTER 0015 ON RED KEYPAD | `{verb:'enter', literal:'0015', preposition:'on', target:'red-keypad'}` |
 
-| Command | Verb | Noun adjective | Noun | Preposition | Target adjective | Target |
-| --- | --- | --- | --- | --- | --- | --- |
-| LOOK | look | | | | | |
-| LOOK HIVE | look | | hive | | | |
-| LOOK WHITE HIVE | look | white | hive | | | |
-| USE SWORD ON RED DRAGON | use | | sword | on | red | dragon |
-| PUT GOLD COIN IN BOX | put | gold | coin | in | | box |
-
-The parser identifies the words and their roles. The kit resolves names, adjectives, aliases and public references against the current world. Typed commands, UI selections and AI tool calls all go through the same checks and action handlers. Supplying an object ID never bypasses a check.
+The parser resolves adjectives, aliases, pronouns and follow-up answers before calling the handler. A verb and its aliases select one handler. An object and its aliases select one object. The handler never needs to reconstruct an ID from words. Both formats can give a verb a short public `meaning`. A direct call still checks scope and reach.
 
 The kit determines which objects the player can name from the visible scene and inventory. It checks reach and possession as required by the action. A visible object can be examined even when the player cannot reach it. Hidden objects and objects placed nowhere are unavailable to the player. Recheck both the noun and the target on every action.
 
@@ -205,7 +203,7 @@ For TAKE KEY THEN UNLOCK DOOR WITH IT THEN GO EAST, resolve IT after taking the 
 
 ## 5. Standard actions and time
 
-Supply a small set of actions that work from the world definitions alone. Authors can extend or replace them and register new verbs and aliases.
+TypeScript games start with no verbs. Authors can install the full set with `g.standard()`, select a subset or supply their own handlers. JSON games start with the applicable standard set. The JSON author adds blockers or supplies replacement rules. Both use the same world operations and clock.
 
 | Standard action | Default behavior | Turns |
 | --- | --- | --- |
@@ -227,55 +225,44 @@ The host recognizes HELP, SAVE, RESTORE, LOAD, UNDO, RESTART and QUIT before sen
 
 SAVE asks the session for a [snapshot](#two-kinds-of-state-one-save) and stores it in a host-managed slot. RESTORE and LOAD are synonyms. The host retrieves the snapshot and asks the session to restore it. Saving and restoring require no adventure handlers and trigger no gameplay events.
 
-### Adding a rule to a standard action
+### Writing a rule
 
-An author can add a condition to a standard action without reimplementing it. The condition reads the current state and either refuses the attempt with an explanation or lets the standard action proceed. Checking a condition never changes the world or spends a turn.
+One TypeScript handler owns each verb and its aliases. It can switch on the resolved noun, check any restrictions, change the world and return one result. A fixed fountain needs only `portable: false`. For a portable key behind bars the author can return `g.fail('You can’t reach through the bars.')` while the gate is shut and otherwise return `g.take(noun)`. EXAMINE still works. No author check runs twice.
 
-A stone fountain can be examined but has `portable = false`. The standard TAKE action refuses it without any author code.
-
-A brass key behind a barred gate has `portable = true`. EXAMINE KEY works. While the gate is shut, the author’s condition on TAKE KEY returns “You can’t reach through the bars.” Once the gate opens, the condition lets the kit perform its usual checks and move the key into inventory exactly once.
-
-An author can also replace the action handler entirely. The kit still resolves references, checks which objects the player can name and manages the turn. Only one handler performs the action.
+Ordinarily allow GIVE for a reachable item in the room or in inventory. Require direct possession only when the puzzle needs it. A pronoun follows the same rules. An ambiguous request asks for the player's choice.
 
 ### The clock
 
-Expose the number of completed turns to handlers and hosts. It starts at zero. Each action costs zero or one turn. Two timed actions on one line cost two turns. Reading or refreshing the display is always free.
+The clock starts at zero. The handler reads completed turns through `g.turn`. Success, attention and endings cost one turn by default. A refusal costs zero. LOOK, EXAMINE and INVENTORY start free in the standard library. Reading the player view always costs zero.
 
-The table gives the default costs for successful actions. Blocked attempts are free by default. A custom verb costs one turn on success unless marked `free`. Its `timedRefusal` flag can charge a turn on refusal. Authors can override either default for a standard verb. A condition rejects an attempt before the clock starts. A handler that discovers a failure after committing a turn can use `block` to report it and stop the line without refunding the turn. In *Ruins at Time's Edge*, typing INVENTORY can use up the player’s chance to act. Displaying the inventory panel still costs nothing.
+Set an optional integer `turns` from 0 through 10,000 on the verb to set its cost for resolved attempts. A handler result, JSON action row or blocker can override that cost. Events cannot schedule turns. A refusal that changes the world keeps those changes and stops the command line even when free.
 
-Use the standard WAIT action to advance time without moving. For a longer wait, repeat WAIT one turn at a time under the [compound command rules](#4-compound-commands-and-action-results). A warning that returns `attention` stops the wait immediately after that turn.
-
-An author can maintain a separate story clock. In *Germany 1942*, WAIT advances the day/night counter directly and a periodic clock can advance it again. A single WAIT can therefore change the story clock twice while consuming one game turn. Save both clocks and any partial interval.
+WAIT TWICE issues two actions. A single action with `turns: 2` runs the handler once and requests two clock ticks. A warning, refusal or ending from an event stops further ticks. Report the actual ticks spent. A separate story clock can use an author variable.
 
 ### Order of events
 
-Run the game-start hook once per new game. Hooks for the same event run in registration order. Resolve each action in this order.
+Run `start` once per new game. Run hooks for each event in registration order.
 
-1. **Resolve the request.** For an unrecognized verb, return `unknown` with the author’s reply or the default message. Return `clarify` for an ambiguity or `blocked` for a reference that is already unavailable. These early returns spend no time and run no gameplay hooks.
-2. **Decide whether the attempt is allowed and what it costs.** Evaluate the author’s conditions and applicable standard checks without side effects. Fix the cost before running any hooks.
-3. **Start the turn** if the attempt costs time. Run the turn-start hook with the count of previously completed turns.
-4. **Resolve the attempt.** For an initial refusal, record the explanation and skip the action hooks and handler. Otherwise run the before-action hook. Recheck the original targets, author conditions and standard requirements. If a hook invalidated the attempt, report `blocked` and skip the action’s effects and after-action hook. If the checks pass, run the handler once, followed by the after-action hook on success.
-5. **Finish the turn** if it started. Increment the count once, then run the turn-end hook with the new count. A timed refusal therefore advances the world even though the attempted action failed.
-6. **Report the result.** Return the ordered messages, elapsed turns and final status. An event that calls for `attention` lets the current action finish and stops the runner from starting the next one.
+1. Resolve one request. Unknown commands, invalid argument shapes, clarification questions and missing references cost nothing. A visible but distant object can produce a timed refusal.
+2. Run one eligible handler or the first matching JSON rule. Apply the result and its text. On a successful action, remember the noun for IT or THEM. A refusal preserves the previous focus. A GO direction never becomes the focus.
+3. Run `after` once on success or attention while play continues, even for a free action. Skip it on refusal.
+4. Increment the clock one tick at a time and run `turnEnd` after each increment. A paid refusal advances time. An event interruption prevents additional ticks. If play already ended in the action, count its cost once without ordinary timed events.
+5. Report the final status, messages and elapsed time. Show the arrival description after timed changes. Run `end` once for a completed game. An ending takes precedence over any other result.
 
-For example, if the turn-start hook washes the key away during TAKE KEY, the player remains empty-handed. Keep the hook’s changes and count the turn once. Never substitute a different key or restart the turn.
-
-For movement, run the leave hook in the old room, confirm the original route still works, change the player’s location and run the enter hook in the new room. If the leave hook closes the route, stop the move before changing rooms.
-
-If an action or hook ends play, stop immediately. Count any turn already started exactly once, skip remaining gameplay hooks, run the game-end hook once and return `ended`. An ending takes precedence over every other result.
+For ordinary travel run `leave` in the old room, verify that the original route still leads to the same destination, move and run `enter` in the new room. Stop if leaving is refused or the route changes. Never rerun the action handler.
 
 ## 6. Writing an adventure
 
 Define locations and objects as plain JSON-compatible records, inline or in files. Give each its own stable ID. Report duplicate IDs, an unknown starting location, missing exit destinations and invalid starting placements before play.
 
 - **Locations.** Define descriptions and exits. Query the current room, move the player, change descriptions or exits, and enumerate objects present.
-- **Objects.** Define names, adjectives, aliases, descriptions, a boolean `portable` flag and starting placement. An object can be in a room, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
+- **Objects.** Define names with distinguishing adjectives, aliases, descriptions, a boolean `portable` flag and starting placement. An object can be in a room, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
 - **Inventory.** Support starting equipment, taking, giving, dropping and checking possession. Moving an object updates its placement once. Authors never synchronize separate room and inventory lists.
 - **Handlers.** Use ordinary functions in TypeScript. In JSON, try blockers in order, run the first matching action rule and evaluate matching event rules in order. Emit messages in order, preserve intentional wording and line breaks, and support victory, defeat and quit.
 
 ### Containers
 
-Allow one level of containment, including portable baskets, opaque chests and deposit-only receptacles. Declare containers by object ID. Each can specify capacity, accepted item IDs, an author boolean for an openable lid and a successful insertion message. Items use one placement such as `in:chest`. The container’s position determines where accessible contents can be seen and reached. Closing it hides those contents. A player cannot withdraw a deposit-only item. An author handler can move it as part of a puzzle. Supply PUT when containers are declared and OPEN and CLOSE for lids. Authors can replace them.
+Allow one level of containment, including portable baskets, opaque chests and deposit-only receptacles. Declare containers by object ID. Each can specify capacity, accepted item IDs, an author boolean for an openable lid and a successful insertion message. Items use one placement such as `in:chest`. The container’s position determines where accessible contents can be seen and reached. Closing it hides those contents. A player cannot withdraw a deposit-only item. An author handler can move it as part of a puzzle. Make PUT available for containers and OPEN and CLOSE for lids. TypeScript authors opt into these verbs.
 
 ### Two kinds of state, one save
 
@@ -323,7 +310,6 @@ In `tests/brass-key.json`, the player starts in the courtyard with empty hands. 
 ```json
 {
   "name": "Recover the brass key",
-  "seed": 42,
   "steps": [
     { "action": {"verb":"take","noun":"brass-key"}, "expect":{"status":"blocked","textContains":"through the bars","turn":0,"inventory":[]} },
     { "action": {"verb":"open","noun":"gate"}, "expect":{"status":"ok","state":{"gateOpen":true},"turn":1} },
@@ -367,12 +353,12 @@ Report malformed files and unknown assertion names. On a mismatch, show the file
 
 Ship both JSON and TypeScript tests with the one-file example. For more complex checks, authors can start a session with a fixed random seed and use ordinary TypeScript assertions on messages, status and session state without starting a terminal.
 
-Use a TypeScript test to check that restoring a save also restores a pending question and the random sequence. In the orchard, let WAIT choose a sound at random using the session’s random generator.
+Use a TypeScript test to check that restoring a save also restores a pending question and the random sequence. In the orchard, let WAIT select a text reply at random using the session’s random generator.
 
 1. Enter the orchard on turn three. Type EXAMINE HIVE and capture a snapshot while “Which hive?” is pending.
 2. Answer WHITE, then WAIT. Record both replies and the resulting state.
 3. Restore the snapshot. Check that the question and both choices are back, the clock reads three and the opening has not replayed.
-4. Answer WHITE and WAIT again. Check that both replies match the originals, including the randomly chosen sound, and that both runs finish in the same state on turn four.
+4. Answer WHITE and WAIT again. Check that both replies match the originals, including the randomly chosen text, and that both runs finish in the same state on turn four.
 
 ## 9. Acceptance checks
 
@@ -390,9 +376,9 @@ Test a clean installation of the packed npm artifact before release. These check
 - EXAMINE works on both the fountain and the key. TAKE always fails for the fountain and succeeds for the key only after the gate opens. Confirm identical results for typed input, a direct action with a public reference and a simulated AI tool call.
 - Check that a recognized command needs no model call. Simulate unfamiliar wording after a move. Give the parser the new scene and verify the first move runs only once.
 - Register PLUGH and XYZZY. Verify both appear in the parser briefing without revealing their effects or adding them to the player’s display. Test a bare word, explicit speech, a typo, a negation and a question. After success, SAY THE MAGIC WORD must still ask which word. Reject a simulated tool call that supplies a word the player omitted.
-- Reject an initially stale reference for free. If a turn-start hook removes the target of TAKE, verify a refusal, an unchanged inventory and exactly one turn spent.
+- Reject an unavailable reference for free. If leaving closes a route, refuse travel and keep the player in the original room.
 - Check that a custom unknown-verb reply returns `unknown` without changing state. Try `ENTER 0015` in three-letter mode and `SAY "Wait THEN run"` in full mode. Verify the exact string reaches the handler once.
-- Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in a turn-start hook during a compound command and confirm one counted turn, one ending and no further actions.
+- Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in an after hook during a compound command and confirm one counted turn, one ending and no further actions.
 - Try a compound command that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo. Repeat WAIT until a warning interrupts the sequence.
 - From the open gate, try GO EAST THEN EXAMINE HIVE THEN GO SOUTH. Confirm the player reaches the orchard, spends one turn and gets “Which hive?” Answer WHITE. The player examines the white hive and stays in the orchard.
 - In both shells, check SAVE, RESTORE and LOAD without invoking the AI parser, spending time or running gameplay hooks.

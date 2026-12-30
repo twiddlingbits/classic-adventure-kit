@@ -2,8 +2,8 @@
   "name": "The Night Ferry / offer and ring",
   "seed": 0,
   "steps": [
-    {"command":"offer snack","expect":{"status":"blocked","textContains":"no snack in hand","turnsSpent":0}},
-    {"action":{"verb":"give","target":"ferryman"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"You have no snack in hand."}},
+    {"command":"offer snack","expect":{"status":"clarify","textContains":"Which snack?","turnsSpent":0}},
+    {"action":{"verb":"give","target":"ferryman"},"expect":{"status":"blocked","turnsSpent":0,"textContains":"Which snack do you want to give?"}},
     {"action":{"verb":"take","noun":"pear"},"expect":{"status":"ok"}},
     {"command":"offer pear to the ferryman","expect":{"status":"ok","textContains":"The ferryman accepts the snack with a solemn nod and unhooks the chain."}},
     {"action":{"verb":"go","noun":"east"},"expect":{"status":"ok","location":"deck"}},
