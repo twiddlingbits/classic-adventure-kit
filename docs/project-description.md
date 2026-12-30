@@ -40,13 +40,13 @@ The **plain text host** shows commands and replies as scrolling text. You can al
 
 The **ANSI host** gives your game the look of a classic computer adventure, right in the terminal. You can open with a custom title screen drawn in colorful ANSI characters. A live panel above the scrolling story shows the room, exits and inventory. Pick up a lantern and it moves from *You see* to *Carrying*.
 
-A website can offer more ways to play the same adventure. In the Classic player we’re developing for *Take a Lantern*, players can type commands, click an exit to travel or click an object to examine it.
+A website can give the same adventure a richer user interface. The Classic player on *Take a Lantern* shows the room, exits and inventory alongside the story. Players can type commands, click an exit to travel or click an object to examine it.
 
-Both JSON and TypeScript adventures use the same **application programming interface (API)** for embedding games in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in the browser or on a Node.js server.
+Both JSON and TypeScript adventures use the same **application programming interface (API)** for embedding games in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in a browser or as a Node.js app.
 
-The host can save a compact snapshot of the game state and restore it later with the same edition of the adventure. This makes it possible to run each move on a different server.
+The host can store a compact snapshot of the game state in a shared database. Any server running the same edition of the adventure can restore it and handle the next move. This lets you spread the work across multiple copies of your app as more people play.
 
-For example, we run the adventures on [Take a Lantern](https://www.takealantern.com/) using [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s saved game from the database, asks the engine to process the command and saves the updated game state.
+For example, [Take a Lantern](https://www.takealantern.com/) uses [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s snapshot, asks the engine to process the command and saves the updated snapshot. The function can then shut down between moves.
 
 ## Keep claims precise
 
