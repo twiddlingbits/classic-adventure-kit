@@ -30,7 +30,7 @@ Both engines use the same interface, so you can embed either kind of adventure i
 
 You can play your adventure in either of the two included terminal hosts and run automated walkthroughs to check that it still works as you make changes.
 
-## Who decides what happens when you play?
+## How the parser and game rules work together
 
 Use this example to explain what an optional AI parser does and what the author controls.
 
