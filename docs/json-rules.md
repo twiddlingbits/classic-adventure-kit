@@ -1,6 +1,8 @@
 # Write a game in JSON
 
-Use JSON for an adventure built from rooms, objects, conditions and effects. Choose [TypeScript](typescript.md) if you need custom algorithms, loops, simulations or many variations of a phrase. Both formats use the same parser, clock, hosts, saves and [walkthrough runner](testing.md). Saves record the game ID, format and author’s `saveVersion` (default 1). Increase it for incompatible changes. See [compact saves](architecture.md#compact-saves).
+Choose **JSON rules** when you can list what must be true for an action to work, what changes and what the player reads. You describe the rooms, objects and rules in one file, `adventure.json`. Classic Adventure Kit supplies the standard verbs and runs your rules.
+
+For example, you can let the engine handle TAKE and add one rule that keeps a parcel out of reach until the player lifts a latch. If a rule is easier to express as a function, consider the [TypeScript framework](typescript.md). Both formats use the same engine, [terminal hosts](terminal.md) and [walkthrough runner](testing.md).
 
 ## A first puzzle
 
@@ -59,6 +61,8 @@ The loader rejects unknown fields, invalid references and incompatible placement
 ## The world
 
 Use a stable `id`, a `title`, a starting room ID in `start`, a nonempty `rooms` list and an `initial` object, even when empty. Optional fields include `opening`, [public `help` text](terminal.md#play-and-save), [colored `titleArt`](terminal.md#ansi-controls-and-title-art) and a positive integer `saveVersion`. Use short, distinct IDs made of letters, digits, underscores and hyphens. Start with a letter or digit.
+
+[Compact saves](architecture.md#compact-saves) record the game ID, format and `saveVersion` (default 1). Increase it when a change makes earlier saves incompatible. Each format has its own saves, even when both editions share an ID.
 
 - A room needs `id`, `name` and `description`. Each optional exit in `exits` needs `id` and `to` (a room ID). Add `name`, `aliases` or `hidden` when useful. Define the return route separately.
 - Each item in `objects` needs `id`, `name` and `at`. Give it a room ID, `carried`, `nowhere` or `in:box`. Optional fields are `description`, `aliases`, `portable`, `hidden` and `distant`. An item is fixed unless marked portable. A successful standard TAKE names the item, for example `I got the brass key.` Distant items can be examined.

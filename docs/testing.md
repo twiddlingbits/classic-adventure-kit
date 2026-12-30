@@ -1,6 +1,6 @@
 # Test an adventure
 
-Classic Adventure Kit includes a regression test runner for TypeScript and JSON rules games. Each walkthrough is a JSON file containing a sequence of moves and their expected results. `cak test` replays each file from a fresh start and reports the first failing step in each walkthrough.
+Use an **automated walkthrough** to check that a winning path still works after you change the game. A walkthrough is a JSON file listing moves and the replies or changes in game state you want to check. Classic Adventure Kit’s `cak test` command replays each walkthrough from a fresh start and reports its first failing step. The same walkthrough can test both JSON and TypeScript editions of an adventure.
 
 Test the winning path, alternate solutions, refusals, losses and recovery. Check the reply and the resulting game state. For example, if the player tries to take a key through a locked gate, verify the error message, that the key stays in place and that the player can take it after opening the gate.
 

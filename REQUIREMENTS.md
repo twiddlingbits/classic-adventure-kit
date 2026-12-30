@@ -2,17 +2,17 @@
 
 [Action plan](docs/action-plan.md) · [How the kit works](docs/architecture.md) · [TypeScript reference](docs/typescript-reference.md) · [Verification and changes](docs/action-results.md)
 
-The TypeScript and JSON rules engines share a single-action lifecycle and two terminal hosts. Take a Lantern remains a future host. The two Colossal Cave ports follow a personal playtest of the first 13 ports.
+Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures in the tradition of *Colossal Cave Adventure*, *Zork* and Scott Adams’s *Adventureland*. Players explore by typing commands, collecting objects and working out how to use them to solve puzzles.
 
-Classic Adventure Kit is a simple TypeScript framework for writing and testing text adventures in the tradition of *Colossal Cave Adventure*, *Zork* and Scott Adams’s *Adventureland*. Players explore by typing commands, collecting objects and working out how to use them to solve puzzles.
+Authors can write an adventure by hand or work with an AI coding assistant. Use **JSON rules** to list conditions, effects and replies. Use the **TypeScript framework** when a function is easier to write than a list of cases.
 
-The kit gives programmers and AI coding assistants a set of tested building blocks for the mechanics that most adventures share. Authors describe rooms and objects as data and express puzzles as TypeScript functions or JSON rules.
+Both formats share a **game engine** that processes one action at a time, applies the author’s rules and tracks the game state. It provides tested operations for movement, inventory, time, saves and undo.
 
 For example, when a player takes a brass key, the kit moves it from the room to the player’s inventory. The author decides which lock it fits and what happens when the gate opens. Reusing the same tested code for taking, dropping, saving and restoring objects helps prevent mistakes such as a key appearing in two places after an undo.
 
-The program that runs the adventure and presents it to the player is the **host**. Two included Node.js hosts let authors play their game as they write it. The plain text shell accepts piped commands. The ANSI terminal keeps the room and inventory in view above the conversation. Authors can save walkthroughs as JSON and run them automatically to catch changes in the game’s behavior.
+The **host** accepts player input and displays the results. Keeping the host separate from the engine lets the same adventure run in a browser or a Node.js app. The host can use the built-in command parser, supply its own or ask an AI model to interpret unfamiliar phrasing. The game decides what happens and what the player reads.
 
-The same adventure can run unchanged in a browser or on a server such as the one behind Take a Lantern. The supplied parser handles familiar commands locally. A host can ask an AI model to interpret unfamiliar phrasing. The authored game determines the outcome and supplies the text.
+Two included terminal hosts let authors play as they write, without an internet connection. The plain text shell accepts piped commands. The ANSI terminal keeps the room and inventory in view above the story. Authors can save walkthroughs as JSON and run them automatically to catch changes in either format.
 
 ## 1. A simple host
 
@@ -31,7 +31,7 @@ Each adventure supplies an ID, title, starting room, rooms, optional objects and
 - **TypeScript** exports a typed definition with a registration function. Authors can split a game into modules and use normal calculations, pattern matching and custom logic. See the [TypeScript guide](docs/typescript.md).
 - **JSON rules** are standalone data. Validate field names, references, types and effects. Support common puzzles with ordered conditions, blockers, state updates, movement, descriptions and endings. Keep custom code, general parameter dictionaries and Game Master instructions outside the format. See the [rules reference](docs/json-rules.md). There is no compatibility layer for AI Adventure's earlier JSON schema.
 
-Both implementations use the same default actions, parser, clock, state model, host and tests. JSON evaluates its own rules directly. Implementing it with TypeScript game callbacks is a separate design question. Prefer TypeScript for unusual mechanics over expanding JSON into a programming language.
+Both formats share the same standard actions, command parser, clock, state model, hosts and tests. JSON games start with standard verbs enabled. TypeScript authors choose which ones to register. JSON evaluates its own rules directly. Implementing it with TypeScript game callbacks is a separate design question. Prefer TypeScript for unusual mechanics over expanding JSON into a programming language.
 
 Loading the definition starts no game and performs no input or output. Each host uses the same definition to start independent sessions. The adventure and core library run without a terminal, Node.js APIs, a network connection or an AI service.
 
@@ -177,7 +177,9 @@ Supply one host callback for interpretation. If it declines or fails, stop the l
 
 Use descriptive verb names such as `insert-fare`. Keep hidden objects and locations, puzzle conditions, private variables, solution instructions and predicted results out of the briefing.
 
-Expose one action tool with the same fields as the default parser. The model can propose one action for the current command or decline to choose. The kit validates the proposal against the current world and handles any clarification. If neither parser recognizes the request, return `unknown`. The model cannot invoke host controls, add moves, change state, decide success or write the reply. No narration call is needed.
+The kit’s `submitWithParser` callback accepts one proposed action with the same fields as the default parser, or a decline. The kit validates the proposal against the current world and handles any clarification. If neither parser recognizes the request, return `unknown`. The model cannot invoke host controls, change state, decide success or write the reply. No narration call is needed.
+
+A host can separately ask its AI parser to [plan several actions](docs/architecture.md#plan-several-actions-in-the-host) for one request. For “Go back to the lair,” Take a Lantern supplies recent public observations and the AI suggests a route. The host validates the sequence before submitting it through `executeLine`. The same engine processes one action at a time and the normal stopping and undo rules apply.
 
 ### Magic words and puzzle answers
 
@@ -396,6 +398,7 @@ Test a clean installation of the packed npm artifact before release. These check
 
 These checks belong to the projects using the kit. They are independent of the npm package release.
 
+- **Colossal Cave.** Wait for the owner’s personal playtest of the first 13 ports before starting either Colossal Cave port.
 - **Hosts that accept retries.** Deliver the same WAIT request twice and verify one turn and the same reply. Submit WAIT again as a new request and verify a second turn.
 - **Take a Lantern.** In the website repository, check catalog links, begin and resume, clicks versus typed commands, saves and the responsive layout. Compare the same ANSI title on desktop and in the terminal. Check the narrow-screen fallback and Start button on a phone. Compare browser and server play with both shells. Test live AI parsing and spending controls separately when the site uses a paid provider.
 - **Historical adventures.** Compare a TypeScript edition of *Ruins at Time's Edge* with the 214 historical cases, distinguishing parser differences from game behavior. Check the *Germany 1942* clock at a boundary where WAIT and a periodic event both advance it.

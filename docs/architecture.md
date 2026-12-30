@@ -1,18 +1,20 @@
 # Write a host for an adventure
 
-**The framework manages the world and the programmer writes the game.** The kit resolves names, keeps track of objects and advances time. The author decides whether the player can reach a key through the bars and what happens when the gate opens.
+Use Classic Adventure Kit to embed a text adventure in a browser or a Node.js app. The **game engine** applies the author’s rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the user interface without rewriting the adventure.
 
-A **game** defines places, objects and the rules that connect them. An **engine** applies those rules to one playthrough. A **host** accepts input, displays the result and keeps the playthrough between inputs. The same game definition can serve multiple players. Give each player a separate session.
+Both JSON and TypeScript adventures use the same programming interface. Your host can use the kit’s built-in command parser, supply its own or pass in actions directly. The engine processes one action at a time.
 
 ## Design philosophy
+
+**The framework manages the world and the programmer writes the game.** The kit resolves names, keeps track of objects and advances time. The author decides whether the player can reach a key through the bars and what happens when the gate opens.
 
 **JSON rules** make a puzzle easy to inspect. Read the conditions in order, see what changes and find the exact reply. Keep the vocabulary small. Use conditions and effects for recurring adventure mechanics. When a puzzle needs an algorithm, a simulation, a loop or many variations of one command, use TypeScript. A small format that covers common adventures is more useful than a second general-purpose programming language.
 
 **TypeScript** lets the programmer express the rule as an ordinary function. Keep the checks, changes and reply for one verb together. Use the language for branching, arithmetic and reusable functions. Use the kit for world operations whose details every author would otherwise need to get right, such as resolving two keys, moving one and undoing the move.
 
-Both approaches share one player contract. The author decides whether a gate opens, the parser identifies what the player means and the host displays the result. The same adventure works in either shell. The same walkthrough can test both implementations of a puzzle.
-
 ## The host interface
+
+The same **game** definition can serve multiple players. Give each player a separate session. The host keeps that session between inputs or restores it from a [compact save](#compact-saves).
 
 Import `GameSession` from `classic-adventure-kit`. The interface and the public data types live together in `src/host-interface.ts` in the source repository. A host that accepts `GameSession<Save>` can store the value returned by `snapshot()` and send it back to `restore()` without knowing any of its fields.
 
@@ -79,6 +81,14 @@ The callback receives one command and a fresh `Briefing`. Return a promise for o
 
 If the callback rejects or declines, the command is unknown and earlier successful actions on the line stand. Await the whole operation before issuing another command, saving or rendering. Keep interpreter credentials, tests and solutions outside the briefing.
 
+### Plan several actions in the host
+
+An AI parser can interpret a request such as “Go back to the lair.” Take a Lantern’s web host supplies a short history of rooms, exits and actions the player has seen. Its AI parser uses those observations to suggest a route. Keep the history with the player’s session and update it on Undo, restart and restore. Keep raw transcripts, private game state and puzzle answers out of model requests.
+
+The callback above returns only one action. For a route, the host validates the proposed sequence separately and calls `executeLine(actions)` after the current input has finished. Never pass unchecked model output to this method. Check exit and object IDs against public observations and exclude magic verbs and literal answers. Never retry a move that the game already refused.
+
+The same engine checks each action in order. It stops at the first result other than `ok`. If a gate blocks the second move, the first move still counts. One Undo reverses the completed moves together.
+
 ## Review a terminal session
 
 Recording is an opt-in host feature. See [Record a playtest](testing.md#record-a-playtest) for human and AI sessions. Both shells share the recorder in `cli/playtest.ts`. The host intercepts [`/note`](testing.md#add-a-player-note) before parsing a game command. Only the recorder handles the comment, so it cannot replace a pending answer, increment the submission number or create an Undo point. The recorder uses the submitted text, returned results and public player view. It never reads a private save. A log failure after a move cannot undo the move or resubmit the input.
@@ -87,7 +97,7 @@ For a custom host, `createSession(game, { traceActions: true })` includes an opt
 
 ## A replicated host
 
-A server function can finish one input and discard the session. Any replica can serve the next request. A database is one way to store the following records.
+A serverless function can load a compact snapshot from a shared database, process one input and save the updated snapshot. Any server running the same edition can handle the next move. For example, Take a Lantern uses Turn Zero functions and PostgreSQL. A host can store the following records.
 
 | Record | Contents |
 | --- | --- |

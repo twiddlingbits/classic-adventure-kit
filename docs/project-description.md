@@ -14,13 +14,13 @@ Classic Adventure Kit gives you two ways to write text adventures. You can defin
 
 ## Long description
 
-Classic Adventure Kit is a free, open-source toolkit for writing and playing classic text adventures. You design the world, write the story and decide how the game responds. The kit takes care of everyday tasks like understanding commands, moving between rooms and keeping track of what the player carries.
+Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the world, write the story and decide how the game responds.
 
-You can describe what happens with a set of simple rules or write your own code for more flexibility. Work on your own or ask an AI coding assistant to help you build and test the adventure.
+There are two ways to write your adventure. Choose **JSON rules** when you can list what happens in each situation. Choose the **TypeScript framework** when you want the flexibility to write your own functions. You can work on your own or ask an AI coding assistant to help you build and test the game.
 
-Play as you write, right in the terminal. Turn a winning sequence of moves into a test you can run after each change to catch mistakes.
+Both formats share a game engine that processes actions, moves the player between rooms, tracks inventory and counts turns. You can play as you write, right in the terminal, and turn a winning sequence of moves into a test you can run after each change.
 
-The engine runs the game and the host handles the user interface, so you can embed the same adventure in your own app or website without rewriting it.
+The **host** handles the user interface. It can use the kit’s command parser or supply its own to turn the player’s words into actions. Keeping the host separate from the engine lets you embed the same adventure in your own app or website without rewriting it.
 
 ## Longer description
 

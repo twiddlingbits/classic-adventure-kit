@@ -1,11 +1,13 @@
 # Write a Classic adventure
 
-Start with one place, a goal and one obstacle. Decide what clues the player can find and what should happen on a plausible wrong attempt. Choose one way to write the game.
+Classic Adventure Kit gives you two ways to write a text adventure. Define what happens with JSON rules or use the TypeScript framework for more flexibility. You can play and test either format in a terminal without an internet connection.
 
-- **[JSON rules](json-rules.md)** express puzzles as ordered conditions, effects and replies in `adventure.json`. The kit supplies the standard verbs. Add a blocker to change when a verb works.
-- **[TypeScript](typescript.md)** puts the checks, effects and reply in one function per verb in `game.ts`. Choose the standard verbs you want. TypeScript is useful for custom calculations, simulations or matching many variations of a phrase.
+Start with one place, a goal and one obstacle. Decide what clues the player can find and how the game should respond to a plausible wrong move. You can write the game yourself or ask an AI coding assistant to help. Choose one format for your first game.
 
-Both formats share the parser, world operations, clock, terminal hosts and [walkthrough tests](testing.md). To compare them, open The Orchard’s [JSON file](../examples/orchard/adventure.json) and [TypeScript file](../examples/orchard/game.ts). The same [walkthroughs](../examples/orchard/tests) check both editions.
+- **[JSON rules](json-rules.md)** work well when you can list the conditions, effects and reply for each action. Write them in `adventure.json`. The kit supplies the standard verbs. Add a blocker to change when a verb works.
+- **[TypeScript](typescript.md)** lets you write a function for each verb in `game.ts`. Choose the standard verbs you want. Write your own functions for calculations, simulations or actions with many variations.
+
+Both formats share a game engine that processes actions, moves objects, tracks inventory and counts turns. Compare The Orchard’s [JSON rules](../examples/orchard/adventure.json) and [TypeScript source](../examples/orchard/game.ts). The same [walkthroughs](../examples/orchard/tests) check both editions.
 
 ## Install a local build
 
@@ -75,7 +77,7 @@ For `UNLOCK THE IRON GATE WITH THE BRASS KEY`, the parser resolves both objects.
 
 The parser can quote an unrecognized verb or missing object in the player's own words. For a missing space or a wrong adjective, it can suggest names already in scope. A failed match is free. A corrected command costs whatever the action normally costs.
 
-A host or [walkthrough](testing.md#write-a-walkthrough-step) can supply the same IDs directly. The kit still checks whether the player can refer to the objects. An optional AI parser can propose an action when the local parser doesn't recognize the words. See [the host interface](architecture.md#the-host-interface).
+The **host** handles player input and displays the results. The two terminal hosts use the kit’s built-in command parser. A [custom host](architecture.md#use-an-optional-interpreter) can supply its own parser or ask an AI model to interpret unfamiliar wording. A host or [walkthrough](testing.md#write-a-walkthrough-step) can also supply the same IDs directly. The engine still checks whether the player can refer to the objects and applies your rules one action at a time.
 
 ### Commands and aliases
 

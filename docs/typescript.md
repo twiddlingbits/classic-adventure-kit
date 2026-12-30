@@ -1,6 +1,8 @@
 # Write a Classic adventure in TypeScript
 
-Use TypeScript for custom behavior, formulas or simulations. For a standalone data file, see [Write a game in JSON](json-rules.md). The same hosts and tests support both formats.
+Choose the **TypeScript framework** when you want the flexibility to write your own functions. For example, one function can decide whether a bridge will hold by adding up the weight of everything the player carries. You assign the weights. Classic Adventure Kit tracks which items the player holds and which are inside containers.
+
+You choose which standard verbs to use and write handlers for the rest. If you can list what happens in each situation, [JSON rules](json-rules.md) are another option. Both formats use the same engine, [terminal hosts](terminal.md) and [walkthrough runner](testing.md).
 
 Start with one place, a goal and one reason the player cannot reach it yet. Get the smallest version working in a terminal. Then add alternative solutions, descriptions and complications.
 
