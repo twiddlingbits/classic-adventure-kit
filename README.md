@@ -11,7 +11,9 @@ Both engines apply your rules one action at a time and track the game state. The
 
 For example, you can play the same adventure in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/architecture.md).
 
-Both terminals use the kit’s built-in command parser and work offline. A custom host can also supply its own parser or ask an AI model to interpret unfamiliar wording.
+The host uses a **command parser** to turn the player’s words into actions the engine can run. For example, the parser recognizes “Pick up the brass key” as the action `TAKE` and identifies the brass key as the object. Both terminal hosts use the kit’s built-in parser and work without an internet connection.
+
+In your own host, you can use an AI model as a **sophisticated natural-language parser**. If the player types “Go back to the lair,” the AI can use recent moves to [work out a route](docs/architecture.md#plan-several-actions-in-the-host). The same engine processes each move as if the player had typed it separately.
 
 ## Play a game
 
@@ -37,16 +39,16 @@ To play the JSON edition in the plain text terminal, run `npm run play -- exampl
 
 ## Command reference
 
-For a separate author workspace, [install the local package](docs/authoring.md#install-a-local-build). Its command is **`cak`**.
+To write your own adventure, create a folder outside the kit repository for your game files and tests. [Install the kit in that folder](docs/authoring.md#install-a-local-build). From there, use `npx` to run the kit’s **`cak`** command.
 
 | Command | What it does |
 | --- | --- |
-| `cak play game.ts` or `cak p game.ts` | Play in a scrolling terminal. Accepts piped commands. |
-| `cak play game.ts --ansi` | Show the title with optional color art and keep the room, exits and inventory above the scrolling story. |
-| `cak play game.ts --log` | Record a private transcript in either terminal. Use [`/note <comment>`](docs/testing.md#add-a-player-note) to annotate the last command. |
-| `cak test game.ts` or `cak t game.ts` | Check the JSON walkthroughs beside the game. |
-| `cak test game.ts tests/escape.json` | Run one walkthrough. |
-| `cak test orchard --both` | Run the same walkthroughs against both formats. |
+| `npx cak play game.ts` or `npx cak p game.ts` | Play in a scrolling terminal. Accepts piped commands. |
+| `npx cak play game.ts --ansi` | Show the title with optional color art and keep the room, exits and inventory above the scrolling story. |
+| `npx cak play game.ts --log` | Record a private transcript in either terminal. Use [`/note <comment>`](docs/testing.md#add-a-player-note) to annotate the last command. |
+| `npx cak test game.ts` or `npx cak t game.ts` | Check the JSON walkthroughs beside the game. |
+| `npx cak test game.ts tests/escape.json` | Run one walkthrough. |
+| `npx cak test orchard --both` | Run the same walkthroughs against both formats. |
 
 Substitute `adventure.json` for `game.ts` in either shell or the test runner. See [terminal controls and save slots](docs/terminal.md).
 
