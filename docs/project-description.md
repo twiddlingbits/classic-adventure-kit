@@ -2,7 +2,7 @@
 
 Use the descriptions below for README introductions, listings and announcements. Choose one that fits the space you have and adjust the wording for your readers.
 
-The author writes the rules. The parser works out what the player wants to do. The game applies the rules to decide what happens.
+The author writes the rules. The host uses a parser to turn the player’s words into actions. The game applies the rules to decide what happens.
 
 ## One sentence
 
@@ -10,7 +10,7 @@ Classic Adventure Kit is an open-source toolkit for writing, testing and playing
 
 ## Short description
 
-Classic Adventure Kit gives you two ways to write text adventures. You can define the rules in JSON or program the game using the kit’s TypeScript framework. The framework interprets player commands, handles movement between rooms and keeps track of inventory, so you don’t have to build those features yourself.
+Classic Adventure Kit gives you two ways to write text adventures. You can define the rules in JSON or program the game using the kit’s TypeScript framework. The kit handles movement and inventory for both formats. The program that runs your game can use the kit’s command parser or supply its own.
 
 ## Longer description
 
@@ -26,13 +26,15 @@ Both formats use the same tools for movement, inventory and turn counting. Playe
 
 You can test either format with **automated walkthroughs**. You list the moves and the results you expect. After you change the game, the kit can replay those moves and flag any unexpected changes in the replies or game state.
 
-The built-in parser turns player commands into game actions without an internet connection or an AI service. You can also use an AI model as a sophisticated natural-language parser.
-
 The **engine** applies your rules and keeps track of the game state. For example, it remembers where the player is, what they’re carrying and which doors they’ve unlocked.
 
 The **host** handles player input and displays the results. Keeping the host separate from the engine lets you change the user interface without changing the adventure.
 
-The kit includes two hosts for playing your adventure in a terminal window. The plain text host shows commands and replies as scrolling text. The ANSI host keeps the current room, exits and inventory in view while you type.
+The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
+
+Suppose a player types “Go back to the lair.” An AI parser could identify the destination. To guide the player through several rooms, a custom host could use a map of routes the player has already explored and send the engine a sequence of moves. The engine checks each move and stops if the way is blocked.
+
+The kit includes two terminal hosts. Both use the built-in TypeScript parser and work without an internet connection or an AI service. The plain text host shows commands and replies as scrolling text. The ANSI host keeps the current room, exits and inventory in view while you type.
 
 A website can offer more ways to play the same adventure. On *Take a Lantern*, players can type commands, click an exit to travel or click an object to examine it.
 
@@ -41,12 +43,6 @@ Both the JSON and TypeScript engines provide the same **application programming 
 The host can save a compact snapshot of the game state and ask the engine to restore it later. This makes it possible to run each move on a different server.
 
 For example, we run the adventures on [Take a Lantern](https://www.takealantern.com/) using [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s saved game from the database, asks the engine to process the command and saves the updated game state.
-
-## How the parser and game rules work together
-
-Use this example to explain what an optional AI parser does and what the author controls.
-
-A player types “Lower the drawbridge, then go east.” The parser tells the game to try lowering the drawbridge. The author’s rules require the player to unlock the winch first. If it’s locked, the bridge stays up and the game skips the move east. The same rule applies whether you use the built-in parser or an AI model.
 
 ## Keep claims precise
 
