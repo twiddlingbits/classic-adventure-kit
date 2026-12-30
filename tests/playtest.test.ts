@@ -1,0 +1,231 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import test, { type TestContext } from 'node:test'
+import { host } from '../cli/host.ts'
+import { playtestRecorder } from '../cli/playtest.ts'
+import { createSession, defineGame, loadRules } from '../src/index.ts'
+import aviary from '../examples/aviary/game.ts'
+
+function scratch(t:TestContext) {
+  mkdirSync('.local',{recursive:true})
+  const dir=mkdtempSync(resolve('.local','playtest-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  return dir
+}
+function play(home:string,game:string,args:string[],input:string) {
+  const r=spawnSync(process.execPath,['cli/main.ts','p',game,...args],{
+    encoding:'utf8',input,timeout:15000,windowsHide:true,
+    env:{...process.env,HOME:home,USERPROFILE:home}
+  })
+  assert.ifError(r.error)
+  return r
+}
+
+test('log is opt-in, survives EOF, preserves output and never replaces a previous log',t=>{
+  const dir=scratch(t)
+  const game='examples/aviary/game.ts'
+  const input='exaine gate\nexamine gate\niron\nopen it with brass key\nundo\nrestart\n'
+  const plain=play(dir,game,[],input)
+  assert.equal(plain.status,0,plain.stderr)
+  assert.equal(plain.stderr,'')
+  assert.deepEqual(readdirSync(dir),[])
+  const logged=play(dir,game,['--log','--plain','--saves',dir],input)
+  assert.equal(logged.status,0,logged.stderr)
+  assert.equal(logged.stdout,plain.stdout)
+  const folder=join(dir,'.classic-adventure-kit','playtests')
+  const files=readdirSync(folder)
+  assert.equal(files.length,1)
+  const file=join(folder,files[0])
+  assert.ok(logged.stderr.includes(file))
+  const text=readFileSync(file,'utf8')
+  assert.match(text,/aviary \| typescript \| plain/)
+  assert.match(text,/> exaine gate\n  \[unknown \+0\]/)
+  assert.match(text,/Choices: Iron gate \[iron-gate\], Wooden gate/)
+  assert.match(text,/> iron\n  \[ok \+0\].*"noun":"iron-gate"/)
+  assert.match(text,/open it with brass key\n  \[ok \+1\].*"target":"brass-key"/)
+  assert.match(text,/#5 .*Turn 0.*\n> undo/)
+  assert.match(text,/#6 .*Turn 0.*\n> restart/)
+  assert.doesNotMatch(text,/edged in silver|saveVersion|random|meaning|aliases|\x1b/)
+  const unsafe=play(dir,game,['--log',join(dir,'walkthrough.json')],'quit\n')
+  assert.equal(unsafe.status,1)
+  assert.match(unsafe.stderr,/\.log file/)
+  assert.deepEqual(readdirSync(dir),['.classic-adventure-kit'])
+  const retry=play(dir,game,['--log',file],'quit\n')
+  assert.equal(retry.status,1)
+  assert.equal(readFileSync(file,'utf8'),text)
+})
+
+test('JSON logs show the actual shell, controls, interruptions and recovery without exception details',t=>{
+  const dir=scratch(t)
+  const file=join(dir,'a playtest.log')
+  const game='examples/orchard/adventure.json'
+  const input='help\n/note Helpful\nload missing\nsave trial\ntake key then east\nopen gate then get key then east\nload trial\nopen gate then get key then east then south\nquit\n'
+  const r=play(dir,game,['--saves',dir,'--log',file,'--ansi'],input)
+  assert.equal(r.status,1) // missing slot
+  const text=readFileSync(file,'utf8')
+  assert.match(text,/json-rules \| plain/)
+  assert.match(text,/> help\n  \[control\]/)
+  assert.match(text,/Player note \| #1 .*Helpful/)
+  assert.match(r.stdout,/Note recorded\./)
+  assert.match(text,/> load missing\n  \[error\]/)
+  assert.doesNotMatch(text,/ENOENT|slot-missing|stack/)
+  assert.ok(!text.includes(dir))
+  assert.match(text,/> save trial[\s\S]*Saved\./)
+  assert.match(text,/> take key then east\n  \[blocked \+0\].*"verb":"take"\S*\n  \| You/)
+  assert.match(text,/#6 .*Turn 0.*\n> load trial/)
+  assert.match(text,/Carrying: Brass key/)
+  assert.match(text,/Outcome: victory[\s\S]*> quit/)
+})
+
+test('the recorder writes immediately, strips terminal controls and cannot interrupt a move',t=>{
+  let text=''
+  const original=createSession(aviary)
+  original.start()
+  assert.equal(original.submit('look').results[0].action,undefined)
+  const s=createSession(aviary,{traceActions:true})
+  const warn=t.mock.method(console,'error',()=>{})
+  const shell=host(s,'.local',playtestRecorder(chunk=>{
+    if(chunk.includes('> take')) throw Error('disk full')
+    text+=chunk
+  }))
+  shell.start(true)
+  assert.match(text,/Room: Moonlight/)
+  shell.input('x grille')
+  assert.match(text,/Brass filings/)
+  shell.input('oops\x1b[31m')
+  assert.doesNotMatch(text,/\x1b/)
+  assert.equal(shell.input('take brass key'),'Taken.')
+  assert.equal(shell.view().turn,1)
+  assert.equal(shell.input('take silver key'),'Taken.')
+  assert.equal(shell.view().turn,2)
+  assert.equal(shell.input('/note disk full'),'Could not record the note.')
+  assert.equal(warn.mock.callCount(),1)
+  assert.doesNotMatch(text,/Taken\./)
+})
+
+test('missing names only suggest public, eligible objects in both formats',()=>{
+  const base={ id:'locks',title:'Locks',rooms:[{id:'hall',name:'Hall',description:'A hall.'}],
+    start:'hall',initial:{},objects:[
+      {id:'hidden',name:'Ruby key',at:'hall',hidden:true},
+      {id:'unseen',name:'Old key',at:'nowhere'},
+      {id:'brass',name:'Brass key',at:'hall'},
+      {id:'silver',name:'Silver key',at:'carried',portable:true}
+    ]}
+  const ts=defineGame({...base,register(g){
+    g.standard()
+    g.action('use',()=>g.ok(),{inventoryOnly:true})
+  }})
+  const json=loadRules({...base,actions:{use:{inventoryOnly:true,rules:[{text:'OK'}]}}})
+  for(const s of [createSession(ts),createSession(json)]) {
+    s.start()
+    const reply=s.submit('x green key then wait')
+    assert.match(reply.text,/green key.*brass key.*silver key/)
+    assert.doesNotMatch(reply.text,/ruby|old/i)
+    assert.equal(reply.results.length,1)
+    assert.equal(reply.turnsSpent,0)
+    assert.equal(s.submit('x brasskey').text,"You can’t see 'brasskey' here. Try 'brass key'.")
+    assert.equal(s.submit('use gold key').text,"You aren’t carrying 'gold key'. Try 'silver key'.")
+    assert.equal(s.submit('exaine silver key').text,"I don’t understand 'exaine'")
+    assert.equal(s.getPlayerView().turn,0)
+  }
+})
+
+test('phrases keep private references out of replies and logs in both formats',()=>{
+  const base={ id:'latch',title:'Latch',start:'hall',initial:{},
+    rooms:[{id:'hall',name:'Hall',description:'A hall.'}],
+    objects:[{id:'gold',name:'Gold lock',at:'hall'}, {id:'iron',name:'Iron lock',at:'hall'},
+      {id:'secret-key',name:'Secret key',at:'nowhere'}]}
+  const hidden={verb:'take',noun:'secret-key'}
+  const ambiguous={verb:'turn',noun:'lock',target:'secret-key'}
+  const ts=defineGame({...base,register(g){
+    g.standard()
+    g.action('turn',()=>g.ok())
+    g.phrase(/^reach$/,()=>hidden)
+    g.phrase(/^try$/,()=>ambiguous)
+  }})
+  const json=loadRules({...base,actions:{turn:{rules:[{text:'OK'}]}},
+    phrases:[{input:'reach',action:hidden},{input:'try',action:ambiguous}]})
+  for (const s of [createSession(ts,{traceActions:true}),createSession(json,{traceActions:true})]) {
+    let log=''
+    const h=host(s,'.local',playtestRecorder(chunk=>{ log+=chunk }))
+    h.start()
+    assert.equal(h.input('reach'),'You can’t see that here.')
+    assert.match(h.input('try')!,/Which/)
+    const current=s.snapshot()
+    s.restore(current)
+    assert.equal(h.input('gold'),'You can’t see that here.')
+    delete current.pending!.targetSource
+    Object.assign(current.pending!,{typedTarget:true})
+    s.restore(current)
+    assert.equal(h.input('iron'),'You can’t see that here.')
+    assert.doesNotMatch(log,/secret/i)
+    assert.match(h.input('turn lock with red key')!,/Which lock/)
+    s.restore(s.snapshot())
+    assert.match(h.input('iron')!,/red key/)
+    assert.equal(h.view().turn,0)
+  }
+})
+
+test('two-word mode never suggests an unplayable multiword name',()=>{
+  const s=createSession({...aviary,parser:{twoWords:true}})
+  s.start()
+  assert.equal(s.submit('x brasskey').text,"You can’t see 'brasskey' here.")
+  assert.match(s.submit('x brass').text,/Nothing special/)
+})
+
+test('literal action traces cannot insert terminal controls or fake log rows',()=>{
+  let text=''
+  const s=createSession(defineGame({...aviary,register(g){
+    g.action('say',a=>g.ok(a.literal),{literal:true})
+  }}),{traceActions:true})
+  const h=host(s,'.local',playtestRecorder(chunk=>{text+=chunk}))
+  h.start()
+  h.input('say "abc\u009b31mred\u2028new\u2029row"')
+  assert.match(text,/literal/)
+  assert.doesNotMatch(text,/[\u009b\u2028\u2029]/)
+  assert.match(text,/\n  \| new\n  \| row/)
+})
+
+test('notes stay with the opening or preceding command without taking over the game',()=>{
+  let text=''
+  const s=createSession(aviary,{traceActions:true})
+  const h=host(s,'.local',playtestRecorder(chunk=>{ text+=chunk }))
+  h.start()
+  assert.match(h.input('/note')!,/followed by your comment/)
+  assert.equal(h.input(' /NOTE I want a longer opening. '),'Note recorded.')
+  assert.match(text,/Player note \| Opening \| .* \| I want a longer opening\./)
+  assert.equal(h.input('x gate'),'Which gate?')
+  const pending=s.snapshot()
+  assert.equal(h.input('/note I expected a choice then a hint.'),'Note recorded.')
+  assert.equal(h.input('/note undo then restart'),'Note recorded.')
+  assert.deepEqual(s.snapshot(),pending)
+  assert.match(h.input('iron')!,/Brass filings/)
+  h.input('open iron gate with brass key')
+  h.input('open wooden gate with silver key')
+  assert.equal(h.view().outcome,'victory')
+  assert.equal(h.input('/note Good ending.\u2028#99 \x1b[31mred'),'Note recorded.')
+  assert.match(text,/Player note \| #4 .*Good ending\. #99 red\n$/)
+  assert.match(h.input('undo')!,/Undone/)
+  assert.equal(h.view().turn,1)
+  assert.equal(h.view().outcome,undefined)
+  h.input('restart')
+  assert.equal(h.view().turn,0)
+  assert.equal(text.match(/Player note \| #1 /g)?.length,2)
+  assert.match(text,/#2 .*\n> iron/)
+  assert.match(text,/#6 .*\n> restart/)
+  assert.doesNotMatch(text,/^> \/note|[\u2028\x1b]/mi)
+})
+
+test('notes require opt-in and log remains an ordinary game verb',()=>{
+  const s=createSession(defineGame({...aviary,register(g){
+    g.action('log',()=>g.ok('Logged a sighting.'))
+  }}))
+  const h=host(s,'.local')
+  h.start()
+  assert.match(h.input('/note My comment')!,/Logging is off.*--log/)
+  assert.equal(h.view().turn,0)
+  assert.equal(h.input('log'),'Logged a sighting.')
+  assert.equal(h.view().turn,1)
+})

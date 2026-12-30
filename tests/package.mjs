@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 
 // Use only the newly packed artifact. Keep the scratch project isolated from checkout imports.
@@ -14,17 +14,26 @@ try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',cwd],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
   for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md',
-    'examples/aviary/game.ts','docs/typescript.md','docs/typescript-reference.md','examples/orchard/adventure.json','docs/json-rules.md','docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/architecture.md'])
+    'examples/aviary/game.ts','docs/typescript.md','docs/typescript-reference.md','examples/orchard/adventure.json','docs/json-rules.md','docs/authoring.md','docs/puzzle-design.md','docs/testing.md','docs/terminal.md','docs/architecture.md'])
     assert.ok(shipped.includes(path), 'Missing '+path)
-  assert.ok(!shipped.some(f=>f.startsWith('games/')||f.startsWith('tests/')||f.includes('.local/')))
+  assert.ok(!shipped.some(f=>f.startsWith('games/')||f.startsWith('tests/')||f.includes('.local/')||f.endsWith('.log')))
   writeFileSync(join(cwd,'package.json'),JSON.stringify({private:true,type:'module',scripts:{cak:'cak'}}))
   npm(['install','--offline','--ignore-scripts','--no-audit','--no-fund','./'+pack.filename])
   const kit=join(cwd,'node_modules','classic-adventure-kit')
   const manifest=JSON.parse(readFileSync(join(kit,'package.json'),'utf8'))
   assert.equal(manifest.bin.cak,'dist/cli/main.js')
+  // A new system file needs a pointer to its behavior in the shipped guides.
+  const map=readFileSync(join(kit,'docs','architecture.md'),'utf8').split('### Source map')[1].split('## From one line')[0]
+  for (const folder of ['src','cli']) {
+    const section=map.split('Source under `'+folder+'/`')[1].split('Source under')[0]
+    for (const path of readdirSync(folder,{recursive:true}).filter(p=>p.endsWith('.ts')))
+      assert.ok(section.includes('`'+path.replaceAll('\\','/')+'`'), 'Missing guide for '+path)
+  }
   cpSync(join(kit,'examples','orchard'),join(cwd,'orchard'),{recursive:true})
   cpSync(join(kit,'examples','aviary'),join(cwd,'aviary'),{recursive:true})
-  assert.match(npm(['run','--silent','cak','--','test','aviary/game.ts']),/2\/2 walkthroughs passed/)
+  assert.match(npm(['run','--silent','cak','--','test','aviary/game.ts']),/3\/3 walkthroughs passed/)
+  npm(['run','--silent','cak','--','p','aviary/game.ts','--log','round.log'],cwd,'exaine gate\n/note Typo test\nexamine grille\nquit\n')
+  assert.match(readFileSync(join(cwd,'round.log'),'utf8'),/exaine gate[\s\S]*unknown[\s\S]*Player note \| #1 .*Typo test[\s\S]*iron-gate/)
   const run=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/game.ts'],cwd,input)
   const moves='open gate\ntake key\neast\nsouth\n'
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
@@ -41,6 +50,11 @@ try {
   const delivery=npm(['run','--silent','cak','--','p','adventure.json'],cwd,'take parcel\nexamine latch\nlift latch\ntake parcel\n')
   assert.match(delivery,/latch holds the hatch shut/)
   assert.match(delivery,/VICTORY/)
+  const parcelRules=JSON.parse(example('json-rules','json'))
+  parcelRules.actions.examine=JSON.parse(example('json-rules','json',1)).examine
+  writeFileSync(join(cwd,'fog.json'),JSON.stringify(parcelRules))
+  const fog=npm(['run','--silent','cak','--','p','fog.json'],cwd,'x\nread latch\nquit\n')
+  assert.match(fog,/Examine what\?[\s\S]*The fog hides the details\./)
   writeFileSync(join(cwd,'game.ts'),example('typescript','ts'))
   writeFileSync(join(cwd,'host.ts'),[example('architecture','ts'), example('architecture','ts',1),
     "const saved = createSession(game)", "saved.start()", "console.log(applyLine(saved, saved.snapshot(), 'open gate').response.text)"].join('\n'))

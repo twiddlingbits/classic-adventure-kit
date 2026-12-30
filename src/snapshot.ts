@@ -71,7 +71,8 @@ export function validate<S extends Variables>(game: Definition<S>, data: WorldDa
   if (data.focus !== undefined) assert(objects.has(data.focus), 'Unknown focus')
   const q = data.pending
   if (q !== undefined) {
-    assert((q.typedTarget===undefined || typeof q.typedTarget==='boolean') && ['noun','target'].includes(q.field) && typeof q.prompt === 'string' &&
+    assert((q.targetSource===undefined || q.targetSource==='phrase' || q.targetSource==='input') &&
+      ['noun','target'].includes(q.field) && typeof q.prompt === 'string' &&
       validAction(q.action) &&
       Array.isArray(q.choices) && q.choices.length > 1 &&
       q.choices.every(c => inScope(game,data,c.id) && data.objects[c.id].name===c.name), 'Invalid pending question')
@@ -136,6 +137,14 @@ function applyChanges<T extends {id:string}>(definitions: T[], changes: Record<s
 export function readSave<S extends Variables>(game: Definition<S>, data: Snapshot<S> | WorldData<S>): WorldData<S> {
   assert(data?.game === game.id && data.saveVersion === (game.saveVersion ?? 1), 'Incompatible save')
   const saved = structuredClone(data)
+  // Earlier saves used the same flag for player words and authored substitutions.
+  // Preserve word matching, but only echo targets known to have come from the player.
+  const q = saved.pending
+  if (q && typeof q==='object' && 'typedTarget' in q) {
+    assert(typeof q.typedTarget==='boolean', 'Invalid pending question')
+    if (q.typedTarget) q.targetSource = 'phrase'
+    delete q.typedTarget
+  }
   if (saved.version === 1) {
     validate(game,saved)
     saved.objects = Object.fromEntries((game.objects ?? []).map(({id}) => [id,saved.objects[id]]))

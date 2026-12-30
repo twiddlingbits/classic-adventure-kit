@@ -24,7 +24,10 @@ export type Definition<S extends Variables> = {
   parser?: { twoWords?: boolean; threeLetters?: boolean }
 }
 export type { Adventure } from './typescript/game.ts'
-export type Question = { typedTarget?: boolean; prompt: string; choices: Choice[]; action: Action; field: 'noun' | 'target' }
+export type Question = {
+  prompt: string; choices: Choice[]; action: Action; field: 'noun' | 'target'
+  targetSource?: 'input' | 'phrase'
+}
 /** Full in-memory world, also the version 1 save format. */
 export type WorldData<S extends Variables> = {
   version: 1; format?: 'json-rules'; saveVersion: number; game: string; state: S; room: string; turn: number; random: number

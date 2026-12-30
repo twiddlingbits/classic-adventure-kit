@@ -17,14 +17,19 @@
     "cak": "dist/cli/main.js"
   },
   "files": [
-    "dist",
-    "examples/orchard",
-    "examples/aviary",
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "examples/orchard/*.ts",
+    "examples/orchard/adventure.json",
+    "examples/orchard/tests/*.json",
+    "examples/aviary/game.ts",
+    "examples/aviary/tests/*.json",
     "docs/typescript.md",
     "docs/typescript-reference.md",
     "docs/authoring.md",
     "docs/puzzle-design.md",
     "docs/testing.md",
+    "docs/terminal.md",
     "docs/architecture.md",
     "docs/json-rules.md"
   ],

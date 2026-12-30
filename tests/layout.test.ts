@@ -1,4 +1,5 @@
-import { mkdtempSync, mkdirSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { test } from 'node:test'
 import { stripVTControlCharacters as strip } from 'node:util'
 import { spawnSync } from 'node:child_process'
@@ -37,6 +38,7 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
   const code=String.raw`
     import {PassThrough} from 'node:stream'
     import {host} from './cli/host.ts'
+    import {openPlaytestLog} from './cli/playtest.ts'
     import {playAnsi} from './cli/ansi.ts'
     import {createSession} from './src/index.ts'
     import game from './examples/orchard/game.ts'
@@ -46,11 +48,12 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
     input.setRawMode=raw=>{input.isRaw=raw}
     Object.defineProperty(process,'stdin',{value:input})
     Object.assign(process.stdout,{columns:80,rows:24})
-    const s=createSession(game)
-    const shell=host(s,process.argv[1])
+    const s=createSession(game,{traceActions:true})
+    const record=openPlaytestLog(process.argv[1]+'/ansi.log',s,'ansi')
+    const shell=host(s,process.argv[1],record)
     playAnsi(shell)
     const type=text=>{for(const key of text) input.write(key)}
-    type('\ropen gate then take key then east then examine hive\rsave\rrestart\rrestore\rwhte')
+    type('\ropen gate then take key then east then examine hive\rsave\rrestart\rrestore\r/note More detail here.\rwhte')
     Object.assign(process.stdout,{columns:40,rows:12})
     process.stdout.emit('resize')
     for(const key of ['\x1bOQ','\x1b[5~','\x1b[6~','\x1b[D','\x1b[D']) input.write(key)
@@ -59,7 +62,7 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
     assert.equal(s.snapshot().focus,'white')
     type('south\r')
     assert.equal(s.getPlayerView().outcome,'victory')
-    type('quit\r')
+    type('/note Liked the ending.\rquit\r')
     assert.equal(input.isRaw,false)
   `
   const r=spawnSync(process.execPath,['--input-type=module','-e',code,saves],
@@ -67,6 +70,14 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
   assert.equal(r.status,0,r.stderr)
   assert.match(r.stdout,/steady humming/)
   assert.match(r.stdout,/VICTORY/)
+  const log=readFileSync(join(saves,'ansi.log'),'utf8')
+  assert.match(log,/typescript \| ansi/)
+  assert.match(log,/Room: A brass key/)
+  assert.match(log,/Player note \| #4 .*More detail here\./)
+  assert.match(log,/Player note \| #6 .*Liked the ending\./)
+  assert.match(log,/> white\n  \[ok \+0\].*"noun":"white"/)
+  assert.doesNotMatch(log,/whte|\x1b/)
+  assert.match(log,/Outcome: victory[\s\S]*> quit/)
 })
 
 test('an ending during the opening shows the result and score on both start and restart',()=>{

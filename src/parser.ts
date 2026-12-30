@@ -14,6 +14,26 @@ const words = (s: string) => s.split(' ')
 const rawDirection = (word: string) => Object.hasOwn(directions, word) ? directions[word] : word
 const compass = [...Object.values(directions),'in','out']
 
+// Phrases can resolve like typed words but may contain names the player never supplied.
+export type References = { noun?: 'input' | 'phrase'; target?: 'input' | 'phrase' }
+type Parsed = {action:Action; refs:References}
+const fromPhrase = (action:Action):Parsed => ({action,refs:{noun:'phrase',target:'phrase'}})
+
+// Suggest public names only. Leave the decision and the next move to the player.
+function missing(name:string, options:Thing[], carried:boolean, twoWords=false) {
+  const problem = (carried ? "You aren’t carrying '" : "You can’t see '")+name+"'"+(carried ? '.' : ' here.')
+  const names = [...new Set(options.map(item=>normalize(item.name)))]
+    .filter(n=>!twoWords || !n.includes(' '))
+  const joined = names.filter(n=>clean(n).replaceAll(' ','')===name.replaceAll(' ',''))
+  if (joined.length===1) return problem+" Try '"+joined[0]+"'."
+  const noun = words(name).at(-1)
+  const related = names.filter(n=>words(clean(n)).at(-1)===noun)
+  if (!related.length || related.length>3) return problem
+  const suggestions = related.map(n=>"'"+n+"'")
+  const last = suggestions.pop()
+  return problem+' Try '+(suggestions.length ? suggestions.join(', ')+' or ' : '')+last+'.'
+}
+
 export class Parser<S extends Variables> {
   readonly world: World<S>
   private names = new Map<string, Verb>()
@@ -109,29 +129,33 @@ export class Parser<S extends Variables> {
     return names.some(alias => wanted.endsWith(' '+alias) &&
       words(wanted.slice(0,-alias.length-1)).every(word => terms.includes(word)))
   }
-  answer(input: string) {
+  answer(input: string): Parsed | undefined {
     const q = this.world.data.pending
     if (!q) return
     const matches = q.choices.filter((c,i)=>String(i+1)===input || this.matches(this.world.objects[c.id],input))
     if (matches.length === 1) {
       const action = {...q.action,[q.field]:matches[0].id}
-      return action
+      return {action, refs:{target:q.targetSource}}
     }
   }
 
-  parse(input: string): Action | string | undefined {
+  parse(input: string): Parsed | string | undefined {
     const {game,phrases} = this.world
     if (controls.has(normalize(input).split(' ')[0])) return 'Use host controls on a line of their own.'
     if (game.parser?.twoWords && input.split(/\s+/).length > 2) return 'Use a verb and one word.'
     if (/^say (?:the )?magic word$/i.test(input)) return 'Which word?'
     const magic = this.verb(unquote(input.replace(speech,'')))
-    if (magic?.magic && this.explicit(input,magic)) return {verb:magic.name}
+    if (magic?.magic && this.explicit(input,magic)) return {action:{verb:magic.name},refs:{}}
     const mapped = this.world.rules?.phrase(input)
-    if (mapped) return mapped
+    if (mapped) return fromPhrase(mapped)
     for (const {pattern,parse} of phrases) {
       const m = input.match(pattern)
-      if (m) return parse(m)
+      if (m) return fromPhrase(parse(m))
     }
+    const action = this.parseWords(input)
+    if (action) return {action,refs:{noun:'input',target:'input'}}
+  }
+  private parseWords(input:string):Action | undefined {
     const found = this.prefix(input)
     if (!found && this.direction(input))
       return {verb:'go',noun:input}
@@ -161,7 +185,7 @@ export class Parser<S extends Variables> {
     return true
   }
 
-  resolve(request: Action, typed: boolean | 'target' = false): ResolvedAction | Question | string {
+  resolve(request: Action, refs: References = {}): ResolvedAction | Question | string {
     const w = this.world
     const a = {...request}
     if (a.preposition) a.preposition = normalize(a.preposition)
@@ -169,7 +193,7 @@ export class Parser<S extends Variables> {
       const word = a[field]
       if (!word) continue
       const name = clean(word)
-      const direct = typed!==true && typed!==field
+      const direct = !refs[field]
       if (a.verb === 'go' && field === 'noun') {
         const exact = direct && w.exits.find(e=>e.id===word)
         const exit = exact || this.route(name)
@@ -177,7 +201,8 @@ export class Parser<S extends Variables> {
         a.noun = exit.id
         continue
       }
-      const options = field==='noun' && this.verb(a.verb)?.inventoryOnly ? w.inventory : [...w.visible,...w.inventory,...w.packed]
+      const carried = field==='noun' && !!this.verb(a.verb)?.inventoryOnly
+      const options = carried ? w.inventory : [...w.visible,...w.inventory,...w.packed]
       const focus = w.data.focus
       const byId = direct && Object.hasOwn(w.objects,word)
       if (!byId && ['it','them'].includes(name)) {
@@ -188,9 +213,13 @@ export class Parser<S extends Variables> {
       const matches = byId
         ? options.filter(o=>o.id===word)
         : options.filter(o => this.matches(o,name))
-      if (!matches.length) return 'You can’t see that here.'
+      if (!matches.length) return refs[field]==='input'
+        ? missing(name,options,carried,w.game.parser?.twoWords) : 'You can’t see that here.'
       if (matches.length > 1) return {
-        field, typedTarget:typed===true && field==='noun' && !!a.target, action:a, prompt:'Which '+name+'?', choices:matches.map(({id,name})=>({id,name}))
+        field, action:a,
+        ...(field==='noun' && a.target && refs.target ? {targetSource:refs.target} : {}),
+        prompt:refs[field]==='input' ? 'Which '+name+'?' : 'Which one?',
+        choices:matches.map(({id,name})=>({id,name}))
       }
       a[field] = matches[0].id
     }

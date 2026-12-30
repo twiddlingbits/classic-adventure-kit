@@ -29,7 +29,7 @@ export class World<S extends Variables> {
   readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action }[] = []
   messages: string[] = []
   status: Status = 'ok'
-  unknown = (_verb: string) => 'I don’t understand that verb.'
+  unknown = (verb: string) => verb ? "I don’t understand '"+verb+"'" : 'I don’t understand that command.'
 
   constructor(game: Definition<S>, seed: number) {
     this.game = game

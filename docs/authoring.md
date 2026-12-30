@@ -25,13 +25,13 @@ npx cak test orchard --both
 
 Copy the example into your own folder before editing it. The Orchard includes both formats and one shared set of tests.
 
-To pipe a complete game from PowerShell, use the following command.
+See [Play in a terminal](terminal.md) for key bindings, save slots, piped play and recording options.
 
-```powershell
-"open gate", "get key", "east", "south" | npx cak p orchard/game.ts
-```
+## Define stable IDs and state
 
-In a POSIX shell use `printf 'open gate\nget key\neast\nsouth\n' | npx cak p orchard/game.ts`. Piped play skips the title keypress. To select a save directory, add `--saves ./my-saves`. Otherwise both shells share the user's `.classic-adventure-kit/saves` directory.
+Use distinct IDs for the adventure, rooms and objects. Choose ASCII letters, digits, underscores and hyphens, beginning with a letter or digit. Exit IDs are local to a room. Give the reverse trip its own exit. Reserve `carried` and `nowhere` for placements. Choose names and aliases for players independently of the IDs.
+
+Declare mutable variables in `initial` as safe integers or booleans. Keep their names and types fixed. Use the kit's room, placement and inventory operations for the rest of the world. Test creating and starting a session as well as loading a file. Registration can uncover conflicts such as two verbs sharing an alias.
 
 ## How the parser turns words into IDs
 
@@ -41,16 +41,83 @@ In a POSIX shell use `printf 'open gate\nget key\neast\nsouth\n' | npx cak p orc
 2. It compares “red dragon” with names, IDs and aliases. If exactly one object matches, the parser uses that object's declared ID. If its ID were `ember`, the parser would return `ember`. A hyphen has no special meaning.
 3. The TypeScript handler or JSON rule receives `{"verb":"ride","noun":"red-dragon"}`. It can check whether the dragon has a saddle and decide what to tell the player.
 
-With two visible dragons, `RIDE DRAGON` asks which one. Answering `RED` completes the action. After a successful ride, `EXAMINE IT` can refer to the same dragon if it is still in scope. The game never needs to parse the article, adjective or pronoun.
+With two visible dragons, `RIDE DRAGON` asks which one. Answer with `RED` or the number of the matching choice, starting at 1. After a successful ride, `EXAMINE IT` can refer to the same dragon if it is still in scope. The game never needs to parse the article, adjective or pronoun.
 
 For `UNLOCK THE IRON GATE WITH THE BRASS KEY`, the parser resolves both objects. The action is `{"verb":"unlock","noun":"iron-gate","preposition":"with","target":"brass-key"}`. Read the optional preposition only when it changes the action, as in putting something IN a box or ON it.
 
+The parser can quote an unrecognized verb or missing object in the player's own words. For a missing space or a wrong adjective, it can suggest names already in scope. A failed match is free. A corrected command costs whatever the action normally costs.
+
 A host or [walkthrough](testing.md#write-a-walkthrough-step) can supply the same IDs directly. The kit still checks whether the player can refer to the objects. An optional AI parser can propose an action when the local parser doesn't recognize the words. See [the host interface](architecture.md#the-host-interface).
+
+### Commands and aliases
+
+The two formats share these standard verbs and aliases when enabled. In JSON, add aliases to the main verb. Defining a separate `read` action conflicts with EXAMINE. In TypeScript, omit the standard verb when registering your own handler for it.
+
+| Verb | Other spellings |
+| --- | --- |
+| LOOK | L |
+| EXAMINE | X, LOOK AT, READ |
+| INVENTORY | I, INV |
+| TAKE | GET, PICK UP |
+| GO | WALK |
+| PUT | INSERT |
+| WAIT | Z |
+| DROP, OPEN, CLOSE | None |
+
+Keep [terminal commands](terminal.md#play-and-save) such as SAVE and HELP out of the game vocabulary.
+
+- Prefer `EAST THEN STAIRS` if the stairs become available after moving east. Commas and AND check the next command against the starting scene before any action runs. THEN lets the parser use the updated scene for each action. A period also separates commands. Only `ok` continues the line.
+- `WAIT TWICE` requests two actions. Double quotes protect separators in literal answers such as `SAY "one and two"`.
+- The parser recognizes ON, IN, INTO, WITH, USING, AT, TO, FROM, UNDER, THROUGH and OVER between the noun and target.
+
+### How matches are chosen
+
+For each command the local parser first tries an answer to a pending question. Otherwise it checks the input limits, explicit magic words, game phrases in declaration order, the longest matching verb, then exit shorthand. For example, `SAY XYZZY` uses a registered magic word before an ordinary SAY handler. Magic words require the whole word or alias, even with three-letter matching.
+
+The parser compares words without case or extra spaces and strips a leading A, AN or THE from object references. It accepts words from the display name, a complete alias, or a display adjective followed by an alias. Give alternatives like “wood” for “wooden” their own aliases. IT and THEM use the last successful non-travel noun while it remains available.
+
+A [TypeScript phrase](typescript-reference.md#register-a-verb) or [JSON phrase](json-rules.md#actions-and-time) supplies words for the parser to resolve. If the ID `key` also matches several display names, the phrase can still prompt for a choice. In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
+
+With GO enabled, use an exit ID, name or alias, or a direction alone. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
+
+### Traditional input limits
+
+The optional `parser` settings work independently on player text. Use them only if the vocabulary and puzzles fit.
+
+- `twoWords: true` limits each command to two whitespace-separated words, including articles and words inside quotes. Provide short aliases. A compound line can contain several two-word commands.
+- `threeLetters: true` compares the first three characters of each word in verbs, object names and exit references. Conflicting verb spellings or conflicting exit ID and alias prefixes within one room can prevent startup. Ambiguous objects still prompt for a choice. Literal answers and authored phrases retain their own matching rules.
 
 ## What the player can use
 
 For GIVE and UNLOCK, usually accept an item within reach whether it is in the room or in inventory. Requiring an extra TAKE can spend a turn and change what IT refers to. Require possession when it matters to the puzzle. The game must enforce any special barriers, such as a visible key behind bars.
 
+### Placement, visibility and reach
+
+The game can know that a key is in a room even when the player cannot see it. Choose the check that matches the puzzle.
+
+| Question | TypeScript | JSON condition |
+| --- | --- | --- |
+| Where exactly is it, even if hidden? | `g.objects.key.at` | `{"placed":{"key":"in:box"}}` |
+| Is it carried directly, even if hidden? | `g.held('key')` | `{"carrying":"key"}` |
+| Is it here, directly or in an accessible room container? | `g.here('key')` | `{"here":"key"}` |
+| Can the player name it? | `g.inScope('key')` | `{"visible":"key"}` |
+
+A hidden object can still be here. Scope includes visible inventory and accessible contents of a carried container. An item marked `distant`, or in a distant container, is in scope if visible. The engine allows EXAMINE but refuses other object interactions before the handler runs. This also applies to the target. A cost declared on the verb can charge for that refusal.
+
+### Containers
+
+Use the object's ID as the key in `containers`. Store an item with `at` set to `in:box` for a container named `box`. Only portable items fit. Containers cannot nest. Contents move with their container and stay out of direct inventory.
+
+| Option | Meaning |
+| --- | --- |
+| `open` | Name a boolean variable controlling the lid. Without a lid the container is normally accessible. |
+| `depositOnly` | Accept deposits but keep contents inaccessible. Cannot be combined with `open`. |
+| `capacity` | Positive integer item limit. Omit for unlimited capacity. |
+| `accepts` | List of allowed portable item IDs. Omit to accept any eligible item. |
+| `onPut` | Fixed reply after a successful standard PUT. |
+
+A closed or hidden container hides its contents. Standard PUT requires the player to hold the item directly and use IN or INTO. Opening a lid lists accessible contents. Test a full container, a rejected item and taking an object back out.
+
 ## Test the first puzzle
 
-Use [puzzle design](puzzle-design.md) to check that the clues are fair. Write [a walkthrough](testing.md) for a win, a refusal and a recovery. Try the unfamiliar commands a new player might use, then ask someone to play without seeing the answers.
+Use [puzzle design](puzzle-design.md) to check that the clues are fair. Write [a walkthrough](testing.md) for a win, a refusal and a recovery. Try the unfamiliar commands a new player might use, then [record a human or AI playtest](testing.md#record-a-playtest) without revealing the answers.

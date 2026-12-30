@@ -22,11 +22,12 @@ For a separate author workspace, [install the local package](docs/authoring.md#i
 | --- | --- |
 | `cak play game.ts` or `cak p game.ts` | Play in a scrolling terminal. Accepts piped commands. |
 | `cak play game.ts --ansi` | Keep the room and inventory on screen while you play. |
+| `cak play game.ts --log` | Record a private transcript in either terminal. Use [`/note <comment>`](docs/testing.md#add-a-player-note) to annotate the last command. |
 | `cak test game.ts` or `cak t game.ts` | Check the JSON walkthroughs beside the game. |
 | `cak test game.ts tests/escape.json` | Run one walkthrough. |
 | `cak test orchard --both` | Run the same walkthroughs against both formats. |
 
-Substitute `adventure.json` for `game.ts` in either shell or the test runner.
+Substitute `adventure.json` for `game.ts` in either shell or the test runner. See [terminal controls and save slots](docs/terminal.md).
 
 Try `LOOK`, `EXAMINE GATE`, `INVENTORY` and `HELP`. Separate commands with `THEN`. Use `UNDO` to reverse a whole line. Save with `SAVE morning` and continue in either shell with `LOAD morning`. Type `QUIT` to leave.
 
@@ -41,6 +42,7 @@ To compare both formats, try The Orchard. Its [JSON rules](examples/orchard/adve
 - [Write a JSON game](docs/json-rules.md) for puzzles with conditions, actions and consequences.
 - [Write a TypeScript game](docs/typescript.md) for custom mechanics or simulations.
 - [Design puzzles](docs/puzzle-design.md) and [test the adventure](docs/testing.md).
+- [Record and review playtests](docs/testing.md#record-a-playtest) with human or AI players.
 - [Write a host](docs/architecture.md) that runs either format.
 
 The source checkout includes 13 additional games under `games/`. Try `npm run play -- games/paper-moon/game.ts --ansi` for a theater puzzle with two solutions. Run `npm test` for the full offline suite, `npm run test:package` for the packed installation and `npm run test:browser` for a local Chrome check.

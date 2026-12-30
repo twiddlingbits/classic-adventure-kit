@@ -4,7 +4,9 @@ Use this page to look up an operation while writing `game.ts`. For a complete ga
 
 ## Define the world
 
-Import `defineGame` from `classic-adventure-kit` and export `defineGame({...})` as the default export. Its `register(g)` function runs once per new world. Register actions and events there. Read changing values through `g` inside each handler so the game still works after a restore or Undo.
+Import `defineGame` from `classic-adventure-kit` and export `defineGame({...})` as the default export. The helper infers variable names and widens their initial values to `number` or `boolean`. Runtime checks begin when you create a session. Its `register(g)` function runs once per new world, including a reset. Register actions and events there. Read changing values through `g` inside each handler so the game still works after a restore or Undo.
+
+Use the shared [ID and state rules](authoring.md#define-stable-ids-and-state). Read `g.game` for the original definition and `g.state` for current variable values.
 
 | Field | What to supply |
 | --- | --- |
@@ -12,13 +14,13 @@ Import `defineGame` from `classic-adventure-kit` and export `defineGame({...})` 
 | `rooms` | Each room has `id`, `name` and `description`. Optional `exits` list entries have `id` and destination `to`. Add `name`, `aliases` or `hidden` if needed. |
 | `objects` | Each object has `id`, `name` and `at`. Add `aliases`, `description`, `portable`, `hidden` or `distant` as needed. Fixed by default. |
 | `initial` | Declare the game's integer or boolean variables here, even if the object is empty. Read and write them through `g.state`. |
-| `containers` | Map object IDs to [container options](typescript.md#containers). Only portable objects fit inside. Containers cannot nest. |
-| `parser` | Optional independent switches `twoWords` and `threeLetters` restrict input length and word matching. |
+| `containers` | Map object IDs to [container options](typescript.md#containers). See [limits and deposit-only containers](authoring.md#containers). |
+| `parser` | Optional independent switches `twoWords` and `threeLetters` restrict [input length and word matching](authoring.md#traditional-input-limits). |
 | `saveVersion` | Increase this positive integer if an old save would be unsafe with the new definition. |
 
 ## Register a verb
 
-Use `g.action(names, handler, options)`. The first name is the verb ID. Separate synonyms with `|`. Return a result on every path. The [parser](authoring.md#how-the-parser-turns-words-into-ids) resolves words and pronouns before your handler runs.
+Use `g.action(names, handler, options)`. The first name is the verb ID. Names are normalized to lowercase with spaces collapsed. Register each verb once. Handlers are synchronous and receive a read-only action. Separate synonyms with `|`. Return a result on every path. The [parser](authoring.md#how-the-parser-turns-words-into-ids) resolves words and pronouns before your handler runs.
 
 ```ts
 g.action('ride|mount', ({ noun }) => {
@@ -39,15 +41,17 @@ This fragment goes inside `register(g)` with a `red-dragon` object and `initial:
 | `meaning` | Give an optional AI parser a brief public description of the verb. Keep puzzle solutions private. |
 | `turns` | Set the cost of resolved attempts, including refusals. A cost on the returned result takes priority. |
 
-Use `g.phrase(pattern, parse)` to translate an idiom into an action. The function receives a regular expression match. Return an action and leave game changes to the handler. Set `g.unknown = word => ...` to return a custom message for an unknown verb.
+Use `g.phrase(pattern, parse)` to translate an idiom into an action. The function receives a regular expression match. Use an anchored, non-global expression such as `/^take a seat$/i`. See [matching order](authoring.md#how-matches-are-chosen). Return an action and leave game changes to the handler. Set `g.unknown = word => ...` to return a custom message for an unknown verb. Return a string and leave game data unchanged. Mutating the world in `g.unknown` throws and rolls back the line.
 
 ## Choose standard verbs
 
-TypeScript starts with no verbs. Use `g.standard()` for all applicable verbs or select a list, such as `g.standard(['examine', 'take', 'drop'])`. Use `g.standard(['look'], { turns: 1 })` to charge for LOOK. Leave a verb out of the list to register your own version.
+TypeScript starts with no verbs. Use `g.standard()` for all applicable verbs or select a list, such as `g.standard(['examine', 'take', 'drop'])`. Use `g.standard(['look'], { turns: 1 })` to charge for LOOK. Leave a verb out of the list to register your own version. Check the [standard aliases](authoring.md#commands-and-aliases) for conflicts.
 
 - LOOK, EXAMINE and INVENTORY cost zero by default. GO, TAKE, DROP and WAIT cost one on success.
 - Container games also get PUT. When a lid is defined they get OPEN and CLOSE. PUT requires a carried item and IN or INTO.
 - In a custom handler, return `g.take(noun)`, `g.drop(noun)`, `g.examine(noun)` or `g.go(action)` to reuse that operation. The enclosing verb sets the timing.
+
+The standard LOOK with an object delegates to EXAMINE. Enable both for that shorthand. Standard TAKE checks that the named object is in scope, within reach, portable and not already held. On success it places the object at `carried`. DROP requires direct possession and returns the object to the room. See [restricting TAKE](typescript.md#choose-your-verbs). EXAMINE uses the object's description or a generic reply. INVENTORY lists directly carried and accessible packed items separately. WAIT advances the clock.
 
 ## Return a result
 
@@ -62,19 +66,24 @@ The optional first argument is the final text. Print earlier lines with `g.say(t
 
 Questions and unrecognized words cost nothing. The parser handles them. For a deadline use `g.on('turnEnd', handler)`. Events receive the current action and can return nothing or a result without a turn cost. Use `start` for setup, `leave` and `enter` for travel, `after` for successful actions while play continues, `turnEnd` for each elapsed turn and `end` for final effects. See [the order of events](architecture.md#from-one-line-to-one-action).
 
+Hooks registered with `g.on` run in registration order. Use `g.status` in `turnEnd` to distinguish a paid refusal from success and `g.data.outcome` in `end` to distinguish victory, defeat and quit. Returning a refusal does not automatically reverse earlier changes. A warning stops later actions and additional ticks. Other hooks for the same event can still run. Avoid recursive movement in travel hooks.
+
 ## Read and change the world
 
 | Operation | Meaning |
 | --- | --- |
 | `g.room`, `g.location`, `g.rooms[id]` | Current room ID, current room and a room by ID. Update `g.location.description` to change what LOOK prints. |
 | `g.exits`, `g.exit(id, room?)` | Visible exits here, or a declared exit by ID, including a hidden one. The room defaults to the current room. Use `g.exit('east').hidden = false` to reveal it. An unknown exit throws. |
-| `g.move(roomId, action)` | Scripted travel without an exit. Runs movement events and returns a boolean. Check it before applying follow-up effects. |
+| `g.move(roomId, action?)` | Scripted travel without an exit. Pass the current action to preserve its verb for hooks. Otherwise the event receives `{verb:"go"}`. Block it in `leave`. The player has already moved by `enter`. Check the boolean result before applying follow-up effects. Supply your own arrival text. |
 | `g.objects[id]`, `g.place(id, at)` | Read an object or move it to a room ID, `'carried'`, `'nowhere'` or `'in:chest'`. |
-| `g.held(id)`, `g.here(id)`, `g.inScope(id)` | Directly carried, here including accessible containers, or available to name. A distant object can be named and examined. |
+| `g.held(id)`, `g.here(id)`, `g.inScope(id)` | Check [possession, presence or scope](authoring.md#placement-visibility-and-reach). Only the last is a visibility check. |
+| `g.distant(id)` | Truthy if this object or its container is out of reach. |
 | `g.inventory`, `g.visible`, `g.packed` | Visible items carried directly, in this room or accessible in carried containers. |
 | `g.inside(id, box)`, `g.contents(box)` | Check placement or read all contents, even when hidden. |
 | `g.describe()` | Build the standard room text with visible objects and exits. |
-| `g.turn`, `g.random(n)` | Completed turns and an integer from 0 through `n - 1`. Saves and Undo preserve the random sequence. |
-| `g.data.score`, `g.data.objective` | Set optional player-facing score and objective. |
+| `g.turn`, `g.random(n)` | Completed turns and an integer from 0 through `n - 1`. Pass an integer from 1 through 4,294,967,296. Saves and Undo preserve the random sequence. |
+| `g.data.score`, `g.data.objective` | Set an integer score or text objective. Both appear in the player view. Shells show the score at the ending. Include essential goals in the prose. |
+
+For custom host work, `g.view()`, `g.vocabulary()` and `g.briefing()` build the values exposed by the session. Use [session calls](architecture.md#the-host-interface) at the host boundary. Leave event dispatch, rule registration tables, result bookkeeping and pending questions to the engine.
 
 See [testing](testing.md) for walkthroughs, [the host interface](architecture.md) for sessions and [JSON rules](json-rules.md) for the other format.

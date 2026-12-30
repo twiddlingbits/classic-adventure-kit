@@ -1,22 +1,22 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 export { plain } from './text.ts'
-import type { GameSession } from '../src/host-interface.ts'
+import type { GameSession, LineResult, Result } from '../src/host-interface.ts'
+import type { PlaytestRecorder } from './playtest.ts'
 
-export function host<Save>(session: GameSession<Save>, saves: string) {
+export function host<Save>(session: GameSession<Save>, saves: string, record?: PlaytestRecorder) {
   const title = session.getPlayerView().title
-  function input(line: string) {
-    const command = line.trim()
-    if (!command) return ''
+  function run(command: string): Result | LineResult | string | null {
     if (/^quit$/i.test(command)) return null
     if (/^help$/i.test(command)) {
       const common = ['look','examine','inventory','take','drop','go','wait','put','open','close']
       const names = session.verbs().filter(v=>!v.magic && common.includes(v.name)).map(v=>v.name)
       return [names.join(', ').toUpperCase(), 'Join actions with THEN.',
-        'SAVE [slot], RESTORE [slot], LOAD [slot], UNDO, RESTART, QUIT.'].filter(Boolean).join('\n')
+        'SAVE [slot], RESTORE [slot], LOAD [slot], UNDO, RESTART, QUIT.',
+        record ? '/note <comment> adds a player note to the playtest log.' : ''].filter(Boolean).join('\n')
     }
-    if (/^undo$/i.test(command)) return session.undo().text
-    if (/^restart$/i.test(command)) return display(session.reset().text)
+    if (/^undo$/i.test(command)) return session.undo()
+    if (/^restart$/i.test(command)) return session.reset()
     const control = /^(save|restore|load)(?:\s+(.+))?$/i.exec(command)
     if (control) {
       const slot = control[2] ?? 'default'
@@ -30,9 +30,9 @@ export function host<Save>(session: GameSession<Save>, saves: string) {
         renameSync(temporary,file)
         return 'Saved.'
       }
-      return display(session.restore(JSON.parse(readFileSync(file,'utf8'))).text)
+      return session.restore(JSON.parse(readFileSync(file,'utf8')))
     }
-    return display(session.submit(command).text)
+    return session.submit(command)
   }
   function display(text:string) {
     if (session.getPlayerView().outcome) {
@@ -42,8 +42,33 @@ export function host<Save>(session: GameSession<Save>, saves: string) {
     }
     return text
   }
+  function input(line: string) {
+    const command = line.trim()
+    if (!command) return ''
+    // Comments belong to the transcript, even when a question or ending is on screen.
+    const note = /^\/note(?:\s+([\s\S]+))?$/i.exec(command)
+    if (note) {
+      if (!record) return 'Logging is off. Start a playtest with --log to record notes.'
+      if (!note[1]) return 'Use /note followed by your comment.'
+      return record({note:note[1]}) ? 'Note recorded.' : 'Could not record the note.'
+    }
+    try {
+      const reply = run(command)
+      const result = typeof reply==='object' && reply!==null ? reply : undefined
+      const text = typeof reply==='string' || reply===null ? reply :
+        /^undo$/i.test(command) ? reply.text : display(reply.text)
+      record?.({line, text, result, view:session.getPlayerView()})
+      return text
+    } catch (error) {
+      record?.({line, text:'Command failed.', error:true, view:session.getPlayerView()})
+      throw error
+    }
+  }
   function start(panels=false) {
-    return display(session.start({describeRoom: !panels}).text)
+    const result = session.start({describeRoom: !panels})
+    const text = display(result.text)
+    record?.({text, result, view:session.getPlayerView()})
+    return text
   }
   return { title, input, view:() => session.getPlayerView(), start }
 }

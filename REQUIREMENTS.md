@@ -49,6 +49,12 @@ Both shells and the test runner accept a path to either format. The guide must s
 
 The two shells must exchange saves. Verify browser compatibility by running the example entirely in a browser. A standalone web player is outside the initial three hosts.
 
+#### Playtest logs
+
+Provide `--log [file.log]` in both shell hosts and both game formats. When requested, create a fresh local text file and print its path on standard error. Keep ordinary play unrecorded. Capture submitted commands, interpreted actions when resolved, replies, choices, location, changes to the public scene and inventory, timing, controls and endings. Keep logs independent of saves and exclude them from distribution. A write failure during play must warn the player without running a move twice. Recommend [recording and reviewing](docs/testing.md#record-a-playtest) human and AI playtests.
+
+During a recorded playtest, `/note <comment>` adds a timestamped player note to the previous command or the opening. Allow notes during a clarification and after an ending. Keep the text out of the parser, game state, turn count and Undo. Retain notes across Undo and Restart. Confirm each successful write and tell the player if logging is off or writing fails.
+
 #### Plain text shell
 
 Run a game with Node.js. Send player input one line at a time through standard input. Print the title, opening, replies and prompts to standard output in order. Use no escape sequences, cursor positioning or screen clearing. Accept piped input without requiring a keypress, send diagnostics to standard error and exit cleanly at end of input. A script must be able to play a complete game. In an interactive terminal, wrap prose at word boundaries with a readable line length. Leave a pipe’s line breaks intact.
@@ -123,7 +129,7 @@ Use one action format for TypeScript handlers, JSON rules, direct host calls, wa
 | Player types | Resolved action |
 | --- | --- |
 | LOOK | `{verb:'look'}` |
-| LOOK WHITE HIVE | `{verb:'examine', noun:'white-hive'}` |
+| LOOK WHITE HIVE | `{verb:'examine', noun:'white'}` |
 | UNBOLT THE IRON GRILLE WITH THE BRASS KEY | `{verb:'unlock', noun:'iron-gate', preposition:'with', target:'brass-key'}` |
 | PUT GOLD COIN IN BOX | `{verb:'put', noun:'gold-coin', preposition:'in', target:'box'}` |
 | ENTER 0015 ON RED KEYPAD | `{verb:'enter', literal:'0015', preposition:'on', target:'red-keypad'}` |

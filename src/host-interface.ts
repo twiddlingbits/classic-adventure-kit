@@ -20,6 +20,8 @@ export type PlayerView = {
 export type Result = {
   messages: string[]; text: string; status: Status; turnsSpent: number
   outcome?: Outcome; choices?: Choice[]
+  /** Only present for resolved actions when the host opts into traceActions. */
+  action?: Readonly<Action>
 }
 export type LineResult = Result & { results: Result[] }
 export type Briefing = {

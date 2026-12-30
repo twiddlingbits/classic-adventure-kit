@@ -1,0 +1,11 @@
+{
+  "name": "Correct a verb and a key name without running down the clock",
+  "steps": [
+    {"command":"open iron gate with brass key","expect":{"status":"ok","turn":1}},
+    {"command":"exaine wooden gate","expect":{"status":"unknown","text":"I don’t understand 'exaine'","turn":1}},
+    {"command":"examine wooden gate","expect":{"status":"ok","textContains":"edged in silver","turn":1}},
+    {"command":"unlock wooden gate with red key","expect":{"status":"blocked","textContains":["'red key'","'brass key'","'silver key'"],"turn":1}},
+    {"command":"unlock wooden gate with silverkey","expect":{"status":"blocked","textContains":["'silverkey'","Try 'silver key'"],"turn":1}},
+    {"command":"unlock wooden gate with silver key","expect":{"status":"ended","outcome":"victory","turn":2}}
+  ]
+}

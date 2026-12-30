@@ -1,0 +1,65 @@
+# Play in a terminal
+
+Both shells play the same TypeScript and JSON adventures. Use the scrolling shell for a transcript or scripted inputs. Choose ANSI to keep the scene in view while you type. If you are starting from a checkout, see [installation](authoring.md#install-a-local-build).
+
+```sh
+npx cak play orchard/game.ts --ansi
+npx cak p orchard/adventure.json --plain
+```
+
+## Choose a shell
+
+Run `npx cak --help` for the command summary. Use `play` or `p` followed by the game file. Add options after the file. The CLI loads a JSON document or the default export of a trusted `.ts`, `.mts`, `.js` or `.mjs` module. A module can do anything the Node.js process can do. Only run code you trust.
+
+| Option | Effect |
+| --- | --- |
+| `--plain` | Scrolling text, the default. Play starts immediately. |
+| `--ansi` | Start on the title screen. Press Enter to begin. Requires an interactive terminal on both input and output. Redirecting either stream selects plain mode. |
+| `--saves <folder>` | Choose a different directory for save slots. |
+| `--log [file.log]` | [Record a private playtest](testing.md#record-a-playtest). Use a fresh file for each run or omit the filename to let the kit choose one. |
+
+Choose only one display mode. ANSI also falls back to plain in a `TERM=dumb` environment outside Windows and Windows Terminal.
+
+## Play and save
+
+Use [game commands](authoring.md#commands-and-aliases) such as LOOK, INVENTORY or EXAMINE GATE. If the game asks “Which gate?”, answer with a distinguishing word like IRON. The shells print the question without numbering the choices. Use each shell command below on its own line.
+
+| Command | What happens |
+| --- | --- |
+| HELP | Lists enabled common verbs and host controls. It can omit custom verbs and aliases. |
+| SAVE or SAVE morning | Write the default slot or the named slot. Saving again replaces the previous save in that slot. |
+| LOAD morning or RESTORE morning | Return to that save, including a pending question. Omit the name for the default slot. Loading clears Undo history. |
+| UNDO | Reverse the last line that changed the game, including all completed actions on that line. |
+| RESTART | Start again with the original session seed. Clear Undo history and keep saved files. |
+| `/note <comment>` | [Annotate the previous command](testing.md#add-a-player-note) during a recorded playtest. The shell reserves this command even when recording is off. |
+| QUIT | Exit the shell. Save first to keep progress. |
+
+Slots use 1–40 ASCII letters, digits, dashes or underscores. Names are case-insensitive. Both shells share slots for the same game ID and format under `~/.classic-adventure-kit/saves/` unless you set `--saves`. TypeScript and JSON have separate saves. Neither a game ending nor a transcript replaces a save.
+
+## ANSI controls and title art
+
+| Key | Action |
+| --- | --- |
+| Up, Down | Recall earlier commands or return to your draft. |
+| Left, Right, Home, End | Move through the current line. Use Backspace or Delete to edit it. |
+| Page Up, Page Down | Scroll through recent play. |
+| F2 | Copy the current scene into the transcript without spending a turn. Especially useful when the room panel collapses on a small screen. |
+| Ctrl+C, Ctrl+D | Leave and restore the previous terminal display. |
+
+The input editor accepts up to 1,000 characters. Scrollback is limited. Notes can remain in the on-screen history even if writing to disk fails. Use recording if you need a complete transcript.
+
+Authors can include a multiline `titleArt` string with ANSI SGR styling, such as `\u001b[33m★\u001b[0m` in JSON. Keep the text title meaningful on its own. The ANSI host omits oversized art and the plain host uses the title alone. Use spaces for alignment. Ordinary prose loses tabs and terminal controls. Both interactive layouts wrap prose at spaces and split a token only when it exceeds the line width. Wide characters can vary by terminal.
+
+Put essential goals in the opening or replies. Both terminals show the score at the ending when available. Neither displays a separate objective panel.
+
+## Pipe commands into a game
+
+The plain shell reads one line at a time until QUIT or end of input. Piped output includes the title, opening, replies and `> ` prompts. Redirected output preserves the game's line breaks. The terminal does not echo piped commands into redirected output.
+
+```sh
+printf 'open gate\nget key\neast\nsouth\n' | npx cak play orchard/game.ts
+```
+
+In PowerShell use `"open gate", "get key", "east", "south" | npx cak p orchard/game.ts`.
+
+An invalid launch or thrown command error in plain mode writes a diagnostic to standard error and sets a failing exit status. Ordinary refusals, unknown words and defeat are game results. For assertions on the outcome, use [walkthrough tests](testing.md#run-the-full-regression-suite-for-a-game).

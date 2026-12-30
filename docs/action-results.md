@@ -2,6 +2,8 @@
 
 This completes the [direct action plan](action-plan.md) for the first thirteen [ports](ports.md) and The Orchard. The Midnight Aviary is a new one-room teaching example. Neither Colossal Cave edition nor the Take a Lantern host is part of this change.
 
+For subsequent shell, parser and documentation checks see [playtest logging results](playtest-plan.md#verification).
+
 ## What changed for authors
 
 - The [parser](authoring.md#how-the-parser-turns-words-into-ids) supplies IDs in `noun` and `target`. It resolves articles, adjectives, aliases, pronouns and answers to questions. A host can also supply the IDs directly. A preposition is optional. Literal answers retain their spelling.

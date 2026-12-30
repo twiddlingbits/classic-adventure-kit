@@ -133,13 +133,13 @@ initial: { lidOpen: false },
 containers: { chest: { open: 'lidOpen', capacity: 1, accepts: ['ruby'] } },
 ```
 
-With containers, `g.standard()` supplies PUT and, when a lid is defined, OPEN and CLOSE. Closing the lid hides the ruby. The contents follow the chest without being counted twice in inventory. `g.contents('chest')` reads the contents for a rule, including hidden items. Check what the player can see before describing them. Omit `open` for an always accessible basket. Use `depositOnly: true` for a receptacle that needs a special recovery action. There is one level of storage.
+With containers, `g.standard()` supplies PUT and, when a lid is defined, OPEN and CLOSE. Closing the lid hides the ruby. The contents follow the chest without being counted twice in inventory. `g.contents('chest')` reads the contents for a rule, including hidden items. Check what the player can see before describing them. Omit `open` for an always accessible basket. Use `depositOnly: true` for a receptacle that needs a special recovery action. See the [shared container rules](authoring.md#containers) for capacity, accepted items, custom replies and incompatible options.
 
 ### Vocabulary and time
 
 LOOK, EXAMINE and INVENTORY are free in the standard library. GO, TAKE, DROP and WAIT cost one turn on success. Use `g.standard(['look', 'examine'], {turns: 1})` to charge for observations. An optional `args: 'none'` rejects objects, while `args: 'noun'` allows one object. Omit it for actions that accept a target.
 
-Return `g.ok(text)` for success and `g.fail(text)` for a refusal. Success, attention and endings normally cost one turn. Refusals normally cost zero. Override one result with `return g.ok('You listen.', {turns: 0})` or set `turns` on a verb for every resolved attempt. An explicit result cost takes priority. A question or missing object costs nothing.
+Return `g.ok(text)` for success and `g.fail(text)` for a refusal. Success, attention and endings normally cost one turn. Refusals normally cost zero. Override one result with `return g.ok('You listen.', {turns: 0})` or set `turns` on a verb for every resolved attempt. An explicit result cost takes priority. An unresolved name or a clarification costs nothing. An omitted noun can reach your handler.
 
 Use `g.on('after', ...)` for a consequence of a successful action, including free ones. Use `g.on('turnEnd', ...)` for a lamp or deadline. A result with `turns: 3` runs the action once and advances up to three ticks. A timed warning can interrupt the wait. Event handlers may return a result without a cost or finish without returning anything. See [the order of events](architecture.md#from-one-line-to-one-action).
 
@@ -147,4 +147,4 @@ Set a short public `meaning` in the action options, such as `{meaning: "Offer a 
 
 Use `parser: { twoWords: true, threeLetters: true }` for a traditional two-word game. The switches are independent. Use `literal: true` for a code such as `ENTER 0015`, `magic: true` for a spoken verb, or `inventoryOnly: true` to restrict the noun to carried items. `g.phrase` can translate a game-specific expression into an action. Anchor its pattern, keep the translation free of side effects and let the action check all permissions.
 
-For a title picture add `titleArt` with line breaks and ANSI color codes. The plain shell uses the text title. The ANSI shell shows art when it fits. Use F2 to inspect the scene, Page Up and Page Down for the transcript, and the arrow keys to recall and edit commands.
+See [ANSI controls and title art](terminal.md#ansi-controls-and-title-art) for the optional `titleArt` field and display behavior.

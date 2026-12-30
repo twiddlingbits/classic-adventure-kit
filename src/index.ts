@@ -23,10 +23,10 @@ function summary(results: Result[]): LineResult {
 }
 
 /** A convenient host runner. Undo boundaries belong to lines, outside the action engine. */
-export function createSession<S extends Variables>(game: Game<S>, options: {seed?:number; undoLimit?:number} = {}): Session<S> {
+export function createSession<S extends Variables>(game: Game<S>, options: {seed?:number; undoLimit?:number; traceActions?:boolean} = {}): Session<S> {
   const seed = options.seed ?? Math.floor(Math.random()*0x100000000)
   const history: Snapshot<S>[] = []
-  let engine = new Engine(game,seed)
+  let engine = new Engine(game,seed,options.traceActions)
   let currentSave = writeSave(game,engine.world.data)
   let busy = false
   function available() { if (busy) throw Error('A command is already in progress') }
@@ -78,9 +78,9 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
         const local = answer ?? engine.parser.parse(command)
         if (typeof local==='string') result = reply('unknown',local)
         else {
-          const a = local ?? (yield command)
+          const a = local?.action ?? (yield command)
           result = validAction(a) && (answer || engine.parser.permits(command,a))
-            ? engine.execute(a,answer ? (engine.world.data.pending?.typedTarget ? 'target' : false) : !!local) : engine.unknown(command.split(/\s/)[0])
+            ? engine.execute(a,local?.refs) : engine.unknown(command.split(/\s/)[0])
         }
       }
       results.push(result)
@@ -165,7 +165,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     },
     reset() {
       available()
-      const fresh = new Engine(game,seed)
+      const fresh = new Engine(game,seed,options.traceActions)
       const result = fresh.start()
       validate(game,fresh.world.data)
       currentSave = writeSave(game,fresh.world.data)
