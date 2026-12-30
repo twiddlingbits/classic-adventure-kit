@@ -63,3 +63,17 @@ Both JSON and TypeScript adventures use the same **application programming inter
 The host can store a compact snapshot of the game state in a shared database. For example, it can save where the player is, what they’re carrying and which doors they’ve unlocked. Any server running the same edition of the adventure can restore the snapshot and handle the next move. This lets you spread the work across multiple copies of your app as more people play.
 
 For example, [Take a Lantern](https://www.takealantern.com/) uses [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s snapshot, asks the engine to process the command and saves the updated snapshot. The function can then shut down between moves.
+
+## Project links
+
+| Resource | Link |
+| --- | --- |
+| Play adventures | [Take a Lantern](https://www.takealantern.com/) |
+| Authoring guides | [Write a Classic adventure](https://www.takealantern.com/authoring/classic/authoring/index.html) |
+| Source code | [Classic Adventure Kit on GitHub](https://github.com/twiddlingbits/classic-adventure-kit) |
+| npm package | [classic-adventure-kit](https://www.npmjs.com/package/classic-adventure-kit) |
+| Take a Lantern Catalog | [take-a-lantern-catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) |
+| Releases | [GitHub Releases](https://github.com/twiddlingbits/classic-adventure-kit/releases) |
+| Sister project | [AI Adventure Kit](https://github.com/twiddlingbits/ai-adventure-kit) |
+| Project background | [About Take a Lantern](https://www.takealantern.com/about.html) |
+| Adventure game history | [History of Adventure](https://www.takealantern.com/history.html) |
