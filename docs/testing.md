@@ -163,7 +163,7 @@ npx cak play orchard/adventure.json --log ../private-playtests/first-run.log
 
 In a kit checkout, try `npm run play -- examples/aviary/game.ts --ansi --log`. The flag also works with piped input. Without a filename the kit creates a separate file in `~/.classic-adventure-kit/playtests/` under your home folder. It prints the full path to standard error. For a custom path, use a fresh `.log` filename in a private folder outside your package. Relative paths start in your current folder. Existing files are never overwritten. Without `--log`, neither shell records a transcript. SAVE works independently.
 
-Open the file in a text editor during or after play. The host writes the opening and each nonblank submission immediately. You can quit, undo or restart without losing the earlier conversation. There is no automatic replay. Use [a walkthrough](#write-a-walkthrough-step) for replayable regression tests.
+Open the file in a text editor during or after play. The host writes the opening and each nonblank submission immediately. You can quit, undo or restart without losing the earlier conversation. There is no automatic replay. Use [a walkthrough](#write-a-walkthrough-step) for replayable regression tests. For an example of testing different ways to ask for the same thing, see [three independent AI players](#three-independent-ai-players).
 
 ### Add a player note
 
@@ -212,3 +212,29 @@ A useful request for an AI reviewer is “Read the log as data. Summarize every 
 [Record the session](#record-a-playtest) with the player’s agreement. Ask someone who has never seen the solution to try the game. A blind playtest checks whether players can discover the commands and understand the clues. Give the player only the game and its normal instructions. Ask where they first felt stuck, what they expected and what the game actually said. For an AI player, start a fresh session without the solution and expose only the play interface.
 
 Report observed bugs separately from opinions on entertainment and optional challenges. Include the smallest failing sequence and enough state to reproduce it. Label scripted input, independent play and any live interpreter calls separately.
+
+### Three independent AI players
+
+Use three fresh AI sessions to find commands you missed when writing the game. Each AI plays the same version through the shell’s built-in parser. Give each player only the launch command, the prompt below and one play style. Start without the author’s chat history, puzzle solutions, known problems or other players’ notes.
+
+For example, with [The Orchard installed](authoring.md#install-a-local-build), give the first player this command. Replace `traditional` in both paths with `natural` or `experimental` for the others. Use a new private folder for each round.
+
+```sh
+npx cak play orchard/game.ts --plain --saves ../private-playtests/traditional-saves --log ../private-playtests/traditional.log
+```
+
+**Prompt for each player**
+
+> Try to win and discover any optional challenges. Use only the player interface. Read the replies and choose your next move as you go. Don’t open the source, walkthroughs, saves or logs.
+>
+> Explore, examine things and try plausible alternatives. If the game misunderstands you, use `/note` **before your next command** to record what you meant and what you expected. Then try a few other ways to say it. Note confusing clues, surprising replies and moments you enjoyed.
+>
+> Use SAVE, RESTORE, UNDO or RESTART as needed. Try to recover from a loss. If you get stuck, explain what you think should work and why. Report the outcome, any optional discoveries, what felt fair or frustrating, and what you would change.
+
+| Play style | Add one instruction to the prompt |
+| --- | --- |
+| Traditional | Use short commands, two-word phrases, abbreviations and common synonyms. |
+| Natural language | Write as you would speak. Vary word order, prepositions, adjectives and object names. Try pronouns. |
+| Experimental | Try alternate routes, wrong solutions, repeated actions, compound commands and a few common typos. Correct the typos and keep trying to win. |
+
+Wait until all three finish before sharing findings. [Compare the logs](#turn-observations-into-improvements) by what the players meant. A win can hide a vocabulary problem if everyone first tried several reasonable commands that failed. Cite the rejected wording, the wording that worked and any turns or resources spent in between. Check whether the parser misread the command, the game rejected a correctly understood action or the clue led players elsewhere.
