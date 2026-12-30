@@ -5,7 +5,7 @@ Open `orchard/game.ts` from [your first edit](typescript.md). Inside `register(g
 ## Follow LIFT LATCH
 
 1. Find `gateOpen` in `initial`. It starts as `false`. The TAKE and GO handlers read that value before calling `g.take` or `g.go`.
-2. Find `g.action('open|unlatch|lift|raise', …)`. The parser recognizes LIFT and maps LATCH to the gate. The handler checks for a missing noun, the wrong object and an already open gate. Each early `return g.fail(…)` explains a different refusal. Try `LIFT FOUNTAIN`.
+2. Find `g.action('open|unlatch|lift|raise', …)`. The parser recognizes LIFT and maps LATCH to the gate. The handler checks for a missing noun, the wrong object and an already open gate. Each early `return g.fail(…)` explains a different refusal. Try `LIFT FOUNTAIN`. The option `args: 'noun'` also rejects an extra object in `OPEN GATE WITH KEY` before the handler runs.
 3. The remaining lines set `g.state.gateOpen`, update `g.location.description` and return `g.ok(…)`. Try EAST before and after opening the gate to see how the same GO handler now lets you through.
 
 ## Recognize a win
@@ -18,59 +18,6 @@ Try reaching the path without the key and walking back for it. Run `npx cak test
 
 Node's built-in TypeScript support runs erasable syntax in your local files. Use `import type` for type-only imports, and include `.ts` on relative TypeScript imports. Node executes your code without checking types. For type checking, install `typescript` and `@types/node` as development dependencies and run `npx tsc --ignoreConfig --noEmit --strict --target es2023 --module nodenext --allowImportingTsExtensions orchard/game.ts`.
 
-## Optional exercise for a new game
-
-In a new folder beside `orchard/`, save The Parcel as `game.ts`. The player must open a door and bring a parcel inside. The OPEN handler checks the door and changes the porch description. GO checks the route before asking the kit to move the player. The `after` event checks for a win.
-
-```ts
-import { defineGame } from 'classic-adventure-kit'
-
-export default defineGame({
-  id: 'the-parcel',
-  title: 'The Parcel',
-  opening: 'Get the parcel indoors before it rains.',
-  start: 'porch',
-  initial: { doorOpen: false },
-  rooms: [
-    { id: 'porch', name: 'Porch', description: 'A door leads north.',
-      exits: [{ id: 'north', to: 'hall' }] },
-    { id: 'hall', name: 'Hall', description: 'It is warm and dry.',
-      exits: [{ id: 'south', to: 'porch' }] }
-  ],
-  objects: [
-    { id: 'parcel', name: 'Brown parcel', at: 'porch', portable: true },
-    { id: 'door', name: 'Green door', aliases: ['latch', 'door latch'], at: 'porch', description: 'The latch lifts.' }
-  ],
-  register(g) {
-    g.standard(['look', 'examine', 'inventory', 'take', 'drop', 'wait'])
-    g.action('go|walk', a => {
-      if (a.noun === 'north' && !g.state.doorOpen)
-        return g.fail('The door is closed.')
-      return g.go(a)
-    }, { args: 'noun' })
-    g.action('open|unlatch|lift|raise', ({noun}) => {
-      if (noun !== 'door') return g.fail('Try opening the green door.')
-      if (g.state.doorOpen) return g.fail('The door is already open.')
-      g.state.doorOpen = true
-      g.location.description = 'An open door leads north.'
-      return g.ok('The latch lifts.')
-    }, { args: 'noun', meaning: 'Open a door or lift its latch.' })
-    g.on('after', () => {
-      if (g.room === 'hall' && g.held('parcel'))
-        return g.win('The first raindrop hits the porch.')
-    })
-  }
-})
-```
-
-From that folder, run `npx cak p game.ts`. Try `LIFT LATCH`. Walk through the door without the parcel. Can you get back to it? Test that route before you add rain.
-
-## Give your assistant a brief
-
-> Write a small Classic Adventure Kit game in TypeScript. Start with two rooms and one puzzle. Tell me what the player can see, which clues suggest the solution, and what happens on a plausible wrong attempt. List the different commands players might use for each move. Show me the plan before coding. Keep the solution out of public hints, aliases and parser meanings. After approval, implement the game and those commands. Test a win and a recovery, then ask a fresh player to try it without the answers.
-
-A human author can use the same brief as a checklist. See [player wording](commands.md#support-the-words-players-will-try), [fair puzzles](puzzle-design.md) and [playtesting](playtesting.md).
-
 ## Choose the right building block
 
 | Need | How to do it |
@@ -79,7 +26,7 @@ A human author can use the same brief as a checklist. See [player wording](comma
 | A distant object | Use `distant: true` for something visible but beyond reach. Use `hidden` or `at: 'nowhere'` for something absent. |
 | Starting equipment | Use `at: 'carried'`. Call `g.place(id, roomId)` to move it. |
 | A barred key | Refuse TAKE in the handler until the gate opens, then return `g.take(noun)`. |
-| A special action | Register one handler for the verb and all its aliases with `g.action('ring|chime', handler)`. |
+| A special action | Register one handler for the verb and all its aliases with `g.action('ring\|chime', handler)`. |
 | A warning | Return `g.attention(text)` to finish this action and discard the rest of the line. |
 | A failed attempt with an effect | Apply the effect, then return `g.fail(text, {turns: 1})` to charge a turn. |
 | A clock | Read `g.turn` for completed turns. Use `turnEnd` for elapsed time. |
@@ -153,4 +100,4 @@ Use `parser: { twoWords: true, threeLetters: true }` for a traditional two-word 
 
 See [ANSI controls and title art](terminal.md#ansi-controls-and-title-art) for the optional `titleArt` field and display behavior.
 
-See the [TypeScript reference](typescript-reference.md) for the complete set of world operations, results and events.
+Next, [write your own adventure in TypeScript](typescript-game.md). You’ll build a two-room game and test a player’s way back from a mistake.

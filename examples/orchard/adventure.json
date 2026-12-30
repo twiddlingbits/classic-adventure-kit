@@ -54,6 +54,7 @@
     "open": {
       "aliases": ["unlatch","lift","raise"],
       "meaning": "Lift a latch or open a gate.",
+      "args": "noun",
       "blockers": [
         {"if":{"noun":false},"text":"Open what?"},
         {"if":{"not":{"noun":"gate"}},"text":"There’s no latch on that."},

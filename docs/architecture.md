@@ -6,6 +6,8 @@ This guide follows a player’s command through the engine and maps the implemen
 
 **The framework manages the world and the programmer writes the game.** The kit resolves names, keeps track of objects and advances time. The author decides whether the player can reach a key through the bars and what happens when the gate opens.
 
+Many puzzles work equally well in either format. Authors can choose whether they prefer to read a list of rules or write a function.
+
 **JSON rules** make a puzzle easy to inspect. Read the conditions in order, see what changes and find the exact reply. Keep the vocabulary small. Use conditions and effects for recurring adventure mechanics. When a puzzle needs an algorithm, a simulation, a loop or many variations of one command, use TypeScript. A small format that covers common adventures is more useful than a second general-purpose programming language.
 
 **TypeScript** lets the programmer express the rule as an ordinary function. Keep the checks, changes and reply for one verb together. Use the language for branching, arithmetic and reusable functions. Use the kit for world operations whose details every author would otherwise need to get right, such as resolving two keys, moving one and undoing the move.

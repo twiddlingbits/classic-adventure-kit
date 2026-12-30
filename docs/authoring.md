@@ -1,33 +1,46 @@
 # Write a Classic adventure
 
-Classic Adventure Kit lets you build a text adventure in JSON or TypeScript. You design the world, write the clues and decide what happens when a player tries something. The kit moves the player, tracks inventory and counts turns. You can play and test your game offline.
+Classic Adventure Kit lets you write a text adventure in JSON or TypeScript. You design the world, write the clues and decide what happens. Many games work equally well in either format, so choose the way you prefer to write. TypeScript gives you the flexibility of a full programming language.
 
 Your first game is *The Orchard*. A brass key lies just beyond an iron gate. The beekeeper needs it to unlock a shed. You’ll play the opening, change a clue and check that the puzzle still works. You can do this yourself or ask a coding assistant to help.
 
 ## Choose JSON or TypeScript
 
-Choose **one** edition to work on. Both copies of *The Orchard* ([JSON](../examples/orchard/adventure.json) and [TypeScript](../examples/orchard/game.ts)) are included so you can compare them if you like. Either one makes a complete game.
+The gate in *The Orchard* opens the same way in both editions. In **JSON**, you can read the puzzle as a list of conditions and outcomes. In **TypeScript**, you can follow a function from the first check to the final reply.
+
+The kit includes both [JSON](../examples/orchard/adventure.json) and [TypeScript](../examples/orchard/game.ts) copies of *The Orchard*. Pick **one** to follow along.
 
 | Decision | JSON rules | TypeScript framework |
 | --- | --- | --- |
-| A good fit when… | You can list what happens in each situation. | You want to calculate an outcome or reuse a function. |
+| A good fit when… | You like seeing all the possible outcomes in a list. | You prefer writing functions or need to calculate an outcome. |
 | File to edit | `orchard/adventure.json` | `orchard/game.ts` |
 | How the gate works | A rule blocks taking the key while the gate is closed. | A function checks the gate before asking the kit to take the key. |
 | What to learn first | Objects, lists and a few rule fields. | Functions, conditions and return values. |
 
-Both editions give players the same commands, undo and saves. Each keeps its own save files. The terminal uses the built-in parser to turn words into actions. An AI coding assistant can help you write the game. Your rules decide what happens during play.
+The same engine moves the player, tracks inventory and counts turns. You can play either edition offline. Each keeps its own saves. A coding assistant can help you write and test the game. During play, the terminal parser turns words into actions and your rules decide what happens.
 
 ## Install the kit
 
-Use Node.js 24 or newer. Open a terminal in a new, empty folder. Run the first four commands once to install the kit and copy the example. Keep your edits in `orchard/`. Copying it again can overwrite your changes.
-
-The last command starts the TypeScript edition. **For JSON**, replace that last command with `npx cak play orchard/adventure.json --ansi`.
+Use Node.js 24 or newer. Open a terminal in a new, empty folder. Run these commands once to install the kit and copy the example. Keep your edits in `orchard/`. Copying it again can overwrite your changes.
 
 ```sh
 npm init -y
 npm pkg set type=module
 npm install classic-adventure-kit
 node -e "require('node:fs').cpSync('node_modules/classic-adventure-kit/examples/orchard','orchard',{recursive:true})"
+```
+
+Choose the command for your edition.
+
+**JSON**
+
+```sh
+npx cak play orchard/adventure.json --ansi
+```
+
+**TypeScript**
+
+```sh
 npx cak play orchard/game.ts --ansi
 ```
 
@@ -55,6 +68,7 @@ Each tutorial ends with a trip to the beekeeper and a command to test your work.
 
 | I want to… | Read |
 | --- | --- |
+| Start a game from scratch | [Write your own adventure in JSON](json-game.md) · [Write your own adventure in TypeScript](typescript-game.md) |
 | Design a new puzzle | [Rooms, objects and time](world.md) · [Player commands](commands.md) · [Fair puzzles](puzzle-design.md) |
 | Look up a field or function | [JSON reference](json-reference.md) · [TypeScript reference](typescript-reference.md) |
 | Find out where players get stuck | [Automated walkthroughs](testing.md) · [Playtesting](playtesting.md) |

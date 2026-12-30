@@ -4,13 +4,29 @@ Classic Adventure Kit includes two ways to play a text adventure in a terminal. 
 
 Choose **ANSI** for a title screen with optional color art and a live panel above the scrolling story. In *The Orchard*, open the gate, then pick up the brass key and watch it move from *You see* to *Carrying*. Choose **plain text** for a scrolling transcript or to pipe commands into the game.
 
-After you [install the kit and copy The Orchard](authoring.md#install-the-kit), pick the two commands for your edition. Type `QUIT` to leave each game.
+After you [install the kit and copy The Orchard](authoring.md#install-the-kit), pick your edition and display. Type `QUIT` to leave the game before trying another display.
+
+**JSON in ANSI**
 
 ```sh
 npx cak play orchard/adventure.json --ansi
-npx cak play orchard/adventure.json --plain
+```
 
+**JSON in plain text**
+
+```sh
+npx cak play orchard/adventure.json --plain
+```
+
+**TypeScript in ANSI**
+
+```sh
 npx cak play orchard/game.ts --ansi
+```
+
+**TypeScript in plain text**
+
+```sh
 npx cak play orchard/game.ts --plain
 ```
 

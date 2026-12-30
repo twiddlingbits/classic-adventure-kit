@@ -6,6 +6,8 @@
     {"command":"x it","expect":{"status":"ok","textContains":"sparrow"}},
     {"command":"examine gate","expect":{"status":"ok","textContains":"latch","turn":0}},
     {"command":"lift fountain","expect":{"status":"blocked","textContains":"no latch","state":{"gateOpen":false},"turn":0}},
+    {"command":"open gate with key","expect":{"status":"blocked","state":{"gateOpen":false},"turn":0,"inventory":[]}},
+    {"command":"lift latch with fountain","expect":{"status":"blocked","state":{"gateOpen":false},"turn":0}},
     {"command":"lift latch","expect":{"status":"ok","textContains":"The gate swings open.","state":{"gateOpen":true},"turn":1}},
     {"command":"raise the gate latch","expect":{"status":"blocked","textContains":"already open","turn":1}},
     {"control":"undo","expect":{"state":{"gateOpen":false},"turn":0}},

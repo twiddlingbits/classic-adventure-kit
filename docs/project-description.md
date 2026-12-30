@@ -16,7 +16,7 @@ Classic Adventure Kit gives you two ways to write text adventures. You can defin
 
 Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the world, write the story and decide how the game responds.
 
-There are two ways to write your adventure. Choose **JSON rules** when you can list what happens in each situation. Choose the **TypeScript framework** when you want the flexibility to write your own functions. You can work on your own or ask an AI coding assistant to help you build and test the game.
+Many adventures work equally well in JSON or TypeScript. Choose whichever you prefer. In **JSON**, you list conditions and outcomes. With **TypeScript**, you write functions and have the flexibility of a full programming language. You can work on your own or ask an AI coding assistant to help you build and test the game.
 
 Both formats share a game engine that processes actions, moves the player between rooms, tracks inventory and counts turns. You can play as you write, right in the terminal, and turn a winning sequence of moves into a test you can run after each change.
 
@@ -28,7 +28,7 @@ Classic Adventure Kit is an open-source toolkit for writing, testing and playing
 
 ### Choose how to write your adventure
 
-Both game formats are simple enough to write by hand. Or you can describe your design to an AI coding assistant and ask it to help you write and test the game.
+Many games can be written in either format. Some authors prefer to read a list of rules, while others prefer to write functions. Or you can describe your design to an AI coding assistant and ask it to help you write and test the game.
 
 Choose **JSON** when you can describe most actions with simple rules. For each action, you list what must be true, what changes and how the game responds. For example, a player can lower a drawbridge only after unlocking the winch.
 

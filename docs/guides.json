@@ -10,11 +10,13 @@
   { "title": "JSON", "pages": [
     ["json-rules", "Write in JSON"],
     ["json-actions", "JSON actions and events"],
+    ["json-game", "Your own JSON adventure"],
     ["json-reference", "JSON reference"]
   ] },
   { "title": "TypeScript", "pages": [
     ["typescript", "Write in TypeScript"],
     ["typescript-actions", "TypeScript actions and events"],
+    ["typescript-game", "Your own TypeScript adventure"],
     ["typescript-reference", "TypeScript reference"]
   ] },
   { "title": "Play and test", "pages": [

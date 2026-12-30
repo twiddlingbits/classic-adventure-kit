@@ -1,16 +1,20 @@
 # JSON reference
 
-Use this guide to look up fields in `adventure.json`. Start with [your first edit](json-rules.md) or [trace an action](json-actions.md) if you’d like a worked example. The examples with a parcel and latch use the [delivery hatch](json-actions.md#optional-exercise-for-a-new-game).
+Use this guide to look up fields in `adventure.json`. Start with [your first edit](json-rules.md) or [trace an action](json-actions.md) if you’d like a worked example. The examples with a parcel and latch use the [delivery hatch](json-game.md).
 
 ## Load and validate a game
 
-In a host, parse the JSON once and call `createSession(loadRules(document))`. Pass the parsed object. Keep `actions`, `events`, `phrases`, `details`, `lighting` and `limits` at the top level alongside the world fields. The loader copies and normalizes the document into a `RulesGame`. Its inner `rules` property is for the runtime.
+Every `adventure.json` needs five fields. Give the game an `id` and a `title`, put at least one room in `rooms`, set `start` to a room ID and supply `initial` for changing values. Use `{}` if the game has no variables yet.
+
+From the folder containing `adventure.json`, run `npx cak play adventure.json`. If the game opens, type `QUIT` to return to the terminal. Once you’ve added a [walkthrough in a neighboring tests folder](json-game.md#test-the-refusal-and-the-win), run `npx cak test adventure.json` to check how the game plays.
+
+Keep `actions`, `events`, `phrases`, `details`, `lighting` and `limits` at the top level alongside the world fields.
 
 The loader rejects unknown fields, invalid references and incompatible placements. Use nonempty strings, safe integers and distinct object and room IDs. Avoid IDs inherited from `Object.prototype`, such as `constructor`. See [stable IDs](world.md#define-stable-ids-and-state). Session creation checks the registered vocabulary, including missing rules for new verbs, conflicting aliases and phrases targeting magic verbs. A [walkthrough](testing.md#run-the-full-regression-suite-for-a-game) exercises both stages and then tests actual play.
 
 ## The world
 
-Use a stable `id`, a `title`, a starting room ID in `start`, a nonempty `rooms` list and an `initial` object, even when empty. Optional fields include `opening`, [public `help` text](terminal.md#play-and-save), [colored `titleArt`](terminal.md#ansi-controls-and-title-art) and a positive integer `saveVersion`. Use short, distinct IDs made of letters, digits, underscores and hyphens. Start with a letter or digit.
+Optional fields include `opening`, [public `help` text](terminal.md#play-and-save), [colored `titleArt`](terminal.md#ansi-controls-and-title-art) and a positive integer `saveVersion`. Use short, distinct IDs made of letters, digits, underscores and hyphens. Start with a letter or digit.
 
 [Compact saves](sessions.md#compact-saves) record the game ID, format and `saveVersion` (default 1). Increase it when a change makes earlier saves incompatible. Each format has its own saves, even when both editions share an ID.
 
@@ -21,7 +25,7 @@ Use a stable `id`, a `title`, a starting room ID in `start`, a nonempty `rooms` 
 
 ## Actions and time
 
-Start by [listing likely player commands](commands.md#support-the-words-players-will-try). For example, the delivery hatch puzzle could accept both LIFT LATCH and RAISE LATCH by adding `"aliases":["raise"]` to `actions.lift`.
+Start by [listing likely player commands](commands.md#support-the-words-players-will-try). For example, the delivery hatch puzzle accepts both LIFT LATCH and RAISE LATCH because `raise` is an alias of `actions.lift`.
 
 Standards include LOOK, INVENTORY, EXAMINE, TAKE, DROP, WAIT and GO. Containers supply PUT and, for lids, OPEN and CLOSE. LOOK, INVENTORY and EXAMINE start free. A host reading the room or inventory panel costs no time.
 
@@ -104,3 +108,8 @@ The `events` object maps event names to lists of rules. Matching rows run in ord
 An optional `lighting` object lists `darkRooms`, a darkness `description` and `sources` such as `[{"object":"lamp","active":"lit"}]`. The source must be active and either carried directly or placed directly in the room. A lit lamp in a bag does not illuminate the room.
 
 In darkness the room description changes and room objects are obscured. List exceptions in `visibleInDark`. For example, `"visibleInDark":["rail"],"touch":{"rail":"A cold iron rail."}` lets a player find and examine a rail in the room. The `touch` map alone cannot reveal it. Accessible carried objects stay in scope. Exits stay available unless you restrict movement explicitly.
+
+
+## Loading JSON in a custom host
+
+If you’re [building a host](hosting.md), parse the JSON once and pass the resulting object to `createSession(loadRules(document))`. The loader copies and normalizes the document into a `RulesGame`. Its inner `rules` property is for the runtime.

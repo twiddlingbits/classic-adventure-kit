@@ -38,8 +38,15 @@ In *The Orchard*, the kit’s sample game, a closed gate separates the player fr
 
 From the folder containing `orchard/`, choose the command for your edition.
 
+**JSON**
+
 ```sh
 npx cak test orchard/adventure.json orchard/tests/recovery.json
+```
+
+**TypeScript**
+
+```sh
 npx cak test orchard/game.ts orchard/tests/recovery.json
 ```
 
@@ -47,11 +54,23 @@ A successful run reports `1/1 walkthroughs passed`.
 
 ## Run the full regression suite for a game
 
-After changing a game, run all the JSON files in its `tests/` folder. Choose the command below that matches your game. The first runs the JSON edition and the second runs TypeScript. Use the third only if you maintain both editions and want them to pass the same tests. `t` is short for `test`.
+After changing a game, run all the JSON files in its `tests/` folder. Choose one command. You can shorten `test` to `t`.
+
+**JSON**
 
 ```sh
 npx cak test orchard/adventure.json
+```
+
+**TypeScript**
+
+```sh
 npx cak test orchard/game.ts
+```
+
+**Both editions** — use this only when both games should pass the same tests. For example, the bee key walkthrough needs the new clue and alias in both copies of *The Orchard*.
+
+```sh
 npx cak test orchard --both
 ```
 

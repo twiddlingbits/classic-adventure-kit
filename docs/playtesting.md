@@ -6,10 +6,17 @@ A [walkthrough](testing.md) tells you whether the commands you expect still work
 
 **Use `--log` for both human and AI playtests.** Tell human players what will be recorded and get their agreement first. For a blind AI playtest, give a fresh assistant the command to play and ask it to work from the terminal alone. Give the transcript to a reviewer afterward.
 
-From an author project with The Orchard copied into it, run either command.
+From an author project with The Orchard copied into it, choose your edition.
+
+**TypeScript with the default log**
 
 ```sh
 npx cak play orchard/game.ts --ansi --log
+```
+
+**JSON with a named log**
+
+```sh
 npx cak play orchard/adventure.json --log ../private-playtests/first-run.log
 ```
 

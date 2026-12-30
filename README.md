@@ -2,14 +2,14 @@
 
 Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. The kit helps you build it reliably with tested code for common tasks like moving between rooms, managing inventory and counting turns.
 
-The kit gives you two ways to write your adventure.
+Many adventures work equally well in either format. Choose the way you prefer to write.
 
-- Choose the **[JSON rules engine](docs/json-rules.md)** when you can list what must be true for each action, what changes and what the player reads.
-- Choose the **[TypeScript engine](docs/typescript.md)** when you want the flexibility to write your own functions. Its framework gives you standard actions you can reuse or replace.
+- With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
+- With the **[TypeScript framework](docs/typescript.md)**, write functions to handle actions. You have the power and flexibility of a full programming language for calculations, branching and reusable puzzle logic.
 
 Play Classic adventures built with this toolkit on [Take a Lantern](https://www.takealantern.com/#classic-shelf). See how we wrote *The Hollow That Answers* in [JSON](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/adventure.json) and [TypeScript](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/game.ts).
 
-Both engines apply your rules one action at a time and track the game state. The **host** handles the user interface. Keeping them separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/hosting.md).
+Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping them separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/hosting.md).
 
 The host uses a **command parser** to turn the player’s words into actions the engine can run. For example, the parser recognizes “Pick up the brass key” as the action `TAKE` and identifies the brass key as the object. Both terminal hosts use the kit’s built-in parser and work without an internet connection.
 
@@ -28,6 +28,19 @@ npm init -y
 npm pkg set type=module
 npm install classic-adventure-kit
 node -e "require('node:fs').cpSync('node_modules/classic-adventure-kit/examples/orchard','orchard',{recursive:true})"
+```
+
+Choose the command for your edition.
+
+**JSON**
+
+```sh
+npx cak play orchard/adventure.json --ansi
+```
+
+**TypeScript**
+
+```sh
 npx cak play orchard/game.ts --ansi
 ```
 
@@ -69,10 +82,10 @@ In [either terminal](docs/terminal.md), join commands with `THEN` and undo the w
 
 [Start with The Orchard](docs/authoring.md). Change a clue, teach the game a new name for the key and check that you can still win. Work on your own or ask a coding assistant to help.
 
-| Choose one format | First edit | Build a puzzle | Look up details |
-| --- | --- | --- | --- |
-| JSON | [Write in JSON](docs/json-rules.md) | [Actions and events](docs/json-actions.md) | [JSON reference](docs/json-reference.md) |
-| TypeScript | [Write in TypeScript](docs/typescript.md) | [Actions and events](docs/typescript-actions.md) | [TypeScript reference](docs/typescript-reference.md) |
+| Choose one format | First edit | Follow an action | Write your own adventure | Look up details |
+| --- | --- | --- | --- | --- |
+| JSON | [Write in JSON](docs/json-rules.md) | [Actions and events](docs/json-actions.md) | [The delivery hatch](docs/json-game.md) | [JSON reference](docs/json-reference.md) |
+| TypeScript | [Write in TypeScript](docs/typescript.md) | [Actions and events](docs/typescript-actions.md) | [The Parcel](docs/typescript-game.md) | [TypeScript reference](docs/typescript-reference.md) |
 
 - Design [rooms, objects and time](docs/world.md), [player commands](docs/commands.md) and [fair puzzles](docs/puzzle-design.md).
 - [Play in a terminal](docs/terminal.md), [test the adventure](docs/testing.md) and [review playtests](docs/playtesting.md).

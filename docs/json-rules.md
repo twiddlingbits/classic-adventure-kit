@@ -59,6 +59,28 @@ Type `QUIT` to return to your terminal. Run the original walkthroughs to make su
 npx cak test orchard/adventure.json
 ```
 
-The walkthroughs check the original puzzle. To protect the new wording too, [add a command test](testing.md#write-a-walkthrough-step) for `TAKE BEE KEY`.
+## Test the new clue and command
+
+The four original walkthroughs check the puzzle. They don’t try your new name for the key. Save this walkthrough as `orchard/tests/bee-key.json`. Walkthroughs use JSON in both editions.
+
+```json
+{
+  "name": "Read the arrow and take the bee key",
+  "steps": [
+    {"command":"examine gate","expect":{"textContains":"arrow points up"}},
+    {"command":"take bee key","expect":{"status":"blocked","textContains":"through the bars","inventory":[]}},
+    {"command":"lift latch","expect":{"status":"ok","state":{"gateOpen":true}}},
+    {"command":"take bee key","expect":{"status":"ok","inventory":["brass-key"]}}
+  ]
+}
+```
+
+Run the same command again.
+
+```sh
+npx cak test orchard/adventure.json
+```
+
+Expect `5/5 walkthroughs passed`. The first TAKE checks that the parser understood the new name even when the bars blocked the player. The second checks that the key changed hands. The other edition shares this folder, so run `--both` only if you’ve made the same edits in both games.
 
 Next, follow the change from a closed gate to an open one in [JSON actions and events](json-actions.md).
