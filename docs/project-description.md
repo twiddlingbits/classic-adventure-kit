@@ -28,7 +28,7 @@ Classic Adventure Kit is an open-source toolkit for writing, testing and playing
 
 ### Choose how to write your adventure
 
-Many games can be written in either format. Some authors prefer to read a list of rules, while others prefer to write functions. Or you can describe your design to an AI coding assistant and ask it to help you write and test the game.
+You can write the game yourself or use an AI coding assistant like a modern compiler. Give it your design and have it write the rules and tests. If you want creative help, ask it to suggest puzzles or try unexpected solutions.
 
 Choose **JSON** when you can describe most actions with simple rules. For each action, you list what must be true, what changes and how the game responds. For example, a player can lower a drawbridge only after unlocking the winch.
 
@@ -37,6 +37,8 @@ Choose the **TypeScript framework** when you want the power and flexibility of a
 Both formats share a game engine that processes actions, moves objects, tracks inventory and counts turns. Players can save and restore their game. Undo reverses the last line of commands that changed the game, even if it included several actions.
 
 ### How commands become actions
+
+In Classic, your rules decide what happens, even when AI interprets a command. If you’d like an AI Game Master to run a plain-English adventure module, try our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adventure-kit).
 
 The **game engine** applies your rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the interface without rewriting the adventure.
 
@@ -63,6 +65,10 @@ Both JSON and TypeScript adventures use the same **application programming inter
 The host can store a compact snapshot of the game state in a shared database. For example, it can save where the player is, what they’re carrying and which doors they’ve unlocked. Any server running the same edition of the adventure can restore the snapshot and handle the next move. This lets you spread the work across multiple copies of your app as more people play.
 
 For example, [Take a Lantern](https://www.takealantern.com/) uses [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s snapshot, asks the engine to process the command and saves the updated snapshot. The function can then shut down between moves.
+
+### Publish on Take a Lantern
+
+First, have your game and walkthroughs reviewed in Classic Adventure Kit. Once Take a Lantern has registered the game, open a [pull request in the Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog#submit-an-adventure) with the game ID and listing.
 
 ## Project links
 
