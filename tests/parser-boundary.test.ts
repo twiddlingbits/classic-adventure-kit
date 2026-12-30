@@ -80,6 +80,28 @@ test('game definitions cannot supply parser callbacks or sequence tables',()=>{
   assert.throws(()=>loadRules({...scene,phraseEndings:{}}),/phraseEndings/)
 })
 
+test('a comma cannot turn a qualification into a move and a second abbreviated verb',()=>{
+  const s=createSession(defineGame({...scene,parser:{threeLetters:true},register(g){g.standard()}}))
+  s.start()
+  for (const text of ['east, waiting for the bell','east, taking cover under the arch']) {
+    assert.equal(s.submit(text).status,'unknown')
+    assert.equal(s.getPlayerView().location.id,'porch')
+  }
+  assert.equal(s.submit('east, wai').results.length,2)
+})
+
+test('explicit magic words work after a comma or AND, without guessing a missing word',()=>{
+  const s=createSession(defineGame({...scene,register(g){
+    g.standard()
+    g.action('xyzzy',()=>g.win(),{magic:true})
+  }}))
+  for (const text of ['look and xyzzy','look, xyzzy','look, say xyzzy']) {
+    s.reset()
+    assert.equal(s.submit('look, say the magic word').outcome,undefined)
+    assert.equal(s.submit(text).outcome,'victory')
+  }
+})
+
 test('generic grammar uses registered verbs and preserves named tools',()=>{
   const s=createSession(defineGame({...scene,objects:[
     {id:'panel',name:'Control panel',at:'porch'},

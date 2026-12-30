@@ -111,8 +111,16 @@ export class Parser<S extends Variables> {
       start = m.index + m[0].length
       if (/^(and|,)$/i.test(m[0])) {
         const next = line.slice(start).trim().split(/[,\.]|\b(?:then|and)\b/i)[0].trim()
-        if (next && !this.parseWords(next))
-          return 'Use a verb for each action. Join commands with THEN.'
+        if (next) {
+          const parsed = this.parse(next)
+          // In three-letter mode "waiting" could match WAIT, turning a
+          // qualification into a second command after an irreversible move.
+          const first = normalize(next).split(' ')[0]
+          const verb = this.verb(first)
+          const qualifier = verb && first.endsWith('ing') && ![verb.name,...verb.aliases].includes(first)
+          if (!parsed || typeof parsed==='string' || qualifier)
+            return 'Use a verb for each action. Join commands with THEN.'
+        }
       }
     }
     const last = line.slice(start).trim()

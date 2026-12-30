@@ -66,6 +66,7 @@ The two formats share these standard verbs and aliases when enabled. In JSON, ad
 Keep [terminal commands](terminal.md#play-and-save) such as SAVE and HELP out of the game vocabulary.
 
 - Prefer `EAST THEN STAIRS` if the stairs become available after moving east. Commas and AND check the next command against the starting scene before any action runs. THEN lets the parser use the updated scene for each action. A period also separates commands. Only `ok` continues the line.
+- You can use a registered magic word after a comma or AND. In three-letter mode, `EAST, WAITING FOR THE BELL` leaves you in place. The parser needs an explicit second command, such as `EAST, WAIT`.
 - `WAIT TWICE` requests two actions. Double quotes protect separators in literal answers such as `SAY "one and two"`.
 - The parser recognizes ON, IN, INTO, WITH, USING, AT, TO, FROM, UNDER, THROUGH, OVER, BEHIND, UP TO, AGAINST, BY, DOWN and TOWARD between objects. A complete visible name like POSTER BEHIND DOOR takes precedence over splitting it into two objects. Quote a literal answer to preserve punctuation.
 
