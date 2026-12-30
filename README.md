@@ -9,7 +9,7 @@ The kit gives you two ways to write your game — JSON rules or TypeScript funct
 
 Play Classic adventures built with this toolkit on [Take a Lantern](https://www.takealantern.com/#classic-shelf). See how we wrote *The Hollow That Answers* in [JSON](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/adventure.json) and [TypeScript](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/game.ts).
 
-Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping them separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/hosting.md).
+Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/hosting.md).
 
 The host uses a **command parser** to turn the player’s words into actions the engine can run. For example, the parser recognizes “Pick up the brass key” as the action `TAKE` and identifies the brass key as the object. Both terminal hosts use the kit’s built-in parser and work without an internet connection.
 
