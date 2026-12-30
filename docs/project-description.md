@@ -1,6 +1,8 @@
 # Describing Classic Adventure Kit
 
-Use this page for README introductions, listings and announcements. Adapt the length and audience. Keep the roles of the author, the parser and the game distinct.
+Use the descriptions below for README introductions, listings and announcements. Choose one that fits the space you have and adjust the wording for your readers.
+
+The author writes the rules. The parser works out what the player wants to do. The game applies the rules to decide what happens.
 
 ## One sentence
 
