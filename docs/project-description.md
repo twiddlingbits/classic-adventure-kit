@@ -16,7 +16,7 @@ Classic Adventure Kit gives you two ways to write text adventures. You can defin
 
 Classic Adventure Kit is an open-source toolkit for writing, testing and playing classic text adventures. You design your adventure, and the kit helps you turn it into a playable game.
 
-Both game formats are simple enough to write by hand. You can also describe your design to an AI coding assistant and ask it to help you write and test the game.
+Both game formats are simple enough to write by hand. Or you can describe your design to an AI coding assistant and ask it to help you write and test the game.
 
 Choose **JSON** when you can describe most actions with simple rules. For each action, you list what must be true, what changes and how the game responds. For example, a player can lower a drawbridge only after unlocking the winch.
 
@@ -30,9 +30,11 @@ Both engines use the same interface, so you can embed either kind of adventure i
 
 You can play your adventure in either of the two included terminal hosts and run automated walkthroughs to check that it still works as you make changes.
 
-## Describing play
+## Who decides what happens when you play?
 
-A player might type “Pick up the brass key, unlock the wooden door and go through it.” The host can submit the actions in order. If the key does not fit, the game can refuse the second action and the player stays in the room. The author supplies the lock puzzle and its replies.
+Use this example to explain what an optional AI parser does and what the author controls.
+
+A player types “Lower the drawbridge, then go east.” The parser tells the game to try lowering the drawbridge. The author’s rules require the player to unlock the winch first. If it’s locked, the bridge stays up and the game skips the move east. The same rule applies whether you use the built-in parser or an AI model.
 
 ## Keep claims precise
 
