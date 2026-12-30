@@ -1,4 +1,4 @@
-import type { Action, ActionResult } from './types.ts'
+import type { Action, ActionResult, Verb } from './types.ts'
 
 export function validAction(value: unknown): value is Action {
   return !!value && typeof value === 'object' && !Array.isArray(value) &&
@@ -6,6 +6,13 @@ export function validAction(value: unknown): value is Action {
       ['verb','noun','target','literal','preposition'].includes(k) &&
       typeof v === 'string' && !!v.trim()) &&
     !(Object.hasOwn(value,'literal') && Object.hasOwn(value,'noun'))
+}
+
+// Check shape before asking the player to disambiguate, and again at the
+// engine boundary when the host submits IDs without parsing any text.
+export function acceptsArguments(v: Verb, action: Action) {
+  return !((action.literal && !v.literal) || (v.literal && action.noun) ||
+    (v.args && (action.target || action.preposition)) || (v.args==='none' && (action.noun || action.literal)))
 }
 
 export function checkTurns(turns: unknown, path = 'turns') {

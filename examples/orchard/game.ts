@@ -30,7 +30,8 @@ export default defineGame({
       description:'Mrs Finch tries the padlock on her tool shed. She glances at the darkening sky. The path leads north to the hives.',
       exits: [
         {id:'north', to:'orchard', name:'North',
-          aliases:['orchard','path','hives','to orchard','to the orchard','back','red hive','roof']}
+          aliases:['orchard','path','hives','to orchard','to the orchard','back','red hive','roof']},
+        {id:'inside', to:'path', name:'Inside the shed', aliases:['shed','tool shed','in']}
       ] }
   ],
   objects: [
@@ -40,6 +41,9 @@ export default defineGame({
     { id:'fountain', name:'Stone fountain', at:'courtyard',
       aliases:['basin','water'],
       description:'A scrap of red ribbon floats in the shallow basin.'},
+    { id:'ripples', name:'Ripples', at:'nowhere',
+      aliases:['red thread','thread','red','scrap','red ribbon','ribbon'],
+      description:'The sparrow flew off with the scrap. Only ripples remain.'},
     { id:'scrap', name:'Red ribbon scrap', at:'courtyard',
       aliases:['thread','red thread','scrap of ribbon','red ribbon scrap'],
       description:'A frayed scrap floats just beyond the sparrow’s beak.'},
@@ -86,12 +90,13 @@ export default defineGame({
     g.standard(['look','inventory','drop','wait'])
     g.action('examine|look at|read|watch|look in|look inside|look into|look up into|inspect',
       ({noun}) => g.examine(noun), {args:'noun', turns:0})
-    g.action('go|walk|enter|cross', a => g.go(a), {args:'noun'})
+    g.action('go|walk|enter|cross', a => a.noun==='inside' ? peek('shed') : g.go(a), {args:'noun'})
     g.action('take|get|pick up|catch', ({noun}) => {
       if (noun==='nails') return g.fail('Mrs Finch has already started each nail. She holds the roof steady against the wind.')
       if (noun==='roof') return liftRoof()
       if (noun==='strand') return g.fail('The ribbon is pinned under the roof. You’ll have to lift it first.')
       if (noun==='fountain') return g.fail('The fountain is carved from a single block of stone. Your back votes against it.')
+      if (noun==='ripples') return g.fail('The sparrow flew off with the scrap. Only ripples remain.')
       if (noun==='scrap') return g.fail('You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.')
       if (noun==='glint') return g.fail('You reach beneath the roof, but your fingers fall just short.')
       if (noun==='sparrow') return g.fail('The sparrow has considerably more experience at this than you do. It hops out of reach.')
@@ -107,18 +112,13 @@ export default defineGame({
         ? 'You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.'
         : 'The sparrow flew off with the scrap. Only ripples remain.')
     }, {args:'noun'})
-    g.phrase(/^(?:get|take|pick up) (?:the )?(red thread|thread|red|scrap|red ribbon|ribbon|rib)$/i, ([,item]) => {
-      if (g.room==='courtyard' && !g.here('scrap') &&
-          !(g.inScope('brass-key') && /^(red ribbon|ribbon|rib)$/i.test(item)))
-        return {verb:'fish', noun:'fountain'}
-      return undefined
-    })
 
     // The pinned ribbon marks an unsearched roof, wherever the key ends up later.
     function liftRoof() {
       if (g.state.shedOpen) return g.fail('Mrs Finch is already holding it in place.')
       if (!g.here('strand')) return g.fail('Only flattened grass remains beneath the roof.')
       g.place('brass-key','orchard')
+      g.objects.ripples.aliases=['red thread','thread','red','scrap']
       g.objects.roof.description = 'Only flattened grass remains beneath the roof.'
       g.objects.red.description = 'The straps hang loose. The wind would whip that roof straight off again.'
       g.place('strand','nowhere')
@@ -134,14 +134,12 @@ export default defineGame({
       return g.fail(noun==='shed' ? 'The shed is locked. “If only I could find my key,” says Mrs Finch.' : 'You can’t use that here.')
     }, {args:'noun'})
 
-    g.action('peek|peek inside|peek into', ({noun}) => {
+    function peek(noun?:string) {
       if (noun!=='shed') return g.fail('You can’t use that here.')
       if (!g.state.shedOpen) return g.fail('The shed is locked.')
-      return g.ok(insideShed)
-    }, {args:'noun',turns:0})
-    // At the shed, GO SHED is a peek inside. In the orchard it still follows the path.
-    g.phrase(/^(?:(?:go|walk)(?: to| into)?|enter) (?:the )?(?:tool )?shed$|^(?:go|enter|ent) she$|^ent shed$/i, () =>
-      g.room==='path' ? {verb:'peek', noun:'shed'} : undefined)
+      return g.ok(insideShed,{turns:0})
+    }
+    g.action('peek|peek inside|peek into', ({noun}) => peek(noun), {args:'noun',turns:0})
     g.action('refit|fix shed|fix the shed|repair shed|repair the shed|mend shed|mend the shed|fix tool shed|fix the tool shed',
       () => g.fail(g.room==='courtyard' ? 'You can’t see the shed from here.'
         : 'The shed survived the storm considerably better than the hive.'), {args:'none'})
@@ -233,6 +231,7 @@ export default defineGame({
       if ((verb==='examine' || verb==='search') && (noun==='sparrow' || noun==='fountain' || noun==='scrap') && g.here('sparrow')) {
         g.place('sparrow','nowhere')
         g.place('scrap','nowhere')
+        g.place('ripples','courtyard')
         g.objects.fountain.description = 'Only ripples remain. The sparrow took the whole scrap of ribbon.'
         if (!g.state.gateOpen)
           g.location.description = 'An iron gate bars the way east into the orchard. Water trickles into a stone fountain.'

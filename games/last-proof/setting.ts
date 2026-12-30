@@ -44,7 +44,7 @@ export default {
       id: "press",
       name: "Iron press",
       at: "shop",
-      aliases: ["lever", "press"],
+      aliases: ["lever", "press", "proof", "long lever"],
       description: "Each pull feeds one sheet across the face of the block. A two-digit counter tracks spoiled sheets."
     },
     {

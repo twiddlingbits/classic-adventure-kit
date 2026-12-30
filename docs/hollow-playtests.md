@@ -66,7 +66,7 @@ The Lantern follow-up verifies the named pickup and lamp timing on a compound co
 
 A new player earned 15 points on turn 45. Replaying all 47 inputs in the other edition produced the same replies. The guest sessions used the local parser with no live interpreter or Game Master feedback.
 
-- In the [roost](../games/the-hollow-that-answers/tests/roost.json), GO EAST ON THE DRIP sounded like a request for a nonexistent exit. The reply now explains when the drop has yet to strike. The attempt costs no oil and stops the line. After WAIT the same words use ordinary movement. A [ringing bell](../games/the-hollow-that-answers/tests/interrupted-crossing.json) still prevents a safe crossing.
+- In the [roost](../games/the-hollow-that-answers/tests/roost.json), GO EAST ON THE DRIP sounded like a request for a nonexistent exit. An earlier version explained when the drop had yet to strike. The attempt costs no oil and stops the line. Use WAIT THEN EAST for the crossing. A [ringing bell](../games/the-hollow-that-answers/tests/interrupted-crossing.json) still prevents a safe crossing.
 - The [cover](../games/the-hollow-that-answers/tests/muffled-cricket.json) can be examined on the wrapped cricket after leaving the notebook behind. When the player carries the notebook, removing its attached cover no longer suggests picking up the notebook.
 - The [bonus objective](../games/the-hollow-that-answers/tests/treasures.json) explains that the player must carry the cricket when signing. Leaving it on the hut floor still earns 10 points with the sunstone in hand. Carrying both earns 15.
 
@@ -74,10 +74,8 @@ After these changes, both editions passed all 25 shared walkthroughs and reached
 
 ## Timing a crossing by sound
 
-Both editions use three-letter vocabulary with longer commands enabled. READ LET and EXA SHAFT work. The flask starts full and sealed, the drum fits the lamp and a spent flask stays empty. A lit lamp left on the hut floor still cannot light the unexplored tunnel. A failed crossing now places the player back in the roost explicitly. The painted cricket still points south without an estimate of oil costs.
+Both editions use WAIT to let the next drop fall and GO to move. The [offline walkthrough](../games/the-hollow-that-answers/tests/timed-travel.json) checks WAIT THEN SOUTH after a warning, recovery with Undo and a separately entered direction after WAIT. LISTEN describes the sound without preparing a crossing.
 
-- WAIT DROP and TIME CROSSING wait one turn. LISTEN TO DRIP explains the sound without preparing a crossing.
-- When the flock guards the way, SOUTH ON THE DRIP and SOUTH, TIME WITH DROP use WAIT then GO SOUTH. A previous WAIT already covers the move. An invalid direction costs nothing. The bell can interrupt the wait before movement and the last oil can burn away before the destination check.
-- The [timed travel walkthrough](../games/the-hollow-that-answers/tests/timed-travel.json) covers the warning, defeat, Undo and several successful requests. [Last drop](../games/the-hollow-that-answers/tests/last-drop.json) checks light at the boundary. [Interrupted crossing](../games/the-hollow-that-answers/tests/interrupted-crossing.json) checks that an unsafe wait stops the line.
+A host using AI can translate a player’s explicit request to move with the drip into the same actions. The room describes the recurring sound and says when the echo is already covering a step. The game decides whether the bell interferes, how much oil burns and whether movement is safe. The offline parser declines SOUTH ON THE DRIP and GO S WHEN DRIP MAKES NOISE without moving or spending oil.
 
-Both editions passed 502 steps in 27 shared walkthroughs and reached 128 of 128 tracked messages. A separate comparison tried all 40 movement prefixes with all 29 timing endings after the warning. The 1,160 pairs agreed on actions, replies, turn costs, status and location. These are scripted local-parser regressions. No live model or Game Master feedback was involved.
+[Last drop](../games/the-hollow-that-answers/tests/last-drop.json) checks that the lamp can go out while waiting. [Interrupted crossing](../games/the-hollow-that-answers/tests/interrupted-crossing.json) checks that a warning stops the line before movement.

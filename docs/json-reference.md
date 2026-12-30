@@ -8,9 +8,9 @@ Every `adventure.json` needs five fields. Give the game an `id` and a `title`, p
 
 From the folder containing `adventure.json`, run `npx cak play adventure.json`. If the game opens, type `QUIT` to return to the terminal. Once you’ve added a [walkthrough in a neighboring tests folder](json-game.md#test-the-refusal-and-the-win), run `npx cak test adventure.json` to check how the game plays.
 
-Keep `actions`, `events`, `phrases`, `details`, `lighting` and `limits` at the top level alongside the world fields.
+Keep `actions`, `events`, `details`, `lighting` and `limits` at the top level alongside the world fields.
 
-The loader rejects unknown fields, invalid references and incompatible placements. Use nonempty strings, safe integers and distinct object and room IDs. Avoid IDs inherited from `Object.prototype`, such as `constructor`. See [stable IDs](world.md#define-stable-ids-and-state). Session creation checks the registered vocabulary, including missing rules for new verbs, conflicting aliases and phrases targeting magic verbs. A [walkthrough](testing.md#run-the-full-regression-suite-for-a-game) exercises both stages and then tests actual play.
+The loader rejects unknown fields, invalid references and incompatible placements. Use nonempty strings, safe integers and distinct object and room IDs. Avoid IDs inherited from `Object.prototype`, such as `constructor`. See [stable IDs](world.md#define-stable-ids-and-state). Session creation checks the registered vocabulary, including missing rules for new verbs, conflicting aliases and unsupported fallbacks. A [walkthrough](testing.md#run-the-full-regression-suite-for-a-game) exercises both stages and then tests actual play.
 
 ## The world
 
@@ -67,11 +67,9 @@ For GIVE, allow an item within reach in the room or in inventory. Put `"inventor
 
 A blocker needs `if` and `text`. It can apply effects or end the game. Otherwise it returns `blocked`. No matching action row also means a refusal. Refusals normally cost zero and success, attention and endings cost one. Set a cost on the verb for all resolved attempts or override it on one row. For example, `{"if":{"state":{"wet":true}},"text":"The seam peels.","turns":1}` in `blockers` charges for a failed attempt. An unrecognized object name or a clarification costs nothing. Omitting the noun entirely can reach the handler and spend time. Handle that case explicitly when it matters.
 
-For short commands and full sentences together, use `"parser":{"threeLetters":true,"twoWords":false}` at the top level. Both settings default to false. See [word matching and command length](commands.md#traditional-input-limits). The `phrases` list maps an exact normalized `input` string or list of strings to an `action`, optionally guarded by `if`. Use ordinary verbs and aliases first. The first matching phrase wins before ordinary verbs. The condition sees the first proposed action before resolution. Use the main verb ID. For GO supply a declared exit ID. Nouns and targets undergo [word matching](commands.md#how-matches-are-chosen). A phrase cannot invoke a magic verb.
+For short commands and full sentences together, use `"parser":{"threeLetters":true,"twoWords":false}` at the top level. Both settings default to false. See [word matching and command length](commands.md#traditional-input-limits).
 
-For a sequence, set `action` to a nonempty array such as `[{"verb":"go","noun":"east"},{"verb":"take","noun":"parcel"}]`. The second step looks for the parcel in the new room. The first result other than `ok` stops the sequence and any remaining commands. One Undo reverses the line.
-
-To reuse a set of endings, add a top-level field such as `"phraseEndings":{"polite":[", please","please"]}`. A phrase with `"input":"collect","ending":"polite"` matches COLLECT, PLEASE and COLLECT PLEASE. It requires an ending. Add a separate phrase for COLLECT alone. Only a declared comma phrase can keep two parts together.
+When only a few cases need special rules, add `"fallback":"standard"` beside `rules` on a standard action. The first matching rule wins. If no rule matches, the standard handler runs. For example, *The Orchard* handles the shed doorway in GO and leaves ordinary exits to the standard handler. Set the argument restrictions and cost as you would for any replacement.
 
 ## Conditions
 
@@ -98,7 +96,7 @@ Give a row at least one of `effects`, `text` or `result`. A matching row applies
 | `{"set":{"open":true}}` or `{"add":{"oil":-1}}` | Assign a declared variable or adjust a counter. |
 | `{"moveObject":"coin","to":"$here"}` | Place an object in the current room. Other destinations use the same notation as `at`. |
 | `{"movePlayer":"courtyard"}` | Change rooms, firing departure and arrival events. |
-| `{"object":"coin","hidden":false}` | Change `hidden`, `distant`, `name` or `description`. |
+| `{"object":"coin","hidden":false}` | Change the list of `aliases`, `hidden`, `distant`, `name` or `description`. |
 | `{"room":"courtyard","exit":"east","hidden":false}` | Reveal or hide an existing exit. |
 | `{"room":"courtyard","description":"The gate stands open to the east."}` | Replace a room description. |
 | `{"score":10}` or `{"objective":"Return home."}` | Set a score or current goal in the public view. Include essential goals in prose for the shells. |

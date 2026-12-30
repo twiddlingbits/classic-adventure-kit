@@ -40,14 +40,10 @@ export default defineGame({
       if (a.verb==='examine' && a.noun==='tram') g.say(g.state.ringCount>=2 ?
         'The tram is at the platform, its doors open.' : 'The tram is stationary on the far side of the gorge.')
     })
-    g.phrase(/^sit on bench$/i, () => ({verb:'go',noun:'sit'}))
-    g.phrase(/^head out to (?:the )?platform$/i, () => ({verb:'go',noun:'east'}))
-    g.phrase(/^(?:pay|insert|put)(?: with)?(?: the)?(?: (?:brass )?token)?(?: (?:in|into) (?:the )?(?:brass |signal )?(?:slot|box))?$/i,
-      () => ({verb:'insert-fare',noun:'token',target:'box',preposition:'in'}))
-    g.action('insert-fare', a => {
-      if (a.target!=='box') return g.fail('There is nowhere to pay here.')
+    g.action('insert-fare|insert|put|pay|pay with', a => {
+      if (!g.here('box') || (a.target && a.target!=='box')) return g.fail('There is nowhere to pay here.')
       if (g.state.paid) return g.fail('The signal box already holds your fare.')
-      if (a.noun!=='token' || !g.held('token')) return g.fail('You have no fare to put in the slot.')
+      if ((!a.noun && a.target) || (a.noun && a.noun!=='token') || !g.held('token')) return g.fail('You have no fare to put in the slot.')
       g.state.paid = true
       g.place('token','nowhere')
       return g.ok('The brass token slides into the slot and drops out of reach. The bell mechanism clicks free.')

@@ -9,12 +9,12 @@
       "name": "Waiting room",
       "description": "You're alone in the waiting room of a mountain tram station. A notice reads OUT OF HOURS — SIGNAL FROM THE PLATFORM.",
       "exits": [
-        {"id":"east","to":"platform","name":"East to platform","aliases":["east","e","platform","outside"]},
+        {"id":"east","to":"platform","name":"East to platform","aliases":["east","e","platform","outside","head out to the platform","head out to platform"]},
         {
           "id": "sit",
           "to": "bench-seat",
           "name": "Sit on the bench",
-          "aliases": ["sit","sit down","sit on the bench"]
+          "aliases": ["sit","sit down","sit on the bench","sit on bench"]
         }
       ]
     },
@@ -152,34 +152,15 @@
       }
     ]
   },
-  "phrases": [
-    {"input":"sit on bench","action":{"verb":"go","noun":"sit"}},
-    {"input":["head out to the platform","head out to platform"],"action":{"verb":"go","noun":"east"}},
-    {
-      "input": [
-        "pay",
-        "insert",
-        "put",
-        "pay with the token",
-        "pay with token",
-        "pay with the brass token",
-        "insert token",
-        "insert the token",
-        "put token",
-        "insert the brass token"
-      ],
-      "action": {"verb":"insert-fare","noun":"token","target":"box","preposition":"in"}
-    }
-  ],
   "actions": {
     "insert-fare": {
-      "aliases": ["insert","put","pay"],
+      "aliases": ["insert","put","pay","pay with"],
       "meaning": "Pay a fare or insert something into a slot.",
       "blockers": [
-        {"if":{"not":{"target":"box"}},"text":"There is nowhere to pay here."},
+        {"if":{"any":[{"not":{"here":"box"}},{"target":true,"not":{"target":"box"}}]},"text":"There is nowhere to pay here."},
         {"if":{"state":{"paid":true}},"text":"The signal box already holds your fare."},
         {
-          "if": {"any":[{"not":{"noun":"token"}},{"not":{"carrying":"token"}}]},
+          "if": {"any":[{"not":{"noun":"token"},"noun":true},{"not":{"carrying":"token"}},{"noun":false,"target":true}]},
           "text": "You have no fare to put in the slot."
         }
       ],

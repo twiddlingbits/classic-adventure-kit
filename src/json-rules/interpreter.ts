@@ -12,9 +12,10 @@ export class RuleInterpreter<S extends Variables> {
     this.g = g
     this.rules = game.rules
     for (const [name, spec] of Object.entries(this.rules.actions ?? {})) {
-      const {blockers, rules, aliases, inheritAliases = true, ...options} = spec
+      const {blockers, rules, fallback, aliases, inheritAliases = true, ...options} = spec
       const original = g.verbs.get(name)
       const inherited = inheritAliases ? original?.aliases ?? [] : []
+      if (fallback && !original) throw Error('No standard action for '+name)
       if (!rules && !original) throw Error('actions.'+name+' needs rules')
       g.verbs.set(name, {
         ...(rules ? {} : original), ...options, name,
@@ -23,16 +24,11 @@ export class RuleInterpreter<S extends Variables> {
           if (blocker) return this.apply({result:'blocked', ...blocker},a)
           if (!rules) return original!.run(a)
           const row = rules.find(r=>this.matches(r.if,a))
-          return row ? this.apply(row,a) : g.fail('That doesn’t work here.')
+          if (row) return this.apply(row,a)
+          return fallback ? original!.run(a) : g.fail('That doesn’t work here.')
         },
         aliases:[...new Set([...inherited, ...aliases ?? []])]
       })
-    }
-    for (const phrase of this.rules.phrases ?? []) {
-      for (const action of [phrase.action].flat()) {
-        const verb = g.verbs.get(action.verb)
-        if (!verb || verb.magic) throw Error('Invalid phrase verb '+action.verb)
-      }
     }
   }
 
@@ -84,19 +80,6 @@ export class RuleInterpreter<S extends Variables> {
     return !(test.not && this.matches(test.not,a)) && (!test.any || test.any.some(t=>this.matches(t,a)))
   }
 
-  phrase(input: string, declaredOnly=false) {
-    const key = normalize(input)
-    for (const p of this.rules.phrases ?? []) {
-      const starts = Array.isArray(p.input) ? p.input : [p.input]
-      const endings = p.ending && this.rules.phraseEndings?.[p.ending]
-      const matches = endings
-        ? starts.some(start => key.startsWith(start) && endings.some(end =>
-            key === start + (end.startsWith(',') ? '' : ' ') + end))
-        : starts.includes(key)
-      if (matches && (declaredOnly || this.matches(p.if,Array.isArray(p.action) ? p.action[0] : p.action)))
-        return p.action
-    }
-  }
   private text(value: string) {
     return value.replace(/\{([\w-]+)(?::(\d))?\}/g, (_, key, width) =>
       String(this.g.state[key]).padStart(Number(width ?? 0),'0'))
@@ -164,6 +147,7 @@ export class RuleInterpreter<S extends Variables> {
     else if ('room' in e) g.rooms[e.room].description = this.text(e.description)
     else {
       const item = g.objects[e.object]
+      if (e.aliases) item.aliases=[...e.aliases]
       if (e.hidden!==undefined) item.hidden=e.hidden
       if (e.distant!==undefined) item.distant=e.distant
       if (e.name!==undefined) item.name=this.text(e.name)

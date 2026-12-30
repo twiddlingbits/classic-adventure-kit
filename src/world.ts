@@ -2,7 +2,7 @@ import { checkResult, checkTurns } from './action.ts'
 import { registerStandard, type StandardVerb } from './standard.ts'
 import { accessible, inScope } from './containers.ts'
 import type {
-  Action, ResolvedAction, Definition, Briefing, Choice, ActionResult, EventName, Handler, Hook, Timing, PlayerView,
+  ResolvedAction, Definition, Briefing, Choice, ActionResult, EventName, Handler, Hook, Timing, PlayerView,
   WorldData, Status, Thing, Variables, Verb, VerbOptions
 } from './types.ts'
 import { initial } from './snapshot.ts'
@@ -18,7 +18,6 @@ export class World<S extends Variables> {
     touch(id:string): string | undefined
     roomText(): string | undefined
     obscured(id:string): boolean
-    phrase(input: string, declaredOnly?:boolean): Action | Action[] | undefined
   }
   readonly game: Definition<S>
   data: WorldData<S>
@@ -26,7 +25,6 @@ export class World<S extends Variables> {
   arrival?: string
   interrupted = false
   readonly hooks = new Map<EventName, Hook[]>()
-  readonly phrases: { pattern: RegExp; parse: (match: RegExpMatchArray) => Action | Action[] | undefined; allowComma?: boolean }[] = []
   messages: string[] = []
   private roomMessage = -1
   status: Status = 'ok'
@@ -164,10 +162,6 @@ export class World<S extends Variables> {
     if (options.turns !== undefined) checkTurns(options.turns)
     this.verbs.set(name, { ...options, name, aliases, run })
   }
-  /** A game can translate its own idioms. Return undefined to continue parsing normally. */
-  phrase(pattern: RegExp, parse: (match: RegExpMatchArray) => Action | Action[] | undefined, options: {allowComma?: boolean} = {}) {
-    this.phrases.push({pattern, parse, allowComma:options.allowComma})
-  }
   on(event: EventName, handler: Hook) {
     if (!['start','leave','enter','after','turnEnd','end'].includes(event)) throw Error('Unknown event '+event)
     const hooks = this.hooks.get(event) ?? []
@@ -235,15 +229,15 @@ export class World<S extends Variables> {
       ({name, aliases:[...aliases], meaning, args, literal, magic, inventoryOnly}))
   }
   briefing(): Briefing {
-    const {location, exits} = this.view()
-    const {pending, focus} = this.data
+    const {location} = this.view()
+    const exits = this.exits.map(e=>({id:e.id,name:e.name ?? e.id,aliases:[...e.aliases ?? []]}))
+    const {pending} = this.data
     return {
       location, exits, verbs: this.vocabulary(),
       objects: [...this.visible,...this.inventory,...this.packed].map((o: Thing) => ({
         ...choice(o), aliases:[...(o.aliases ?? [])], carried:this.held(o.id),
         ...(o.at.startsWith('in:') ? {inside:o.at.slice(3)} : {})
       })),
-      focus: focus && this.inScope(focus) ? focus : undefined,
       question: pending && {prompt:pending.prompt, choices:pending.choices.map(choice)}
     }
   }

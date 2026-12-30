@@ -12,12 +12,12 @@ export function registerStandard<S extends Variables>(g: World<S>, names: Standa
     g.verbs.get(name)!.standard = true
   }
   add('look','|l|look around', () => g.ok(g.describe()), 0)
-  add('inventory','|i|inv', () => g.ok('Carrying: ' +
+  add('inventory','|i|inv|check inventory|check my inventory', () => g.ok('Carrying: ' +
     (g.inventory.map(o => o.name).join(', ') || 'nothing') +
     (g.packed.length ? '\nInside: '+g.packed.map(o=>o.name).join(', ') : '')), 0)
   add('examine','|x|look at|read', a => g.examine(a.noun), 0)
   add('take','|get|pick up', a => g.take(a.noun))
-  add('drop','', a => g.drop(a.noun))
+  add('drop','|put down', a => g.drop(a.noun))
   add('wait','|z', () => g.ok('Time passes.'))
   add('go','|walk', a => g.go(a))
   if (g.game.containers) {

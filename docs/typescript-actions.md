@@ -98,7 +98,7 @@ Use `g.on('after', ...)` for a consequence of a successful action, including fre
 
 Set a short public `meaning` in the action options, such as `{meaning: "Offer a reachable object to someone."}`. An optional AI parser sees that explanation. Keep the solution and outcome in your handler.
 
-Use `parser: { twoWords: true, threeLetters: true }` for a traditional two-word game. The switches are independent. Use `literal: true` for a code such as `ENTER 0015`, `magic: true` for a spoken verb, or `inventoryOnly: true` to restrict the noun to carried items. `g.phrase` can translate a game-specific expression into an action. Anchor its pattern, keep the translation free of side effects and let the action check all permissions.
+Use `parser: { twoWords: true, threeLetters: true }` for a traditional two-word game. The switches are independent. Use `literal: true` for a code such as `ENTER 0015`, `magic: true` for a spoken verb, or `inventoryOnly: true` to restrict the noun to carried items. Use [ordinary vocabulary](commands.md#how-matches-are-chosen) to make the same actions available to every host.
 
 See [ANSI controls and title art](terminal.md#ansi-controls-and-title-art) for the optional `titleArt` field and display behavior.
 

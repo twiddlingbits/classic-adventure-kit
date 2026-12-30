@@ -94,7 +94,7 @@
       "id": "straw-hive",
       "name": "Straw hive",
       "at": "yard",
-      "aliases": ["hive","old hive","straw","doorway"],
+      "aliases": ["hive","old hive","straw","doorway","old straw hive"],
       "description": "A domed straw hive, dark and shiny with age. T.W. is cut into its wooden stand.\nFrom the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."
     },
     {
@@ -186,7 +186,7 @@
         "effects": [{"room":"yard","exit":"gap","hidden":false},{"set":{"foundGap":true}}]
       },
       {"if":{"verb":"take","noun":"swarm"},"effects":[{"moveObject":"swarm","to":"in:basket"}]},
-      {"if":{"placed":{"swarm":"in:basket"}},"effects":[{"object":"basket","name":"Catching basket of bees"}]},
+      {"if":{"placed":{"swarm":"in:basket"}},"effects":[{"object":"basket","name":"Catching basket (full)"}]},
       {"if":{"not":{"placed":{"swarm":"in:basket"}}},"effects":[{"object":"basket","name":"Catching basket"}]}
     ]
   },
@@ -327,7 +327,13 @@
       "meaning": "Knock once on a surface.",
       "blockers": [
         {
-          "if": {"not":{"noun":"straw-hive","placed":{"swarm":"in:straw-hive"}}},
+          "if": {
+            "not": {
+              "placed": {"swarm":"in:straw-hive"},
+              "here": "straw-hive",
+              "any": [{"noun":false},{"noun":"straw-hive"}]
+            }
+          },
           "text": "You knock. An empty hive answers like an empty house."
         },
         {
@@ -350,7 +356,8 @@
           "effects": [{"add":{"knockCount":1}}],
           "text": "Iron raps on the hive stand. The hum falters, as if every bee were listening for the next knock."
         }
-      ]
+      ],
+      "aliases": ["knock on"]
     },
     "tell": {
       "meaning": "Pass on news to a listener.",
@@ -370,121 +377,36 @@
           "result": "victory"
         }
       ]
+    },
+    "announce": {
+      "meaning": "Speak the news to the bees.",
+      "blockers": [
+        {
+          "if": {
+            "literal": true,
+            "not": {
+              "words": ["tam has died","tam died","tam is dead","tam wray has died","tam wray died","tam wray is dead"]
+            }
+          },
+          "text": "That is not the news the bees are waiting for."
+        },
+        {
+          "if": {"not":{"here":"straw-hive","placed":{"swarm":"in:straw-hive"}}},
+          "text": "There is nobody in the straw hive to tell."
+        },
+        {
+          "if": {"state":{"knockCount":{"lt":3}}},
+          "text": "You begin, and the hive hums straight over you, busy with itself. Nobody has asked for their attention."
+        }
+      ],
+      "rules": [
+        {
+          "text": "You bend to the straw and tell the bees that Tam Wray has died. For a moment the whole yard is still. Then the hum comes back, low and steady, like a room full of people sitting down. Not one bee leaves. That evening you add a line to Tam’s almanac: Told them. They stayed.",
+          "result": "victory"
+        }
+      ],
+      "literal": true,
+      "aliases": ["tell bees","tell the bees","tell the bees that","tell bees that"]
     }
-  },
-  "phrases": [
-    {
-      "input": ["house the bees in the old straw hive","put the bees in the old straw hive"],
-      "action": {"verb":"put","noun":"swarm","target":"straw-hive","preposition":"in"}
-    },
-    {
-      "input": [
-        "put the bees in straw hive",
-        "put the bees in the straw hive",
-        "put the bees into straw hive",
-        "put the bees into the straw hive",
-        "put bees in straw hive",
-        "put bees in the straw hive",
-        "put bees into straw hive",
-        "put bees into the straw hive",
-        "put the swarm in straw hive",
-        "put the swarm in the straw hive",
-        "put the swarm into straw hive",
-        "put the swarm into the straw hive",
-        "put swarm in straw hive",
-        "put swarm in the straw hive",
-        "put swarm into straw hive",
-        "put swarm into the straw hive",
-        "house the bees in straw hive",
-        "house the bees in the straw hive",
-        "house the bees into straw hive",
-        "house the bees into the straw hive",
-        "house bees in straw hive",
-        "house bees in the straw hive",
-        "house bees into straw hive",
-        "house bees into the straw hive",
-        "house the swarm in straw hive",
-        "house the swarm in the straw hive",
-        "house the swarm into straw hive",
-        "house the swarm into the straw hive",
-        "house swarm in straw hive",
-        "house swarm in the straw hive",
-        "house swarm into straw hive",
-        "house swarm into the straw hive"
-      ],
-      "action": {"verb":"put","noun":"swarm","target":"straw-hive","preposition":"in"}
-    },
-    {
-      "input": [
-        "put the bees in painted hive",
-        "put the bees in the painted hive",
-        "put the bees into painted hive",
-        "put the bees into the painted hive",
-        "put bees in painted hive",
-        "put bees in the painted hive",
-        "put bees into painted hive",
-        "put bees into the painted hive",
-        "put the swarm in painted hive",
-        "put the swarm in the painted hive",
-        "put the swarm into painted hive",
-        "put the swarm into the painted hive",
-        "put swarm in painted hive",
-        "put swarm in the painted hive",
-        "put swarm into painted hive",
-        "put swarm into the painted hive",
-        "house the bees in painted hive",
-        "house the bees in the painted hive",
-        "house the bees into painted hive",
-        "house the bees into the painted hive",
-        "house bees in painted hive",
-        "house bees in the painted hive",
-        "house bees into painted hive",
-        "house bees into the painted hive",
-        "house the swarm in painted hive",
-        "house the swarm in the painted hive",
-        "house the swarm into painted hive",
-        "house the swarm into the painted hive",
-        "house swarm in painted hive",
-        "house swarm in the painted hive",
-        "house swarm into painted hive",
-        "house swarm into the painted hive"
-      ],
-      "action": {"verb":"put","noun":"swarm","target":"painted-hive","preposition":"in"}
-    },
-    {
-      "input": ["knock","knock on straw hive","knock on the straw hive"],
-      "action": {"verb":"knock","noun":"straw-hive"}
-    },
-    {
-      "input": [
-        "tell bees",
-        "tell the bees",
-        "tell bees tam has died",
-        "tell bees tam died",
-        "tell bees tam is dead",
-        "tell bees tam wray has died",
-        "tell bees tam wray died",
-        "tell bees tam wray is dead",
-        "tell bees that tam has died",
-        "tell bees that tam died",
-        "tell bees that tam is dead",
-        "tell bees that tam wray has died",
-        "tell bees that tam wray died",
-        "tell bees that tam wray is dead",
-        "tell the bees tam has died",
-        "tell the bees tam died",
-        "tell the bees tam is dead",
-        "tell the bees tam wray has died",
-        "tell the bees tam wray died",
-        "tell the bees tam wray is dead",
-        "tell the bees that tam has died",
-        "tell the bees that tam died",
-        "tell the bees that tam is dead",
-        "tell the bees that tam wray has died",
-        "tell the bees that tam wray died",
-        "tell the bees that tam wray is dead"
-      ],
-      "action": {"verb":"tell","noun":"straw-hive"}
-    }
-  ]
+  }
 }

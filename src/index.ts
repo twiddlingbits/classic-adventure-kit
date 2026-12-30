@@ -1,7 +1,8 @@
 import type { GameSession, InputResult } from './host-interface.ts'
 import type { Action, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
 import { Engine, reply, type Game } from './engine.ts'
-import { validAction } from './action.ts'
+import { Parser, type References } from './parser.ts'
+import { acceptsArguments, validAction } from './action.ts'
 import { readSave, validate, writeSave } from './snapshot.ts'
 export * from './types.ts'
 export { defineGame } from './typescript/game.ts'
@@ -27,6 +28,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
   const seed = options.seed ?? Math.floor(Math.random()*0x100000000)
   const history: Snapshot<S>[] = []
   let engine = new Engine(game,seed,options.traceActions)
+  let parser = new Parser(engine.world)
   let currentSave = writeSave(game,engine.world.data)
   let busy = false
   function available() { if (busy) throw Error('A command is already in progress') }
@@ -64,30 +66,57 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     if (typeof text !== 'string') throw TypeError('Expected a command string')
     return text
   }
+  function hasIds(a: Action) {
+    const w = engine.world
+    return (!a.target || Object.hasOwn(w.objects,a.target)) &&
+      (!a.noun || (a.verb==='go' ? w.exits.some(e=>e.id===a.noun) : Object.hasOwn(w.objects,a.noun)))
+  }
+  // A host can supply IDs directly. Only words and aliases need interpretation.
+  function dispatch(action: Action, refs?: References): Result {
+    const unavailable = engine.unavailable()
+    if (unavailable) return unavailable
+    if (!validAction(action)) return engine.unknown('')
+    const w = engine.world
+    let v = w.verbs.get(action.verb) ?? parser.verb(action.verb)
+    if (v?.standard && v.name==='look' && action.noun) {
+      v = w.verbs.get('examine')
+      if (!v || v.magic) return reply('blocked','Try a simpler command.')
+    }
+    if (!v) return engine.unknown(action.verb)
+    if (!acceptsArguments(v,action)) return reply('blocked','Try a simpler command.')
+    const request = {...action,verb:v.name}
+    if (action.preposition) request.preposition = action.preposition.trim().toLowerCase()
+    const resolved = !refs && hasIds(request) ? request : parser.resolve(request,refs)
+    delete w.data.pending
+    if (typeof resolved==='string') return reply('blocked',resolved)
+    if ('choices' in resolved) {
+      w.data.pending = resolved
+      return {...reply('clarify',resolved.prompt),choices:structuredClone(resolved.choices)}
+    }
+    const result = engine.execute(resolved)
+    if (resolved.noun && resolved.verb!=='go' && result.status!=='blocked') w.data.focus = resolved.noun
+    return result
+  }
   function* line(input: string | Action[]): Generator<string, LineResult, Action | null> {
     const unavailable = engine.unavailable()
     if (unavailable) return summary([unavailable])
     const results: Result[] = []
-    const commands = typeof input === 'string' ? engine.parser.split(input) : input
+    const commands = typeof input === 'string' ? parser.split(input) : input
     if (typeof commands==='string') return summary([reply('unknown',commands)])
-    let count = commands.length
+    const count = commands.length
     for (const command of commands) {
-      if (typeof command !== 'string') results.push(engine.execute(command))
+      if (typeof command !== 'string') results.push(dispatch(command))
       else {
-        const answer = engine.parser.answer(command)
-        const local = answer ?? engine.parser.parse(command)
+        const answer = parser.answer(command)
+        const local = answer ?? parser.parse(command)
         if (typeof local==='string') results.push(reply('unknown',local))
         else {
-          const steps = local ? [local.action,...local.following ?? []] : [yield command]
-          count += steps.length - 1
-          // Keep the original input and phrase references for every step. Resolve
-          // each against the world the preceding action actually left behind.
-          for (const a of steps) {
-            const step = validAction(a) && (answer || engine.parser.permits(command,a))
-              ? engine.execute(a,local?.refs) : engine.unknown(command.split(/\s/)[0])
-            results.push(step)
-            if (step.status!=='ok') break
-          }
+          const a = local?.action ?? (yield command)
+          // Model proposals must name IDs. Never complete a guess such as
+          // "it" from the Classic parser's local pronoun memory.
+          const known = validAction(a) && (local || (engine.world.verbs.has(a.verb) && hasIds(a)))
+          results.push(known && (answer || parser.permits(command,a))
+            ? dispatch(a,local?.refs) : engine.unknown(command.split(/\s/)[0]))
         }
       }
       if (results.at(-1)!.status!=='ok') break
@@ -129,7 +158,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     getPlayerView: () => engine.world.view(),
     getBriefing: () => engine.world.briefing(),
     verbs: () => engine.world.vocabulary(),
-    execute: (a: Action) => transaction(()=>engine.execute(a)),
+    execute: (a: Action) => transaction(()=>dispatch(a)),
     executeLine(actions) {
       if (!Array.isArray(actions)) throw TypeError('Expected an array of actions')
       for (const action of actions) {
@@ -174,10 +203,12 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     reset() {
       available()
       const fresh = new Engine(game,seed,options.traceActions)
+      const freshParser = new Parser(fresh.world)
       const result = fresh.start()
       validate(game,fresh.world.data)
       currentSave = writeSave(game,fresh.world.data)
       engine = fresh
+      parser = freshParser
       history.length = 0
       return result
     }

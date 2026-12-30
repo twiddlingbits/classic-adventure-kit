@@ -16,7 +16,7 @@ A ribbon sticks out from under the fallen roof in *The Orchard*. What would a pl
 | Phrasing | `LOOK UNDER ROOF`, `LOOK UNDER THE ROOF` |
 | Name of an object | `RAISE LID`, `LIFT WOODEN ROOF` |
 
-Give alternate names to the same object. If different verbs reach the same result, share the part of the rule that changes the world. For sentence structures that aliases cannot express, see [TypeScript phrase patterns](typescript-reference.md#register-a-verb) and [JSON phrase lists](json-reference.md#actions-and-time).
+Give alternate names to the same object. If different verbs reach the same result, share the part of the rule that changes the world. Make sure a player can finish the game using simple commands in the offline shell. If the right action is hard to express, improve the clue, the vocabulary or the action itself.
 
 Keep the same checks, effects and turn cost for every wording. TAKE ROOF should uncover the key. TAKE KEY should pick it up. Repeating either command shouldn’t produce a second key.
 
@@ -55,12 +55,13 @@ The two formats share these standard verbs and aliases when enabled. In JSON, ad
 | --- | --- |
 | LOOK | L, LOOK AROUND |
 | EXAMINE | X, LOOK AT, READ |
-| INVENTORY | I, INV |
+| INVENTORY | I, INV, CHECK INVENTORY, CHECK MY INVENTORY |
 | TAKE | GET, PICK UP |
 | GO | WALK |
 | PUT | INSERT |
 | WAIT | Z |
-| DROP, OPEN, CLOSE | None |
+| DROP | PUT DOWN |
+| OPEN, CLOSE | None |
 
 Keep [terminal commands](terminal.md#play-and-save) such as SAVE and HELP out of the game vocabulary.
 
@@ -70,15 +71,17 @@ Keep [terminal commands](terminal.md#play-and-save) such as SAVE and HELP out of
 
 ### How matches are chosen
 
-For each command the local parser first tries an answer to a pending question. Otherwise it checks the input limits, explicit magic words, game phrases in declaration order, the longest matching verb, then exit shorthand. For example, `SAY XYZZY` uses a registered magic word before an ordinary SAY handler. Magic words require the whole word or alias, even with three-letter matching.
+For each command the local parser first tries an answer to a pending question. Otherwise it checks the input limits, explicit magic words, the longest matching verb, then exit shorthand. For example, `SAY XYZZY` uses a registered magic word before an ordinary SAY handler. Magic words require the whole word or alias, even with three-letter matching.
 
-The parser compares words without case or extra spaces and strips a leading A, AN or THE from object references. It accepts words from the display name, a complete alias, or a display adjective followed by an alias. Give alternatives like “wood” for “wooden” their own aliases. If MY KEY does not match an authored name, the parser tries KEY among items the player carries directly. IT and THEM use the last successful non-travel noun while it remains available.
+The parser compares words without case or extra spaces and strips a leading A, AN, THE or THAT from object references. It accepts words from the display name, a complete alias, or a display adjective followed by an alias. Give alternatives like “wood” for “wooden” their own aliases. If MY KEY does not match an authored name, the parser tries KEY among items the player carries directly. IT and THEM use the last successful non-travel noun while it remains available.
 
-An author can map one phrase to several actions. The engine checks each action in order, including what is visible, what it costs and whether the game can continue. An explicitly declared comma phrase takes precedence over splitting at that comma. For instance, COLLECT, PLEASE could mean GO EAST THEN TAKE PARCEL. Ordinary comma-separated commands still work.
+For example, after EXAMINE LAMP, the parser recognizes the two parts of PICK UP around IT. PICK UP is a TAKE alias, and IT refers to the lamp. The handler receives the lamp’s ID. A refusal leaves the earlier reference in place. After UNLOCK GATE WITH KEY, IT refers to the gate. Name the key explicitly to pick it up. When the reference is missing or unavailable the parser asks which object you mean. This local shortcut stays out of the AI briefing.
 
-A [TypeScript phrase](typescript-reference.md#register-a-verb) or [JSON phrase](json-reference.md#actions-and-time) supplies words for the parser to resolve. If the ID `key` also matches several display names, the phrase can still prompt for a choice. In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
+In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
 
-With GO enabled, use an exit ID, name or alias, or a direction alone. Movement phrases can include a leading TO, FOR, TOWARD or TOWARDS, as in GO TO THE ORCHARD after opening the gate, when the destination is an exit name or alias. An exact exit name or alias takes precedence. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
+The host chooses how to interpret player input. A host can [plan several actions](hosting.md#plan-several-actions-in-the-host) from a request. A game defines what each action does. Keep the same actions available through ordinary commands such as WAIT THEN EAST. The offline parser will never insert WAIT to solve a puzzle.
+
+With GO enabled, use an exit ID, name or alias, or a direction alone. Movement phrases can include a leading TO, INTO, FOR, TOWARD or TOWARDS, as in GO TO THE ORCHARD after opening the gate, when the destination is an exit name or alias. An exact exit name or alias takes precedence. The abbreviations N, NE, E, SE, S, SW, W, NW, U and D expand to compass directions, up and down. A direction alone needs a visible matching exit to succeed.
 
 ### Traditional input limits
 
@@ -120,6 +123,6 @@ The two settings are independent. *The Orchard* leaves `twoWords` off, so player
 
 Two **different** verbs sharing a prefix can prevent a game from starting. So can two exit IDs or aliases with the same prefix in one room. Give them distinct spellings, share a handler when the action is the same, or turn off `threeLetters`. The kit has no configurable four-letter minimum. Ambiguous object names are different. `EXAMINE HIVE` asks which hive the player means.
 
-Matching happens before game rules run. Both editions receive the same IDs. Literal answers, exact phrases, prepositions and shell commands have their own matching rules. Test those spellings separately.
+Matching happens before game rules run. Both editions receive the same IDs. Literal answers, prepositions and shell commands have their own matching rules. Test those spellings separately.
 
 **Try it.** Pick a clue in your game. Write down three ways a new player might act on it and one plausible wrong move. Check the replies against the [fair puzzle guide](puzzle-design.md).

@@ -22,7 +22,7 @@ export default {
     "            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m"
   ].join('\n'),
   opening: "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
-  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, try WAIT followed by a direction, or name the sound you want to move with.",
+  help: "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. WAIT lets a moment pass. To do two things in order, join them with THEN.",
   parser: { threeLetters:true, twoWords:false },
   start: "hut",
   rooms: [
@@ -68,7 +68,7 @@ export default {
     {
       id: "roost",
       name: "Stonewing roost",
-      description: "Tiny claw holes pit the ceiling. Every few heartbeats a drop hits rock. Its echo booms back louder from the pool tunnel to the south.",
+      description: "Tiny claw holes pit the ceiling. Every few heartbeats a drop hits rock. The boom of each drip drowns out your footsteps, then echoes back louder from the pool tunnel to the south.",
       exits: [
         {
           id: "west",
@@ -93,7 +93,7 @@ export default {
     {
       id: "pool",
       name: "Fossil pool",
-      description: "A hundred stone fish swim in the floor of a clear pool. Even the smallest sound comes back magnified.",
+      description: "A hundred stone fish swim in the floor of a clear pool. Even the smallest sound comes back magnified. Each time you wait a moment, another drip booms through the tunnel.",
       exits: [
         {
           id: "north",
@@ -130,7 +130,7 @@ export default {
       name: "Brass lamp",
       at: "hut",
       portable: true,
-      aliases: ["lamp", "lantern", "light"],
+      aliases: ["lamp", "lantern", "light", "lamplight"],
       description: "A small serrated wheel sits beside the wick. Scratched beside the gauge: ONE NOTCH PER TURN WHILE LIT. EVEN A LOOK."
     },
     {
@@ -165,9 +165,9 @@ export default {
     },
     {
       id: "slab",
-      name: "Stone slab",
+      name: "Humming slab",
       at: "vault",
-      aliases: ["slab", "rim", "hollow", "inscription"],
+      aliases: ["slab", "rim", "hollow", "inscription", "stone slab"],
       description: "The slab hums at the slightest touch. The rim reads ANSWER THE HOLLOW."
     },
     {
@@ -211,7 +211,7 @@ export default {
       name: "Loose pebbles",
       at: "ledge",
       portable: true,
-      aliases: ["pebble", "pebbles", "rock", "rocks", "stones", "some pebbles", "handful of pebbles", "another pebble"],
+      aliases: ["pebble", "pebbles", "rock", "rocks", "some pebbles", "handful of pebbles", "another pebble"],
       description: "A handful would last you a while. One rolls away, clattering like a pair of boots."
     },
     {

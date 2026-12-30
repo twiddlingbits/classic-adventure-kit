@@ -19,7 +19,7 @@
       }
     },
     {
-      "command": "south on the drip",
+      "command": "wait then south",
       "expect": {
         "turnsSpent": 2,
         "location": "roost",

@@ -12,10 +12,10 @@
     {"command":"take flask then fill the lamp with oil from the flask","expect":{"status":"ok","state":{"spent":true}}},
     {"action":{"verb":"go","noun":"east"},"expect":{"status":"attention"}},
     {"actions":[{"verb":"wait"},{"verb":"go","noun":"south"},{"verb":"take","noun":"cricket"},{"verb":"go","noun":"north"}],"expect":{"status":"attention","location":"roost","state":{"alerted":false}}},
-    {"command":"wait for drip then east","expect":{"status":"attention","turnsSpent":1,"skipped":1,"location":"roost","textContains":"cannot mask the bell","textExcludes":"screech","state":{"covered":false,"alerted":false}}},
-    {"command":"go east on the drip then east","expect":{"status":"attention","turnsSpent":1,"skipped":2,"location":"roost","textContains":"cannot mask the bell","state":{"covered":false,"alerted":false}}},
+    {"command":"wait then east","expect":{"status":"attention","turnsSpent":1,"skipped":1,"location":"roost","textContains":"cannot mask the bell","textExcludes":"screech","state":{"covered":false,"alerted":false}}},
+    {"command":"wait then east then east","expect":{"status":"attention","turnsSpent":1,"skipped":2,"location":"roost","textContains":"cannot mask the bell","state":{"covered":false,"alerted":false}}},
     {"action":{"verb":"wrap","noun":"cricket"},"expect":{"status":"ok"}},
-    {"command":"wait then go east on the drip","expect":{"location":"vault","status":"ok","turnsSpent":2,"state":{"covered":false}}},
+    {"command":"wait then go east","expect":{"location":"vault","status":"ok","turnsSpent":2,"state":{"covered":false}}},
     {"command":"tap twice briefly and once slowly on the slab","expect":{"status":"ok","state":{"open":true}}},
     {"command":"put out the lamp","expect":{"status":"ok","state":{"on":false}}}
   ]

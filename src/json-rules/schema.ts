@@ -1,4 +1,4 @@
-import type { Action, Definition, EventName, Outcome, Variables, VerbOptions } from '../types.ts'
+import type { Definition, EventName, Outcome, Variables, VerbOptions } from '../types.ts'
 
 type Match = string | string[]
 type Value = number | boolean | { lt?:number; gt?:number; min?:number; max?:number }
@@ -12,7 +12,7 @@ export type Test = {
 export type Effect =
   | { set:Variables } | { add:Record<string,number> }
   | { moveObject:string; to:string } | { movePlayer:string }
-  | { object:string; hidden?:boolean; distant?:boolean; name?:string; description?:string }
+  | { object:string; aliases?:string[]; hidden?:boolean; distant?:boolean; name?:string; description?:string }
   | { room:string; exit:string; hidden:boolean }
   | { room:string; description:string }
   | { score:number } | { objective:string }
@@ -24,14 +24,13 @@ export type Rule = {
 type ActionRules = VerbOptions & {
   aliases?:string[]
   inheritAliases?:boolean
+  fallback?:'standard'
   blockers?:(Rule & { if:Test; text:string; turns?:number })[]
   rules?:(Rule & { turns?:number })[]
 }
 export type Rules = {
   actions?:Record<string,ActionRules>
   events?:Partial<Record<EventName,Rule[]>>
-  phraseEndings?:Record<string,string[]>
-  phrases?:{ input:Match; ending?:string; if?:Test; action:Action | Action[] }[]
   details?:Record<string,{if:Test; text:string}[]>
   lighting?:{
     darkRooms:string[]; sources:{object:string; active:string}[]

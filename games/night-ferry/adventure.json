@@ -72,9 +72,6 @@
       {"if":{"state":{"paid":true}},"text":"The chain hangs loose beside the east gangway."}
     ]
   },
-  "phrases": [
-    {"input":["give","pay","offer"],"action":{"verb":"give","noun":"snack","target":"ferryman"}}
-  ],
   "actions": {
     "go": {"blockers":[{"if":{"noun":"east","state":{"paid":false}},"text":"The chain bars the gangway."}]},
     "give": {
@@ -83,7 +80,6 @@
       "blockers": [
         {"if":{"not":{"here":"ferryman"}},"text":"Give it to whom?"},
         {"if":{"target":true,"not":{"target":"ferryman"}},"text":"Give it to whom?"},
-        {"if":{"target":false,"noun":false},"text":"Give it to whom?"},
         {"if":{"state":{"paid":true}},"text":"The ferryman has already accepted a snack."},
         {"if":{"noun":false},"text":"Which snack do you want to give?"},
         {"if":{"not":{"noun":["pear","bun"]}},"text":"The ferryman considers it, then shakes his head."}

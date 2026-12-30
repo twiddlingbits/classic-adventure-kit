@@ -14,7 +14,7 @@ export default {
           id: "climb",
           to: "path",
           name: "Climb the rocky path",
-          aliases: ["climb", "up", "rocky path"]
+          aliases: ["climb", "up", "rocky path", "climb path", "climb the path", "climb rocky path", "climb the rocky path"]
         }
       ]
     },
@@ -78,14 +78,14 @@ export default {
       id: "dragon",
       name: "Armored dragon",
       at: "lair",
-      aliases: ["scales", "beast"],
+      aliases: ["scales", "beast", "eye", "eyes", "pupil", "its eye", "its eyes", "its pupil", "its pupils", "pupils"],
       description: "Bronze plates overlap from snout to tail. Even the eyelids are armored."
     },
     {
       id: "eye",
       name: "Dragon’s eye",
       at: "air",
-      aliases: ["eye", "eyes", "pupil"],
+      aliases: ["eye", "eyes", "pupil", "its eye", "its eyes", "its pupil", "its pupils", "pupils"],
       description: "Your reflection rushes up to meet you."
     }
   ]

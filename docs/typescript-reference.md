@@ -42,7 +42,9 @@ This is a short version of the SHAKE handler in *The Orchard*. It belongs inside
 | `meaning` | Give an optional AI parser a brief public description of the verb. Keep puzzle solutions private. |
 | `turns` | Set the cost of resolved attempts, including refusals. A cost on the returned result takes priority. |
 
-Use `g.phrase(pattern, parse)` to translate an idiom into an action. The function receives a regular expression match. Use an anchored, non-global expression such as `/^take a seat$/i`. See [matching order](commands.md#how-matches-are-chosen). Return an action or a nonempty array of actions. For example, a phrase can return `[{verb:'go',noun:'east'},{verb:'take',noun:'parcel'}]` to collect a delivery. The kit resolves the parcel after moving east. Only `ok` continues and Undo reverses the whole line. To include a comma in the expression, pass `{allowComma:true}` as the third argument. Anchor the entire expression so unrelated commands still split normally. Leave game changes to the handlers. Return `undefined` to let the parser try the remaining phrases and then the usual commands. In *The Orchard*, `GO SHED` lets the player peek inside from the south path. From the orchard the phrase returns `undefined` so GO follows the exit. Set `g.unknown = word => ...` to return a custom message for an unknown verb. Return a string and leave game data unchanged. Mutating the world in `g.unknown` throws and rolls back the line.
+Use [verb and object aliases](commands.md#how-matches-are-chosen) for alternate wording. In *The Orchard*, GO SHED resolves to the south exit in the orchard and the shed entrance on the path. The GO handler checks whether the door is unlocked before showing the inside.
+
+Set `g.unknown = word => ...` to return a custom message for an unknown verb. Return a string and leave game data unchanged. Mutating the world in `g.unknown` throws and rolls back the line.
 
 ## Choose standard verbs
 

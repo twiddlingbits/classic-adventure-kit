@@ -1,4 +1,4 @@
-import { checkTurns, validAction } from '../action.ts'
+import { checkTurns } from '../action.ts'
 import { initial } from '../snapshot.ts'
 import type { RulesGame } from './schema.ts'
 
@@ -58,9 +58,9 @@ const base:Fields={
 /** Read authored JSON only. Never load a module, expression, callback or regular expression from it. */
 export function loadRules(input:unknown): RulesGame {
   const source=structuredClone(record(input,'game'))
-  const {actions,events,details,phrases,phraseEndings,limits,lighting,...definition}=source
+  const {actions,events,details,limits,lighting,...definition}=source
   fields(base,['id','title','start','rooms','initial'])(definition,'game')
-  const game={...definition,rules:{actions,events,details,phrases,phraseEndings,limits,lighting}} as RulesGame
+  const game={...definition,rules:{actions,events,details,limits,lighting}} as RulesGame
   const data=initial(game,0)
   const rooms=Object.keys(data.rooms), objects=Object.keys(data.objects)
   if(objects.some(k=>rooms.includes(k)))fail('game.objects','distinct object and room IDs')
@@ -108,7 +108,7 @@ export function loadRules(input:unknown): RulesGame {
     if('description' in row && Object.hasOwn(game.rules.details??{},subject))fail(p,'either details or a description change')
     if('object' in row) {
       if(Object.keys(row).length<2)fail(p,'an object change')
-      return fields({object:obj,hidden:bool,distant:bool,name:text,description:text})(v,p)
+      return fields({object:obj,aliases,hidden:bool,distant:bool,name:text,description:text})(v,p)
     }
     if('exit' in row) {
       const names=data.rooms[String(row.room)]?.exits?.map(e=>e.id)??[]
@@ -139,20 +139,13 @@ export function loadRules(input:unknown): RulesGame {
   }
   const conditional=fields({if:test,text},['if','text'])
   const blocker=fields({...rowFields,turns:checkTurns,result:oneOf(['blocked','victory','defeat','quit'])},['if','text'])
-  const checkAction=fields({aliases,inheritAliases:bool,args:oneOf(['none','noun']),meaning:string,magic:bool,literal:bool,inventoryOnly:bool,turns:checkTurns,
+  const checkAction=fields({aliases,fallback:oneOf(['standard']),inheritAliases:bool,args:oneOf(['none','noun']),meaning:string,magic:bool,literal:bool,inventoryOnly:bool,turns:checkTurns,
     blockers:list(blocker,true),rules:list(rule(true),true)})
   if(actions!==undefined)map(id,checkAction)(actions,'actions')
   if(events!==undefined)map(oneOf(['start','leave','enter','after','turnEnd','end']),list(rule(false),true))(events,'events')
   for(const name of ['leave','enter'] as const)
     if(game.rules.events?.[name]?.some(r=>r.effects?.some(e=>'movePlayer' in e)))fail('events.'+name,'no recursive movement')
   if(details!==undefined)map(oneOf([...objects,...rooms]),list(conditional,true))(details,'details')
-  if(phraseEndings!==undefined)map(id,list(string,true))(phraseEndings,'phraseEndings')
-  const ending=oneOf(Object.keys(game.rules.phraseEndings??{}))
-  if(phrases!==undefined)list(fields({input:either(string),ending,if:test,action:either((a,p)=>{
-    if(!validAction(a))fail(p,'a structured action')
-    oneOf(verbs)(a.verb,p+'.verb')
-    if(a.noun && a.verb==='go')oneOf(exits)(a.noun,p+'.noun')
-  })},['input','action']))(phrases,'phrases')
   if(lighting!==undefined) {
     const switchName=oneOf(Object.keys(game.initial).filter(k=>typeof game.initial[k]==='boolean'))
     const source=fields({object:obj,active:switchName},['object','active'])
@@ -167,13 +160,6 @@ export function loadRules(input:unknown): RulesGame {
   for (const [name,action] of Object.entries(game.rules.actions??{})) {
     if (name!==name.toLowerCase()) fail('actions.'+name,'a lowercase verb ID')
     if (action.aliases) action.aliases=action.aliases.map(s=>s.trim().toLowerCase().replace(/\s+/g,' '))
-  }
-  const clean=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*,\s*/g,', ')
-  for(const [id,words] of Object.entries(game.rules.phraseEndings??{}))
-    game.rules.phraseEndings![id]=words.map(clean)
-  for(const phrase of game.rules.phrases??[]) {
-    const words=Array.isArray(phrase.input)?phrase.input:[phrase.input]
-    phrase.input=words.map(clean)
   }
   return game
 }

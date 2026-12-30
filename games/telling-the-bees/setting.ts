@@ -100,7 +100,7 @@ export default {
       id: "straw-hive",
       name: "Straw hive",
       at: "yard",
-      aliases: ["hive", "old hive", "straw", "doorway"],
+      aliases: ["hive", "old hive", "straw", "doorway", "old straw hive"],
       description: "A domed straw hive, dark and shiny with age. T.W. is cut into its wooden stand.\nFrom the hive doorway you can see a badger gap low in the east hedge. It leads to the orchard."
     },
     {

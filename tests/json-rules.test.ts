@@ -48,10 +48,11 @@ test('invalid JSON fields, references and effects fail before the first move',()
     {limits:{attempts:{min:1}}}, {limits:{light:{max:1}}},
     {details:{hall:[{if:{at:'hall'},text:'Here.'}]}, events:{start:[{effects:[{room:'hall',description:'Oops.'}]}]}},
     {containers:{red:{accepts:['lamp']}},events:{start:[{effects:[{moveObject:'blue',to:'in:red'}]}]}},
-    {actions:{wish:{magic:true,rules:[{text:'A secret.'}]}},phrases:[{input:'open',action:{verb:'wish'}}]},
-    {phrases:[{input:'test',action:{verb:'go',parameters:{}}}]},
+    {actions:{take:{fallback:'guess'}}},
+    {actions:{wish:{fallback:'standard',rules:[{text:'A secret.'}]}}},
+    {events:{start:[{effects:[{object:'red',aliases:[false]}]}]}},
     {phrases:[{input:'test',action:{verb:'go',noun:'north'}}]},
-    {phrases:[{input:'test',action:{verb:'missing'}}]}
+    {phraseEndings:{test:['please']}}
   ]) assert.throws(()=>session(invalid),JSON.stringify(invalid))
 })
 

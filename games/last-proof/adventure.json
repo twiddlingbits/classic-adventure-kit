@@ -29,7 +29,7 @@
       "id": "press",
       "name": "Iron press",
       "at": "shop",
-      "aliases": ["lever","press"],
+      "aliases": ["lever","press","proof","long lever"],
       "description": "Each pull feeds one sheet across the face of the block. A two-digit counter tracks spoiled sheets."
     },
     {
@@ -59,27 +59,19 @@
     ]
   },
   "events": {"after":[{"if":{"verb":"examine","noun":"press"},"text":"Spoiled sheets: {spoiled:2}"}]},
-  "phrases": [
-    {"input":"give that long lever a good yank","action":{"verb":"print","noun":"press"}},
-    {"input":"grab the roller","action":{"verb":"take","noun":"roller"}},
-    {"input":["run the roller across the whale","give it another coat"],"action":{"verb":"ink","noun":"block"}},
-    {"input":["pull a proof","try printing again"],"action":{"verb":"print","noun":"press"}},
-    {"input":"straighten that guide","action":{"verb":"align","noun":"guide"}}
-  ],
   "actions": {
     "ink": {
       "meaning": "Spread ink over a surface.",
       "blockers": [
-        {"if":{"not":{"noun":"block"}},"text":"Ink the block?"},
+        {
+          "if": {"not":{"any":[{"noun":"block"},{"noun":"roller","preposition":"across","target":"block"}]}},
+          "text": "Ink the block?"
+        },
         {"if":{"state":{"inked":true}},"text":"The whale already has an even coat of ink."},
         {"if":{"not":{"carrying":"roller"}},"text":"You need a roller in hand to spread the ink."}
       ],
-      "rules": [
-        {
-          "effects": [{"set":{"inked":true}}],
-          "text": "The roller hisses across the grain. The whale shines blue."
-        }
-      ]
+      "rules": [{"effects":[{"set":{"inked":true}}],"text":"The roller hisses across the grain. The whale shines blue."}],
+      "aliases": ["run","coat"]
     },
     "align": {
       "aliases": ["straighten"],
@@ -91,7 +83,7 @@
       "rules": [{"effects":[{"set":{"aligned":true}}],"text":"The guide clicks into line with the edge of the paper."}]
     },
     "print": {
-      "aliases": ["pull"],
+      "aliases": ["pull","yank"],
       "meaning": "Operate the printing press.",
       "blockers": [
         {"if":{"not":{"here":"press"}},"text":"You need the press."},
@@ -117,6 +109,7 @@
           "turns": 1
         }
       ]
-    }
+    },
+    "take": {"aliases":["grab"]}
   }
 }

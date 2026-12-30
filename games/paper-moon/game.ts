@@ -59,17 +59,15 @@ export default defineGame({
       g.state.wound = true
       return g.ok('The key turns. A single polite cymbal confirms the encore.')
     }, {meaning:"Wind up a mechanism.", turns:1})
-    g.phrase(/^turn (?:the )?focus ring$/i, () => ({verb:'focus',noun:'lantern'}))
-    g.phrase(/^open (?:the )?(?:brass )?(shutter|curtain)$/i, m => m[1].toLowerCase()==='shutter'
-      ? {verb:'open-shutter',noun:'lantern'} : {verb:'open-curtain',noun:'cord'})
-    g.action('open-shutter', a => {
+    g.action('open-shutter|open', a => {
+      if (a.noun==='cord') return curtain()
       if (a.noun!=='lantern') return g.fail('Which shutter?')
       if (g.state.open) return g.fail('The shutter is already open.')
       if (g.state.raised) return g.fail('The paper moon fills the mark.')
       g.state.open = true
       return g.ok('Light spills onto the cloth in a pale blur.')
     }, {meaning:"Open a light shutter.", turns:1})
-    g.action('focus', a => {
+    g.action('focus|turn focus|turn the focus', a => {
       if (a.noun!=='lantern') return g.fail('Focus what?')
       if (g.state.focused) return g.fail('The edge is already sharp.')
       if (g.state.raised) return g.fail('The paper moon fills the mark.')
@@ -87,6 +85,9 @@ export default defineGame({
     }, {meaning:"Turn a wheel or change a mask.", turns:1})
     g.action('open-curtain|pull|tug', a => {
       if (a.noun!=='cord') return g.fail('Where is the curtain cord?')
+      return curtain()
+    }, {meaning:"Pull a curtain cord.", turns:1})
+    function curtain() {
       if (!g.state.raised && !(g.state.focused && g.state.round)) return g.fail(g.state.focused ?
         'The stage manager counts five points on the star, then draws a circle in the air. The curtain stays shut.' :
         'The stage manager steps on the cord. A pink paw traces a full moon in the air.')
@@ -94,6 +95,6 @@ export default defineGame({
       return g.win('The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. ' +
         (g.state.wound ? 'At the encore the smallest swan skates out alone. She has saved you a bow.' :
           'In the front row a cat quietly takes off his hat.'))
-    }, {meaning:"Pull a curtain cord.", turns:1})
+    }
   }
 })

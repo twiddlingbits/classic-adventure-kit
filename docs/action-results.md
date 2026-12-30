@@ -36,3 +36,13 @@ Run these commands with Node.js 24 from a checkout after `npm ci`.
 There are 88 walkthrough files with 844 input steps. The 86 paired walkthroughs run twice and the two Aviary walkthroughs run once, for 174 runs and 1,673 executed steps. The message report compares distinct authored strings per game with visible replies and panels. The Mouse Matinee’s “The velvet clears your toes.” describes the stage while the player is in the loft. The curtain finishes rising before the player returns. The original timing is preserved.
 
 Supplemental local comparisons ran 19,523 paired probes across 191 states and 41 targeted checks with no differences in the tested fields. Seven of 2,961 comparisons with the old interpreter differed, all in The Night Ferry’s payment rule described above. The checked-in comparison suite is the reproducible baseline. No live AI evaluation or human entertainment rating was part of these scripted checks.
+
+## Follow-up on host-owned parsing
+
+The [parser requirement](../REQUIREMENTS.md#the-host-owns-parsing) supersedes game-supplied parsing. This is a breaking authoring change. Remove TypeScript `g.phrase` calls and JSON `phrases` and `phraseEndings` before loading an older adventure. Use verb and object aliases for synonyms, exit aliases for destinations, and ordinary action handlers or rules for consequences. A host can translate a longer request into a sequence. Keep a winning route playable with offline commands.
+
+Disabling the old translations broke 14 walkthroughs in each format across five games. The migration also covered four games with expressions outside the failing walkthroughs. All 41 historical cases still pass as both actions and typed commands in each format, without changing the original references.
+
+- [Parser boundary checks](../tests/parser-boundary.test.ts) exercise direct execution with parser methods disabled, local pronouns, AI proposals, restore and invalid game definitions. The legacy source marker in saved clarification questions remains readable.
+- [Hollow](hollow-playtests.md#timing-a-crossing-by-sound) now uses the same two ordinary actions for ordinary terminal input and host-planned movement. A single offline direction with unrecognized extra words leaves the player in place.
+- [The Orchard](../examples/orchard/tests/gate-and-hives.json) describes the ripples left by the scrap and handles the shed through its local exit. In The Night Ferry, PAY asks for a snack, and PAY SNACK lets the player choose one.

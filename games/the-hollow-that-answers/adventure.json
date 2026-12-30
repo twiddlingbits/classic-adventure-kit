@@ -3,7 +3,7 @@
   "title": "The Hollow That Answers",
   "titleArt": "\u001b[33m╒═══════════════╤══════╡ \u001b[93m✦ \u001b[33m╞══════╤═══════════════╕\u001b[0m\n\u001b[33m│               │       \u001b[93m╭─╮       \u001b[33m│               │\u001b[0m\n\u001b[33m│       \u001b[36m·       \u001b[33m◇      \u001b[93m╭╯ ╰╮      \u001b[33m◇      \u001b[36m·        \u001b[33m│\u001b[0m\n\u001b[33m│    \u001b[96m✧                \u001b[33m╱\u001b[93m═════\u001b[33m╲               \u001b[96m✧     \u001b[33m│\u001b[0m\n\u001b[33m│             \u001b[36m·    \u001b[33m▐\u001b[93m▀▀▀▀▀▀▀▀▀▀▀\u001b[33m▌    \u001b[36m·             \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╭  \u001b[36m╭  \u001b[96m╭      \u001b[33m║    \u001b[93m·    \u001b[33m║      \u001b[96m╮  \u001b[36m╮  \u001b[34m╮     \u001b[33m╞╡\u001b[0m\n\u001b[33m│     \u001b[34m╭╯ \u001b[36m╭╯ \u001b[96m╭╯      \u001b[33m║    \u001b[93m▟    \u001b[33m║      \u001b[96m╰╮ \u001b[36m╰╮ \u001b[34m╰╮     \u001b[33m│\u001b[0m\n\u001b[93m◆     \u001b[34m│  \u001b[36m│  \u001b[96m│   \u001b[93m─ ─ \u001b[33m║   \u001b[93m▟\u001b[97m█\u001b[93m▙   \u001b[33m║ \u001b[93m─ ─   \u001b[96m│  \u001b[36m│  \u001b[34m│     \u001b[93m◆\u001b[0m\n\u001b[33m│     \u001b[34m╰╮ \u001b[36m╰╮ \u001b[96m╰╮      \u001b[33m║   \u001b[33m▜\u001b[97m█\u001b[33m▛   \u001b[33m║      \u001b[96m╭╯ \u001b[36m╭╯ \u001b[34m╭╯     \u001b[33m│\u001b[0m\n\u001b[33m╞╡     \u001b[34m╰  \u001b[36m╰  \u001b[96m╰      \u001b[33m╚\u001b[93m════╧════\u001b[33m╝      \u001b[96m╯  \u001b[36m╯  \u001b[34m╯     \u001b[33m╞╡\u001b[0m\n\u001b[33m│               \u001b[36m·  \u001b[33m▟\u001b[93m▄▄▄▄▄▄▄▄▄▄▄\u001b[33m▙  \u001b[36m·               \u001b[33m│\u001b[0m\n\u001b[33m╘═══════════════╧═════════════════╧═══════════════╛\u001b[0m\n                         \u001b[0m\n            \u001b[93m·   T H E   H O L L O W   ·\u001b[0m\n                         \u001b[0m\n              \u001b[96mT H A T   A N S W E R S\u001b[0m\n            \u001b[34m─── ── ─  \u001b[36m◇  \u001b[93m✦  \u001b[36m◇  \u001b[34m─ ── ───\u001b[0m",
   "opening": "Twenty units of oil. One very dark mountain. Bring the sunstone back to the survey hut. The silver cricket earns a bonus.",
-  "help": "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. If timing matters, try WAIT followed by a direction, or name the sound you want to move with.",
+  "help": "Try LIGHT, EXTINGUISH, FILL, POUR, READ, HOLD, LISTEN, CALL, THROW, TAP, PULL or SIGN. Name both objects when using one with another. WAIT lets a moment pass. To do two things in order, join them with THEN.",
   "parser": {"threeLetters":true,"twoWords":false},
   "start": "hut",
   "rooms": [
@@ -39,7 +39,7 @@
     {
       "id": "roost",
       "name": "Stonewing roost",
-      "description": "Tiny claw holes pit the ceiling. Every few heartbeats a drop hits rock. Its echo booms back louder from the pool tunnel to the south.",
+      "description": "Tiny claw holes pit the ceiling. Every few heartbeats a drop hits rock. The boom of each drip drowns out your footsteps, then echoes back louder from the pool tunnel to the south.",
       "exits": [
         {"id":"west","to":"ledge","name":"West to the ledge","aliases":["west","w","ledge"]},
         {"id":"east","to":"vault","name":"East to the vault","aliases":["east","e","vault"]},
@@ -49,7 +49,7 @@
     {
       "id": "pool",
       "name": "Fossil pool",
-      "description": "A hundred stone fish swim in the floor of a clear pool. Even the smallest sound comes back magnified.",
+      "description": "A hundred stone fish swim in the floor of a clear pool. Even the smallest sound comes back magnified. Each time you wait a moment, another drip booms through the tunnel.",
       "exits": [{"id":"north","to":"roost","name":"North to the roost","aliases":["north","n","roost","back","back north","tunnel","pool tunnel","through the tunnel","through tunnel","through the pool tunnel","through pool tunnel","into the tunnel","into tunnel","into the pool tunnel","into pool tunnel","down the tunnel","down the pool tunnel"]}]
     },
     {
@@ -74,7 +74,7 @@
       "name": "Brass lamp",
       "at": "hut",
       "portable": true,
-      "aliases": ["lamp","lantern","light"],
+      "aliases": ["lamp","lantern","light","lamplight"],
       "description": "A small serrated wheel sits beside the wick. Scratched beside the gauge: ONE NOTCH PER TURN WHILE LIT. EVEN A LOOK."
     },
     {
@@ -109,9 +109,9 @@
     },
     {
       "id": "slab",
-      "name": "Stone slab",
+      "name": "Humming slab",
       "at": "vault",
-      "aliases": ["slab","rim","hollow","inscription"],
+      "aliases": ["slab","rim","hollow","inscription","stone slab"],
       "description": "The slab hums at the slightest touch. The rim reads ANSWER THE HOLLOW."
     },
     {
@@ -155,7 +155,7 @@
       "name": "Loose pebbles",
       "at": "ledge",
       "portable": true,
-      "aliases": ["pebble","pebbles","rock","rocks","stones","some pebbles","handful of pebbles","another pebble"],
+      "aliases": ["pebble","pebbles","rock","rocks","some pebbles","handful of pebbles","another pebble"],
       "description": "A handful would last you a while. One rolls away, clattering like a pair of boots."
     },
     {
@@ -229,20 +229,57 @@
       }
     ],
     "roost": [
+      {"if":{"placed":{"cricket":"pool"}},"text":"A painted cricket points south."},
       {
-        "if": {"placed":{"cricket":"pool"}},
-        "text": "A painted cricket points south."
+        "if": {"state":{"covered":true},"here":"stonewings"},
+        "text": "The echo is still booming. It will cover your very next step."
+      }
+    ],
+    "pool": [
+      {
+        "if": {"state":{"covered":true},"here":"stonewings"},
+        "text": "The echo is still booming. It will cover your very next step."
       }
     ]
   },
   "actions": {
     "look": {"turns":1},
-    "examine": {"turns":1,"aliases":["inspect","check","look through","look down","peer down","look up","look inside","look in","look closely at","read through"]},
+    "examine": {
+      "turns": 1,
+      "aliases": [
+        "inspect",
+        "check",
+        "look through",
+        "look down",
+        "peer down",
+        "look up",
+        "look inside",
+        "look in",
+        "look closely at",
+        "read through"
+      ],
+      "fallback": "standard",
+      "rules": [
+        {
+          "if": {"noun":"notebook","target":"lamp","preposition":["with","using","by"],"state":{"on":false}},
+          "text": "The lamp is out.",
+          "result": "blocked"
+        },
+        {
+          "if": {"noun":"notebook","target":"lamp","preposition":["with","using","by"]},
+          "text": "Backlit notebook pinpricks form two short marks and one long mark, in that order."
+        },
+        {"if":{"target":true},"result":"blocked","text":"Try a simpler command.","turns":0}
+      ]
+    },
     "drop": {"turns":1},
     "take": {
       "aliases": ["grab","lift","gather"],
       "blockers": [
-        {"if":{"noun":"stonewings"},"text":"You reach up. At the whisper of your sleeve, a dozen pairs of hooked claws reach back. You reconsider."},
+        {
+          "if": {"noun":"stonewings"},
+          "text": "You reach up. At the whisper of your sleeve, a dozen pairs of hooked claws reach back. You reconsider."
+        },
         {"if":{"noun":"stone","state":{"open":false}},"text":"Iron claws hold the sunstone fast."}
       ],
       "turns": 1
@@ -354,12 +391,8 @@
       "turns": 1,
       "aliases": ["head","run","continue","enter"]
     },
-    "mistimed": {
-      "args": "none",
-      "rules": [{"text":"There is no crossing to time here.","result":"blocked"}]
-    },
     "wait": {
-      "meaning": "Stand still for one turn.",
+      "meaning": "Let one turn pass, for example to wait for the next recurring sound.",
       "args": "none",
       "rules": [
         {"if":{"not":{"here":"stonewings"}},"text":"A moment passes."},
@@ -385,7 +418,10 @@
       ],
       "rules": [
         {"if":{"state":{"oil":1}},"effects":[{"set":{"on":true}}],"text":"The wick flares briefly."},
-        {"effects":[{"set":{"on":true}}],"text":"The built-in striker lights the wick. The lamp gives amber light."}
+        {
+          "effects": [{"set":{"on":true}}],
+          "text": "The built-in striker lights the wick. The lamp gives amber light."
+        }
       ],
       "turns": 1
     },
@@ -403,8 +439,14 @@
       "aliases": ["fill","refuel","top up"],
       "meaning": "Refill from an oil supply.",
       "blockers": [
-        {"if":{"preposition":true,"not":{"preposition":["from","with","using"]}},"text":"Fill the lamp FROM an oil supply."},
-        {"if":{"noun":"flask","state":{"spent":false}},"text":"The flask is already full. Its wax seal is unbroken."},
+        {
+          "if": {"preposition":true,"not":{"preposition":["from","with","using"]}},
+          "text": "Fill the lamp FROM an oil supply."
+        },
+        {
+          "if": {"noun":"flask","state":{"spent":false}},
+          "text": "The flask is already full. Its wax seal is unbroken."
+        },
         {"if":{"noun":"flask"},"text":"The flask is empty. Its single-use seal is broken."},
         {"if":{"noun":true,"not":{"noun":["lamp","reservoir"]}},"text":"Only the lamp takes oil."},
         {
@@ -453,7 +495,10 @@
       "meaning": "Pour a liquid from its container.",
       "blockers": [
         {"if":{"preposition":true,"not":{"preposition":["in","into","to"]}},"text":"Pour oil INTO the lamp."},
-        {"if":{"target":true,"not":{"target":"lamp"}},"text":"Only the lamp takes oil. The flask stays as it is."},
+        {
+          "if": {"target":true,"not":{"target":"lamp"}},
+          "text": "Only the lamp takes oil. The flask stays as it is."
+        },
         {"if":{"not":{"carrying":"flask","noun":"flask"}},"text":"You need the flask in hand."},
         {"if":{"not":{"visible":"lamp"}},"text":"You can't reach what you want to refill."},
         {"if":{"state":{"spent":true}},"text":"The oil flask is empty."},
@@ -470,7 +515,10 @@
     "backlight": {
       "meaning": "Hold something up to a light.",
       "blockers": [
-        {"if":{"noun":true,"not":{"any":[{"noun":"notebook"},{"target":"notebook"}]}},"text":"That won’t help here."},
+        {
+          "if": {"noun":true,"not":{"any":[{"noun":"notebook"},{"target":"notebook"}]}},
+          "text": "That won’t help here."
+        },
         {"if":{"not":{"any":[{"noun":"notebook"},{"target":"notebook"}]}},"text":"Backlight what?"},
         {
           "if": {
@@ -484,7 +532,10 @@
           },
           "text": "Hold the page up to a light source."
         },
-        {"if":{"any":[{"noun":"stone"},{"target":"stone"}],"state":{"open":false}},"text":"The stone is still dark."}
+        {
+          "if": {"any":[{"noun":"stone"},{"target":"stone"}],"state":{"open":false}},
+          "text": "The stone is still dark."
+        }
       ],
       "rules": [
         {
@@ -503,7 +554,17 @@
       "aliases": ["hold","shine","put","use"]
     },
     "call": {
-      "aliases": ["shout","yell","call out","call out from the ledge","call out from ledge","shout hello","call hello","call out hello","yell hello"],
+      "aliases": [
+        "shout",
+        "yell",
+        "call out",
+        "call out from the ledge",
+        "call out from ledge",
+        "shout hello",
+        "call hello",
+        "call out hello",
+        "yell hello"
+      ],
       "meaning": "Call out and listen for a reply.",
       "blockers": [{"if":{"not":{"here":"drip"}},"text":"There is no echo here."}],
       "rules": [
@@ -514,7 +575,22 @@
       "turns": 1
     },
     "perform": {
-      "aliases": ["tap","tap slab","tap the slab","tap stone slab","tap the stone slab","sing","play","answer","hum","knock","knock on slab","knock on the slab","knock slab","knock the slab"],
+      "aliases": [
+        "tap",
+        "tap slab",
+        "tap the slab",
+        "tap stone slab",
+        "tap the stone slab",
+        "sing",
+        "play",
+        "answer",
+        "hum",
+        "knock",
+        "knock on slab",
+        "knock on the slab",
+        "knock slab",
+        "knock the slab"
+      ],
       "meaning": "Perform a sequence of notes or taps.",
       "literal": true,
       "blockers": [
@@ -548,6 +624,29 @@
         }
       ],
       "turns": 1
+    },
+    "remove": {
+      "aliases": ["untie","unwrap"],
+      "turns": 1,
+      "blockers": [
+        {
+          "if": {"noun":"cricket","state":{"wrapped":true}},
+          "text": "The cover stays wrapped around the cricket to keep the bell silent."
+        },
+        {
+          "if": {"noun":"notebook","state":{"wrapped":true}},
+          "text": "The pinpricks still run along the page. The cloth cover is now wrapped around the cricket."
+        },
+        {
+          "if": {"noun":"notebook","carrying":"notebook"},
+          "text": "The cover is looped onto the notebook in your hand. You can wrap something in it without taking it off first."
+        },
+        {
+          "if": {"noun":"notebook"},
+          "text": "The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you."
+        }
+      ],
+      "rules": [{"result":"blocked","text":"There is nothing to untie there."}]
     },
     "pull": {
       "meaning": "Pull a lever or handle.",
@@ -592,11 +691,16 @@
           "text": "Try throwing a pebble toward a passage."
         },
         {
-          "if": {"not":{"any":[{"here":"pool-mouth","noun":["pool-mouth","pebbles"]},{"noun":"pebbles","target":"drip"}]}},
+          "if": {
+            "not": {"any":[{"here":"pool-mouth","noun":["pool-mouth","pebbles"]},{"noun":"pebbles","target":"drip"}]}
+          },
           "text": "Toss where?"
         },
         {"if":{"not":{"carrying":"pebbles"}},"text":"You have no pebbles in hand."},
-        {"if":{"not":{"here":"stonewings"},"at":"roost"},"text":"The stonewings have already flown to the pool."}
+        {
+          "if": {"not":{"here":"stonewings"},"at":"roost"},
+          "text": "The stonewings have already flown to the pool."
+        }
       ],
       "rules": [
         {
@@ -640,12 +744,14 @@
             {"set":{"wrapped":true}},
             {
               "object": "notebook",
-              "description": "The pinpricks still run along the page. The cloth cover is now wrapped around the cricket."
+              "description": "The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.",
+              "aliases": ["notebook","book","pinpricks","page","paper","notes","note"]
             },
             {
               "object": "cricket",
               "name": "Silver cricket (muffled)",
-              "description": "The notebook cover is wrapped snugly around the silver cricket. Its bell is silent."
+              "description": "The notebook cover is wrapped snugly around the silver cricket. Its bell is silent.",
+              "aliases": ["cricket","insect","bell","cloth","cover","cloth cover","notebook cover","loop","cloth loop"]
             }
           ],
           "text": "The notebook cover muffles the rattle of the cricket's bell."
@@ -793,195 +899,5 @@
       {"if":{"state":{"on":true}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, lit)"}]},
       {"if":{"state":{"on":false}},"effects":[{"object":"lamp","name":"Brass lamp (oil {oil}/20, unlit)"}]}
     ]
-  },
-  "phraseEndings": {
-    "wings": ["stonewing", "stonewings", "a stonewing", "the stonewing", "the stonewings"],
-    "onDrip": [
-      "on the drip", "on drip", "on the drop", "on drop", "with the drip", "with drip", "with the drop", "with drop",
-      "when the drip makes noise", "when the drip falls", "when the drip strikes", "when drip makes noise", "when drip falls", "when drip strikes",
-      "when the drop makes noise", "when the drop falls", "when the drop strikes", "when drop makes noise", "when drop falls", "when drop strikes",
-      ", time with the drip", ", time with drip", ", time with the drop", ", time with drop",
-      "time with the drip", "time with drip", "time with the drop", "time with drop",
-      "timing my movements to the drip sound"
-    ]
-  },
-  "phrases": [
-    {
-      "input": [
-        "x cover", "x the cover", "x cloth", "x the cloth", "x cloth cover", "x the cloth cover", "x notebook cover", "x the notebook cover",
-        "examine cover", "examine the cover", "examine cloth", "examine the cloth", "examine cloth cover", "examine the cloth cover", "examine notebook cover", "examine the notebook cover",
-        "look cover", "look the cover", "look cloth", "look the cloth", "look cloth cover", "look the cloth cover", "look notebook cover", "look the notebook cover",
-        "look at cover", "look at the cover", "look at cloth", "look at the cloth", "look at cloth cover", "look at the cloth cover", "look at notebook cover", "look at the notebook cover",
-        "inspect cover", "inspect the cover", "inspect cloth", "inspect the cloth", "inspect cloth cover", "inspect the cloth cover", "inspect notebook cover", "inspect the notebook cover",
-        "check cover", "check the cover", "check cloth", "check the cloth", "check cloth cover", "check the cloth cover", "check notebook cover", "check the notebook cover"
-      ],
-      "if": {"state":{"wrapped":true},"visible":"cricket"},
-      "action": {"verb":"examine","noun":"cricket"}
-    },
-    {
-      "input": [
-        "pull cover", "pull the cover", "pull cloth", "pull the cloth", "pull cloth cover", "pull the cloth cover", "pull notebook cover", "pull the notebook cover",
-        "remove cover", "remove the cover", "remove cloth", "remove the cloth", "remove cloth cover", "remove the cloth cover", "remove notebook cover", "remove the notebook cover",
-        "take cover", "take the cover", "take cloth", "take the cloth", "take cloth cover", "take the cloth cover", "take notebook cover", "take the notebook cover",
-        "untie cover", "untie the cover", "untie cloth", "untie the cloth", "untie cloth cover", "untie the cloth cover", "untie notebook cover", "untie the notebook cover"
-      ],
-      "if": {"state":{"wrapped":true},"visible":"cricket"},
-      "action": {"verb":"pull","noun":"cricket"}
-    },
-    {
-      "input": ["east", "e", "go east", "go e", "head east", "head e", "walk east", "walk e", "run east", "run e", "west", "w", "go west", "go w", "head west", "head w", "walk west", "walk w", "run west", "run w", "south", "s", "go south", "go s", "head south", "head s", "walk south", "walk s", "run south", "run s", "north", "n", "go north", "go n", "head north", "head n", "walk north", "walk n", "run north", "run n"],
-      "ending": "onDrip",
-      "if": {"not":{"at":["roost","pool"]}},
-      "action": {"verb":"mistimed"}
-    },
-    {
-      "input": ["east", "e", "go east", "go e", "head east", "head e", "walk east", "walk e", "run east", "run e"],
-      "ending": "onDrip",
-      "if": {"at":"roost","here":"stonewings","state":{"covered":false}},
-      "action": [{"verb":"wait"},{"verb":"go","noun":"east"}]
-    },
-    {
-      "input": ["east", "e", "go east", "go e", "head east", "head e", "walk east", "walk e", "run east", "run e"],
-      "ending": "onDrip",
-      "action": {"verb":"go","noun":"east"}
-    },
-    {
-      "input": ["west", "w", "go west", "go w", "head west", "head w", "walk west", "walk w", "run west", "run w"],
-      "ending": "onDrip",
-      "if": {"at":"roost","here":"stonewings","state":{"covered":false}},
-      "action": [{"verb":"wait"},{"verb":"go","noun":"west"}]
-    },
-    {
-      "input": ["west", "w", "go west", "go w", "head west", "head w", "walk west", "walk w", "run west", "run w"],
-      "ending": "onDrip",
-      "action": {"verb":"go","noun":"west"}
-    },
-    {
-      "input": ["south", "s", "go south", "go s", "head south", "head s", "walk south", "walk s", "run south", "run s"],
-      "ending": "onDrip",
-      "if": {"at":"roost","here":"stonewings","state":{"covered":false}},
-      "action": [{"verb":"wait"},{"verb":"go","noun":"south"}]
-    },
-    {
-      "input": ["south", "s", "go south", "go s", "head south", "head s", "walk south", "walk s", "run south", "run s"],
-      "ending": "onDrip",
-      "action": {"verb":"go","noun":"south"}
-    },
-    {
-      "input": ["north", "n", "go north", "go n", "head north", "head n", "walk north", "walk n", "run north", "run n"],
-      "ending": "onDrip",
-      "if": {"at":"pool","here":"stonewings","state":{"covered":false}},
-      "action": [{"verb":"wait"},{"verb":"go","noun":"north"}]
-    },
-    {
-      "input": ["north", "n", "go north", "go n", "head north", "head n", "walk north", "walk n", "run north", "run n"],
-      "ending": "onDrip",
-      "action": {"verb":"go","noun":"north"}
-    },
-    {
-      "input": ["time crossing", "time the crossing"],
-      "if": {"here":"stonewings"},
-      "action": {"verb":"wait"}
-    },
-    {
-      "input": ["time crossing", "time the crossing"],
-      "action": {"verb":"mistimed"}
-    },
-    {
-      "input": ["listen drip", "listen drop", "listen dripping", "listen the drip", "listen the drop", "listen the dripping", "listen to drip", "listen to drop", "listen to dripping", "listen to the drip", "listen to the drop", "listen to the dripping", "listen for drip", "listen for drop", "listen for dripping", "listen for the drip", "listen for the drop", "listen for the dripping"],
-      "if": {"at":["roost","pool"]},
-      "action": {"verb":"listen"}
-    },
-    {
-      "input": ["take","tak","get","grab","gra","pick up","pic up","lift","lif","gather","gat"], "ending": "wings",
-      "action": {"verb":"take","noun":"wings"}
-    },
-    {
-      "input": ["examine","exa","x","look","loo","look at","loo at","inspect","ins","check","che","read","rea"], "ending": "wings",
-      "action": {"verb":"examine","noun":"wings"}
-    },
-    {"input":["check inventory","check my inventory"],"action":{"verb":"inventory"}},
-    {"input":"pick it up","action":{"verb":"take","noun":"it"}},
-    {
-      "input": [
-        "read notebook with lamp", "read the notebook with the lamp", "read notebook with the lamp",
-        "read the notebook with lamp", "read the notebook using the lamp", "read notebook using lamp",
-        "read book with lamp", "read page with lamp", "read the field notebook with the brass lamp",
-        "read field notebook with brass lamp", "read the notebook by the light of the lamp", "read notebook by lamplight",
-        "read notebook by lamp", "examine book with lamp", "examine notebook with lamp",
-        "use lamp to read notebook", "use the lamp to read the notebook", "use lamp to read book",
-        "read notebook by the lamp", "read page using lamp", "examine notebook with the lamp",
-        "use the lamp to read notebook", "read the book with the lamp", "read the page with the lamp",
-        "read the notebook by the lamp", "use lamp to read the notebook", "read paper with lamp",
-        "examine the notebook with the lamp", "read the notebook with the brass lamp", "read field notebook with lamp",
-        "read the field notebook with the lamp", "read notebook with lantern", "examine the book with the lamp",
-        "read notebook by the light of the lamp"
-      ],
-      "action": {"verb":"backlight","noun":"notebook","target":"lamp"}
-    },
-    {
-      "input": [
-        "wait drip", "wait drop", "wait the drip", "wait the drop",
-        "wait for drip", "wait for a drip", "wait for the drip",
-        "wait for the next drip", "wait for next drip", "wait for drop",
-        "wait for a drop", "wait for the drop", "wait for the next drop",
-        "wait for next drop"
-      ],
-      "action": {"verb":"wait"}
-    },
-    {
-      "input": [
-        "unwrap notebook", "unwrap the notebook", "unwrap field notebook", "unwrap the field notebook",
-        "remove cover from notebook", "remove the cover from the notebook", "remove cover from the notebook",
-        "remove the cover from notebook", "remove cloth cover from notebook", "untie the loop on the cover",
-        "untie loop on cover", "untie loop on the cover", "untie the loop on cover",
-        "remove cover", "remove the cover", "remove the cloth cover from the notebook",
-        "remove notebook cover", "remove the notebook cover", "take notebook cover", "take the notebook cover",
-        "untie notebook cover", "untie the notebook cover",
-        "untie loop", "untie the loop", "take cover",
-        "take cloth", "take the cloth cover", "take the cover off the notebook",
-        "remove cloth", "remove the cloth", "remove cloth cover",
-        "remove the cloth cover", "remove loop", "remove the loop",
-        "remove cloth loop", "remove the cloth loop", "take the cover",
-        "take the cloth", "take cloth cover", "take loop",
-        "take the loop", "take cloth loop", "take the cloth loop",
-        "untie cover", "untie the cover", "untie cloth",
-        "untie the cloth", "untie cloth cover", "untie the cloth cover",
-        "untie cloth loop", "untie the cloth loop"
-      ],
-      "action": {"verb":"pull","noun":"notebook"}
-    },
-    {"input":["take stone","take the stone","get stone","get the stone"],"action":{"verb":"take","noun":"sunstone"}},
-    {
-      "input": [
-        "throw a pebble south", "throw another pebble south", "throw pebble south",
-        "throw pebbles south", "throw the pebble south", "throw the pebbles south",
-        "toss a pebble south", "toss another pebble south", "toss pebble south",
-        "toss pebbles south", "toss the pebble south", "toss the pebbles south"
-      ],
-      "action": {"verb":"toss","noun":"pool-mouth"}
-    },
-    {
-      "input": [
-        "whistle south",
-        "whistle toward the pool",
-        "whistle into the pool tunnel",
-        "whistle toward the pool tunnel",
-        "shout south",
-        "shout toward the pool",
-        "shout into the pool tunnel",
-        "shout toward the pool tunnel",
-        "call south",
-        "call toward the pool",
-        "call into the pool tunnel",
-        "call toward the pool tunnel",
-        "yell south",
-        "yell toward the pool",
-        "yell into the pool tunnel",
-        "yell toward the pool tunnel"
-      ],
-      "action": {"verb":"whistle","noun":"pool-mouth"}
-    },
-    {"input":["shout short short long","whistle short short long"],"action":{"verb":"perform","literal":"short short long"}}
-  ]
+  }
 }

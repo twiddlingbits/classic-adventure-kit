@@ -6,7 +6,7 @@ const directions: Record<string,string> = {
   w:'west', nw:'northwest', u:'up', d:'down'
 }
 const controls = new Set(['save','load','restore','undo','restart','help','quit'])
-const articles = /^(?:a|an|the)\s+/i
+const articles = /^(?:a|an|the|that)\s+/i
 const speech = /^(?:say|speak)\s+/i
 const unquote = (value: string) => value.replace(/^"([^"]*)"$/, '$1')
 const clean = (s: string) => normalize(s).replace(articles,'')
@@ -14,14 +14,9 @@ const words = (s: string) => s.split(' ')
 const rawDirection = (word: string) => Object.hasOwn(directions, word) ? directions[word] : word
 const compass = [...Object.values(directions),'in','out']
 
-// Phrases can resolve like typed words but may contain names the player never supplied.
-export type References = { noun?: 'input' | 'phrase'; target?: 'input' | 'phrase' }
-type Parsed = {action:Action; following?:Action[]; refs:References}
-function fromPhrase(value:Action | Action[]): Parsed {
-  const [action,...following] = Array.isArray(value) ? value : [value]
-  if (!action) throw Error('A phrase must supply at least one action')
-  return {action,following,refs:{noun:'phrase',target:'phrase'}}
-}
+// Preserve the provenance of an unresolved target across a clarification.
+export type References = { noun?: 'input'; target?: Question['targetSource'] }
+type Parsed = {action:Action; refs:References}
 
 // Suggest public names only. Leave the decision and the next move to the player.
 function missing(name:string, options:Thing[], carried:boolean, twoWords=false) {
@@ -112,22 +107,11 @@ export class Parser<S extends Variables> {
       }
       if (m[0].toLowerCase()==='and' && this.prefix(before)?.verb.literal &&
           !this.prefix(line.slice(m.index+3).trim()) && !this.direction(line.slice(m.index+3).trim())) continue
-      // Only an exact JSON phrase or an opted-in pattern may own a comma.
-      // Check declarations here. Resolve conditions later, after preceding commands run.
-      if (m[0]===',' && before) {
-        const end = m.index+1
-        const length = masked.slice(end).search(/[,\.]|\b(?:then|and)\b/i)
-        const next = line.slice(end,length<0 ? undefined : end+length).trim()
-        const combined = before+', '+next
-        if (next && (this.world.rules?.phrase(combined,true) ||
-            this.world.phrases.some(p=>p.allowComma && p.pattern.test(combined.replace(/\s+/g,' '))))) continue
-      }
       if (before) commands.push(before)
       start = m.index + m[0].length
       if (/^(and|,)$/i.test(m[0])) {
         const next = line.slice(start).trim().split(/[,\.]|\b(?:then|and)\b/i)[0].trim()
-        if (next && !this.prefix(next) && !this.direction(next) &&
-            !this.world.rules?.phrase(next,true) && !this.world.phrases.some(p => p.pattern.test(next)))
+        if (next && !this.parseWords(next))
           return 'Use a verb for each action. Join commands with THEN.'
       }
     }
@@ -166,27 +150,39 @@ export class Parser<S extends Variables> {
   }
 
   parse(input: string): Parsed | string | undefined {
-    const {game,phrases} = this.world
+    const {game} = this.world
     if (controls.has(normalize(input).split(' ')[0])) return 'Use host controls on a line of their own.'
     if (game.parser?.twoWords && input.split(/\s+/).length > 2) return 'Use a verb and one word.'
     if (/^say (?:the )?magic word$/i.test(input)) return 'Which word?'
     const magic = this.verb(unquote(input.replace(speech,'')))
     if (magic?.magic && this.explicit(input,magic)) return {action:{verb:magic.name},refs:{}}
-    const phrase = input.replace(/\s*,\s*/g,', ')
-    const mapped = this.world.rules?.phrase(phrase)
-    if (mapped) return fromPhrase(mapped)
-    for (const {pattern,parse,allowComma} of phrases) {
-      const m = (allowComma ? phrase.replace(/\s+/g,' ') : input).match(pattern)
-      if (m) {
-        const action = parse(m)
-        if (action) return fromPhrase(action)
-      }
-    }
     const action = this.parseWords(input)
+    // An exit followed by an unknown condition is not permission to move.
+    // Preserve an exact multiword exit and any literal or other verb.
+    const route = action?.verb==='go' ? action.noun : !action && !this.prefix(input) ? input : undefined
+    const first = route && normalize(route).split(' ')[0]
+    if (route && first && compass.includes(rawDirection(first)) && this.world.verbs.has('go') &&
+        /\s/.test(route) && !this.route(route) && this.route(first))
+      return 'I understand the direction but not the rest. Try separate commands joined by THEN.'
     if (action) return {action,refs:{noun:'input',target:'input'}}
   }
   private parseWords(input:string):Action | undefined {
-    const found = this.prefix(input)
+    let found = this.prefix(input)
+    if (!found) {
+      // GIVE <object> A <verb> and TRY <verb>ING AGAIN require a real
+      // non-literal, non-magic verb. AGAIN alone never replays a move.
+      const give = input.match(/^give\s+(.+?)\s+(?:a(?:\s+good)?|another)\s+(\w+)$/i)
+      const retry = input.match(/^try\s+(\w+?)ing\s+again$/i)
+      const verb = give ? this.verb(give[2]) : retry ? this.verb(retry[1]) : undefined
+      if (verb && !verb.magic && !verb.literal) found = {verb,rest:give?.[1] ?? ''}
+    }
+    // Separable phrasal verbs use the game's existing vocabulary. Preserve a
+    // longer verb, a literal answer, and commands in strict two-word mode.
+    const separated = input.match(/^(\S+)\s+(.+?)\s+(up|down|on|off|out)$/i)
+    if (separated && !found?.verb.literal && !found?.verb.magic && (!found || found.rest===input.slice(separated[1].length).trimStart())) {
+      const verb = this.verb(separated[1]+' '+separated[3])
+      if (verb && !verb.magic && !verb.literal) found = {verb,rest:separated[2]}
+    }
     if (!found && this.direction(input))
       return {verb:'go',noun:input}
     if (!found) return
@@ -197,16 +193,32 @@ export class Parser<S extends Variables> {
     if (verb.name==='go') {
       // Keep an exact authored exit name or alias before treating a leading
       // preposition as part of a natural movement phrase.
-      const noun = this.route(rest) ? rest : rest.replace(/^(?:to|for|towards?)\s+/i,'')
+      const noun = this.route(rest) ? rest : rest.replace(/^(?:to|into|for|towards?)\s+/i,'')
       return {...a,noun}
     }
-    let pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|using|at|to|from|under|through|over|behind|up to|against|by|down|toward)\s+(.+)$/i)
+    // USE <tool> TO <verb> <object> expresses the same argument roles
+    // as <verb> <object> WITH <tool>. Only accept a simple object action.
+    const use = normalize(input).startsWith('use ') && !verb.literal && rest.match(/^(.+?)\s+to\s+(.+)$/i)
+    if (use) {
+      const nested = this.prefix(use[2])
+      if (nested?.rest && nested.verb.name!=='go' && !nested.verb.literal && !nested.verb.magic)
+        return {verb:nested.verb.name,noun:clean(nested.rest),preposition:'with',target:clean(use[1])}
+    }
+    let pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|using|at|to|from|under|through|over|behind|up to|against|by|down|toward|across)\s+(.+)$/i)
     if (pair && !verb.literal) {
       // Prefer a complete visible name such as "the key by the door".
       const w = this.world
       const exact = [...w.visible,...w.inventory,...w.packed].some(o =>
         [o.name,o.id,...o.aliases??[]].some(name=>clean(name)===clean(rest)))
       if (exact) pair = null
+    }
+    // A trailing compass direction can name a visible destination object.
+    // Never strip it if the verb takes no target or the noun names one item.
+    if (!pair && !verb.literal && !verb.args) {
+      const suffix = rest.match(/^(.+?)\s+(north|east|south|west)$/i)
+      if (suffix && this.world.visible.some(o=>this.matches(o,suffix[2])) &&
+          ![...this.world.visible,...this.world.inventory].some(o=>this.matches(o,rest)))
+        return {...a,noun:clean(suffix[1]),preposition:'toward',target:normalize(suffix[2])}
     }
     const main = pair?.[1] ?? rest
     if (verb.literal) a.literal = unquote(main)

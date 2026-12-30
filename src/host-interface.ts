@@ -29,9 +29,9 @@ export type Briefing = {
     name: string; aliases: string[]; meaning?: string
     args?: 'none' | 'noun'; literal?: boolean; magic?: boolean; inventoryOnly?: boolean
   }[]
-  location: PlayerView['location']; exits: Choice[]
+  location: PlayerView['location']; exits: (Choice & {aliases?:string[]})[]
   objects: (Choice & { aliases: string[]; carried: boolean; inside?:string })[]
-  focus?: string; question?: { prompt: string; choices: Choice[] }
+  question?: { prompt: string; choices: Choice[] }
 }
 export type Interpreter = (command: string, briefing: Briefing) => Promise<Action | null>
 

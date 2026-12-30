@@ -10,6 +10,7 @@ export default defineGame({
   },
   register(g) {
     g.standard()
+    g.verbs.get('put')!.aliases.push('seat')
     g.on('start',()=>{g.data.objective='Sound the coastal warning horn. Optional: Enter the fog reading in the station log.'})
     g.on('after',()=>{if(g.state.recorded) g.data.objective='Sound the coastal warning horn.'})
     function deck() {
@@ -18,7 +19,6 @@ export default defineGame({
         (g.inside('weight','cradle') ? ' The emergency cradle hangs low with its iron weight.' : '')
     }
     g.on('after',deck)
-    g.phrase(/^seat (.+) in (.+)$/i, m => ({verb:'put',noun:m[1],target:m[2],preposition:'in'}))
     g.action('record|sign', a => {
       if (a.noun!=='log') return g.fail('Record where?')
       if (g.state.recorded) return g.fail('The fog entry is already in the log.')

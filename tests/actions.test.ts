@@ -18,18 +18,15 @@ const yard = {
   ],
   initial:{'iron-gate':false,'wooden-gate':false,count:0}
 }
-test('a declined phrase leaves later phrases and typed noun handling available', () => {
-  const s = createSession(defineGame({...yard, register(g) {
-    g.standard()
-    g.phrase(/^take /, () => undefined)
-    g.phrase(/^take a stroll$/, () => ({verb:'go',noun:'east'}))
-  }}))
+test('phrasal verbs keep ordinary missing and ambiguous noun handling', () => {
+  const s = createSession(defineGame({...yard, register(g) { g.standard() }}))
   s.start()
-  assert.equal(s.submit('take missing').text, "You can’t see 'missing' here.")
-  assert.equal(s.submit('take gate').text,'Which gate?')
-  s.submit('iron')
-  assert.equal(s.submit('take a stroll').status,'ok')
-  assert.equal(s.getPlayerView().location?.id,'inside')
+  assert.equal(s.submit('pick missing up').text, "You can’t see 'missing' here.")
+  assert.equal(s.submit('take gate with key').text,'Try a simpler command.')
+  assert.equal(s.getPlayerView().choices.length,0)
+  assert.equal(s.submit('pick the gate up').text,'Which gate?')
+  assert.equal(s.submit('iron').status,'blocked')
+  assert.equal(s.submit('pick it up').text,'Which object do you mean?')
 })
 
 test('room paragraphs are spaced at source in both formats, without changing authored lines',()=>{

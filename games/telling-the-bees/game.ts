@@ -22,7 +22,7 @@ export default defineGame({
         (g.state.knockCount>=3 ? ' The hum from the straw hive has stopped. Even the bees at the door seem to be waiting.' : '')
       g.rooms.orchard.description = setting.rooms[2].description + (g.state.open ?
         ' The gate stands open.' : ' The gate is bolted. The bolt is on this side, stiff with rust.')
-      g.objects.basket.name = housed('basket') ? 'Catching basket of bees' : 'Catching basket'
+      g.objects.basket.name = housed('basket') ? 'Catching basket (full)' : 'Catching basket'
     }
     g.on('start',scene)
     g.on('after', a => {
@@ -74,8 +74,6 @@ export default defineGame({
       g.state.open = true
       return g.ok('The bolt grinds back through its rust. The gate swings open toward the bee yard.')
     }, {meaning:"Slide a bolt or open a gate."})
-    g.phrase(/^(?:house|put) (?:the )?(?:bees|swarm) (?:in|into) (?:the )?(?:old )?(.+)$/i,
-      m => ({verb:'put',noun:'swarm',target:m[1],preposition:'in'}))
     g.action('put|house|insert', a => {
       if (a.noun!=='swarm' || !g.held('basket') || !housed('basket')) return g.fail('You need the swarm in your basket.')
       if (!['straw-hive','painted-hive'].includes(a.target ?? '')) return g.fail('Which hive?')
@@ -89,20 +87,24 @@ export default defineGame({
       g.place('swarm','in:basket')
       return g.ok('You lift the painted hive and shake. The cluster drops back into the basket, grumbling but whole.')
     }, {meaning:"Empty a box or hive."})
-    g.phrase(/^knock(?: on (?:the )?straw hive)?$/i, () => ({verb:'knock',noun:'straw-hive'}))
-    g.action('knock', a => {
-      if (a.noun!=='straw-hive' || !housed('straw-hive')) return g.fail('You knock. An empty hive answers like an empty house.')
+    g.action('knock|knock on', a => {
+      if (!g.here('straw-hive') || (a.noun && a.noun!=='straw-hive') || !housed('straw-hive')) return g.fail('You knock. An empty hive answers like an empty house.')
       if (!g.held('key')) return g.fail('You rap the straw with your knuckles. It makes no sound worth the name.')
       g.state.knockCount++
       return g.ok(g.state.knockCount===3 ? 'Iron raps on the hive stand. The hive goes utterly silent. They are waiting.' :
         g.state.knockCount>3 ? 'Iron raps on the hive stand. The hive is silent and waiting. It has been knocked enough.' :
         'Iron raps on the hive stand. The hum falters, as if every bee were listening for the next knock.')
     }, {meaning:"Knock once on a surface."})
-    g.phrase(/^tell (?:the )?bees(?: (?:that )?tam(?: wray)? (?:has died|died|is dead))?$/i, () => ({verb:'tell',noun:'straw-hive'}))
-    g.action('tell', a => {
-      if (a.noun!=='straw-hive' || !housed('straw-hive')) return g.fail('There is nobody in the straw hive to tell.')
+    function tell(noun?:string) {
+      if (!g.here('straw-hive') || noun!=='straw-hive' || !housed('straw-hive')) return g.fail('There is nobody in the straw hive to tell.')
       if (g.state.knockCount<3) return g.fail('You begin, and the hive hums straight over you, busy with itself. Nobody has asked for their attention.')
       return g.win('You bend to the straw and tell the bees that Tam Wray has died. For a moment the whole yard is still. Then the hum comes back, low and steady, like a room full of people sitting down. Not one bee leaves. That evening you add a line to Tam’s almanac: Told them. They stayed.')
-    }, {meaning:"Pass on news to a listener."})
+    }
+    g.action('tell', a => tell(a.noun), {meaning:"Pass on news to a listener."})
+    g.action('announce|tell bees|tell the bees|tell the bees that|tell bees that', a => {
+      if (a.literal && !/^tam(?: wray)? (?:has died|died|is dead)$/.test(a.literal.toLowerCase().trim().replace(/\s+/g,' ')))
+        return g.fail('That is not the news the bees are waiting for.')
+      return tell('straw-hive')
+    }, {literal:true, meaning:"Speak the news to the bees."})
   }
 })

@@ -132,7 +132,7 @@ test('missing names only suggest public, eligible objects in both formats',()=>{
   }
 })
 
-test('phrases keep private references out of replies and logs in both formats',()=>{
+test('direct actions and old saves keep private references out of replies and logs in both formats',()=>{
   const base={ id:'latch',title:'Latch',start:'hall',initial:{},
     rooms:[{id:'hall',name:'Hall',description:'A hall.'}],
     objects:[{id:'gold',name:'Gold lock',at:'hall'}, {id:'iron',name:'Iron lock',at:'hall'},
@@ -142,18 +142,16 @@ test('phrases keep private references out of replies and logs in both formats',(
   const ts=defineGame({...base,register(g){
     g.standard()
     g.action('turn',()=>g.ok())
-    g.phrase(/^reach$/,()=>hidden)
-    g.phrase(/^try$/,()=>ambiguous)
   }})
-  const json=loadRules({...base,actions:{turn:{rules:[{text:'OK'}]}},
-    phrases:[{input:'reach',action:hidden},{input:'try',action:ambiguous}]})
+  const json=loadRules({...base,actions:{turn:{rules:[{text:'OK'}]}}})
   for (const s of [createSession(ts,{traceActions:true}),createSession(json,{traceActions:true})]) {
     let log=''
     const h=host(s,'.local',playtestRecorder(chunk=>{ log+=chunk }))
     h.start()
-    assert.equal(h.input('reach'),'You can’t see that here.')
-    assert.match(h.input('try')!,/Which/)
+    assert.equal(s.execute(hidden).text,'You can’t see that here.')
+    assert.match(s.execute(ambiguous).text,/Which/)
     const current=s.snapshot()
+    current.pending!.targetSource="phrase"
     s.restore(current)
     assert.equal(h.input('gold'),'You can’t see that here.')
     delete current.pending!.targetSource

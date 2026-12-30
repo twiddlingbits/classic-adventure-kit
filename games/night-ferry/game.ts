@@ -14,9 +14,8 @@ export default defineGame({
     g.on('after', a => {
       if (a.verb==='examine' && a.noun==='chart') g.exit('shortcut', 'deck').hidden = false
     })
-    g.phrase(/^(give|offer|pay)$/i, () => ({verb:'give', noun:'snack', target:'ferryman'}))
     g.action('give|pay|offer', a => {
-      if (!g.here('ferryman') || (a.target ? a.target!=='ferryman' : !a.noun))
+      if (!g.here('ferryman') || (a.target && a.target!=='ferryman'))
         return g.fail('Give it to whom?')
       if (g.state.paid) return g.fail('The ferryman has already accepted a snack.')
       if (!a.noun) return g.fail('Which snack do you want to give?')

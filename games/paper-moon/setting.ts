@@ -65,7 +65,7 @@ export default {
       id: "lantern",
       name: "Magic lantern",
       at: "booth",
-      aliases: ["lantern", "lens", "shutter", "catch", "wheel", "mask", "mask wheel"],
+      aliases: ["lantern", "lens", "shutter", "catch", "wheel", "mask", "mask wheel", "brass shutter", "ring", "focus ring"],
       description: "The oil flame is steady. A focus ring turns around the lens. The mask wheel has two stops, a star and a circle."
     }
   ]

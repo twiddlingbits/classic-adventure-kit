@@ -128,7 +128,7 @@ The host can read the view at any time. Reading it never issues LOOK or INVENTOR
 
 The host chooses the parser. Both the Classic parser and an AI parser translate player input into the same structured game actions. The host may also submit actions directly. The command runner passes one action at a time to the engine. The engine must be able to execute a resolved action without calling a parser or knowing how the player expressed it.
 
-Keep grammar general across adventures. For example, the parser can recognize PICK IT UP as TAKE IT and resolve IT to the lamp using the current public focus. An AI parser may understand more wording and break a request into several actions. Every action must follow from the player's request. Never add a missing puzzle step or silently drop a condition the player gave.
+Keep grammar general across adventures. For example, the parser can recognize PICK IT UP as TAKE IT and resolve IT to the lamp using its local memory of the last object. An AI parser may understand more wording and break a request into several actions. Every action must follow from the player's request. Never add a missing puzzle step or silently drop a condition the player gave.
 
 TypeScript and JSON games define public vocabulary, actions and consequences. Neither the game nor the engine may register parser-specific phrase patterns or callbacks that translate player wording into actions. The engine validates each action against the current world and applies the game rules, including timing and interruptions.
 
@@ -169,7 +169,7 @@ Use double quotes around a phrase. Strip the enclosing quotes and treat everythi
 - Support a traditional two-word setting that accepts a verb and at most one noun or single-word literal per action. Ask the player to rephrase if a command exceeds that form.
 - Support matching by the first three letters of each vocabulary word. Shorter words retain their full spelling. With both settings enabled, GET LAMP and GET LAM match. Flag conflicting vocabulary at authoring time. If several visible objects still match, ask which one.
 - Support compound commands from the first release. Recognize THEN, commas, periods and an unambiguous AND between commands outside quoted text. Require an explicit verb for each action. For a list such as TAKE KEY AND LAMP, ask the player to use TAKE KEY THEN TAKE LAMP before moving either object.
-- Resolve pronouns against recent objects the player can still identify. In TAKE KEY THEN DROP IT, IT refers to the key. In TAKE GLOVES THEN WEAR THEM, THEM refers to the pair of gloves. Ask when the reference is unclear.
+- Resolve IT and THEM to the noun of the last successful non-travel action with a noun, provided that object is still available for the requested action. A refusal does not change this local reference. In TAKE KEY THEN DROP IT, IT refers to the key. In TAKE GLOVES THEN WEAR THEM, THEM refers to the pair of gloves. Ask when the reference is unclear.
 - A clarification such as “Which hive?” accepts a short reply such as WHITE. Preserve the pending action until answered or superseded by a new command. If both item and destination are ambiguous, resolve each separately. Restore either question with the save. No time passes while asking.
 
 ### Low-cost AI parser
@@ -183,7 +183,9 @@ The kit lets hosts and author tools enumerate registered verbs and synonyms. For
 | Registered verbs, including magic words, aliases, short meanings and accepted arguments | Recognize a player’s intent and distinguish an object, a target and literal text. |
 | Visible and carried objects with short references, names and distinguishing adjectives | Identify “the red one” and distinguish two keys. |
 | Current location, known routes and directions | Match “head back up the path” to a known exit. |
-| Recent referents and any outstanding question or choices | Interpret IT or an answer such as WHITE without sending the transcript. |
+| Any outstanding question and its public choices | Interpret an answer such as WHITE without sending the transcript. |
+
+Keep the Classic parser’s pronoun focus out of AI briefings. It can be stale after a failed attempt and cannot identify which of two objects the player means. Hosts may use recent public actions as context. Decline an ambiguous request.
 
 Supply one host callback for interpretation. If it declines or fails, stop the line at that command and retain earlier results. An optional numeric reply can also resolve a choice. Only the verbs and aliases, accepted argument conventions, visible references and public scene are available to the interpreter. Pass a literal exactly as supplied in the current command.
 

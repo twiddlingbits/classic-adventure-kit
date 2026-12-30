@@ -8,7 +8,7 @@
       "id": "lair",
       "name": "The dragon’s lair",
       "description": "A black dragon coils around a mountain of coins. A narrow path zigzags up the cave wall to a ledge.",
-      "exits": [{"id":"climb","to":"path","name":"Climb the rocky path","aliases":["climb","up","rocky path"]}]
+      "exits": [{"id":"climb","to":"path","name":"Climb the rocky path","aliases":["climb","up","rocky path","climb path","climb the path","climb rocky path","climb the rocky path"]}]
     },
     {
       "id": "path",
@@ -53,14 +53,14 @@
       "id": "dragon",
       "name": "Armored dragon",
       "at": "lair",
-      "aliases": ["scales","beast"],
+      "aliases": ["scales","beast","eye","eyes","pupil","its eye","its eyes","its pupil","its pupils","pupils"],
       "description": "Bronze plates overlap from snout to tail. Even the eyelids are armored."
     },
     {
       "id": "eye",
       "name": "Dragon’s eye",
       "at": "air",
-      "aliases": ["eye","eyes","pupil"],
+      "aliases": ["eye","eyes","pupil","its eye","its eyes","its pupil","its pupils","pupils"],
       "description": "Your reflection rushes up to meet you."
     }
   ],
@@ -73,189 +73,6 @@
       }
     ]
   },
-  "phrases": [
-    {
-      "input": ["climb path","climb the path","climb rocky path","climb the rocky path"],
-      "action": {"verb":"go","noun":"climb"}
-    },
-    {
-      "input": [
-        "strike dragon in eye",
-        "strike dragon in the eye",
-        "strike dragon in pupil",
-        "strike dragon in the pupil",
-        "strike the dragon in eye",
-        "strike the dragon in the eye",
-        "strike the dragon in pupil",
-        "strike the dragon in the pupil",
-        "strike dragon in eyes",
-        "strike dragon in the eyes",
-        "strike dragon in pupils",
-        "strike dragon in the pupils",
-        "strike the dragon in eyes",
-        "strike the dragon in the eyes",
-        "strike the dragon in pupils",
-        "strike the dragon in the pupils",
-        "strike dragon in its eye",
-        "strike dragon in its pupil",
-        "strike the dragon in its eye",
-        "strike the dragon in its pupil",
-        "strike dragon in its eyes",
-        "strike dragon in its pupils",
-        "strike the dragon in its eyes",
-        "strike the dragon in its pupils"
-      ],
-      "if": {"at":"air"},
-      "action": {"verb":"strike","noun":"eye"}
-    },
-    {
-      "input": [
-        "strike dragon in eye",
-        "strike dragon in the eye",
-        "strike dragon in pupil",
-        "strike dragon in the pupil",
-        "strike the dragon in eye",
-        "strike the dragon in the eye",
-        "strike the dragon in pupil",
-        "strike the dragon in the pupil",
-        "strike dragon in eyes",
-        "strike dragon in the eyes",
-        "strike dragon in pupils",
-        "strike dragon in the pupils",
-        "strike the dragon in eyes",
-        "strike the dragon in the eyes",
-        "strike the dragon in pupils",
-        "strike the dragon in the pupils",
-        "strike dragon in its eye",
-        "strike dragon in its pupil",
-        "strike the dragon in its eye",
-        "strike the dragon in its pupil",
-        "strike dragon in its eyes",
-        "strike dragon in its pupils",
-        "strike the dragon in its eyes",
-        "strike the dragon in its pupils"
-      ],
-      "action": {"verb":"strike","noun":"dragon"}
-    },
-    {
-      "input": [
-        "stab dragon in eye",
-        "stab dragon in the eye",
-        "stab dragon in pupil",
-        "stab dragon in the pupil",
-        "stab the dragon in eye",
-        "stab the dragon in the eye",
-        "stab the dragon in pupil",
-        "stab the dragon in the pupil",
-        "stab dragon in eyes",
-        "stab dragon in the eyes",
-        "stab dragon in pupils",
-        "stab dragon in the pupils",
-        "stab the dragon in eyes",
-        "stab the dragon in the eyes",
-        "stab the dragon in pupils",
-        "stab the dragon in the pupils",
-        "stab dragon in its eye",
-        "stab dragon in its pupil",
-        "stab the dragon in its eye",
-        "stab the dragon in its pupil",
-        "stab dragon in its eyes",
-        "stab dragon in its pupils",
-        "stab the dragon in its eyes",
-        "stab the dragon in its pupils"
-      ],
-      "if": {"at":"air"},
-      "action": {"verb":"strike","noun":"eye"}
-    },
-    {
-      "input": [
-        "stab dragon in eye",
-        "stab dragon in the eye",
-        "stab dragon in pupil",
-        "stab dragon in the pupil",
-        "stab the dragon in eye",
-        "stab the dragon in the eye",
-        "stab the dragon in pupil",
-        "stab the dragon in the pupil",
-        "stab dragon in eyes",
-        "stab dragon in the eyes",
-        "stab dragon in pupils",
-        "stab dragon in the pupils",
-        "stab the dragon in eyes",
-        "stab the dragon in the eyes",
-        "stab the dragon in pupils",
-        "stab the dragon in the pupils",
-        "stab dragon in its eye",
-        "stab dragon in its pupil",
-        "stab the dragon in its eye",
-        "stab the dragon in its pupil",
-        "stab dragon in its eyes",
-        "stab dragon in its pupils",
-        "stab the dragon in its eyes",
-        "stab the dragon in its pupils"
-      ],
-      "action": {"verb":"strike","noun":"dragon"}
-    },
-    {
-      "input": [
-        "hit dragon in eye",
-        "hit dragon in the eye",
-        "hit dragon in pupil",
-        "hit dragon in the pupil",
-        "hit the dragon in eye",
-        "hit the dragon in the eye",
-        "hit the dragon in pupil",
-        "hit the dragon in the pupil",
-        "hit dragon in eyes",
-        "hit dragon in the eyes",
-        "hit dragon in pupils",
-        "hit dragon in the pupils",
-        "hit the dragon in eyes",
-        "hit the dragon in the eyes",
-        "hit the dragon in pupils",
-        "hit the dragon in the pupils",
-        "hit dragon in its eye",
-        "hit dragon in its pupil",
-        "hit the dragon in its eye",
-        "hit the dragon in its pupil",
-        "hit dragon in its eyes",
-        "hit dragon in its pupils",
-        "hit the dragon in its eyes",
-        "hit the dragon in its pupils"
-      ],
-      "if": {"at":"air"},
-      "action": {"verb":"strike","noun":"eye"}
-    },
-    {
-      "input": [
-        "hit dragon in eye",
-        "hit dragon in the eye",
-        "hit dragon in pupil",
-        "hit dragon in the pupil",
-        "hit the dragon in eye",
-        "hit the dragon in the eye",
-        "hit the dragon in pupil",
-        "hit the dragon in the pupil",
-        "hit dragon in eyes",
-        "hit dragon in the eyes",
-        "hit dragon in pupils",
-        "hit dragon in the pupils",
-        "hit the dragon in eyes",
-        "hit the dragon in the eyes",
-        "hit the dragon in pupils",
-        "hit the dragon in the pupils",
-        "hit dragon in its eye",
-        "hit dragon in its pupil",
-        "hit the dragon in its eye",
-        "hit the dragon in its pupil",
-        "hit dragon in its eyes",
-        "hit dragon in its pupils",
-        "hit the dragon in its eyes",
-        "hit the dragon in its pupils"
-      ],
-      "action": {"verb":"strike","noun":"dragon"}
-    }
-  ],
   "actions": {
     "look": {"turns":1},
     "take": {"turns":1},
@@ -271,7 +88,7 @@
       ],
       "rules": [
         {
-          "if": {"at":"air","noun":"eye"},
+          "if": {"at":"air","any":[{"noun":"eye"},{"noun":"dragon","preposition":"in","target":"eye"}]},
           "effects": [{"set":{"struck":true}}],
           "text": "The point of your sword finds the open eye."
         },
@@ -326,7 +143,7 @@
       {"if":{"at":"ledge"},"effects":[{"set":{"timeLeft":2}}],"text":"Its gaze passes just beneath you."},
       {
         "if": {"at":"air"},
-        "effects": [{"set":{"awake":true}}],
+        "effects": [{"set":{"awake":true}},{"object":"dragon","aliases":["scales","beast"]}],
         "text": "The dragon’s eye is within reach. You have one action before you hit the floor.",
         "result": "attention"
       }

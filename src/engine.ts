@@ -1,9 +1,8 @@
 import { RuleInterpreter } from './json-rules/interpreter.ts'
 import type { RulesGame } from './json-rules/schema.ts'
 import { World } from './world.ts'
-import { Parser, type References } from './parser.ts'
-import { validAction } from './action.ts'
-import type { Action, ResolvedAction, Adventure, Result, Status, Variables } from './types.ts'
+import { acceptsArguments, validAction } from './action.ts'
+import type { ResolvedAction, Adventure, Result, Status, Variables } from './types.ts'
 
 export type Game<S extends Variables> = Adventure<S> | RulesGame<S>
 
@@ -13,7 +12,6 @@ export function reply(status: Status, ...messages: string[]): Result {
 
 export class Engine<S extends Variables> {
   readonly world: World<S>
-  readonly parser: Parser<S>
 
   private readonly traceActions: boolean
   constructor(game: Game<S>, seed: number, traceActions = false) {
@@ -23,7 +21,6 @@ export class Engine<S extends Variables> {
       this.world.standard()
       this.world.rules = new RuleInterpreter(game,this.world)
     } else game.register(this.world)
-    this.parser = new Parser(this.world)
   }
 
   private finish(action: ResolvedAction, turnsSpent: number): Result {
@@ -60,34 +57,28 @@ export class Engine<S extends Variables> {
     if (g.data.outcome) return {...reply('ended','The adventure has ended.'),outcome:g.data.outcome}
   }
 
-  execute(action: Action, refs?: References): Result {
+  execute(action: ResolvedAction): Result {
     const g = this.world
     const unavailable = this.unavailable()
     if (unavailable) return unavailable
     if (!validAction(action)) return this.unknown('')
-    let v = this.parser.verb(action.verb)
-    if (v?.standard && v.name==='look' && action.noun) {
-      v = g.verbs.get('examine')
-      if (!v || v.magic) return reply('blocked','Try a simpler command.')
-    }
+    const v = g.verbs.get(action.verb)
     if (!v) return this.unknown(action.verb)
-    if ((action.literal && !v.literal) || (v.literal && action.noun) ||
-        (v.args && (action.target || action.preposition)) || (v.args==='none' && (action.noun || action.literal)))
+    if (!acceptsArguments(v,action))
       return reply('blocked','Try a simpler command.')
-    const resolved = this.parser.resolve({...action,verb:v.name},refs)
+    // IDs are untrusted even when the host skips text parsing entirely.
     delete g.data.pending
-    if (typeof resolved==='string') return reply('blocked',resolved)
-    if ('choices' in resolved) {
-      g.data.pending = resolved
-      return {...reply('clarify',resolved.prompt),choices:structuredClone(resolved.choices)}
-    }
-    const a = resolved
+    if (action.verb==='go' && action.noun && !g.exits.some(e=>e.id===action.noun))
+      return reply('blocked','You can’t go that way.')
+    if ((action.verb!=='go' && action.noun && (!g.inScope(action.noun) ||
+          (v.inventoryOnly && !g.held(action.noun)))) || (action.target && !g.inScope(action.target)))
+      return reply('blocked','You can’t see that here.')
+    const a = Object.freeze({...action})
     g.beginAction()
     const result = this.outOfReach(a) ? g.fail('That is out of reach.') : v.run(a)
     g.accept(result)
     const cost = result.turns ?? v.turns ?? (g.status === 'blocked' ? 0 : 1)
     if (g.status !== 'blocked') {
-      if (a.noun && a.verb !== 'go') g.data.focus = a.noun
       if (!g.data.outcome) g.emit('after',a)
     } else if (!cost) {
       // A refusal can still change the world without firing after or turnEnd.

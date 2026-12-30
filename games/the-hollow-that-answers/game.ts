@@ -19,6 +19,7 @@ export default defineGame({
       g.location.description = dark ? "It's dark." : setting.rooms[roomIndex(g.room)].description
       if (!dark && g.room==='roost' && g.objects.cricket.at==='pool')
         g.location.description += ' A painted cricket points south.'
+      if (!dark && g.state.covered && g.here('stonewings')) g.location.description += ' The echo is still booming. It will cover your very next step.'
       if (g.data.outcome==='victory') g.location.description += ' The signed register records the expedition’s end.'
       else if (g.room==='hut' && g.held('stone'))
         g.location.description += ' The expedition is still open. Signing the register ends it. There is time to resupply or head back out.'
@@ -41,18 +42,20 @@ export default defineGame({
       'pool-mouth':'A cool draft marks the tunnel to the pool.',
       'cricket':'Your fingertips find a small metal cricket.'
     }
-    const wrappedHere = () => g.state.wrapped && g.inScope('cricket')
-    g.phrase(/^(?:x|examine|look at|look|inspect|check) (?:the )?(cover|cloth|cloth cover|notebook cover)$/i,
-      m => ({verb:'examine',noun:wrappedHere() ? 'cricket' : m[1]}))
     g.action('examine|x|look at|read|inspect|check|look through|look down|peer down|look up|look inside|look in|look closely at|read through', a => {
       const id = a.noun
+      if (a.target) {
+        if (id==='notebook' && a.target==='lamp' && ['with','using','by'].includes(a.preposition ?? ''))
+          return readByLamp()
+        return g.fail('Try a simpler command.', {turns:0})
+      }
       if (!id) return g.fail('Examine what?')
       if (!lit() && touch[id]) return g.ok(touch[id])
       if (id==='flask' && g.state.spent) return g.ok('The flask is empty.')
       if (id==='notebook' && g.state.wrapped) return g.ok('The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.')
       if (id==='cricket' && g.state.wrapped) return g.ok('The notebook cover is wrapped snugly around the silver cricket. Its bell is silent.')
       return g.examine(id)
-    }, {args:'noun', turns:1})
+    }, {turns:1})
     function burnOil() {
       if (g.state.on) {
         const oil = --g.state.oil
@@ -114,25 +117,12 @@ export default defineGame({
         return g.attention(warning)
       }
     })
-    // A timed crossing uses the same two actions as WAIT THEN SOUTH.
-    // A previous WAIT still covers the next move, even on the same line.
-    const directions: Record<string,string> = {e:'east', w:'west', n:'north', s:'south'}
-    g.phrase(/^(?:(?:go|walk|head|run) )?(east|west|north|south|e|w|n|s)(?: (?:on|with) (?:the )?(?:drip|drop)| when (?:the )?(?:drip|drop) (?:makes noise|falls|strikes)| timing my movements to the drip sound|,? time with (?:the )?(?:drip|drop))$/i, m => {
-      if (g.room!=='roost' && g.room!=='pool') return {verb:'mistimed'}
-      const word = m[1].toLowerCase()
-      const move = {verb:'go',noun:directions[word] ?? word}
-      if (g.here('stonewings') && !g.state.covered && g.exits.some(e=>e.id===move.noun))
-        return [{verb:'wait'},move]
-      return move
-    }, {allowComma:true})
-    g.phrase(/^time\s+(?:the\s+)?crossing$/i, () => ({verb:g.here('stonewings') ? 'wait' : 'mistimed'}))
-    g.action('mistimed', () => g.fail('There is no crossing to time here.'), {args:'none'})
     g.action('wait|z', () => {
       if (!g.here('stonewings')) return g.ok('A moment passes.')
       if (noisy()) return g.attention(noise+' You wait for a drip, but its echo cannot mask the bell.')
       g.state.covered=true
       return g.ok('The next drop strikes. Its echo masks footsteps for one immediate crossing.')
-    }, {meaning:"Stand still for one turn.", args:'none', turns:1})
+    }, {meaning:"Let one turn pass, for example to wait for the next recurring sound.", args:'none', turns:1})
     g.action('light|ignite|turn on', a => {
       if (a.noun!=='lamp') return g.fail('Light what?')
       if (g.state.on) return g.fail('The lamp is already lit.')
@@ -176,11 +166,6 @@ export default defineGame({
       return fromFlask()
     }, {meaning:"Pour a liquid from its container.", turns:1})
 
-    // Ordinary READ and EXAMINE still inspect a single object.
-    g.phrase(/^(?:read|examine) (?:the )?(?:field )?(?:book|notebook|page|paper) (?:with|using|by|by the light of) (?:the )?(?:brass )?(?:lamp|lamplight|lantern)$/i,
-      () => ({verb:'backlight',noun:'notebook',target:'lamp'}))
-    g.phrase(/^use (?:the )?(?:brass )?(?:lamp|lantern) to read (?:the )?(?:field )?(?:book|notebook|page|paper)$/i,
-      () => ({verb:'backlight',noun:'notebook',target:'lamp'}))
     g.action('backlight|hold|shine|put|use', ({noun,target}) => {
       if (noun!=='notebook' && target!=='notebook') return g.fail(noun ? 'That won’t help here.' : 'Backlight what?')
       const light = noun==='notebook' ? target : noun
@@ -188,13 +173,13 @@ export default defineGame({
       if (light!=='lamp' && g.state.open && g.inScope('stone'))
         return g.ok('In the sunstone’s glow the pinpricks form two short marks and one long mark, in that order.')
       if (light==='stone') return g.fail('The stone is still dark.')
+      return readByLamp()
+    }, {meaning:"Hold something up to a light.", turns:1})
+    function readByLamp() {
       if (!g.inScope('lamp')) return g.fail('There is no lamp here.')
       if (!g.state.on) return g.fail('The lamp is out.')
       return g.ok('Backlit notebook pinpricks form two short marks and one long mark, in that order.')
-    }, {meaning:"Hold something up to a light.", turns:1})
-    g.phrase(/^wait\s+(?:for\s+(?:a\s+|(?:the\s+)?(?:next\s+)?)|the\s+)?(?:drip|drop)$/i, () => ({verb:'wait'}))
-    g.phrase(/^listen\s+(?:(?:to|for)\s+)?(?:the\s+)?(?:drip|drop|dripping)$/i,
-      () => g.room==='roost' || g.room==='pool' ? {verb:'listen'} : undefined)
+    }
     g.action('listen|listen to|listen for', () => {
       if (g.room==='ledge') return g.ok('The drip has a booming echo. Try calling out from the ledge.')
       if (g.room==='vault') return g.ok('The slab hums underfoot. A faint echo comes from the ledge.')
@@ -206,15 +191,6 @@ export default defineGame({
       if (!g.here('drip')) return g.fail('There is no echo here.')
       return g.ok('The echo returns as two short notes and one long note, in that order. The sound dies at the bend in the low passage.')
     }, {meaning:"Call out and listen for a reply.", turns:1})
-    g.phrase(/^check (?:my )?inventory$/i, () => ({verb:'inventory'}))
-    g.phrase(/^unwrap (?:the )?(?:field )?notebook$/i, () => ({verb:'pull',noun:'notebook'}))
-    // STONES and STONEWINGS share STO. Full names can use the unambiguous WINGS alias.
-    g.phrase(/^(?:take|tak|get|grab|gra|pick up|pic up|lift|lif|gather|gat) (?:(?:the )?stonewings?|a stonewing)$/i,
-      () => ({verb:'take',noun:'wings'}))
-    g.phrase(/^(?:examine|exa|x|look|loo|look at|loo at|inspect|ins|check|che|read|rea) (?:(?:the )?stonewings?|a stonewing)$/i,
-      () => ({verb:'examine',noun:'wings'}))
-    g.phrase(/^pick it up$/i, () => ({verb:'take',noun:'it'}))
-    g.phrase(/^(?:take|get) (?:the )?stone$/i, () => ({verb:'take',noun:'sunstone'}))
     const rhythms = [
       'short short long', 'twice quickly and once slowly', 'twice briefly and once slowly', 'two short notes and one long note',
       '..-', 'twice short and once long', 'two short and one long', 'two short one long', 'two short taps and one long tap'
@@ -236,24 +212,22 @@ export default defineGame({
         'The bars are raised. A ladder connects the vault and hut.' : 'Iron bars block the way.')
       if (a.noun==='stone') g.say(g.state.open ? 'Warm light pours from the loose sunstone.' : 'Iron claws grip the sunstone.')
     })
-    g.phrase(/^(?:pull|remove|take|untie) (?:the )?(?:cover|cloth|cloth cover|notebook cover)$/i,
-      () => ({verb:'pull',noun:wrappedHere() ? 'cricket' : 'notebook'}))
-    g.phrase(/^(?:remove|take|untie) (?:the )?(?:cloth )?(?:cover|cloth|loop)(?: (?:off|from) (?:the )?notebook| on (?:the )?cover)?$/i,
-      () => ({verb:'pull',noun:'notebook'}))
+    function loosen(noun?:string) {
+      if (noun==='cricket' && g.state.wrapped) return g.fail('The cover stays wrapped around the cricket to keep the bell silent.')
+      if (noun!=='notebook') return g.fail('There is nothing to untie there.')
+      if (g.state.wrapped) return g.fail('The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.')
+      if (g.held('notebook')) return g.fail('The cover is looped onto the notebook in your hand. You can wrap something in it without taking it off first.')
+      return g.fail('The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you.')
+    }
+    g.action('remove|untie|unwrap', a => loosen(a.noun), {turns:1})
     g.action('pull', a => {
-      if (a.noun==='cricket' && g.state.wrapped) return g.fail('The cover stays wrapped around the cricket to keep the bell silent.')
-      if (a.noun==='notebook') {
-        if (g.state.wrapped) return g.fail('The pinpricks still run along the page. The cloth cover is now wrapped around the cricket.')
-        if (g.held('notebook')) return g.fail('The cover is looped onto the notebook in your hand. You can wrap something in it without taking it off first.')
-        return g.fail('The cover is looped onto the notebook. You can wrap something in it without taking it off first. Take the notebook to bring the cover with you.')
-      }
+      if (a.noun==='notebook' || (a.noun==='cricket' && g.state.wrapped)) return loosen(a.noun)
       if (a.noun!=='lever') return g.fail('Pull what?')
       if (g.state.pulled) return g.fail('The shaft is already open.')
       g.state.pulled=true
       for (const id of ['hut','vault']) g.rooms[id].exits!.find(e=>e.to===(id==='hut'?'vault':'hut'))!.hidden=false
       return g.ok('The lever drops. Bars lift at both ends of the shaft, exposing a ladder up to the hut.')
     }, {meaning:"Pull a lever or handle.", turns:1})
-    g.phrase(/^(?:throw|toss) (?:(?:a |another )?pebble|(?:the )?pebbles?) south$/i, () => ({verb:'toss',noun:'pool-mouth'}))
     g.action('toss|throw', a => {
       if (a.noun==='pebbles' && a.target==='drip')
         return g.held('pebbles') ? g.ok('A pebble plips into the well. The splash echoes twice. What would the hollow do with a shout?') : g.fail('You have no pebbles in hand.')
@@ -264,8 +238,6 @@ export default defineGame({
       g.place('stonewings','pool')
       return g.ok('One pebble clatters down the tunnel. The stonewings rush after it toward the pool. You still have a handful.')
     }, {meaning:"Throw something toward a destination.", turns:1})
-    g.phrase(/^(?:whistle|shout|call|yell) (?:south|toward the pool(?: tunnel)?|into the pool tunnel)$/i, () => ({verb:'whistle',noun:'pool-mouth'}))
-    g.phrase(/^(?:shout|whistle) (short short long)$/i, m => ({verb:'perform',literal:m[1]}))
     g.action('whistle', a => {
       if (!g.here('pool-mouth')) return g.fail('No pool tunnel here.')
       if (a.noun!=='pool-mouth') return g.fail('Which way do you whistle?')
@@ -279,6 +251,8 @@ export default defineGame({
       if (g.state.wrapped) return g.fail('The bell is already muffled.')
       if (!g.held('notebook')) return g.fail('You need some soft cloth to muffle that bell.')
       g.state.wrapped=true
+      g.objects.notebook.aliases=["notebook","book","pinpricks","page","paper","notes","note"]
+      g.objects.cricket.aliases=["cricket","insect","bell","cloth","cover","cloth cover","notebook cover","loop","cloth loop"]
       return g.ok("The notebook cover muffles the rattle of the cricket's bell.")
     }, {meaning:"Cover an object to dampen its sound.", turns:1})
     g.action('sign', a => {

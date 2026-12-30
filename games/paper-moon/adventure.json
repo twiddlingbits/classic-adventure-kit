@@ -50,7 +50,7 @@
       "id": "lantern",
       "name": "Magic lantern",
       "at": "booth",
-      "aliases": ["lantern","lens","shutter","catch","wheel","mask","mask wheel"],
+      "aliases": ["lantern","lens","shutter","catch","wheel","mask","mask wheel","brass shutter","ring","focus ring"],
       "description": "The oil flame is steady. A focus ring turns around the lens. The mask wheel has two stops, a star and a circle."
     }
   ],
@@ -120,12 +120,35 @@
     "open-shutter": {
       "meaning": "Open a light shutter.",
       "blockers": [
-        {"if":{"not":{"noun":"lantern"}},"text":"Which shutter?"},
-        {"if":{"state":{"open":true}},"text":"The shutter is already open."},
-        {"if":{"state":{"raised":true}},"text":"The paper moon fills the mark."}
+        {"if":{"not":{"noun":["lantern","cord"]}},"text":"Which shutter?"},
+        {"if":{"state":{"open":true},"noun":"lantern"},"text":"The shutter is already open."},
+        {"if":{"state":{"raised":true},"noun":"lantern"},"text":"The paper moon fills the mark."},
+        {
+          "if": {"state":{"raised":false,"focused":true,"round":false},"noun":"cord"},
+          "text": "The stage manager counts five points on the star, then draws a circle in the air. The curtain stays shut."
+        },
+        {
+          "if": {"state":{"raised":false,"focused":false},"noun":"cord"},
+          "text": "The stage manager steps on the cord. A pink paw traces a full moon in the air."
+        }
       ],
-      "rules": [{"effects":[{"set":{"open":true}}],"text":"Light spills onto the cloth in a pale blur."}],
-      "turns": 1
+      "rules": [
+        {
+          "if": {"state":{"wound":true},"noun":"cord"},
+          "effects": [{"score":15}],
+          "text": "The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. At the encore the smallest swan skates out alone. She has saved you a bow.",
+          "result": "victory"
+        },
+        {
+          "effects": [{"score":10}],
+          "text": "The curtain sweeps back. Twenty mice glide across the moonlit lake on a single satin ribbon. In the front row a cat quietly takes off his hat.",
+          "result": "victory",
+          "if": {"noun":"cord"}
+        },
+        {"effects":[{"set":{"open":true}}],"text":"Light spills onto the cloth in a pale blur."}
+      ],
+      "turns": 1,
+      "aliases": ["open"]
     },
     "focus": {
       "meaning": "Bring a projection into focus.",
@@ -146,7 +169,8 @@
           "text": "A sharp five-pointed star lights the cloth. The mice have rehearsed for a full moon."
         }
       ],
-      "turns": 1
+      "turns": 1,
+      "aliases": ["turn focus","turn the focus"]
     },
     "turn-mask": {
       "aliases": ["turn"],
@@ -267,13 +291,5 @@
         ]
       }
     ]
-  },
-  "phrases": [
-    {"input":["turn focus ring","turn the focus ring"],"action":{"verb":"focus","noun":"lantern"}},
-    {
-      "input": ["open shutter","open the shutter","open brass shutter","open the brass shutter"],
-      "action": {"verb":"open-shutter","noun":"lantern"}
-    },
-    {"input":["open curtain","open the curtain"],"action":{"verb":"open-curtain","noun":"cord"}}
-  ]
+  }
 }

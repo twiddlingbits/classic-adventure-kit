@@ -74,13 +74,15 @@ An `Action` has a required `verb` and optional `noun`, `preposition`, `target` a
 
 Call `await session.submitWithParser(line, interpret)`. The local parser runs first. Only an unresolved command reaches `interpret`. A recognized verb with an unavailable object, a clarification or a failed puzzle check does not trigger a second interpretation.
 
-The callback receives one command and a fresh `Briefing`. Return a promise for one action or `null`. The briefing contains the current location and exits, vocabulary with aliases, meanings and argument flags, objects with aliases and possession or container information, and any available focus or pending question. A magic verb may be listed. Keep the briefing separate from visible help and never offer magic words as hints. Return literal answers in the player's own wording.
+The callback receives one command and a fresh `Briefing`. Return a promise for one action or `null`. The briefing contains the current location and exits, vocabulary with aliases, meanings and argument flags, objects with aliases and possession or container information, and any pending question. The Classic parser’s last noun can be stale or ambiguous, so the briefing omits it. Ask for clarification when a reference is unclear. A magic verb may be listed. Keep the briefing separate from visible help and never offer magic words as hints. Return literal answers in the player's own wording.
 
 If the callback rejects or declines, the command is unknown and earlier successful actions on the line stand. Await the whole operation before issuing another command, saving or rendering. Keep interpreter credentials, tests and solutions outside the briefing.
 
 ### Plan several actions in the host
 
 An AI parser can interpret a request such as “Go back to the lair.” Take a Lantern’s web host supplies a short history of rooms, exits and actions the player has seen. Its AI parser uses those observations to suggest a route. Keep the history with the player’s session and update it on Undo, restart and restore. Keep raw transcripts, private game state and puzzle answers out of model requests.
+
+The player can also request a sequence by describing when to act. For example, “Cross as the bell rings” can mean WAIT then GO if the public scene describes a recurring bell and identifies the crossing. “Cross” alone supplies no timing instruction. Never invent a wait to help the player win. If the condition cannot be expressed safely, ask for a simpler command and leave the player in place.
 
 The callback above returns only one action. For a route, the host validates the proposed sequence separately and calls `executeLine(actions)` after the current input has finished. Never pass unchecked model output to this method. Check exit and object IDs against public observations and exclude magic verbs and literal answers. Never retry a move that the game already refused.
 

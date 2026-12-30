@@ -10,8 +10,6 @@ export default defineGame({
     g.on('start', () => {
       g.location.description += ' You have no clothes, no memory of getting here and a gold coin stuck to your cheek. The dragon snores.'
     })
-    g.phrase(/^climb (?:the )?(?:rocky )?path$/i, () => ({verb:'go',noun:'climb'}))
-    g.phrase(/^(?:stab|strike|hit) (?:the )?dragon in (?:(?:the|its) )?(?:eyes?|pupils?)$/i, () => ({verb:'strike',noun:g.room==='air' ? 'eye' : 'dragon'}))
     g.on('after', a => {
       if (g.room!=='lair' && a.verb==='drop') {
         g.objects[a.noun!].distant = true
@@ -37,6 +35,7 @@ export default defineGame({
         g.state.timeLeft = 2
         g.say('Its gaze passes just beneath you.')
       } else if (g.room==='air') {
+        g.objects.dragon.aliases=['scales','beast']
         g.state.awake = true
         return g.attention('The dragon’s eye is within reach. You have one action before you hit the floor.')
       }
@@ -44,7 +43,8 @@ export default defineGame({
     g.action('strike|stab|hit', a => {
       if (!g.held('sword')) return g.fail('You need the blade in hand.')
       if (!['dragon','eye'].includes(a.noun ?? '')) return g.fail('Strike what?')
-      if (g.room!=='air' || a.noun!=='eye') {
+      const aimed = a.noun==='eye' || (a.noun==='dragon' && a.preposition==='in' && a.target==='eye')
+      if (g.room!=='air' || !aimed) {
         g.state.exposed = true
         if (g.room==='ledge') g.state.timeLeft--
         g.say('Steel skids across bronze. The dragon turns on you.')

@@ -32,7 +32,7 @@ Each system file below has a corresponding guide. Import author and host APIs fr
 | `json-rules/load.ts` | [loadRules and validation stages](json-reference.md#load-and-validate-a-game). |
 | `json-rules/interpreter.ts` | [Blockers, replacements and timing](json-reference.md#actions-and-time), [events and light](json-reference.md#events-and-lighting). |
 | `action.ts` | [Structured action validation](hosting.md#supply-actions-and-read-results) and [legal handler results](typescript-reference.md#return-a-result). |
-| `parser.ts` | [Commands, aliases, questions, phrases and pronouns](commands.md#how-the-parser-turns-words-into-ids), [interpreted input checks](hosting.md#use-an-optional-interpreter). |
+| `parser.ts` | [Commands, aliases, questions and pronouns](commands.md#how-the-parser-turns-words-into-ids), [interpreted input checks](hosting.md#use-an-optional-interpreter). |
 | `engine.ts` | [Action order, timing and interruptions](#from-one-line-to-one-action). |
 | `standard.ts` | [Standard operations and overrides](typescript-reference.md#choose-standard-verbs), [aliases](commands.md#commands-and-aliases). |
 | `world.ts` | [World operations](typescript-reference.md#read-and-change-the-world), [hooks](typescript-reference.md#return-a-result) and [views](hosting.md#start-and-refresh-a-session). |
@@ -53,7 +53,7 @@ Register handlers once per new session. Read changing data through the world ins
 
 ## From one line to one action
 
-The parser can recognize a declared comma phrase before splitting a line. When play reaches the phrase, its current conditions select one action or a list. The line runner applies the usual input checks, timing, interruptions and undo boundary to the entire line.
+The host chooses how to translate input into actions. The supplied Classic parser handles grammar. An AI parser may understand a longer request and propose several actions. Both use the same verbs and IDs. Games supply vocabulary and action handlers. They cannot install parsing callbacks. A host that already has resolved IDs can submit them directly without running the parser.
 
 The line runner resolves each command against the world left by the previous one. It attempts the next command only when the previous result is `ok`. A refusal, ambiguity, unknown verb, warning or ending stops the line. Earlier successful actions stand. An exception from the game or failed state validation rolls back the entire input. [Interpreter failures](hosting.md#use-an-optional-interpreter) count as declines.
 
@@ -61,7 +61,7 @@ The [parser](commands.md#how-the-parser-turns-words-into-ids) maps verb aliases 
 
 1. Resolve the verb and references. A question, missing object or unknown word returns immediately. A visible object outside reach can cost time if the author charges for the attempt.
 2. Run one action handler. It can call a world operation directly. GO triggers `leave`, verifies the exit again, moves and triggers `enter`. Block travel in `leave`. This stops the move and skips the rest of the JSON row. By `enter` the player is already in the new room. A refusal there leaves the player in place and later effects can still run.
-3. Apply the result, remember the noun on success and emit `after` once if the action succeeded and play continues. A refusal leaves the previous pronoun focus intact.
+3. Apply the result and emit `after` once if the action succeeded and play continues. After the engine returns, the session remembers the noun of a successful non-travel action. A refusal leaves the previous pronoun focus intact.
 4. Use the result's `turns`, then the verb's cost, then the status default. A refusal defaults to zero and other action results to one. Increment the turn before each `turnEnd`. An event warning, refusal or ending interrupts further ticks. A paid action that ends play immediately counts its cost and skips ordinary timed events.
 5. Standard GO describes the destination after timed changes. Supply arrival text for scripted `g.move()` and `movePlayer`. An ending runs `end` once. Return the messages and actual elapsed turns to the host.
 

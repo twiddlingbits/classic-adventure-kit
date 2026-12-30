@@ -5,7 +5,7 @@
     {"action":{"verb":"examine","noun":"ferryman"},"expect":{"status":"ok","textContains":"His cap says FERRYMAN. His expression says LUNCH.","turnsSpent":0}},
     {"action":{"verb":"examine","noun":"pear"},"expect":{"status":"ok","textContains":"A perfectly respectable pear.","turnsSpent":0}},
     {"action":{"verb":"examine","noun":"bun"},"expect":{"status":"ok","textContains":"A bun with an ambitious quantity of icing.","turnsSpent":0}},
-    {"action":{"verb":"give"},"expect":{"status":"blocked","textContains":"Give it to whom?","turnsSpent":0}},
+    {"action":{"verb":"give"},"expect":{"status":"blocked","textContains":"Which snack","turnsSpent":0}},
     {"action":{"verb":"depart"},"expect":{"status":"blocked","textContains":"There is no bell to ring here.","turnsSpent":0}},
     {"action":{"verb":"take","noun":"bun"},"expect":{"status":"ok","inventory":["bun"]}},
     {"action":{"verb":"give","noun":"bun","preposition":"to","target":"ferryman"},"expect":{"status":"ok","inventory":[],"state":{"paid":true}}},

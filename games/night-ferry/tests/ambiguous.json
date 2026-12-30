@@ -4,7 +4,7 @@
   "steps": [
     {"action":{"verb":"take","noun":"pear"},"expect":{"status":"ok","inventory":["pear"]}},
     {"action":{"verb":"take","noun":"bun"},"expect":{"status":"ok","inventory":["bun","pear"]}},
-    {"command":"pay","expect":{"status":"clarify","turnsSpent":0}},
+    {"command":"pay","expect":{"status":"blocked","textContains":"Which snack","turnsSpent":0}},
     {"action":{"verb":"give","noun":"snack","preposition":"to","target":"ferryman"},"expect":{"status":"clarify"}},
     {"command":"1","expect":{"status":"ok","inventory":["bun"],"state":{"paid":true}}}
   ]

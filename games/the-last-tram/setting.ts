@@ -14,13 +14,13 @@ export default {
           id: "east",
           to: "platform",
           name: "East to platform",
-          aliases: ["east", "e", "platform", "outside"]
+          aliases: ["east", "e", "platform", "outside", "head out to the platform", "head out to platform"]
         },
         {
           id: "sit",
           to: "bench-seat",
           name: "Sit on the bench",
-          aliases: ["sit", "sit down", "sit on the bench"]
+          aliases: ["sit", "sit down", "sit on the bench", "sit on bench"]
         }
       ]
     },
