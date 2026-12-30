@@ -13,9 +13,9 @@ for (const format of ['typescript','json-rules']) {
           {id:'iron',name:'Iron door',at:'hall'}
         ]
       }
-      return createSession(format==='typescript'
-        ? defineGame({...scene,register(g){g.standard(['examine'])}})
-        : loadRules(scene))
+      return format==='typescript'
+        ? createSession(defineGame({...scene,register(g){g.standard(['examine'])}}))
+        : createSession(loadRules(scene))
     }
     const old=session('Oak door')
     old.start()
