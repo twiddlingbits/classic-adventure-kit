@@ -42,7 +42,7 @@ The **game engine** applies your rules and tracks the game state. The **host** h
 
 The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
 
-Take a Lantern’s optional AI parser can also plan several moves. Suppose a player types “Go back to the lair.” The AI uses a short history of recent moves to suggest a route. The engine checks each step and stops if the way is blocked or the game asks for a decision.
+Suppose a player types “Go back to the lair.” Take a Lantern’s optional AI parser uses the player’s recent moves to plan the route and turn it into a sequence of actions. The same game engine processes one action at a time, just as it would if the player typed each command separately. It stops if the way is blocked or the game asks for a decision.
 
 ### Play and test your adventure
 
