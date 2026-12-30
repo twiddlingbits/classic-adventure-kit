@@ -10,7 +10,7 @@ Classic Adventure Kit is an open-source toolkit for writing, testing and playing
 
 ## Short description
 
-Classic Adventure Kit gives you two ways to write text adventures. You can define the rules in JSON or program the game using the kit’s TypeScript framework. The kit handles movement and inventory for both formats. The program that runs your game can use the kit’s command parser or supply its own.
+Classic Adventure Kit gives you two ways to write text adventures. You can define the rules in JSON or program the game using the kit’s TypeScript framework. Both formats share a game engine that handles common tasks such as processing actions, moving between rooms, tracking inventory and counting turns. The program that runs your game can use the kit’s command parser or supply its own.
 
 ## Longer description
 
@@ -22,9 +22,9 @@ Choose **JSON** when you can describe most actions with simple rules. For each a
 
 Choose the **TypeScript framework** when you want the power and flexibility of a full programming language or when it’s easier to write a function than to list every case. For example, one function could add up the weight of everything the player carries and compare it with the weight limit of any bridge in the game.
 
-Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move.
+Both formats share a game engine that processes actions, moves objects, tracks inventory and counts turns. Players can save and restore their game. Undo reverses the last line of commands that changed the game, even if it included several actions.
 
-You can test either format with **automated walkthroughs**. You list the moves and the results you expect. After you change the game, the kit can replay those moves and flag any unexpected changes in the replies or game state.
+You can test either format with **automated walkthroughs**. List the moves and specify which replies or changes to the game state you want to check. After an edit, run the walkthroughs again. The kit reports the first step in each walkthrough that fails one of your checks.
 
 The **engine** applies your rules and keeps track of the game state. For example, it remembers where the player is, what they’re carrying and which doors they’ve unlocked.
 
@@ -34,18 +34,22 @@ The host decides how to turn typed commands into actions. You can use the kit’
 
 You could extend the AI parser to plan several moves. Suppose a player types “Go back to the lair.” Given a short history of the player’s travels, the AI could work out the route and return a sequence of actions. The host would pass those actions to the engine, which would execute them in order and stop if the way was blocked.
 
-The kit includes two terminal hosts. Both use the built-in TypeScript parser and work without an internet connection or an AI service. The plain text host shows commands and replies as scrolling text. The ANSI host keeps the current room, exits and inventory in view while you type.
+The kit includes two **terminal hosts** for playing JSON and TypeScript adventures. Both use the kit’s built-in command parser and work without an internet connection or an AI service.
 
-A website can offer more ways to play the same adventure. On *Take a Lantern*, players can type commands, click an exit to travel or click an object to examine it.
+The **plain text host** shows commands and replies as scrolling text. You can also pipe a file of commands into it.
 
-Both the JSON and TypeScript engines provide the same **application programming interface (API)** for embedding adventures in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in the browser or on a Node.js server.
+The **ANSI host** opens with a title screen that you can illustrate with colorful character art. During play, a panel above the scrolling story shows the current room, visible objects, exits and inventory. It updates as you play, so you can see what’s changed at a glance. Use the arrow keys to recall and edit commands, Page Up to reread earlier replies and F2 to show the full scene if the panel shrinks on a small screen.
 
-The host can save a compact snapshot of the game state and ask the engine to restore it later. This makes it possible to run each move on a different server.
+A website can offer more ways to play the same adventure. In the Classic player we’re developing for *Take a Lantern*, players can type commands, click an exit to travel or click an object to examine it.
+
+Both JSON and TypeScript adventures use the same **application programming interface (API)** for embedding games in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in the browser or on a Node.js server.
+
+The host can save a compact snapshot of the game state and restore it later with the same edition of the adventure. This makes it possible to run each move on a different server.
 
 For example, we run the adventures on [Take a Lantern](https://www.takealantern.com/) using [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s saved game from the database, asks the engine to process the command and saves the updated game state.
 
 ## Keep claims precise
 
 - An author can use an AI assistant to write a game. Playing it requires no AI service.
-- AI Adventure runs Thinking adventures from a plain-English module. Classic Adventure Kit runs authored rules. This kit's JSON format replaces the earlier Classic format.
+- AI Adventure runs Thinking adventures from a plain-English module. Classic Adventure Kit runs authored rules. Older Classic games written for AI Adventure need to be converted to the kit’s JSON format or rewritten in TypeScript.
 - Describe Take a Lantern integration and historical ports according to what has actually shipped. The two terminal hosts are included here.
