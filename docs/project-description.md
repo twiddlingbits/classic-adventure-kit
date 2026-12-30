@@ -34,7 +34,9 @@ In the kit’s simple command-line host, players type commands and read the repl
 
 Both the JSON and TypeScript engines provide the same **application programming interface (API)** for embedding adventures in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in the browser or on a Node.js server.
 
-The host can save a compact snapshot of the game state and ask the engine to restore it later. This lets you build a **serverless** host with functions and a database. For each move, a function reads the player’s snapshot from the database. The engine restores the game state and processes the command. The function then writes the new snapshot back to the database. The next move can run on a different server.
+The host can save a compact snapshot of the game state and ask the engine to restore it later. This makes it possible to run each move on a different server.
+
+For example, we run the adventures on [Take a Lantern](https://www.takealantern.com/) using [Turn Zero’s](https://turnzero.ai/) **serverless functions** and a PostgreSQL database. For each move, a function loads the player’s saved game from the database, asks the engine to process the command and saves the updated game state.
 
 You can play your adventure in either of the two included terminal hosts and run automated walkthroughs to check that it still works as you make changes.
 
