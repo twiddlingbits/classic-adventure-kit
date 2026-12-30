@@ -1,0 +1,23 @@
+# Testing published Classic games with the kit
+
+## Plan
+
+1. Move both editions of *The Hollow That Answers* and the shared walkthroughs to [its catalog folder](https://github.com/twiddlingbits/take-a-lantern-catalog/tree/8d5ed0943e22d7510cdbd4fb336ca3a648b018b2/the-hollow-that-answers-classic). Keep independent historical expectations in the kit. Keep *The Orchard* as the only npm teaching game.
+2. Keep the kit testable on its own. For full regressions, read the reviewed Classic list in the catalog. Stage just the game sources, local TypeScript helpers and walkthroughs under the kit. This lets TypeScript imports resolve to the kit under test without installing anything into the catalog.
+3. Require the complete suite for [releases](releasing.md). Run the pinned catalog in a separate job. Build the archive from a fresh kit checkout after that job succeeds.
+
+## Local verification
+
+The three source files and 27 walkthroughs in catalog commit `8d5ed09` have identical Git blob IDs to the files in kit commit `ab83d7b`. Engine code, game behavior, save versions and [historical references](../tests/comparison/stories/README.md) are unchanged.
+
+| Check | Result |
+| --- | --- |
+| Standalone kit with an unavailable catalog path | 222 tests passed. All 37 historical cases across 11 local games passed in each of four modes. |
+| Catalog walkthroughs | 27 files and 517 steps passed in each Hollow edition. |
+| Combined game regressions | 236 tests passed, including the Hollow title, movement wording, travel in darkness, fuel, replica transfers and a plain shell win. The 41 historical cases covered 335 entries each time, as actions and commands in both formats. |
+| Browser and package | Local Chrome ran both Orchard editions through save, restore, victory and undo. The packed kit installed offline and passed the shell, guide, example and README link checks. |
+| Coverage | The Hollow walkthroughs reached 99.25% of TypeScript game lines and 96.13% of branches. Both editions displayed all 130 tracked Hollow messages. Across paired games, each format displayed 527 of 530 tracked messages. The three omissions were in The Orchard, The Mouse Matinee and The Night Ferry. |
+
+The catalog runner tests include TypeScript-only and JSON-only games, a local helper, an unusable installed dependency, an unlisted folder, invalid paths, missing walkthroughs and a failing walkthrough. Independent review identified a risk of losing a port and its historical reference together. The comparison now checks minimum game and case counts as well as matching names.
+
+These are offline scripted checks. No player study or live AI interpretation was involved.

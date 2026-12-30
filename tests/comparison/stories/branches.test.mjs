@@ -1,16 +1,13 @@
-import { readFile } from 'node:fs/promises';
+import { hollow, loadGame, ports } from '../../games.ts';
 // Extra paths checked against the JSON games separately from their recorded cases.
 // Keep the action sequence and expectations independent of the TypeScript rules.
 import assert from 'node:assert/strict';
 import test, {describe} from 'node:test';
-import { createSession, loadRules } from '../../../src/index.ts';
+import { createSession } from '../../../src/index.ts';
 
 for (const format of ['typescript','json-rules']) describe(format,()=>{
   async function open(folder) {
-    const root = new URL('../../../games/' + folder + '/', import.meta.url);
-    const game = format==='json-rules'
-      ? loadRules(JSON.parse(await readFile(new URL('adventure.json',root),'utf8')))
-      : (await import(new URL('game.ts',root))).default;
+    const game = await loadGame(ports.get(folder), format==='json-rules' ? 'adventure.json' : 'game.ts');
     const session = createSession(game, { seed: 0 });
     session.start();
     return session;
@@ -210,6 +207,7 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
     assert.equal(s.snapshot().state.exposed, true);
   });
 
+  if (!hollow) return;
   test('unlit travel requires a previously traversed passage, in either direction', async () => {
     const s = await open('the-hollow-that-answers');
     act(s, 'go', 'east', 'blocked');

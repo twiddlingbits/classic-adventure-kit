@@ -162,6 +162,13 @@ When your tests pass, [watch a new player try the puzzle](playtesting.md). They 
 
 The following reports are for contributors running the kit’s own examples and games. For your own adventure, use `npx cak test` with your game file as shown above.
 
+### Run all games from the source checkout
+
+`npm test` runs the kit’s own games and historical comparisons offline. For catalog checks, review the [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) revision first. A TypeScript adventure runs with your permissions. Use a checkout at `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory.
+
+- `npm run test:catalog` reads the Classic list in `catalog.json`. It checks TypeScript and runs every walkthrough against each available edition. It stages the game files in a temporary folder under the kit so imports use the current build. The catalog’s installed dependencies are unnecessary.
+- `npm run test:all` also runs the kit tests, complete historical comparisons, TypeScript coverage and message reports. This is the full game regression suite for releases.
+
 ### Use TypeScript coverage to test both versions
 
 Use the TypeScript coverage report to find branches the walkthroughs missed. Add cases for those branches to the shared `tests/` folder and run them against both versions. This checks the corresponding JSON behavior even though code coverage cannot measure individual JSON rules.
@@ -180,6 +187,6 @@ These commands run from the kit source checkout after `npm ci` and `npm run buil
 
 A test can execute a line without displaying every reply it can produce. Run `npm run test:messages -- --missing` in the kit checkout to list the authored messages that never appeared during the walkthroughs.
 
-The report lists distinct strings per game from JSON openings, descriptions, objectives, rule replies, container messages, random choices and touch descriptions. It checks both versions of each game, including The Orchard. After the opening and each step, it searches the reply, current room description and objective. Variable placeholders match numbers or booleans.
+The report lists distinct strings per game from JSON openings, descriptions, objectives, rule replies, container messages, random choices and touch descriptions. It checks both editions of paired games, including The Orchard. A JSON-only game gets its own count. A TypeScript-only game has no JSON strings to measure. After the opening and each step, it searches the reply, current room description and objective. Variable placeholders match numbers or booleans.
 
 Identical wording counts once per game, including matches inside longer replies. The report excludes labels, generic engine replies and additional TypeScript-only text. Use `textContains`, `textExcludes`, `description` or `objective` to check that a clue appears at the right step.

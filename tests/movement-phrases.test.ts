@@ -1,8 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { createSession, defineGame, loadRules } from '../src/index.ts'
-import hollow from '../games/the-hollow-that-answers/game.ts'
+import { createSession, defineGame } from '../src/index.ts'
+import { hollow, loadGame } from './games.ts'
 
 test('movement prepositions resolve visible exit aliases without guessing', () => {
   const game = defineGame({
@@ -35,11 +34,11 @@ test('movement prepositions resolve visible exit aliases without guessing', () =
   }
 })
 
-test('Hollow recognizes the vault destination in both formats and keeps its danger', () => {
-  const json = loadRules(JSON.parse(readFileSync('games/the-hollow-that-answers/adventure.json','utf8')))
-  for (const make of [() => createSession(hollow), () => createSession(json)]) {
+if (hollow) test('Hollow recognizes the vault destination in both formats and keeps its danger', async () => {
+  for (const file of ['game.ts','adventure.json']) {
+    const game = await loadGame(hollow,file)
     for (const destination of ['head for the vault','go to the vault']) {
-      const s = make(); s.start()
+      const s = createSession(game); s.start()
       for (const command of ['take lamp','light lamp','east','east']) s.submit(command)
       assert.equal(s.getPlayerView().location.id,'roost')
       const result = s.submit(destination)

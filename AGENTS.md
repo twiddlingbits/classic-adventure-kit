@@ -12,7 +12,11 @@ For every puzzle, [support the words players will try](docs/commands.md#support-
 
 Ship only *The Orchard* in npm. Use the same JSON and TypeScript editions, shared walkthroughs and TypeScript tests for the README, first edit, play, testing and host tutorials. Draw examples from the game whenever possible. If a feature needs a different example, show the smallest useful snippet without introducing another game. Exercise runnable examples from the printed text in `tests/package.mjs`.
 
-Keep other games in the repository and document [what each game tests](docs/ports.md). Published games can be optional advanced references. No lesson should require a second checkout. When the starter changes, check both editions, guides, README, packed tests and release workflow together. Include changes to the adventure in the owner's playtest.
+Keep test games here and document [what each game tests](docs/ports.md). Link to published games as optional advanced references. No lesson should require a second checkout. When the starter changes, check both editions, guides, README, packed tests and release workflow together. Include changes to the adventure in the owner’s playtest.
+
+## Published games
+
+The [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) owns published Classic games. Submit one complete `<id>-classic/` folder with `listing.json`, `cover.webp` and either or both editions. Include `adventure.json` for JSON and `game.ts` with its sibling `.ts` helpers for TypeScript. Authors can include shared `tests/*.json` walkthroughs. Maintainers add any missing walkthroughs before publication. Follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md).
 
 ## Boundaries
 
@@ -24,8 +28,10 @@ Keep other games in the repository and document [what each game tests](docs/port
 ## Verify the work
 
 - Put walkthroughs in the adventure's own `tests/` folder. Share them between paired versions. Test puzzle mechanics with structured actions. Use commands for language behavior. Check a win, a meaningful failure and recovery. Preserve historical evidence independently of the new implementations.
-- Run `npm test` for type checks, offline tests and original-game comparisons. Use `npm run test:walkthrough-coverage` and `npm run test:messages -- --missing` to find omissions. See the [testing guide](docs/testing.md) for limitations. Run `npm run test:coverage` for broader coverage.
+- Run `npm test` for standalone type checks, offline tests and comparisons with the kit’s original games.
+- For every full regression and release, run `npm run test:all` with a reviewed catalog checkout at `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG`. It includes both editions of published pairs and all historical comparisons. Run `npm run test:catalog` for catalog walkthroughs alone. Review TypeScript and its helpers before running either command. Never test unreviewed submissions with credentials.
+- Use `npm run test:walkthrough-coverage` and `npm run test:messages -- --missing` to find omissions. See the [testing guide](docs/testing.md) for limitations. Run `npm run test:coverage` for broader coverage.
 - For host, engine or package changes, run `npm run test:browser` and `npm run test:package`. Check both shells and both game formats. Edit source files and rebuild generated output.
 - For substantive changes, have the plan, implementation and game parity reviewed independently. Record evidence and unresolved differences. Recommend [recording playtests](docs/playtesting.md#record-a-playtest) with `--log` for human and AI players. Get agreement before recording human input. Invite players to use [`/note`](docs/playtesting.md#add-a-player-note) for feedback. Review all player notes in context and distinguish player suggestions from your own conclusions. Separate scripted results from player observations, entertainment feedback and optional challenges. Identify any live model use.
 - Commit related work together. Push, publish or deploy only as the owner requests. A push does not authorize a package release or website update.
-- For an authorized npm publication, follow [Release the kit](docs/releasing.md). Match every verified npm version to a Git tag and GitHub Release on the tested commit. Check downstream hosts against the published package.
+- For an authorized npm publication, follow [Release the kit](docs/releasing.md). Pin the reviewed catalog commit in the workflow and run it in a separate job from packaging and publishing. Match every verified npm version to a Git tag and GitHub Release on the tested commit. Check downstream hosts against the published package.

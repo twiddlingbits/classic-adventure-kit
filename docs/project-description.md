@@ -68,7 +68,7 @@ For example, [Take a Lantern](https://www.takealantern.com/) uses [Turn Zero’s
 
 ### Publish on Take a Lantern
 
-Playtest your game yourself and ask an AI assistant to try it too. Open one [pull request in the Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog#submit-an-adventure) with your listing and cover. Attach your game source as a ZIP or link to it in the description. The maintainers review the game and handle integration with the kit and website.
+Playtest your game yourself and ask an AI assistant to try it too. Open one [pull request in the Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog#submit-an-adventure) with the complete game folder. Follow the [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md) for the listing, cover and game files. Include any walkthroughs you have. The maintainers review the game before running it on Take a Lantern.
 
 ## Project links
 

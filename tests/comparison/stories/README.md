@@ -3,6 +3,7 @@
 Use Node 24 from the kit root. The normal comparison reads only checked-in references and one version of each game at a time. Each case starts a fresh, seeded session. No scripts in this folder participate in gameplay.
 
 ```sh
+npm run test:all
 npm run compare
 node tests/comparison/stories/compare.mjs
 node tests/comparison/stories/compare.mjs --json
@@ -11,13 +12,13 @@ node tests/comparison/stories/compare.mjs night-ferry --commands
 node --test tests/comparison/stories/branches.test.mjs
 ```
 
-The npm script runs all four combinations of format and input. The comparison script defaults to TypeScript and structured actions. Use `--json` to select JSON rules. It sends compound orders through `executeLine` so both actions share an undo point. It submits the ferry passenger's numbered reply to an actual pending question and uses the session's undo operation for each recovery. In command mode, the runner first checks that six historical multi-action inputs are declined for free. It then replays their single-command equivalents from `singleInputs` in the test harness. The original recordings stay unchanged. Use `--all` to see every occurrence of a mismatch. By default each case reports the first failure per field. A mismatch or missing game sets a nonzero exit code.
+Run `npm run test:all` with a reviewed [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) checkout at `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. This includes the published Hollow editions. Standalone `npm run compare` runs the four combinations of format and input for the ports in this checkout. The direct commands also use only these local games. The comparison script defaults to TypeScript and structured actions. Use `--json` to select JSON rules. It sends compound orders through `executeLine` so both actions share an undo point. It submits the ferry passenger's numbered reply to an actual pending question and uses the session's undo operation for each recovery. In command mode, the runner first checks that six historical multi-action inputs are declined for free. It then replays their single-command equivalents from `singleInputs` in the test harness. The original recordings stay unchanged. Use `--all` to see every occurrence of a mismatch. By default each case reports the first failure per field. A mismatch or missing game sets a nonzero exit code.
 
 The optional `--commands` path submits player words through the local parser. Every `text` entry preserves the words from the old case, including phrasing originally paired with simulated Game Master decisions. Entries marked `mechanics` have no recorded player words. The recorder gives those operations simple commands such as `put reed in chamber` or `open curtain then wind orchestra`. A parser miss can affect all subsequent commands in that case. Use the structured run to isolate differences in game behavior.
 
 ## Source coverage
 
-The comparison runs 41 cases across 12 games. The original runner passed 43 cases. The two [retired Customs Shed cases](reference/retired/the-customs-shed.json) remain unchanged for historical reference. [Salt on the Horn](../../../games/salt-on-the-horn/tests/reopen-hatch.json) now tests those container interactions in both formats. Its new walkthrough runs separately from the historical comparison.
+The full comparison runs 41 cases across 12 games. The standalone comparison runs 37 cases across 11 games. The four Hollow references remain here, independent of the [catalog’s game sources](https://github.com/twiddlingbits/take-a-lantern-catalog/tree/main/the-hollow-that-answers-classic). The original runner passed 43 cases. The two [retired Customs Shed cases](reference/retired/the-customs-shed.json) remain unchanged for historical reference. [Salt on the Horn](../../../games/salt-on-the-horn/tests/reopen-hatch.json) now tests those container interactions in both formats. Its new walkthrough runs separately from the historical comparison.
 
 | Story folder | Cases | Entries | Player words | Mechanics | Undo | Wins | Defeats |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -51,7 +52,7 @@ The recorder checks the original case assertions through AI Adventure's offline 
 
 ## Regenerating the fixtures
 
-Only regeneration needs the two source checkouts. Use AI Adventure `7eaa52e` and AI Adventure Catalog `9de3bce`. Review the diff before accepting a new reference. Each `sourceSHA256` covers the parsed adventure serialized as JSON followed by each sorted case file name and its parsed contents serialized as JSON.
+Regeneration needs the two historical source checkouts. Use AI Adventure `7eaa52e` and AI Adventure Catalog `9de3bce`. Review the diff before accepting a new reference. Each `sourceSHA256` covers the parsed adventure serialized as JSON followed by each sorted case file name and its parsed contents serialized as JSON.
 
 ```sh
 node tests/comparison/stories/record.mjs ../ai-adventure-kit ../take-a-lantern-catalog

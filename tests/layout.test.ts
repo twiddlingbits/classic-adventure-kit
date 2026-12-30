@@ -7,8 +7,8 @@ import assert from 'node:assert/strict'
 import { render, titleScreen } from '../cli/ansi.ts'
 import { widthOf, wrap } from '../cli/text.ts'
 import { host } from '../cli/host.ts'
-import { createSession, loadRules } from '../src/index.ts'
-import hollow from '../games/the-hollow-that-answers/game.ts'
+import { createSession } from '../src/index.ts'
+import { hollow, loadGame } from './games.ts'
 import moon from '../games/paper-moon/game.ts'
 
 test('normal prose wraps on word boundaries in both panels and the text shell',()=>{
@@ -32,9 +32,9 @@ test('title preserves safe colors and skips artwork when it cannot fit',()=>{
   assert.doesNotMatch(main,/\x1b\[5J/)
   assert.doesNotMatch(titleScreen(view,40,4),/★/)
 })
-test('both Hollow editions show the same ANSI title once or fall back to text',()=>{
-  const rules=loadRules(JSON.parse(readFileSync('games/the-hollow-that-answers/adventure.json','utf8')))
-  const view=createSession(hollow).getPlayerView()
+if (hollow) test('both Hollow editions show the same ANSI title once or fall back to text',async()=>{
+  const rules=await loadGame(hollow,'adventure.json')
+  const view=createSession(await loadGame(hollow,'game.ts')).getPlayerView()
   assert.equal(view.titleArt,createSession(rules).getPlayerView().titleArt)
   const large=strip(titleScreen(view,80,24))
   assert.match(large,/▟█▙/)

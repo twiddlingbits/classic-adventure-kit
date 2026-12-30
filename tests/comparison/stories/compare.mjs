@@ -1,7 +1,8 @@
 // Offline comparison. References come from record.mjs, never from the ports.
 import { readFile, readdir } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { createSession, loadRules } from '../../../src/index.ts';
+import { hollow, hollowId, loadGame, ports } from '../../games.ts';
+import { createSession } from '../../../src/index.ts';
 import { actions } from './actions.mjs';
 
 const fixtures = new URL('./reference/', import.meta.url);
@@ -83,10 +84,7 @@ function inspect(session, expected, step, result) {
 
 async function run(folder) {
   const reference = JSON.parse(await readFile(new URL(folder + '.json', fixtures), 'utf8'));
-  const root = new URL('../../../games/' + folder + '/', import.meta.url);
-  const game = json
-    ? loadRules(JSON.parse(await readFile(new URL('adventure.json',root),'utf8')))
-    : (await import(new URL('game.ts',root))).default;
+  const game = await loadGame(ports.get(folder), json ? 'adventure.json' : 'game.ts');
   if (reference.id !== game.id || reference.title !== game.title) throw Error('Unexpected game ID or title');
   totals.games++;
   let failed = 0;
@@ -125,17 +123,20 @@ async function run(folder) {
   console.log(folder, reference.cases.length - failed + '/' + reference.cases.length);
 }
 
-const folders = (await readdir(fixtures)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
-const ports = (await readdir(new URL('../../../games/', import.meta.url), { withFileTypes: true }))
-  .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-if (folders.length !== 12 || !isDeepStrictEqual(folders, ports))
-  throw Error('Expected matching games and references for all twelve active ports');
+const references = (await readdir(fixtures)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
+const folders = references.filter(id => hollow || id !== hollowId);
+if (!references.includes(hollowId) || !isDeepStrictEqual(folders, [...ports.keys()].sort()))
+  throw Error('Historical references must match all active ports');
 for (const name of options) if (!folders.includes(name)) throw Error('Unknown folder or flag ' + name);
 for (const folder of options.size ? options : folders) {
   try { await run(folder); }
   catch (error) { console.error(folder, error.message); process.exitCode = 1; }
 }
 console.log(json ? 'JSON' : 'TypeScript', commands ? 'Commands' : 'Actions', JSON.stringify(totals));
+// Matching directory names alone cannot detect deleting a port and its reference together.
+const minimum = hollow ? {games:12, cases:41} : {games:11, cases:37};
+if (!options.size && (totals.games < minimum.games || totals.cases < minimum.cases))
+  throw Error('Expected at least '+minimum.cases+' historical cases across '+minimum.games+' games');
 if (fields.size) {
   console.error('Mismatches by field', JSON.stringify(Object.fromEntries(fields)));
   process.exitCode = 1;

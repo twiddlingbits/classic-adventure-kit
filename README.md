@@ -7,7 +7,7 @@ The kit gives you two ways to write your game — JSON rules or TypeScript funct
 - With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
 - With the **[TypeScript framework](docs/typescript.md)**, write functions to handle actions. You have the power and flexibility of a full programming language for calculations, branching and reusable puzzle logic.
 
-Play Classic adventures built with this toolkit on [Take a Lantern](https://www.takealantern.com/#classic-shelf). See how we wrote *The Hollow That Answers* in [JSON](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/adventure.json) and [TypeScript](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/games/the-hollow-that-answers/game.ts).
+Play Classic adventures built with this toolkit on [Take a Lantern](https://www.takealantern.com/#classic-shelf). See how we wrote *The Hollow That Answers* in [JSON](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/adventure.json) and [TypeScript](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/game.ts).
 
 Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/hosting.md).
 
@@ -83,12 +83,20 @@ In [either terminal](docs/terminal.md), enter one command per line. Use `UNDO` t
 
 Only load games whose code you trust. A TypeScript game has the permissions of the process running it.
 
+## Share your adventure
+
+To publish on [Take a Lantern](https://www.takealantern.com/), follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md). Open one pull request with the whole game folder. Include `listing.json`, `cover.webp` and your JSON or TypeScript game files. If you have walkthroughs, include them in `tests/`.
+
 ## Test the kit
 
 See [what each game tests](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/docs/ports.md) to find a walkthrough for a particular feature. Run these commands from the repository root.
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | The full offline test suite |
+| `npm test` | The kit, its examples, local games and their historical comparisons |
+| `npm run test:catalog` | Every listed Classic game in the reviewed catalog, in each available format |
+| `npm run test:all` | Both sets of games, all historical comparisons, coverage and message reports |
 | `npm run test:package` | Installation and examples from the packed package |
 | `npm run test:browser` | Browser play in a local copy of Chrome |
+
+For catalog checks, put a reviewed [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) checkout at `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. These checks execute the catalog’s TypeScript games with this checkout’s kit. The tutorials and `npm test` work with the kit alone.

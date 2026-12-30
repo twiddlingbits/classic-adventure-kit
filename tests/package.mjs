@@ -33,7 +33,10 @@ try {
   assert.equal(manifest.publishConfig.registry,'https://registry.npmjs.org/')
   assert.equal(manifest.publishConfig.access,'public')
   assert.deepEqual(readFileSync(join(kit,'README.md')),readFileSync('README.md'))
-  const quickStart = readFileSync(join(kit,'README.md'),'utf8').replaceAll('\r','').split('```sh\n')[1].split('```')[0].trim().split('\n')
+  const readme=readFileSync(join(kit,'README.md'),'utf8')
+  for (const file of ['game.ts','adventure.json'])
+    assert.ok(readme.includes('https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/'+file), 'Missing catalog link to '+file)
+  const quickStart = readme.replaceAll('\r','').split('```sh\n')[1].split('```')[0].trim().split('\n')
   assert.deepEqual(quickStart, ['npm install classic-adventure-kit',
     'npx cak play node_modules/classic-adventure-kit/examples/orchard/adventure.json --ansi'])
   const play = quickStart[1].split(' ').slice(1)

@@ -1,7 +1,7 @@
 // A message is a distinct authored string, independent of its source location.
 // Only replies and visible panel text count. Never search private world data.
 import { readFileSync, readdirSync } from 'node:fs'
-import { loadRules } from '../src/index.ts'
+import { loadGame, walkthroughGames } from './games.ts'
 import { walkthrough } from '../cli/walkthrough.ts'
 
 const read = file => JSON.parse(readFileSync(file,'utf8'))
@@ -45,10 +45,11 @@ export function screen(result,view) {
 }
 if (import.meta.main) {
   const total=[0,0,0]
-  for (const root of ['examples/orchard',...readdirSync('games').map(x=>'games/'+x)]) {
+  for (const [root,formats] of walkthroughGames) {
+    if (!formats.includes('adventure.json')) continue
     const source=read(root+'/adventure.json')
     const catalog=messages(source)
-    const games=[loadRules(source),(await import('../'+root+'/game.ts')).default]
+    const games=await Promise.all([...formats].reverse().map(file=>loadGame(root,file)))
     const missing=new Map()
     const counts=games.map((game,index)=>{
       const outputs=new Set()
@@ -60,11 +61,11 @@ if (import.meta.main) {
         if([...outputs].some(matcher(text))) hits++
         else missing.set(text,(missing.get(text)??'')+(index?'TS ':'JSON ')+key+' ')
       }
-      total[index]+=hits
+      if (formats.length===2) total[index]+=hits
       return hits
     })
-    total[2]+=catalog.size
-    console.log(root,'JSON',counts[0],'TS',counts[1],'of',catalog.size)
+    if (formats.length===2) total[2]+=catalog.size
+    console.log(root,'JSON',counts[0],'TS',counts[1]??'n/a','of',catalog.size)
     if(process.argv.includes('--missing')) for(const [text,key] of missing) console.log(' ',key,text.replaceAll('\n',' ').slice(0,75))
   }
   console.log('Across paired games: JSON',total[0],'TypeScript',total[1],'of',total[2],'distinct authored messages per game, summed.')

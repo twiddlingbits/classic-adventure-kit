@@ -24,15 +24,20 @@ These games run in the repository test suite. You can complete every authoring l
 | [Paper Moon](../games/paper-moon/tests) | A physical moon and a projected moon both work. Tests cover drying time, changing plans and the optional encore. |
 | [Salt on the Horn](../games/salt-on-the-horn/tests) | The hatch hides the reed when closed. Tests cover reopening, interrupted commands, undo, save and restore, and the emergency drive. |
 | [Telling the Bees](../games/telling-the-bees/tests) | Different precautions protect the player. The swarm travels in a basket and must reach the right hive. |
-| [The Hollow That Answers](../games/the-hollow-that-answers/tests) | Oil, darkness and previous visits affect travel. Tests cover defeat, recovery, optional treasures and [commands from playtests](hollow-playtests.md). |
 | [The Last Tram](../games/the-last-tram/tests) | The token must be reachable from the bench. Paying twice cannot replace the two bell pulls needed to board. |
 | [The Toll Bridge](../games/toll-bridge/tests) | Feeding the dog opens a route. The potion increases strength once, and lifting or throwing the boulder requires that strength. |
 
-Run `npm test` from the source checkout to check all games. To run just one pair of editions, use the game’s folder.
+Run `npm test` from the source checkout to check the kit’s games. To run just one pair of editions, use the game’s folder.
 
 ```sh
 npm run walk -- games/salt-on-the-horn --both
 ```
+
+## Published games in the catalog
+
+[The Hollow That Answers](https://github.com/twiddlingbits/take-a-lantern-catalog/tree/main/the-hollow-that-answers-classic) tests how oil, darkness and previous visits affect travel. Its shared walkthroughs cover defeat, recovery, optional treasures and [commands from playtests](hollow-playtests.md).
+
+Use a reviewed [catalog checkout](https://github.com/twiddlingbits/take-a-lantern-catalog) beside the kit in `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. Run `npm run test:catalog` for all listed Classic walkthroughs. Run `npm run test:all` for the combined regressions, including the full historical comparison. Both commands execute the reviewed TypeScript games against this kit. See the [migration plan and results](catalog-regressions.md).
 
 ## Where the games came from
 

@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
-import { createSession, loadRules } from '../src/index.ts'
+import { loadGame, ports } from './games.ts'
+import { createSession } from '../src/index.ts'
 
 // A typed solution is an integration check. Keep puzzle branches in the JSON files.
 const solutions:Record<string,string> = {
@@ -19,10 +19,9 @@ const solutions:Record<string,string> = {
   'the-last-tram':'sit|get token|east|pay|ring bell|ring bell|board tram',
   'toll-bridge':'get meat|feed dog|north|take potion|drink potion|throw boulder at troll|north'
 }
-for (const id of readdirSync('games')) for(const file of ['game.ts','adventure.json']) {
-  const dir='games/'+id
+for (const [id,dir] of ports) for(const file of ['game.ts','adventure.json']) {
   test(id+' '+file+' rejects nonsense without changing the game', async()=>{
-    const game=file==='game.ts' ? (await import('../'+dir+'/game.ts')).default : loadRules(JSON.parse(readFileSync(dir+'/'+file,'utf8')))
+    const game=await loadGame(dir,file)
     const session=createSession(game,{seed:42})
     session.start()
     let seed=147
@@ -50,7 +49,7 @@ for (const id of readdirSync('games')) for(const file of ['game.ts','adventure.j
 
 function testRoute(dir:string, file:string, label:string, solution:string, requiredReply?:RegExp) {
   test(label+' '+file+' survives a change of replica between every command', async()=>{
-    const game=file==='game.ts' ? (await import('../'+dir+'/game.ts')).default : loadRules(JSON.parse(readFileSync(dir+'/'+file,'utf8')))
+    const game=await loadGame(dir,file)
     const local=createSession(game,{seed:11})
     local.start()
     let stored=JSON.stringify(local.snapshot())

@@ -78,4 +78,16 @@ Each tutorial ends with a trip to the beekeeper and a command to test your work.
 | Find out where players get stuck | [Automated walkthroughs](testing.md) · [Playtesting](playtesting.md) |
 | Build a different interface | [Embed a game](hosting.md) · [Sessions and saves](sessions.md) · [Engine architecture](architecture.md) |
 
+## Share your game on Take a Lantern
+
+Playtest your game before you submit it. Follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md) and open one pull request with a complete folder named after your game ID followed by `-classic`.
+
+- Include `listing.json` and `cover.webp`.
+- For JSON, add `adventure.json`. For TypeScript, add `game.ts` and the local `.ts` files it imports beside it. You can include both editions.
+- If you have [walkthroughs](testing.md), include them as `tests/*.json`. Both editions should pass the same tests. If you submit without walkthroughs, maintainers add them before publication.
+
+Keep saves, private playtest logs and credentials out of the folder.
+
+## Build the kit locally
+
 For a local build, run `npm ci` and `npm pack` in the kit checkout. Substitute the path to the resulting `.tgz` file for the package name in the install command.
