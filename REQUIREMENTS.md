@@ -124,6 +124,18 @@ The host can read the view at any time. Reading it never issues LOOK or INVENTOR
 
 ## 3. What the parser sends
 
+### The host owns parsing
+
+The host chooses the parser. Both the Classic parser and an AI parser translate player input into the same structured game actions. The host may also submit actions directly. The command runner passes one action at a time to the engine. The engine must be able to execute a resolved action without calling a parser or knowing how the player expressed it.
+
+Keep grammar general across adventures. For example, the parser can recognize PICK IT UP as TAKE IT and resolve IT to the lamp using the current public focus. An AI parser may understand more wording and break a request into several actions. Every action must follow from the player's request. Never add a missing puzzle step or silently drop a condition the player gave.
+
+TypeScript and JSON games define public vocabulary, actions and consequences. Neither the game nor the engine may register parser-specific phrase patterns or callbacks that translate player wording into actions. The engine validates each action against the current world and applies the game rules, including timing and interruptions.
+
+Every Classic adventure must be solvable with the offline Classic parser. If players struggle to express a solution, improve the clues, vocabulary, available actions or puzzle design. Keep puzzle solutions out of both parsers.
+
+### Action format
+
 Use one action format for TypeScript handlers, JSON rules, direct host calls, walkthroughs and AI parser proposals. Only `verb` is required. Use `noun` and `target` for stable object IDs. For GO, the noun is an exit ID. Use `literal` in place of the noun for an exact answer. The optional `preposition` matters only when it changes what the action does.
 
 | Player types | Resolved action |
@@ -162,7 +174,7 @@ Use double quotes around a phrase. Strip the enclosing quotes and treat everythi
 
 ### Low-cost AI parser
 
-Try the default parser first for each command. If it recognizes an action, let the kit resolve it, including any ambiguity or refusal. Use the optional AI parser only for unfamiliar phrasing. For example, TAKE KEY works locally. “Please pick up that little brass key for me” can use the model.
+To reduce model calls, a host can try the default parser first for each command and use AI only for unfamiliar phrasing. With this policy, keep any clarification or refusal for a recognized action. For example, TAKE KEY works locally. “Please pick up that little brass key for me” can use the model.
 
 The kit lets hosts and author tools enumerate registered verbs and synonyms. For each AI request, combine reusable vocabulary with relevant facts from the latest `getPlayerView()` and the current command. Keep this briefing separate from the player’s display, hints and suggestions.
 
@@ -381,7 +393,9 @@ Test a clean installation of the packed npm artifact before release. These check
 - At 80×24 and 40×12, try a long inventory and a partial answer to “Which hive?” Resize, inspect the scene and scroll back. Verify the draft, question, cursor, turn count and game state are unchanged.
 - Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects. Ask for explicit verbs on a noun list before moving anything.
 - EXAMINE works on both the fountain and the key. TAKE always fails for the fountain and succeeds for the key only after the gate opens. Confirm identical results for typed input, a direct action with a public reference and a simulated AI tool call.
-- Check that a recognized command needs no model call. Simulate unfamiliar wording after a move. Give the parser the new scene and verify the first move runs only once.
+- In each game format, start from the same snapshot for three runs. Submit resolved actions directly with parsing disabled, then try equivalent commands through the Classic parser and a simulated AI parser. Compare messages, elapsed turns and final state.
+- Verify that neither parser adds an unstated prerequisite or executes an unconditional move when it cannot interpret a condition.
+- When using the default parser first, check that a recognized command needs no model call. Simulate unfamiliar wording after a move. Give the parser the new scene and verify the first move runs only once.
 - Register PLUGH and XYZZY. Verify both appear in the parser briefing without revealing their effects or adding them to the player’s display. Test a bare word, explicit speech, a typo, a negation and a question. After success, SAY THE MAGIC WORD must still ask which word. Reject a simulated tool call that supplies a word the player omitted.
 - Reject an unavailable reference for free. If leaving closes a route, refuse travel and keep the player in the original room.
 - Check that a custom unknown-verb reply returns `unknown` without changing state. Try `ENTER 0015` in three-letter mode and `SAY "Wait THEN run"` in full mode. Verify the exact string reaches the handler once.
@@ -397,6 +411,7 @@ Test a clean installation of the packed npm artifact before release. These check
 
 These checks belong to the projects using the kit. They are independent of the npm package release.
 
+- **Classic adventures.** Complete a winning route in each supported edition using typed commands through the offline Classic parser. Use only the clues and vocabulary available to the player.
 - **Colossal Cave.** Wait for the owner’s personal playtest of the first 13 ports before starting either Colossal Cave port.
 - **Hosts that accept retries.** Deliver the same WAIT request twice and verify one turn and the same reply. Submit WAIT again as a new request and verify a second turn.
 - **Take a Lantern.** In the website repository, check catalog links, begin and resume, clicks versus typed commands, saves and the responsive layout. Compare the same ANSI title on desktop and in the terminal. Check the narrow-screen fallback and Start button on a phone. Compare browser and server play with both shells. Test live AI parsing and spending controls separately when the site uses a paid provider.

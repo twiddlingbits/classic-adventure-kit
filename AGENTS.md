@@ -16,7 +16,7 @@ Keep other games in the repository and document [what each game tests](docs/port
 
 ## Boundaries
 
-- Keep the host contract, parser, movement, visibility, timing, save format and line runner common. Put story rules and wording in the game. Keep Node APIs and terminal details in the host.
+- Follow the [parser requirements](REQUIREMENTS.md#the-host-owns-parsing) when adding command support. Keep the host contract, movement, visibility, timing, save format and line runner common. Put story rules and wording in the game. Keep Node APIs and terminal details in the host.
 - Use the [single-action lifecycle](docs/architecture.md#from-one-line-to-one-action). Keep one handler per verb. The parser resolves words to IDs. Game rules should normally accept objects in reach whether carried or nearby. Get the owner's agreement before changing the behavior that the requirements specify. Record approved changes and the tests that verify them.
 - The optional AI parser receives public vocabulary, action meanings and visible references. Keep puzzle answers, conditions, saves and tests out of requests. A magic verb can be listed, but the player must supply it.
 - Treat TypeScript games as trusted code. Keep JSON declarative. Keep local builds, saves, private drafts, raw transcripts, credentials and scratch work out of Git. Use ignored project-local scratch space. Avoid creating work folders at the root of a drive.
