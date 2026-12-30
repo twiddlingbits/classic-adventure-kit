@@ -17,7 +17,7 @@ export default defineGame({
       exits:[{ id:'north', to:'orchard', name:'North' }] }
   ],
   objects: [
-    { id:'gate', name:'Iron gate', aliases:['grille'], at:'courtyard', description:'A latch sits on your side.' },
+    { id:'gate', name:'Iron gate', aliases:['grille','latch','gate latch'], at:'courtyard', description:'A latch sits on your side.' },
     { id:'fountain', name:'Stone fountain', at:'courtyard', portable:false, description:'A sparrow drinks from the basin.' },
     { id:'brass-key', name:'Brass key', at:'courtyard', portable:true, description:'A bee is stamped into the brass.' },
     { id:'white', name:'White hive', at:'orchard', description:'A steady humming comes from inside.' },
@@ -33,8 +33,9 @@ export default defineGame({
       if (a.noun==='east' && !g.state.gateOpen) return g.fail('The gate is closed.')
       return g.go(a)
     }, {args:'noun'})
-    g.action('open|unlatch', a => {
-      if (a.noun!=='gate') return g.fail('Open what?')
+    g.action('open|unlatch|lift|raise', a => {
+      if (!a.noun) return g.fail('Open what?')
+      if (a.noun!=='gate') return g.fail('There’s no latch on that.')
       if (g.state.gateOpen) return g.fail('It is already open.')
       g.state.gateOpen = true
       g.location.description = 'The gate stands open to the east.'

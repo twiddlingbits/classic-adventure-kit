@@ -1,9 +1,14 @@
 {
-  "name": "A refusal keeps the previous focus and an alias opens the same gate",
+  "name": "A refusal preserves focus and both latch and grille refer to the gate",
   "steps": [
     {"command":"x fountain","expect":{"status":"ok"}},
     {"command":"take key","expect":{"status":"blocked","turnsSpent":0}},
     {"command":"x it","expect":{"status":"ok","textContains":"sparrow"}},
+    {"command":"examine gate","expect":{"status":"ok","textContains":"latch","turn":0}},
+    {"command":"lift fountain","expect":{"status":"blocked","textContains":"no latch","state":{"gateOpen":false},"turn":0}},
+    {"command":"lift latch","expect":{"status":"ok","textContains":"The gate swings open.","state":{"gateOpen":true},"turn":1}},
+    {"command":"raise the gate latch","expect":{"status":"blocked","textContains":"already open","turn":1}},
+    {"control":"undo","expect":{"state":{"gateOpen":false},"turn":0}},
     {"command":"unlatch iron grille","expect":{"status":"ok","state":{"gateOpen":true}}},
     {"command":"take key from fountain","expect":{"status":"blocked","inventory":[]}},
     {"command":"get key","expect":{"status":"ok","inventory":["brass-key"]}}

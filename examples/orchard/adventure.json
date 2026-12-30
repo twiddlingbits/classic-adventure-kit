@@ -31,7 +31,7 @@
       "name": "Iron gate",
       "at": "courtyard",
       "description": "A latch sits on your side.",
-      "aliases": ["grille"]
+      "aliases": ["grille","latch","gate latch"]
     },
     {
       "id": "fountain",
@@ -52,10 +52,11 @@
   ],
   "actions": {
     "open": {
-      "aliases": ["unlatch"],
+      "aliases": ["unlatch","lift","raise"],
       "meaning": "Lift a latch or open a gate.",
       "blockers": [
-        {"if":{"not":{"noun":"gate"}},"text":"Open what?"},
+        {"if":{"noun":false},"text":"Open what?"},
+        {"if":{"not":{"noun":"gate"}},"text":"There’s no latch on that."},
         {"if":{"state":{"gateOpen":true}},"text":"It is already open."}
       ],
       "rules": [
