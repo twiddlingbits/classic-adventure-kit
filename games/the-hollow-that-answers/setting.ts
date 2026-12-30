@@ -85,7 +85,7 @@ export default {
           id: "south",
           to: "pool",
           name: "South to the pool",
-          aliases: ["south", "s", "pool", "fossil pool"]
+          aliases: ["south", "s", "pool", "fossil pool", "tunnel", "pool tunnel", "through the tunnel", "through tunnel", "through the pool tunnel", "through pool tunnel", "into the tunnel", "into tunnel", "into the pool tunnel", "into pool tunnel", "down the tunnel", "down the pool tunnel"]
         }
       ]
     },
@@ -98,7 +98,7 @@ export default {
           id: "north",
           to: "roost",
           name: "North to the roost",
-          aliases: ["north", "n", "roost", "back", "back north"]
+          aliases: ["north", "n", "roost", "back", "back north", "tunnel", "pool tunnel", "through the tunnel", "through tunnel", "through the pool tunnel", "through pool tunnel", "into the tunnel", "into tunnel", "into the pool tunnel", "into pool tunnel", "down the tunnel", "down the pool tunnel"]
         }
       ]
     },
@@ -130,7 +130,7 @@ export default {
       at: "hut",
       portable: true,
       aliases: ["lamp", "lantern", "light"],
-      description: "A thumb wheel strikes sparks onto the wick. A scratched note by the gauge reads ONE NOTCH PER ACTION WHILE LIT. EVEN A LOOK."
+      description: "A small serrated wheel sits beside the wick. Scratched beside the gauge: ONE NOTCH PER TURN WHILE LIT. EVEN A LOOK."
     },
     {
       id: "reservoir",
@@ -239,7 +239,7 @@ export default {
       id: "stonewings",
       name: "Stonewings",
       at: "roost",
-      aliases: ["flock", "wings"],
+      aliases: ["flock", "wings", "stonewing"],
       description: "A fringe of hooked feet clings to the rock. The wings turn toward the slightest sound."
     }
   ]

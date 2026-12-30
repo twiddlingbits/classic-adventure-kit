@@ -42,14 +42,14 @@
       "exits": [
         {"id":"west","to":"ledge","name":"West to the ledge","aliases":["west","w","ledge"]},
         {"id":"east","to":"vault","name":"East to the vault","aliases":["east","e","vault"]},
-        {"id":"south","to":"pool","name":"South to the pool","aliases":["south","s","pool","fossil pool"]}
+        {"id":"south","to":"pool","name":"South to the pool","aliases":["south","s","pool","fossil pool","tunnel","pool tunnel","through the tunnel","through tunnel","through the pool tunnel","through pool tunnel","into the tunnel","into tunnel","into the pool tunnel","into pool tunnel","down the tunnel","down the pool tunnel"]}
       ]
     },
     {
       "id": "pool",
       "name": "Fossil pool",
       "description": "A hundred stone fish swim in the floor of a clear pool. Even the smallest sound comes back magnified.",
-      "exits": [{"id":"north","to":"roost","name":"North to the roost","aliases":["north","n","roost","back","back north"]}]
+      "exits": [{"id":"north","to":"roost","name":"North to the roost","aliases":["north","n","roost","back","back north","tunnel","pool tunnel","through the tunnel","through tunnel","through the pool tunnel","through pool tunnel","into the tunnel","into tunnel","into the pool tunnel","into pool tunnel","down the tunnel","down the pool tunnel"]}]
     },
     {
       "id": "vault",
@@ -74,7 +74,7 @@
       "at": "hut",
       "portable": true,
       "aliases": ["lamp","lantern","light"],
-      "description": "A thumb wheel strikes sparks onto the wick. A scratched note by the gauge reads ONE NOTCH PER ACTION WHILE LIT. EVEN A LOOK."
+      "description": "A small serrated wheel sits beside the wick. Scratched beside the gauge: ONE NOTCH PER TURN WHILE LIT. EVEN A LOOK."
     },
     {
       "id": "reservoir",
@@ -183,7 +183,7 @@
       "id": "stonewings",
       "name": "Stonewings",
       "at": "roost",
-      "aliases": ["flock","wings"],
+      "aliases": ["flock","wings","stonewing"],
       "description": "A fringe of hooked feet clings to the rock. The wings turn toward the slightest sound."
     }
   ],
@@ -240,7 +240,10 @@
     "drop": {"turns":1},
     "take": {
       "aliases": ["grab","lift","gather"],
-      "blockers": [{"if":{"noun":"stone","state":{"open":false}},"text":"Iron claws hold the sunstone fast."}],
+      "blockers": [
+        {"if":{"noun":"stonewings"},"text":"You reach up. At the whisper of your sleeve, a dozen pairs of hooked claws reach back. You reconsider."},
+        {"if":{"noun":"stone","state":{"open":false}},"text":"Iron claws hold the sunstone fast."}
+      ],
       "turns": 1
     },
     "go": {
@@ -348,7 +351,7 @@
         }
       ],
       "turns": 1,
-      "aliases": ["head","run","continue"]
+      "aliases": ["head","run","continue","enter"]
     },
     "wait": {
       "meaning": "Stand still for one turn.",

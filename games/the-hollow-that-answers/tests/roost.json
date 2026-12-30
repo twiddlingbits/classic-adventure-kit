@@ -8,6 +8,8 @@
     {"action":{"verb":"go","noun":"east"},"expect":{"status":"attention","location":"roost","state":{"on":true,"oil":17,"spent":false,"open":false,"pulled":false,"wrapped":false}}},
     {"action":{"verb":"examine","noun":"pool-mouth"},"expect":{"status":"ok","textContains":"A faint scuff aimed into the tunnel comes back much louder from the far end, as if someone down by the pool made it.","turnsSpent":1}},
     {"action":{"verb":"examine","noun":"stonewings"},"expect":{"status":"ok","textContains":"A fringe of hooked feet clings to the rock. The wings turn toward the slightest sound.","turnsSpent":1}},
+    {"command":"get stonewings","expect":{"status":"blocked","text":"You reach up. At the whisper of your sleeve, a dozen pairs of hooked claws reach back. You reconsider.","turnsSpent":1,"inventory":["lamp"],"placements":{"stonewings":"roost"},"state":{"alerted":false}}},
+    {"command":"grab a stonewing","expect":{"status":"blocked","textContains":"claws reach back","turnsSpent":1}},
     {"action":{"verb":"toss","noun":"pool-mouth"},"expect":{"status":"blocked","textContains":"You have no pebbles in hand.","turnsSpent":1}},
     {"action":{"verb":"whistle"},"expect":{"status":"blocked","textContains":"Which way do you whistle?","turnsSpent":1}},
     {"action":{"verb":"whistle","noun":"pool-mouth"},"expect":{"status":"ok","textContains":"The sound echoes louder from the pool than from the tunnel mouth. The stonewings fly south toward the louder sound.","turnsSpent":1}}

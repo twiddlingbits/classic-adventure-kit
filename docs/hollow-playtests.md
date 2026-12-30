@@ -55,7 +55,9 @@ The same three players repeated their affected commands in parallel after the vo
 
 Independent reviews covered the plan, the implementation and paired game behavior. Review caught different responses to several pebble commands and a failure to resolve MY in a clarification. Both have regression tests.
 
-- Both editions pass all 24 shared walkthroughs. They reach 122 of 122 tracked Hollow messages in each edition. This measure excludes replies the tracker cannot enumerate and does not establish that every wording works.
-- The TypeScript walkthroughs cover 100% of Hollow game lines, 96.94% of branches and 97.96% of functions in `game.ts`.
+The Lantern follow-up verifies the named pickup and lamp timing on a compound command. Both editions accept the pool tunnel as a route in either direction. Reaching for the stonewings gets a specific refusal and costs the same turn.
+
+- Both editions pass all 25 shared walkthroughs. They reach 123 of 123 tracked Hollow messages in each edition. This measure excludes replies the tracker cannot enumerate and does not establish that every wording works.
+- The TypeScript walkthroughs cover 100% of Hollow game lines, 96.96% of branches and 97.96% of functions in `game.ts`.
 - The kit passes 221 tests. The 43 historical cases across 13 games pass as structured actions and as commands in both formats. The offline browser and installed package checks pass.
 - Both editions show the same Echo Lantern artwork. The ANSI layout tests check that the title appears once in a normal terminal and falls back to text when the picture is too large.

@@ -88,10 +88,11 @@ export default defineGame({
       return g.attention(noisy() ? noise : '')
     })
     g.action('take|get|pick up|grab|lift|gather', a => {
+      if (a.noun==='stonewings') return g.fail('You reach up. At the whisper of your sleeve, a dozen pairs of hooked claws reach back. You reconsider.')
       if (a.noun==='stone' && !g.state.open) return g.fail('Iron claws hold the sunstone fast.')
       return g.take(a.noun)
     }, {args:'noun', turns:1})
-    g.action('go|walk|head|run|continue', a => {
+    g.action('go|walk|head|run|continue|enter', a => {
       const to = g.exits.find(e=>e.id===a.noun)?.to
       if (!to) return g.fail('Go where?')
       if (!(g.state.traveled & path(to)) && (!lit() || !lit(to)))

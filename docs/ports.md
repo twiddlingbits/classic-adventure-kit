@@ -20,7 +20,7 @@ Each `setting.ts` preserves the original starting map, objects and public wordin
 | Salt on the Horn ([TS](../games/salt-on-the-horn/game.ts), [JSON](../games/salt-on-the-horn/adventure.json)) | Archived revision 2 | 7 | An open hatch, recovery and the emergency route. |
 | Telling the Bees ([TS](../games/telling-the-bees/game.ts), [JSON](../games/telling-the-bees/adventure.json)) | Example | 9 | Hive choice, carried contents and alternative precautions. |
 | The Customs Shed ([TS](../games/the-customs-shed/game.ts), [JSON](../games/the-customs-shed/adventure.json)) | Example | 3 | Closing a container and interrupting a compound order. |
-| The Hollow That Answers ([TS](../games/the-hollow-that-answers/game.ts), [JSON](../games/the-hollow-that-answers/adventure.json)) | Catalog | 24 | Darkness, oil, revisiting passages, defeat, optional treasures and [blind playtest regressions](hollow-playtests.md). |
+| The Hollow That Answers ([TS](../games/the-hollow-that-answers/game.ts), [JSON](../games/the-hollow-that-answers/adventure.json)) | Catalog | 25 | Darkness, oil, revisiting passages, defeat, optional treasures and [blind playtest regressions](hollow-playtests.md). |
 | The Last Tram ([TS](../games/the-last-tram/game.ts), [JSON](../games/the-last-tram/adventure.json)) | Example | 3 | Payment, two bell pulls, the bench and boarding. |
 | The Toll Bridge ([TS](../games/toll-bridge/game.ts), [JSON](../games/toll-bridge/adventure.json)) | Example | 3 | Feeding the dog, lifting the boulder and interrupting a compound command. |
 
