@@ -32,7 +32,7 @@ The **host** handles player input and displays the results. Keeping the host sep
 
 In the kit’s simple command-line host, players type commands and read the replies as scrolling text. On a website like *Take a Lantern*, players can also see the room and inventory alongside the story, click an exit to travel or click an object to examine it.
 
-Both engines provide the same **application programming interface (API)**. When you embed an adventure in your own app or website, you can use the same code for either format to start a game, submit a command and get the current room and inventory. You can run the engine in the browser or on a Node.js server.
+Both the JSON and TypeScript engines provide the same **application programming interface (API)**. When you embed an adventure in your own app or website, you can use the same code for either format to start a game, submit a command and get the current room and inventory. You can run the engine in the browser or on a Node.js server.
 
 The host can save a compact snapshot of the game state and ask the engine to restore it later. This lets you build a **serverless** host with functions and a database. For each move, a function reads the player’s snapshot from the database. The engine restores the game state and processes the command. The function then writes the new snapshot back to the database. The next move can run on a different server.
 
