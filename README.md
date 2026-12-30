@@ -19,11 +19,16 @@ In your own host, you can use an AI model as a **sophisticated natural-language 
 
 Start with *The Orchard*, a small sample adventure that lets you try the kit and check your setup. Your goal is to find a brass key and bring it to the beekeeper. There’s no time limit.
 
-With Node.js 24 or newer installed, run these commands from the repository root to build the kit and start the game in the ANSI terminal.
+With Node.js 24 or newer installed, build the kit from the repository root.
 
 ```sh
 npm ci
 npm run build
+```
+
+Play the TypeScript edition in the ANSI terminal.
+
+```sh
 npm run play -- examples/orchard/game.ts --ansi
 ```
 
@@ -35,7 +40,11 @@ The Orchard comes in both TypeScript and JSON. Run the same [automated walkthrou
 npm run walk -- examples/orchard --both
 ```
 
-To play the JSON edition in the plain text terminal, run `npm run play -- examples/orchard/adventure.json`.
+To try the plain text terminal, play the JSON edition.
+
+```sh
+npm run play -- examples/orchard/adventure.json
+```
 
 ## Command reference
 
@@ -43,14 +52,14 @@ To write your own adventure, create a folder outside the kit repository for your
 
 | Command | What it does |
 | --- | --- |
-| `npx cak play game.ts` or `npx cak p game.ts` | Play in a scrolling terminal. Accepts piped commands. |
+| `npx cak play game.ts` | Play in a scrolling terminal. Accepts piped commands. |
 | `npx cak play game.ts --ansi` | Show the title with optional color art and keep the room, exits and inventory above the scrolling story. |
 | `npx cak play game.ts --log` | Record a private transcript in either terminal. Use [`/note <comment>`](docs/testing.md#add-a-player-note) to annotate the last command. |
-| `npx cak test game.ts` or `npx cak t game.ts` | Check the JSON walkthroughs beside the game. |
+| `npx cak test game.ts` | Check the JSON walkthroughs beside the game. |
 | `npx cak test game.ts tests/escape.json` | Run one walkthrough. |
 | `npx cak test orchard --both` | Run the same walkthroughs against both formats. |
 
-Substitute `adventure.json` for `game.ts` in either shell or the test runner. See [terminal controls and save slots](docs/terminal.md).
+Use `p` for `play` and `t` for `test`. Substitute `adventure.json` for `game.ts` in either shell or the test runner. See [terminal controls and save slots](docs/terminal.md).
 
 Separate commands with `THEN`. Use `UNDO` to reverse a whole line. Save with `SAVE morning` and continue in either shell with `LOAD morning`.
 
@@ -58,17 +67,32 @@ Separate commands with `THEN`. Use `UNDO` to reverse a whole line. Save with `SA
 
 You can write and test your adventure yourself or ask an AI coding assistant to help. Start with the [shared authoring guide](docs/authoring.md) to choose a format and see how the parser turns words into object IDs.
 
-For a complete one-room TypeScript game, start with [The Midnight Aviary](examples/aviary/game.ts). Play with `npm run play -- examples/aviary/game.ts` from the checkout. See the [TypeScript reference](docs/typescript-reference.md) for operations and results.
+For a complete one-room TypeScript game, start with [The Midnight Aviary](examples/aviary/game.ts). Run it from the repository root.
+
+```sh
+npm run play -- examples/aviary/game.ts
+```
 
 To compare both formats, try The Orchard. Its [JSON rules](examples/orchard/adventure.json) and [TypeScript source](examples/orchard/game.ts) share one [set of walkthroughs](examples/orchard/tests). Choose one format for your own game.
 
+- Look up operations and results in the [TypeScript reference](docs/typescript-reference.md).
 - [Design puzzles](docs/puzzle-design.md) and [test the adventure](docs/testing.md).
 - [Record and review playtests](docs/testing.md#record-a-playtest) with human or AI players.
 
-The source checkout includes 13 additional games under `games/`. Try `npm run play -- games/paper-moon/game.ts --ansi` for a theater puzzle with two solutions. Run `npm test` for the full offline suite, `npm run test:package` for the packed installation and `npm run test:browser` for a local Chrome check.
+The source checkout includes 13 additional games under `games/`. Try *Paper Moon* for a theater puzzle with two solutions.
+
+```sh
+npm run play -- games/paper-moon/game.ts --ansi
+```
 
 Only load games whose code you trust. A TypeScript game has the permissions of the process running it.
 
-## Credits
+## Test the kit
 
-See the [MIT license](LICENSE). The source checkout records game origins and comparison notes in `docs/ports.md`.
+Run these commands from the repository root.
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | The full offline test suite |
+| `npm run test:package` | Installation and examples from the packed package |
+| `npm run test:browser` | Browser play in a local copy of Chrome |
