@@ -107,7 +107,9 @@ try {
     const entry=JSON.parse(example('json-rules','json',index))
     assert.equal(entry.id,id)
     orchard.objects[orchard.objects.findIndex(o=>o.id===id)]=entry
-    source=source.replace(new RegExp("{\\s*id:'"+id+"',[^}]+}"),example('typescript','ts',index).trim())
+    const object=new RegExp("{\\s*id:\\s*'"+id+"',[^}]+}")
+    assert.match(source,object,"Find the "+id+" object in the TypeScript starter")
+    source=source.replace(object,example('typescript','ts',index).trim())
   }
   writeFileSync(jsonFile,JSON.stringify(orchard))
   writeFileSync(tsFile,source)
