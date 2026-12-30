@@ -2,7 +2,7 @@
 
 Use the [manual workflow](../.github/workflows/npm-publish.yml) on `main` for approved npm releases. A push alone never publishes. The repository and npm share the root README.
 
-1. Review the changes since the previous version, including save compatibility, package contents and the installation instructions. Set the same version in the manifest and lockfile. Run `npm ci --ignore-scripts`, `npm test`, `npm run test:package` and `npm run test:browser`. Check the planned tag is unused.
+1. Review the changes since the previous version, including save compatibility, the [one teaching adventure rule](../AGENTS.md#one-teaching-adventure) and the installation instructions. Set the same version in the manifest and lockfile. Run `npm ci --ignore-scripts`, `npm test`, `npm run test:package` and `npm run test:browser`. Check the planned tag is unused.
 2. Push the tested commit. Run **prepare**. Record the full commit and SHA-256. Inspect the archive from the run. The package test installs this exact file. No games from `games/`, private logs or credentials belong in it.
 3. Use **publish** with that digest on the same commit. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for this repository and `npm-publish.yml` before the first direct release. Keep two-factor authentication on. If a job is interrupted, check the registry before retrying.
 4. Run **verify** with the same digest to check the public archive, latest version, README and examples. If the registry is still updating, retry verification alone.

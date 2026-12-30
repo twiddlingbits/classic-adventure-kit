@@ -2,17 +2,19 @@
 
 Use this index to find the game that exercises a particular rule. Each title links to its walkthroughs. The TypeScript and JSON editions run the same tests wherever both exist.
 
-## Examples included in the npm package
+## Included in the npm package
 
 | Game | What it tests |
 | --- | --- |
 | [The Orchard](../examples/orchard/tests) | The teaching example checks three-letter commands, ambiguous hives, revealing the key, handing it over and finishing the repair. |
-| [The Midnight Aviary](../examples/aviary/tests) | The TypeScript example checks two gates and two keys, a wrong key that costs a turn, a warning that interrupts a command and a four-turn deadline. |
 
-## Games in the source repository
+## Additional games in the source repository
+
+These games run in the repository test suite. You can complete every authoring lesson with the npm package alone.
 
 | Game | What it tests |
 | --- | --- |
+| [The Midnight Aviary](../examples/aviary/tests) | This TypeScript game checks two gates and two keys, a wrong key that costs a turn, a warning that interrupts a command and a four-turn deadline. |
 | [One Night at the Cat Cinema](../games/cat-cinema/tests) | A code must keep its leading zeroes. Undo can remove the poster clue from the journal or lock the keypad again. |
 | [The Kite Line](../games/kite-line/tests) | A gate blocks travel until opened. The player can return for the kite and wins only by bringing it back. |
 | [A Whale in Blue](../games/last-proof/tests) | Printing requires an inked block and an aligned guide. A refused action preserves the previous meaning of IT. |

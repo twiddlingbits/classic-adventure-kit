@@ -8,6 +8,12 @@ For adventure work, read the [shared authoring guide](docs/authoring.md), [puzzl
 
 For every puzzle, [support the words players will try](docs/commands.md#support-the-words-players-will-try). List likely commands before coding, implement equivalent phrasings and test them through the local parser. Use blind playtest logs to find and fix missed wording. [Test the clue and the wrong object](docs/commands.md#test-the-clue-and-the-wrong-object) before declaring a puzzle complete.
 
+## One teaching adventure
+
+Ship only *The Orchard* in npm. Use the same JSON and TypeScript editions, shared walkthroughs and TypeScript tests for the README, first edit, play, testing and host tutorials. Draw examples from the game whenever possible. If a feature needs a different example, show the smallest useful snippet without introducing another game. Exercise runnable examples from the printed text in `tests/package.mjs`.
+
+Keep other games in the repository and document [what each game tests](docs/ports.md). Published games can be optional advanced references. No lesson should require a second checkout. When the starter changes, check both editions, guides, README, packed tests and release workflow together. Include changes to the adventure in the owner's playtest.
+
 ## Boundaries
 
 - Keep the host contract, parser, movement, visibility, timing, save format and line runner common. Put story rules and wording in the game. Keep Node APIs and terminal details in the host.

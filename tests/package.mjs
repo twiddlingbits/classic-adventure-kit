@@ -13,9 +13,13 @@ const npm=(args,where=cwd,input='')=>execFileSync(process.execPath,[process.env.
 try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',cwd],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
-  for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md',
-    'examples/aviary/game.ts','docs/guides.json'])
+  for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md','docs/guides.json'])
     assert.ok(shipped.includes(path), 'Missing '+path)
+  const orchardFiles=['adventure.json','game.ts','game.test.ts',
+    ...readdirSync('examples/orchard/tests').filter(f=>f.endsWith('.json')).map(f=>'tests/'+f)]
+  assert.deepEqual(shipped.filter(f=>f.startsWith('examples/') || /(^|\/)(game\.ts|adventure\.json)$/.test(f)).sort(),
+    orchardFiles.map(f=>'examples/orchard/'+f).sort(), 'Ship The Orchard in both formats with all its tests')
+  assert.ok(shipped.every(f=>!f.startsWith('dist/') || /^dist\/(src|cli)\//.test(f)))
   const sections=JSON.parse(readFileSync('docs/guides.json','utf8'))
   for (const [page] of sections.flatMap(section=>section.pages))
     assert.ok(shipped.includes('docs/'+page+'.md'), 'Missing guide '+page)
@@ -54,10 +58,13 @@ try {
   const copy = intro.match(/^node -e "([^"]+)"$/m)
   assert.ok(copy)
   execFileSync(process.execPath,['-e',copy[1]],{cwd,windowsHide:true})
-  cpSync(join(kit,'examples','aviary'),join(cwd,'aviary'),{recursive:true})
-  assert.match(npm(['run','--silent','cak','--','test','aviary/game.ts']),/3\/3 walkthroughs passed/)
-  npm(['run','--silent','cak','--','p','aviary/game.ts','--log','round.log'],cwd,'exaine gate\n/note Typo test\nexamine grille\nquit\n')
-  assert.match(readFileSync(join(cwd,'round.log'),'utf8'),/exaine gate[\s\S]*unknown[\s\S]*Player note \| #1 .*Typo test[\s\S]*iron-gate/)
+  for (const file of ['game.ts','adventure.json']) {
+    const log=file+'.log'
+    npm(['run','--silent','cak','--','p','orchard/'+file,'--log',log],cwd,
+      'ex gate\n/note Short command\nexamine grille\nquit\n')
+    assert.match(readFileSync(join(cwd,log),'utf8'),
+      /ex gate[\s\S]*unknown[\s\S]*Player note \| #1 .*Short command[\s\S]*"noun":"gate"[\s\S]*latch/i)
+  }
   const run=(op,input='')=>npm(['run','--silent','cak','--',op,'orchard/game.ts'],cwd,input)
   const moves='open gate\neast\nlook under roof\ntake key\nsouth\ngive key\nnorth\nfix roof\n'
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
@@ -66,15 +73,33 @@ try {
   assert.match(jsonRun('play',moves),/VICTORY/)
   assert.match(jsonRun('test'),/4\/4 walkthroughs passed/)
   execFileSync(process.execPath,['--test','orchard/game.test.ts'],{cwd,windowsHide:true})
-  function example(page,lang, index = 0) {
+  // Every printed TS or JSON block must have a consumer below, including small fragments.
+  const snippets=new Map()
+  for (const [page] of sections.flatMap(section=>section.pages)) {
     const guide=readFileSync(join(kit,'docs',page+'.md'),'utf8').replaceAll('\r','')
-    return guide.split('```'+lang+'\n')[index+1].split('```')[0]
+    for (const [,lang,body] of guide.matchAll(/^```(ts|json)\n([\s\S]*?)^```$/gm)) {
+      const key=page+'.'+lang
+      if (!snippets.has(key)) snippets.set(key,[])
+      snippets.get(key).push(body)
+    }
   }
+  function example(page,lang,index=0) {
+    const key=page+'.'+lang
+    const block=snippets.get(key)?.[index]
+    assert.ok(block,'Missing example '+key+' #'+index)
+    checked.add(key+'#'+index)
+    return block
+  }
+  const checked=new Set()
   // Apply the two object edits exactly as printed in each first tutorial.
   const jsonFile=join(cwd,'orchard/adventure.json')
   const tsFile=join(cwd,'orchard/game.ts')
   const orchard=JSON.parse(readFileSync(jsonFile,'utf8'))
   let source=readFileSync(tsFile,'utf8')
+  assert.deepEqual(JSON.parse('{'+example('commands','json')+'}').parser,orchard.parser)
+  const parserSetting=/parser:\s*\{[^}]+\},/
+  assert.match(source,parserSetting)
+  source=source.replace(parserSetting,example('commands','ts').trim())
   for (const [index,id] of ['gate','brass-key'].entries()) {
     const entry=JSON.parse(example('json-rules','json',index))
     assert.equal(entry.id,id)
@@ -98,6 +123,8 @@ try {
   mkdirSync(join(lesson,'tests'),{recursive:true})
   writeFileSync(join(lesson,'game.ts'),example('typescript-game','ts'))
   const scene=example('json-game','json')
+  assert.equal(JSON.parse(scene).title,orchard.title)
+  assert.ok(example('typescript-game','ts').includes("title: '"+orchard.title+"'"))
   writeFileSync(join(lesson,'adventure.json'),scene)
   const keyTest=example('json-game','json',1)
   assert.equal(keyTest,example('typescript-game','json'))
@@ -176,7 +203,9 @@ try {
   assert.match(output,/latch lifts/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
-    'host.ts','fragments.ts','orchard-start/game.ts','orchard/game.ts','aviary/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
+    'host.ts','fragments.ts','orchard-start/game.ts','orchard/game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
+  for (const [key,blocks] of snippets)
+    for (const index of blocks.keys()) assert.ok(checked.has(key+'#'+index),'Untested guide example in '+key+' #'+index)
   if (process.argv.includes('--keep-archive')) {
     cpSync(join(cwd,pack.filename),resolve(pack.filename),{errorOnExist:true,force:false})
   }

@@ -100,7 +100,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Install from the public registry and check both examples
+      - name: Install from the public registry and check both editions of The Orchard
         env:
           EXPECTED: ${{ needs.prepare.outputs.digest }}
           VERSION: ${{ needs.prepare.outputs.version }}
@@ -121,9 +121,9 @@ jobs:
           grep -qi latch opening.txt
           npm pkg set type=module
           cp -r node_modules/$name/examples/orchard .
-          cp -r node_modules/$name/examples/aviary .
+          test "$(ls -A node_modules/$name/examples)" = orchard
           npx --no cak test orchard --both
-          npx --no cak test aviary/game.ts
+          node --test orchard/game.test.ts
           jq '.packages["node_modules/classic-adventure-kit"]' package-lock.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

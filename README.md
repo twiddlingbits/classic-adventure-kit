@@ -19,7 +19,9 @@ Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adven
 
 ## Play a game
 
-Try *The Orchard*, a small adventure with no time limit. A storm is coming. Find the key to Mrs Finch’s tool shed and help her mend the damaged hive. Try [three-letter commands](docs/commands.md#traditional-input-limits) like `EXA FOU` or write in full.
+The kit includes one adventure, *The Orchard*, in both JSON and TypeScript. Both editions use the same walkthroughs. You can play it, change the rules and test your changes as you follow the guides.
+
+A storm is coming. Find the key to Mrs Finch’s tool shed and help her mend the damaged hive. Take your time. Try [three-letter commands](docs/commands.md#traditional-input-limits) like `EXA FOU` or write in full.
 
 With Node.js 24 or newer, open an empty folder outside any existing npm project. Run these two commands to play the included JSON edition.
 

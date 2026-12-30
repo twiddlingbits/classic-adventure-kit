@@ -34,13 +34,13 @@
     "cak": "dist/cli/main.js"
   },
   "files": [
-    "dist/**/*.js",
-    "dist/**/*.d.ts",
+    "dist/src/**/*.js",
+    "dist/src/**/*.d.ts",
+    "dist/cli/**/*.js",
+    "dist/cli/**/*.d.ts",
     "examples/orchard/*.ts",
     "examples/orchard/adventure.json",
     "examples/orchard/tests/*.json",
-    "examples/aviary/game.ts",
-    "examples/aviary/tests/*.json",
     "docs/guides.json",
     "docs/authoring.md",
     "docs/world.md",
