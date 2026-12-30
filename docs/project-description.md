@@ -22,11 +22,15 @@ Choose **JSON** when you can describe most actions with simple rules. For each a
 
 Choose the **TypeScript framework** when you want the power and flexibility of a full programming language or when it’s easier to write a function than to list every case. For example, one function could add up the weight of everything the player carries and compare it with the weight limit of any bridge in the game.
 
-Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move. The built-in parser interprets commands offline. You can also use an AI model as a sophisticated natural-language parser. Either way, your rules decide what happens.
+Both formats use the same tools for movement, inventory and turn counting. Players can save and restore their game or undo a move.
 
-The kit separates the **engine** from the **host**. The engine applies your rules and keeps track of what changes in the game. The host accepts player input, displays the results and stores saved games.
+The built-in parser interprets commands offline. You can also use an AI model as a sophisticated natural-language parser. Either way, your rules decide what happens.
 
-Both engines use the same interface, so you can embed either kind of adventure in your own app or website without rewriting the game. For a website, you can run the engine in the browser or on a Node.js server.
+The **engine** applies your rules and keeps track of the game state, including where the player is, what they’re carrying and which doors they’ve unlocked. The **host** accepts player input and displays the results. It can also save a compact snapshot of the game state and ask the engine to restore it later.
+
+Both engines use the same interface, so you can embed either kind of adventure in your own app or website without rewriting the game. You can run the engine in the browser or on a Node.js server.
+
+You can also build a **serverless** host with functions and a database. For each move, a function reads the player’s snapshot from the database. The engine restores the game state and processes the command. The function then writes the new snapshot back to the database. The next move can run on a different server.
 
 You can play your adventure in either of the two included terminal hosts and run automated walkthroughs to check that it still works as you make changes.
 
