@@ -2,6 +2,14 @@
 
 Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. The kit helps you build it reliably with tested code for common tasks like moving between locations, managing inventory and counting turns.
 
+**Choose how you want to run your game.** The kit includes two terminal players. You can also use the same adventure in a desktop app or a browser.
+
+- **Plain text (TTY)** — Play at a traditional `>` prompt in your shell, or [pipe in commands and capture the transcript](docs/terminal.md#pipe-commands-into-a-game).
+- **ANSI terminal** — Play in a [full-screen terminal](docs/terminal.md) with a title screen and a live room panel above the scrolling story.
+- **Desktop app** — [Build your own player](docs/hosting.md) with Electron and ship it with your game.
+- **Your own website** — [Embed the game](docs/hosting.md) so visitors can play in a browser.
+- **Take a Lantern** — [Submit your adventure](docs/authoring.md#share-your-game-on-take-a-lantern) for review and publication.
+
 The kit gives you two ways to write your game — JSON rules or TypeScript functions. Many adventures work equally well in either format. Choose the way you prefer to write.
 
 - With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
@@ -9,7 +17,7 @@ The kit gives you two ways to write your game — JSON rules or TypeScript funct
 
 Play Classic adventures built with this toolkit on [Take a Lantern](https://www.takealantern.com/#classic-shelf). See how we wrote *The Hollow That Answers* in [JSON](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/adventure.json) and [TypeScript](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/game.ts).
 
-Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure. You can play it in either of the two included [terminal hosts](docs/terminal.md) or [embed it in your own app or website](docs/hosting.md).
+Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure.
 
 The host uses a **command parser** to turn the player’s words into actions the engine can run. For example, the parser recognizes “Pick up the brass key” as the action `TAKE` and identifies the brass key as the object. Both terminal hosts use the kit’s built-in parser and work without an internet connection.
 
