@@ -22,7 +22,7 @@ export default defineGame({
       if (!['pear','bun'].includes(a.noun)) return g.fail('The ferryman considers it, then shakes his head.')
       g.place(a.noun,'nowhere')
       g.state.paid = true
-      g.location.description = setting.rooms[0].description + ' The chain hangs loose beside the east gangway.'
+      g.location.description = setting.locations[0].description + ' The chain hangs loose beside the east gangway.'
       return g.ok('The ferryman accepts the snack with a solemn nod and unhooks the chain.')
     }, {meaning:"Offer a reachable object to someone."})
     g.action('depart|ring', a => {

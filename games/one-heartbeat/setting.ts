@@ -4,7 +4,7 @@ export default {
   title: "The Dragon's Small Lair",
   opening: "You wake up naked on a dragon’s hoard. One of you has armor. The other had better think fast.",
   start: "lair",
-  rooms: [
+  locations: [
     {
       id: "lair",
       name: "The dragon’s lair",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "climb",
-          to: "path",
-          name: "Climb the rocky path",
+          destinationId: "path",
+          label: "Climb the rocky path",
           aliases: ["climb", "up", "rocky path", "climb path", "climb the path", "climb rocky path", "climb the rocky path"]
         }
       ]
@@ -25,14 +25,14 @@ export default {
       exits: [
         {
           id: "up",
-          to: "ledge",
-          name: "Up to the ledge",
+          destinationId: "ledge",
+          label: "Up to the ledge",
           aliases: ["climb", "up", "ledge", "continue"]
         },
         {
           id: "down",
-          to: "lair",
-          name: "Down to the hoard",
+          destinationId: "lair",
+          label: "Down to the hoard",
           aliases: ["down", "back"]
         }
       ]
@@ -44,8 +44,8 @@ export default {
       exits: [
         {
           id: "jump",
-          to: "air",
-          name: "Jump toward the dragon",
+          destinationId: "air",
+          label: "Jump toward the dragon",
           aliases: ["jump", "leap", "jump at the dragon"]
         }
       ]

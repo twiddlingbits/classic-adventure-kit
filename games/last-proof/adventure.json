@@ -3,18 +3,18 @@
   "title": "A Whale in Blue",
   "opening": "The little museum needs one more whale print for its school tour. Pull a proof on the old press.",
   "start": "shop",
-  "rooms": [
+  "locations": [
     {
       "id": "shop",
       "name": "Print Shop",
       "description": "A stack of paper feeds an iron press. Its long lever hangs over a carved block.",
-      "exits": [{"id":"west","to":"bench","name":"West to the inking bench","aliases":["west","w","bench"]}]
+      "exits": [{"id":"west","destinationId":"bench","label":"West to the inking bench","aliases":["west","w","bench"]}]
     },
     {
       "id": "bench",
       "name": "Inking Bench",
       "description": "A smear of deep blue stains the glass worktop.",
-      "exits": [{"id":"east","to":"shop","name":"East to the print shop","aliases":["east","e","shop"]}]
+      "exits": [{"id":"east","destinationId":"shop","label":"East to the print shop","aliases":["east","e","shop"]}]
     }
   ],
   "objects": [

@@ -14,7 +14,7 @@ export default defineGame({
     g.on('start',()=>{g.data.objective='Sound the coastal warning horn. Optional: Enter the fog reading in the station log.'})
     g.on('after',()=>{if(g.state.recorded) g.data.objective='Sound the coastal warning horn.'})
     function deck() {
-      g.rooms.deck.description = setting.rooms[1].description +
+      g.locations.deck.description = setting.locations[1].description +
         (g.inside('reed','chamber') ? g.state.open ? ' The reed sits square in the chamber.' : ' The hatch seals over the seated reed.' : '') +
         (g.inside('weight','cradle') ? ' The emergency cradle hangs low with its iron weight.' : '')
     }

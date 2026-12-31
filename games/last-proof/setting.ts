@@ -4,7 +4,7 @@ export default {
   title: "A Whale in Blue",
   opening: "The little museum needs one more whale print for its school tour. Pull a proof on the old press.",
   start: "shop",
-  rooms: [
+  locations: [
     {
       id: "shop",
       name: "Print Shop",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "west",
-          to: "bench",
-          name: "West to the inking bench",
+          destinationId: "bench",
+          label: "West to the inking bench",
           aliases: ["west", "w", "bench"]
         }
       ]
@@ -25,8 +25,8 @@ export default {
       exits: [
         {
           id: "east",
-          to: "shop",
-          name: "East to the print shop",
+          destinationId: "shop",
+          label: "East to the print shop",
           aliases: ["east", "e", "shop"]
         }
       ]

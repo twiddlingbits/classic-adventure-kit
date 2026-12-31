@@ -3,7 +3,7 @@
   "title": "The Toll Bridge",
   "opening": "Get to the river fair before the last pie is judged. The bridge collects tolls in kind.",
   "start": "approach",
-  "rooms": [
+  "locations": [
     {
       "id": "approach",
       "name": "Tollhouse",
@@ -11,8 +11,8 @@
       "exits": [
         {
           "id": "north",
-          "to": "bridge",
-          "name": "North onto the bridge",
+          "destinationId": "bridge",
+          "label": "North onto the bridge",
           "aliases": ["north","n","bridge"],
           "hidden": true
         }
@@ -23,11 +23,11 @@
       "name": "Bridge",
       "description": "The bridge shivers above the current. A toll booth leans over the water.",
       "exits": [
-        {"id":"south","to":"approach","name":"South to the tollhouse","aliases":["south","s","tollhouse"]},
+        {"id":"south","destinationId":"approach","label":"South to the tollhouse","aliases":["south","s","tollhouse"]},
         {
           "id": "north",
-          "to": "bank",
-          "name": "North to the fair",
+          "destinationId": "bank",
+          "label": "North to the fair",
           "aliases": ["north","n","cross","fair"],
           "hidden": true
         }
@@ -107,7 +107,7 @@
           "effects": [
             {"moveObject":"meat","to":"nowhere"},
             {"set":{"fed":true}},
-            {"room":"approach","exit":"north","hidden":false}
+            {"location":"approach","exit":"north","hidden":false}
           ],
           "text": "The dog eats one serving, wags its tail and releases the north turnstile."
         }
@@ -152,7 +152,7 @@
           "effects": [
             {"moveObject":"boulder","to":"nowhere"},
             {"set":{"defeated":true}},
-            {"room":"bridge","exit":"north","hidden":false}
+            {"location":"bridge","exit":"north","hidden":false}
           ],
           "text": "The boulder strikes the troll. Both tumble into the river. The way north is clear."
         }

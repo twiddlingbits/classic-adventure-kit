@@ -13,8 +13,8 @@ export type Effect =
   | { set:Variables } | { add:Record<string,number> }
   | { moveObject:string; to:string } | { movePlayer:string }
   | { object:string; aliases?:string[]; hidden?:boolean; distant?:boolean; name?:string; description?:string }
-  | { room:string; exit:string; hidden:boolean }
-  | { room:string; description:string }
+  | { location:string; exit:string; hidden:boolean }
+  | { location:string; description:string }
   | { score:number } | { objective:string }
   | { choose:string[] }
 
@@ -33,7 +33,7 @@ export type Rules = {
   events?:Partial<Record<EventName,Rule[]>>
   details?:Record<string,{if:Test; text:string}[]>
   lighting?:{
-    darkRooms:string[]; sources:{object:string; active:string}[]
+    darkLocations:string[]; sources:{object:string; active:string}[]
     visibleInDark?:string[]; touch?:Record<string,string>; description:string
   }
   limits?:Record<string,{min?:number;max?:number}>

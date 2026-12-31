@@ -3,18 +3,18 @@
   "title": "One Night at the Cat Cinema",
   "opening": "Every cat in town has bought a ticket. Get tonight's film rolling.",
   "start": "stalls",
-  "rooms": [
+  "locations": [
     {
       "id": "stalls",
       "name": "Stalls",
       "description": "A hundred cats sit bolt upright in red velvet seats. A silver film poster hangs beside the stairs.",
-      "exits": [{"id":"up","to":"booth","name":"Up to the projection booth","aliases":["up","stairs","booth"]}]
+      "exits": [{"id":"up","destinationId":"booth","label":"Up to the projection booth","aliases":["up","stairs","booth"]}]
     },
     {
       "id": "booth",
       "name": "Projection booth",
       "description": "Warm dust tickles your nose. A keypad sits beside the projector's big green start button.",
-      "exits": [{"id":"down","to":"stalls","name":"Down to the stalls","aliases":["down","stairs","stalls"]}]
+      "exits": [{"id":"down","destinationId":"stalls","label":"Down to the stalls","aliases":["down","stairs","stalls"]}]
     }
   ],
   "objects": [

@@ -4,7 +4,7 @@ export default {
   title: "The Last Tram",
   opening: "You're a traveler in a mountain tram station trying to get home.",
   start: "waiting-room",
-  rooms: [
+  locations: [
     {
       id: "waiting-room",
       name: "Waiting room",
@@ -12,14 +12,14 @@ export default {
       exits: [
         {
           id: "east",
-          to: "platform",
-          name: "East to platform",
+          destinationId: "platform",
+          label: "East to platform",
           aliases: ["east", "e", "platform", "outside", "head out to the platform", "head out to platform"]
         },
         {
           id: "sit",
-          to: "bench-seat",
-          name: "Sit on the bench",
+          destinationId: "bench-seat",
+          label: "Sit on the bench",
           aliases: ["sit", "sit down", "sit on the bench", "sit on bench"]
         }
       ]
@@ -31,8 +31,8 @@ export default {
       exits: [
         {
           id: "west",
-          to: "waiting-room",
-          name: "West to waiting room",
+          destinationId: "waiting-room",
+          label: "West to waiting room",
           aliases: ["west", "w", "waiting room", "inside", "back"]
         }
       ]
@@ -44,8 +44,8 @@ export default {
       exits: [
         {
           id: "stand",
-          to: "waiting-room",
-          name: "Stand up",
+          destinationId: "waiting-room",
+          label: "Stand up",
           aliases: ["stand", "get up"]
         }
       ]

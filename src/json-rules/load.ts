@@ -45,13 +45,13 @@ const optionalMatch=(check:Check):Check=>(v,p)=>{if(typeof v!=='boolean')either(
 const either=(check:Check):Check=>(v,p)=>Array.isArray(v)?list(check,true)(v,p):check(v,p)
 const flag:Check=(v,p)=>typeof v==='boolean'?bool(v,p):int(v,p)
 const aliases=list(string)
-const room=fields({id,name:string,description:string,exits:list(fields({
-  id,to:id,name:string,hidden:bool,aliases
-},['id','to']))},['id','name','description'])
+const locationDefinition=fields({id,name:string,description:string,exits:list(fields({
+  id,destinationId:id,label:string,hidden:bool,aliases
+},['id','destinationId']))},['id','name','description'])
 const object=fields({id,name:string,at:string,description:string,aliases,hidden:bool,distant:bool,portable:bool},['id','name','at'])
 const box=fields({open:id,capacity:int,accepts:list(id),depositOnly:bool,onPut:string})
 const base:Fields={
-  id,title:string,titleArt:string,help:string,opening:string,start:id,saveVersion:int,rooms:list(room,true),
+  id,title:string,titleArt:string,help:string,opening:string,start:id,saveVersion:int,locations:list(locationDefinition,true),
   objects:list(object),initial:map(id,flag),containers:map(id,box),parser:fields({twoWords:bool,threeLetters:bool})
 }
 
@@ -59,14 +59,14 @@ const base:Fields={
 export function loadRules(input:unknown): RulesGame {
   const source=structuredClone(record(input,'game'))
   const {actions,events,details,limits,lighting,...definition}=source
-  fields(base,['id','title','start','rooms','initial'])(definition,'game')
+  fields(base,['id','title','start','locations','initial'])(definition,'game')
   const game={...definition,rules:{actions,events,details,limits,lighting}} as RulesGame
   const data=initial(game,0)
-  const rooms=Object.keys(data.rooms), objects=Object.keys(data.objects)
-  if(objects.some(k=>rooms.includes(k)))fail('game.objects','distinct object and room IDs')
-  const obj=oneOf(objects), location=oneOf(rooms)
-  const exits=game.rooms.flatMap(r=>r.exits?.map(e=>e.id)??[])
-  const placement=oneOf([...rooms,'nowhere','carried',...Object.keys(game.containers??{}).map(k=>'in:'+k)])
+  const locations=Object.keys(data.locations), objects=Object.keys(data.objects)
+  if(objects.some(k=>locations.includes(k)))fail('game.objects','distinct object and location IDs')
+  const obj=oneOf(objects), location=oneOf(locations)
+  const exits=game.locations.flatMap(place=>place.exits?.map(e=>e.id)??[])
+  const placement=oneOf([...locations,'nowhere','carried',...Object.keys(game.containers??{}).map(k=>'in:'+k)])
   const variable=oneOf(Object.keys(game.initial))
   const numeric=oneOf(Object.keys(game.initial).filter(k=>typeof game.initial[k]==='number'))
   const text:Check=(v,p)=>{
@@ -104,17 +104,17 @@ export function loadRules(input:unknown): RulesGame {
   }
   const effect:Check=(v,p)=>{
     const row=record(v,p)
-    const subject=String(row.object??row.room)
+    const subject=String(row.object??row.location)
     if('description' in row && Object.hasOwn(game.rules.details??{},subject))fail(p,'either details or a description change')
     if('object' in row) {
       if(Object.keys(row).length<2)fail(p,'an object change')
       return fields({object:obj,aliases,hidden:bool,distant:bool,name:text,description:text})(v,p)
     }
     if('exit' in row) {
-      const names=data.rooms[String(row.room)]?.exits?.map(e=>e.id)??[]
-      return fields({room:location,exit:oneOf(names),hidden:bool},['room','hidden'])(v,p)
+      const ids=data.locations[String(row.location)]?.exits?.map(e=>e.id)??[]
+      return fields({location,exit:oneOf(ids),hidden:bool},['location','hidden'])(v,p)
     }
-    if('room' in row)return fields({room:location,description:text},['description'])(v,p)
+    if('location' in row)return fields({location,description:text},['description'])(v,p)
     if('moveObject' in row) {
       fields({moveObject:obj,to:(v,p)=>{if(v!=='$here')placement(v,p)}},['to'])(v,p)
       const item=String(row.moveObject), dest=String(row.to)
@@ -145,12 +145,12 @@ export function loadRules(input:unknown): RulesGame {
   if(events!==undefined)map(oneOf(['start','leave','enter','after','turnEnd','end']),list(rule(false),true))(events,'events')
   for(const name of ['leave','enter'] as const)
     if(game.rules.events?.[name]?.some(r=>r.effects?.some(e=>'movePlayer' in e)))fail('events.'+name,'no recursive movement')
-  if(details!==undefined)map(oneOf([...objects,...rooms]),list(conditional,true))(details,'details')
+  if(details!==undefined)map(oneOf([...objects,...locations]),list(conditional,true))(details,'details')
   if(lighting!==undefined) {
     const switchName=oneOf(Object.keys(game.initial).filter(k=>typeof game.initial[k]==='boolean'))
     const source=fields({object:obj,active:switchName},['object','active'])
-    fields({darkRooms:list(location,true),sources:list(source,true),visibleInDark:list(obj),touch:map(obj,string),description:string},
-      ['darkRooms','sources','description'])(lighting,'lighting')
+    fields({darkLocations:list(location,true),sources:list(source,true),visibleInDark:list(obj),touch:map(obj,string),description:string},
+      ['darkLocations','sources','description'])(lighting,'lighting')
   }
   if(limits!==undefined)map(numeric,fields({min:int,max:int}))(limits,'limits')
   for(const [k,b] of Object.entries(game.rules.limits??{})){

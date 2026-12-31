@@ -8,24 +8,24 @@ export default defineGame({
     g.standard()
     function platform() {
       if (g.state.departed) {
-        g.rooms.platform.description = setting.rooms.find(r=>r.id==='platform')!.description + ' The last tram has left the station.'
+        g.locations.platform.description = setting.locations.find(r=>r.id==='platform')!.description + ' The last tram has left the station.'
         return
       }
       const ready = g.state.ringCount>=2
-      g.rooms['waiting-room'].description = setting.rooms[0].description + (ready ?
+      g.locations['waiting-room'].description = setting.locations[0].description + (ready ?
         ' Outside, the last tram waits at the platform.' : ' Outside, the last tram sits across a ravine.')
-      g.rooms.platform.description = setting.rooms[1].description + (ready ?
+      g.locations.platform.description = setting.locations[1].description + (ready ?
         ' The last tram waits at the platform with its doors open.' : ' The last tram sits across the gorge.') +
         (g.state.paid ? ' The signal box has accepted the fare and the bell is ready.' :
           g.held('token') ? ' The round slot looks about the size of the brass token.' : '')
     }
     g.on('start', () => {
       platform()
-      g.rooms['bench-seat'].exits!.push(structuredClone(g.exit('east', 'waiting-room')))
+      g.locations['bench-seat'].exits!.push(structuredClone(g.exit('east', 'waiting-room')))
     })
     g.on('enter', () => {
       for (const item of Object.values(g.objects)) {
-        if (g.room==='bench-seat' && item.at==='waiting-room') g.place(item.id,'bench-seat')
+        if (g.locationId==='bench-seat' && item.at==='waiting-room') g.place(item.id,'bench-seat')
         else if (item.at==='bench-seat') g.place(item.id,'waiting-room')
       }
     })

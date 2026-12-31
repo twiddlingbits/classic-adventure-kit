@@ -4,7 +4,7 @@ export default {
   title: "The Mouse Matinee",
   opening: "A hundred mice have paid a crumb apiece to see you dance. Raise the curtain and take the floor.",
   start: "stage",
-  rooms: [
+  locations: [
     {
       id: "stage",
       name: "Backstage",
@@ -12,14 +12,14 @@ export default {
       exits: [
         {
           id: "up",
-          to: "loft",
-          name: "Up to the loft",
+          destinationId: "loft",
+          label: "Up to the loft",
           aliases: ["up", "u", "loft"]
         },
         {
           id: "east",
-          to: "floor",
-          name: "East onto the dance floor",
+          destinationId: "floor",
+          label: "East onto the dance floor",
           aliases: ["east", "e", "floor"]
         }
       ]
@@ -31,8 +31,8 @@ export default {
       exits: [
         {
           id: "down",
-          to: "stage",
-          name: "Down to the stage",
+          destinationId: "stage",
+          label: "Down to the stage",
           aliases: ["down", "d", "stage"]
         }
       ]

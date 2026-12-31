@@ -8,7 +8,7 @@
   "start": "courtyard",
   "initial": { "gateOpen": false, "shedOpen": false },
 
-  "rooms": [
+  "locations": [
     {
       "id": "courtyard",
       "name": "The courtyard",
@@ -16,8 +16,8 @@
       "exits": [
         {
           "id": "east",
-          "to": "orchard",
-          "name": "East",
+          "destinationId": "orchard",
+          "label": "East",
           "aliases": [
             "gate", "iron gate", "through gate", "through the gate", "through the iron gate",
             "through it", "orchard", "into orchard", "to orchard"
@@ -33,8 +33,8 @@
       "exits": [
         {
           "id": "west",
-          "to": "courtyard",
-          "name": "West",
+          "destinationId": "courtyard",
+          "label": "West",
           "aliases": [
             "gate", "iron gate", "through gate", "through the gate", "through the iron gate",
             "through it", "courtyard"
@@ -42,8 +42,8 @@
         },
         {
           "id": "south",
-          "to": "path",
-          "name": "South",
+          "destinationId": "path",
+          "label": "South",
           "aliases": [
             "path", "south path", "shed", "to shed", "to the shed", "tool shed", "the tool shed",
             "into shed", "into the shed", "into tool shed", "into the tool shed", "to tool shed",
@@ -59,8 +59,8 @@
       "exits": [
         {
           "id": "north",
-          "to": "orchard",
-          "name": "North",
+          "destinationId": "orchard",
+          "label": "North",
           "aliases": [
             "orchard", "path", "hives", "to orchard", "to the orchard", "back", "red hive",
             "roof"
@@ -68,8 +68,8 @@
         },
         {
           "id": "inside",
-          "name": "Inside the shed",
-          "to": "path",
+          "label": "Inside the shed",
+          "destinationId": "path",
           "aliases": ["shed", "tool shed", "in"]
         }
       ]
@@ -355,9 +355,9 @@
           "if": { "noun": "gate" },
           "effects": [
             { "set": { "gateOpen": true } },
-            { "room": "courtyard", "exit": "east", "hidden": false },
+            { "location": "courtyard", "exit": "east", "hidden": false },
             {
-              "room": "courtyard",
+              "location": "courtyard",
               "description": "The gate stands open to the east. Water trickles into the stone fountain."
             },
             {
@@ -820,7 +820,7 @@
             "description": "Only ripples remain. The sparrow took the whole scrap of ribbon."
           },
           {
-            "room": "courtyard",
+            "location": "courtyard",
             "description": "An iron gate bars the way east into the orchard. Water trickles into a stone fountain."
           },
           { "moveObject": "ripples", "to": "courtyard" }
@@ -875,11 +875,11 @@
           { "moveObject": "keeper", "to": "orchard" },
           { "object": "shed", "name": "Tool shed (open)", "description": "The door stands open." },
           {
-            "room": "path",
+            "location": "path",
             "description": "The shed door stands open. Mrs Finch has gone north to the hives."
           },
           {
-            "room": "orchard",
+            "location": "orchard",
             "description": "Mrs Finch has fitted the roof back onto the red hive and started a nail in each corner. She grips the edges as another gust rattles the pear tree.\n\n“Quickly, before we lose it again!”\n\nThe white hive hums nearby. The gate is west and the shed is south."
           },
           {
@@ -898,7 +898,7 @@
           { "moveObject": "roof", "to": "nowhere" },
           { "moveObject": "nails", "to": "nowhere" },
           { "object": "red", "description": "Four bright nail heads gleam in the rain." },
-          { "room": "orchard", "description": "Rain drums on both hive roofs. The bees are safe." }
+          { "location": "orchard", "description": "Rain drums on both hive roofs. The bees are safe." }
         ],
         "text": "You drive in the nails, one at each corner. As the first drops hit the wood, the frantic buzzing settles to a steady hum.\n\n“For your trouble.” Mrs Finch hands you a jar of honey.",
         "result": "victory"

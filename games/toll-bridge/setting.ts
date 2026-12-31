@@ -4,7 +4,7 @@ export default {
   title: "The Toll Bridge",
   opening: "Get to the river fair before the last pie is judged. The bridge collects tolls in kind.",
   start: "approach",
-  rooms: [
+  locations: [
     {
       id: "approach",
       name: "Tollhouse",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "north",
-          to: "bridge",
-          name: "North onto the bridge",
+          destinationId: "bridge",
+          label: "North onto the bridge",
           aliases: ["north", "n", "bridge"],
           hidden: true
         }
@@ -26,14 +26,14 @@ export default {
       exits: [
         {
           id: "south",
-          to: "approach",
-          name: "South to the tollhouse",
+          destinationId: "approach",
+          label: "South to the tollhouse",
           aliases: ["south", "s", "tollhouse"]
         },
         {
           id: "north",
-          to: "bank",
-          name: "North to the fair",
+          destinationId: "bank",
+          label: "North to the fair",
           aliases: ["north", "n", "cross", "fair"],
           hidden: true
         }

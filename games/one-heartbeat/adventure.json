@@ -3,27 +3,27 @@
   "title": "The Dragon's Small Lair",
   "opening": "You wake up naked on a dragon’s hoard. One of you has armor. The other had better think fast.",
   "start": "lair",
-  "rooms": [
+  "locations": [
     {
       "id": "lair",
       "name": "The dragon’s lair",
       "description": "A black dragon coils around a mountain of coins. A narrow path zigzags up the cave wall to a ledge.",
-      "exits": [{"id":"climb","to":"path","name":"Climb the rocky path","aliases":["climb","up","rocky path","climb path","climb the path","climb rocky path","climb the rocky path"]}]
+      "exits": [{"id":"climb","destinationId":"path","label":"Climb the rocky path","aliases":["climb","up","rocky path","climb path","climb the path","climb rocky path","climb the rocky path"]}]
     },
     {
       "id": "path",
       "name": "Rocky path",
       "description": "Gravel rattles down the slope. The ledge is just above you.",
       "exits": [
-        {"id":"up","to":"ledge","name":"Up to the ledge","aliases":["climb","up","ledge","continue"]},
-        {"id":"down","to":"lair","name":"Down to the hoard","aliases":["down","back"]}
+        {"id":"up","destinationId":"ledge","label":"Up to the ledge","aliases":["climb","up","ledge","continue"]},
+        {"id":"down","destinationId":"lair","label":"Down to the hoard","aliases":["down","back"]}
       ]
     },
     {
       "id": "ledge",
       "name": "High ledge",
       "description": "Your toes curl over the lip of the ledge. The dragon searches the floor below you. Its head swings close. A leap would bring you level with the dragon’s face.",
-      "exits": [{"id":"jump","to":"air","name":"Jump toward the dragon","aliases":["jump","leap","jump at the dragon"]}]
+      "exits": [{"id":"jump","destinationId":"air","label":"Jump toward the dragon","aliases":["jump","leap","jump at the dragon"]}]
     },
     {
       "id": "air",

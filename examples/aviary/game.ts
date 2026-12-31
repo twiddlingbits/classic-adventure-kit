@@ -5,7 +5,7 @@ export default defineGame({
   title: 'The Midnight Aviary',
   opening: 'Free both owls before the clock strikes twelve. You have four turns.',
   start: 'aviary',
-  rooms: [{
+  locations: [{
     id: 'aviary', name: 'The aviary',
     description: 'Moonlight falls on the gates. A key rack hangs within reach.'
   }],

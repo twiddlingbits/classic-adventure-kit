@@ -13,14 +13,14 @@ export default defineGame({
     g.standard(['look', 'inventory', 'examine', 'drop', 'wait'])
     const housed = (hive:string) => g.inside('swarm',hive)
     function scene() {
-      g.rooms.yard.description = setting.rooms[1].description +
+      g.locations.yard.description = setting.locations[1].description +
         (housed('straw-hive') ? ' A crowd of bees fills the straw hive’s doorway.' : housed('painted-hive') ?
           ' A thin, unsettled hum comes from the painted hive. The straw hive is silent.' : ' Neither hive makes a sound.') +
         (g.exit('gap', 'yard').hidden ? " A few stragglers circle the straw hive's doorway, then peel away over the east hedge, one after another." : '') +
         (g.state.open ? ' In the east wall the orchard gate stands open.' :
           ' In the east wall the orchard gate is shut. Through its bars you can see the bolt, on the far side and well out of reach.') +
         (g.state.knockCount>=3 ? ' The hum from the straw hive has stopped. Even the bees at the door seem to be waiting.' : '')
-      g.rooms.orchard.description = setting.rooms[2].description + (g.state.open ?
+      g.locations.orchard.description = setting.locations[2].description + (g.state.open ?
         ' The gate stands open.' : ' The gate is bolted. The bolt is on this side, stiff with rust.')
       g.objects.basket.name = housed('basket') ? 'Catching basket (full)' : 'Catching basket'
     }

@@ -3,23 +3,23 @@
   "title": "The Night Ferry",
   "opening": "Catch the night ferry before the river mist settles. Its ferryman has a modest appetite and a very formal timetable.",
   "start": "landing",
-  "rooms": [
+  "locations": [
     {
       "id": "landing",
       "name": "Landing",
       "description": "The night ferry waits east. A ferryman stands beside the gangway under a sign: ONE SNACK PER PASSENGER.",
-      "exits": [{"id":"east","to":"deck","name":"East onto the ferry","aliases":["east","e","gangway","ferry"]}]
+      "exits": [{"id":"east","destinationId":"deck","label":"East onto the ferry","aliases":["east","e","gangway","ferry"]}]
     },
     {
       "id": "deck",
       "name": "Ferry deck",
       "description": "The ferry rocks gently. A departure bell hangs beside a folded chart. The gangway leads west to the landing.",
       "exits": [
-        {"id":"west","to":"landing","name":"West to the landing","aliases":["west","w","gangway","landing"]},
+        {"id":"west","destinationId":"landing","label":"West to the landing","aliases":["west","w","gangway","landing"]},
         {
           "id": "shortcut",
-          "to": "landing",
-          "name": "Down the service steps to the landing",
+          "destinationId": "landing",
+          "label": "Down the service steps to the landing",
           "aliases": ["down","steps","service steps"],
           "hidden": true
         }
@@ -113,6 +113,6 @@
     }
   },
   "events": {
-    "after": [{"if":{"verb":"examine","noun":"chart"},"effects":[{"room":"deck","exit":"shortcut","hidden":false}]}]
+    "after": [{"if":{"verb":"examine","noun":"chart"},"effects":[{"location":"deck","exit":"shortcut","hidden":false}]}]
   }
 }

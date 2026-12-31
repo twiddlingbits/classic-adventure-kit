@@ -4,7 +4,7 @@ export default {
   title: "The Kite Line",
   opening: "A kite has landed on the dunes. Get it back to the garden before the wind picks up.",
   start: "dunes",
-  rooms: [
+  locations: [
     {
       id: "dunes",
       name: "Dunes",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "south",
-          to: "garden",
-          name: "South to the garden",
+          destinationId: "garden",
+          label: "South to the garden",
           aliases: ["south", "s", "garden"],
           hidden: true
         }
@@ -26,8 +26,8 @@ export default {
       exits: [
         {
           id: "north",
-          to: "dunes",
-          name: "North to the dunes",
+          destinationId: "dunes",
+          label: "North to the dunes",
           aliases: ["north", "n", "dunes"]
         }
       ]

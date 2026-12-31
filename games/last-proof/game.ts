@@ -8,7 +8,7 @@ export default defineGame({
     g.standard()
     g.verbs.get('take')!.aliases.push('grab')
     function shop() {
-      g.rooms.shop.description = setting.rooms[0].description +
+      g.locations.shop.description = setting.locations[0].description +
         (g.state.aligned ? ' The paper guide sits square in its slot.' : ' The paper guide sits crooked in its slot.') +
         (g.state.inked ? ' The whale glistens with blue ink.' : ' The whale on the block is bare wood.')
     }

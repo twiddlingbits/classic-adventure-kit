@@ -4,7 +4,7 @@ export default {
   title: "Telling the Bees",
   opening: "Old Tam Wray died in the night. Around here, when a beekeeper dies, someone must tell the bees or they’ll leave. Nobody told Tam’s. By morning his hive stood empty. Bring them home and break the news.",
   start: "kitchen",
-  rooms: [
+  locations: [
     {
       id: "kitchen",
       name: "Tam's kitchen",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "south",
-          to: "yard",
-          name: "South to the bee yard",
+          destinationId: "yard",
+          label: "South to the bee yard",
           aliases: ["south", "s", "yard", "bee yard", "outside"]
         }
       ]
@@ -25,20 +25,20 @@ export default {
       exits: [
         {
           id: "north",
-          to: "kitchen",
-          name: "North to the kitchen",
+          destinationId: "kitchen",
+          label: "North to the kitchen",
           aliases: ["north", "n", "kitchen", "inside"]
         },
         {
           id: "east",
-          to: "orchard",
-          name: "East through the orchard gate",
+          destinationId: "orchard",
+          label: "East through the orchard gate",
           aliases: ["east", "e", "gate", "orchard gate"]
         },
         {
           id: "gap",
-          to: "orchard",
-          name: "Through the gap under the hedge",
+          destinationId: "orchard",
+          label: "Through the gap under the hedge",
           aliases: ["gap", "hedge", "crawl", "badger gap", "through the hedge"],
           hidden: true
         }
@@ -51,14 +51,14 @@ export default {
       exits: [
         {
           id: "west",
-          to: "yard",
-          name: "West through the gate to the bee yard",
+          destinationId: "yard",
+          label: "West through the gate to the bee yard",
           aliases: ["west", "w", "gate", "yard", "bee yard"]
         },
         {
           id: "gap",
-          to: "yard",
-          name: "Back through the gap under the hedge",
+          destinationId: "yard",
+          label: "Back through the gap under the hedge",
           aliases: ["gap", "hedge", "crawl", "through the hedge"]
         }
       ]

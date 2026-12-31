@@ -11,13 +11,13 @@ export default defineGame({
     g.on('after',()=>{if(g.state.wound) g.data.objective='Put a full moon over the lake and open the curtain.'})
     function scene() {
       const s = g.state
-      g.rooms.wings.description = setting.rooms[0].description +
+      g.locations.wings.description = setting.locations[0].description +
         (s.raised ? ' A paper moon hangs on its wire above the lake.' :
           ' The paper moon rests on the hoist board beside a brush in a pot of paste.' +
           (!s.open ? ' The moon mark above the lake is empty.' : !s.focused ? ' A smudge of light hangs over the lake.' :
             s.round ? ' A crisp disc of lantern light shines over the lake.' : ' A sharp five-pointed star hangs above the lake.')) +
         (s.readSheet ? ' You recognize the familiar pencil scrawl of your old teacher.' : '')
-      g.rooms.booth.description = setting.rooms[1].description + (s.round ? ' The wheel points at a circle.' : ' The wheel points at a star.') +
+      g.locations.booth.description = setting.locations[1].description + (s.round ? ' The wheel points at a circle.' : ' The wheel points at a star.') +
         (s.raised ? ' The paper moon already fills the moon mark.' : !s.focused ? '' :
           s.round ? ' A full moon shines on the cloth.' : ' A five-pointed star shines on the cloth.')
       g.objects.moon.description = setting.objects.find(o=>o.id==='moon')!.description +

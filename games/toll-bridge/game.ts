@@ -7,9 +7,9 @@ export default defineGame({
   register(g) {
     g.standard(['look', 'inventory', 'examine', 'drop', 'wait', 'go'])
     function scene() {
-      g.rooms.approach.description = setting.rooms[0].description + (g.state.fed ?
+      g.locations.approach.description = setting.locations[0].description + (g.state.fed ?
         ' The friendly dog waves you north with a paw.' : ' The dog watches the lunch counter with professional interest.')
-      g.rooms.bridge.description = setting.rooms[1].description + (g.state.defeated ?
+      g.locations.bridge.description = setting.locations[1].description + (g.state.defeated ?
         ' Below, the troll floats on its back. The boulder has sunk. The north end is clear.' :
         ' A troll blocks the north end, taunting you from the very lip of the bridge.')
     }
@@ -45,7 +45,7 @@ export default defineGame({
       return g.ok('The boulder strikes the troll. Both tumble into the river. The way north is clear.')
     }, {meaning:"Throw something at a target."})
     g.on('enter', () => {
-      if (g.room==='bank') return g.win('You cross just in time. The judges are one fork short, and you look qualified.')
+      if (g.locationId==='bank') return g.win('You cross just in time. The judges are one fork short, and you look qualified.')
     })
   }
 })

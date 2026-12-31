@@ -3,7 +3,7 @@
   "title": "The Kite Line",
   "opening": "A kite has landed on the dunes. Get it back to the garden before the wind picks up.",
   "start": "dunes",
-  "rooms": [
+  "locations": [
     {
       "id": "dunes",
       "name": "Dunes",
@@ -11,8 +11,8 @@
       "exits": [
         {
           "id": "south",
-          "to": "garden",
-          "name": "South to the garden",
+          "destinationId": "garden",
+          "label": "South to the garden",
           "aliases": ["south","s","garden"],
           "hidden": true
         }
@@ -22,7 +22,7 @@
       "id": "garden",
       "name": "Garden",
       "description": "Wild mint lines the path north to the dunes.",
-      "exits": [{"id":"north","to":"dunes","name":"North to the dunes","aliases":["north","n","dunes"]}]
+      "exits": [{"id":"north","destinationId":"dunes","label":"North to the dunes","aliases":["north","n","dunes"]}]
     }
   ],
   "objects": [
@@ -47,7 +47,7 @@
       ],
       "rules": [
         {
-          "effects": [{"set":{"open":true}},{"room":"dunes","exit":"south","hidden":false}],
+          "effects": [{"set":{"open":true}},{"location":"dunes","exit":"south","hidden":false}],
           "text": "The bolt slides back. The gate swings open to the south."
         }
       ]

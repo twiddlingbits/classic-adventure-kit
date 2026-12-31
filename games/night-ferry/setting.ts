@@ -4,7 +4,7 @@ export default {
   title: "The Night Ferry",
   opening: "Catch the night ferry before the river mist settles. Its ferryman has a modest appetite and a very formal timetable.",
   start: "landing",
-  rooms: [
+  locations: [
     {
       id: "landing",
       name: "Landing",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "east",
-          to: "deck",
-          name: "East onto the ferry",
+          destinationId: "deck",
+          label: "East onto the ferry",
           aliases: ["east", "e", "gangway", "ferry"]
         }
       ]
@@ -25,14 +25,14 @@ export default {
       exits: [
         {
           id: "west",
-          to: "landing",
-          name: "West to the landing",
+          destinationId: "landing",
+          label: "West to the landing",
           aliases: ["west", "w", "gangway", "landing"]
         },
         {
           id: "shortcut",
-          to: "landing",
-          name: "Down the service steps to the landing",
+          destinationId: "landing",
+          label: "Down the service steps to the landing",
           aliases: ["down", "steps", "service steps"],
           hidden: true
         }

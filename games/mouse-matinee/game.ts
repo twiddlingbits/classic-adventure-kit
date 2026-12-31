@@ -8,9 +8,9 @@ export default defineGame({
     g.standard(['inventory', 'drop', 'wait'])
     g.standard(['look', 'examine', 'take'], {turns:1})
     function scene() {
-      g.rooms.stage.description = setting.rooms[0].description + ' ' +
+      g.locations.stage.description = setting.locations[0].description + ' ' +
         ['The velvet pools on the boards.', 'The velvet clears your toes.', 'The curtain hangs overhead. The floor to the east is yours.'][g.state.lift]
-      g.rooms.loft.description = setting.rooms[1].description +
+      g.locations.loft.description = setting.locations[1].description +
         ['', ' The pawl rests halfway in. The moon glows.', ' The pawl is locked in.'][g.state.phrases]
     }
     g.on('start',scene)
@@ -37,7 +37,7 @@ export default defineGame({
       scene()
     })
     g.on('after', () => {
-      if (g.room==='floor') return g.win('A hundred tails tap the boards in time with your first step.')
+      if (g.locationId==='floor') return g.win('A hundred tails tap the boards in time with your first step.')
     })
   }
 })

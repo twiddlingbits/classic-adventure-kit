@@ -4,7 +4,7 @@ export default {
   title: "Paper Moon",
   opening: "The mice of Box Six have spent all winter rehearsing Swan Lake. A moth has eaten through their moon. Give them a full moon over the lake, then open the curtain.",
   start: "wings",
-  rooms: [
+  locations: [
     {
       id: "wings",
       name: "Wings",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "east",
-          to: "booth",
-          name: "East to the lantern booth",
+          destinationId: "booth",
+          label: "East to the lantern booth",
           aliases: ["east", "e", "booth"]
         }
       ]
@@ -25,8 +25,8 @@ export default {
       exits: [
         {
           id: "west",
-          to: "wings",
-          name: "West to the wings",
+          destinationId: "wings",
+          label: "West to the wings",
           aliases: ["west", "w", "wings"]
         }
       ]

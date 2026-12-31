@@ -3,17 +3,17 @@
   "title": "The Last Tram",
   "opening": "You're a traveler in a mountain tram station trying to get home.",
   "start": "waiting-room",
-  "rooms": [
+  "locations": [
     {
       "id": "waiting-room",
       "name": "Waiting room",
       "description": "You're alone in the waiting room of a mountain tram station. A notice reads OUT OF HOURS — SIGNAL FROM THE PLATFORM.",
       "exits": [
-        {"id":"east","to":"platform","name":"East to platform","aliases":["east","e","platform","outside","head out to the platform","head out to platform"]},
+        {"id":"east","destinationId":"platform","label":"East to platform","aliases":["east","e","platform","outside","head out to the platform","head out to platform"]},
         {
           "id": "sit",
-          "to": "bench-seat",
-          "name": "Sit on the bench",
+          "destinationId": "bench-seat",
+          "label": "Sit on the bench",
           "aliases": ["sit","sit down","sit on the bench","sit on bench"]
         }
       ]
@@ -25,8 +25,8 @@
       "exits": [
         {
           "id": "west",
-          "to": "waiting-room",
-          "name": "West to waiting room",
+          "destinationId": "waiting-room",
+          "label": "West to waiting room",
           "aliases": ["west","w","waiting room","inside","back"]
         }
       ]
@@ -36,8 +36,8 @@
       "name": "Wooden bench",
       "description": "You're sitting on the wooden bench.",
       "exits": [
-        {"id":"stand","to":"waiting-room","name":"Stand up","aliases":["stand","get up"]},
-        {"id":"east","to":"platform","name":"East to platform","aliases":["east","e","platform","outside"]}
+        {"id":"stand","destinationId":"waiting-room","label":"Stand up","aliases":["stand","get up"]},
+        {"id":"east","destinationId":"platform","label":"East to platform","aliases":["east","e","platform","outside"]}
       ]
     }
   ],

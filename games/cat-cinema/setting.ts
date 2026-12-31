@@ -4,7 +4,7 @@ export default {
   title: "One Night at the Cat Cinema",
   opening: "Every cat in town has bought a ticket. Get tonight's film rolling.",
   start: "stalls",
-  rooms: [
+  locations: [
     {
       id: "stalls",
       name: "Stalls",
@@ -12,8 +12,8 @@ export default {
       exits: [
         {
           id: "up",
-          to: "booth",
-          name: "Up to the projection booth",
+          destinationId: "booth",
+          label: "Up to the projection booth",
           aliases: ["up", "stairs", "booth"]
         }
       ]
@@ -25,8 +25,8 @@ export default {
       exits: [
         {
           id: "down",
-          to: "stalls",
-          name: "Down to the stalls",
+          destinationId: "stalls",
+          label: "Down to the stalls",
           aliases: ["down", "stairs", "stalls"]
         }
       ]

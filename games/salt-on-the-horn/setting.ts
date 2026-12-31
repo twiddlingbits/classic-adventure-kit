@@ -4,7 +4,7 @@ export default {
   title: "Salt on the Horn",
   opening: "Fog is swallowing the channel. On your first shift, warn the boats before they lose the breakwater.",
   start: "office",
-  rooms: [
+  locations: [
     {
       id: "office",
       name: "Watch Office",
@@ -12,14 +12,14 @@ export default {
       exits: [
         {
           id: "north",
-          to: "deck",
-          name: "North to the horn deck",
+          destinationId: "deck",
+          label: "North to the horn deck",
           aliases: ["north"]
         },
         {
           id: "west",
-          to: "rigging",
-          name: "West to the rigging shed",
+          destinationId: "rigging",
+          label: "West to the rigging shed",
           aliases: ["west"]
         }
       ]
@@ -31,14 +31,14 @@ export default {
       exits: [
         {
           id: "down",
-          to: "service",
-          name: "Down to the service room",
+          destinationId: "service",
+          label: "Down to the service room",
           aliases: ["down"]
         },
         {
           id: "south",
-          to: "office",
-          name: "South to the watch office",
+          destinationId: "office",
+          label: "South to the watch office",
           aliases: ["south"]
         }
       ]
@@ -50,8 +50,8 @@ export default {
       exits: [
         {
           id: "up",
-          to: "deck",
-          name: "Up to the horn deck",
+          destinationId: "deck",
+          label: "Up to the horn deck",
           aliases: ["up"]
         }
       ]
@@ -63,8 +63,8 @@ export default {
       exits: [
         {
           id: "east",
-          to: "office",
-          name: "East to the watch office",
+          destinationId: "office",
+          label: "East to the watch office",
           aliases: ["east"]
         }
       ]

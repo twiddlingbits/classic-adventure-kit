@@ -15,7 +15,7 @@ export default defineGame({
   start: 'courtyard',
   initial: { gateOpen: false, shedOpen: false },
 
-  rooms: [
+  locations: [
     {
       id: 'courtyard',
       name: 'The courtyard',
@@ -24,8 +24,8 @@ export default defineGame({
       exits: [
         {
           id: 'east',
-          to: 'orchard',
-          name: 'East',
+          destinationId: 'orchard',
+          label: 'East',
           hidden: true,
           aliases: [
             'gate', 'iron gate', 'through gate', 'through the gate', 'through the iron gate',
@@ -44,8 +44,8 @@ export default defineGame({
       exits: [
         {
           id: 'west',
-          to: 'courtyard',
-          name: 'West',
+          destinationId: 'courtyard',
+          label: 'West',
           aliases: [
             'gate', 'iron gate', 'through gate', 'through the gate', 'through the iron gate',
             'through it', 'courtyard'
@@ -53,8 +53,8 @@ export default defineGame({
         },
         {
           id: 'south',
-          to: 'path',
-          name: 'South',
+          destinationId: 'path',
+          label: 'South',
           aliases: [
             'path', 'south path', 'shed', 'to shed', 'to the shed', 'tool shed', 'the tool shed',
             'into shed', 'into the shed', 'into tool shed', 'into the tool shed', 'to tool shed',
@@ -72,14 +72,14 @@ export default defineGame({
       exits: [
         {
           id: 'north',
-          to: 'orchard',
-          name: 'North',
+          destinationId: 'orchard',
+          label: 'North',
           aliases: [
             'orchard', 'path', 'hives', 'to orchard', 'to the orchard', 'back', 'red hive',
             'roof'
           ]
         },
-        { id: 'inside', to: 'path', name: 'Inside the shed', aliases: ['shed', 'tool shed', 'in'] }
+        { id: 'inside', destinationId: 'path', label: 'Inside the shed', aliases: ['shed', 'tool shed', 'in'] }
       ]
     }
   ],
@@ -285,7 +285,7 @@ export default defineGame({
       ({ noun }) => {
         if (noun !== 'fountain') return g.fail('You can’t use that here.')
 
-        // g.here checks whether an object is in the player's current room.
+        // g.here checks whether an object is in the player's current location.
         return g.fail(
           g.here('sparrow')
             ? 'You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.'
@@ -301,7 +301,7 @@ export default defineGame({
       if (g.state.shedOpen) return g.fail('Mrs Finch is already holding it in place.')
       if (!g.here('strand')) return g.fail('Only flattened grass remains beneath the roof.')
 
-      // g.place moves an object to a room, the inventory ('carried') or 'nowhere'.
+      // g.place moves an object to a location, the inventory ('carried') or 'nowhere'.
       g.place('brass-key', 'orchard')
 
       // g.objects looks up objects by ID. Now 'ribbon' should refer to the key.
@@ -352,13 +352,13 @@ export default defineGame({
 
     g.action('peek|peek inside|peek into', ({ noun }) => peek(noun), { args: 'noun', turns: 0 })
 
-    // g.room is the current room's ID.
+    // g.locationId is the current location's ID.
     g.action(
       'refit|fix shed|fix the shed|repair shed|repair the shed|mend shed|mend the shed|' +
         'fix tool shed|fix the tool shed',
       () =>
         g.fail(
-          g.room === 'courtyard'
+          g.locationId === 'courtyard'
             ? 'You can’t see the shed from here.'
             : 'The shed survived the storm considerably better than the hive.'
         ),
@@ -381,7 +381,7 @@ export default defineGame({
           // g.exit finds an exit by ID, even when the exit is hidden.
           g.exit('east').hidden = false
 
-          // g.location is the current room. Update the view as well as the route.
+          // g.location is the current location. Update the view as well as the route.
           g.location.description =
             'The gate stands open to the east. Water trickles into the stone fountain.'
           g.objects.gate.name = 'Iron gate (open)'
@@ -411,10 +411,10 @@ export default defineGame({
     g.action(
       conversation.join('|'),
       ({ noun }) => {
-        if (g.room === 'orchard' && g.state.shedOpen && (!noun || noun === 'keeper')) {
+        if (g.locationId === 'orchard' && g.state.shedOpen && (!noun || noun === 'keeper')) {
           return g.ok('“I’ll hold the roof steady. You drive in the nails.”')
         }
-        if (g.room !== 'path' || g.state.shedOpen || (noun && noun !== 'keeper')) {
+        if (g.locationId !== 'path' || g.state.shedOpen || (noun && noun !== 'keeper')) {
           return g.fail('There’s no reply.')
         }
         if (g.inScope('brass-key')) return g.ok('“That’s my key! Would you open the shed for me?”')
@@ -442,7 +442,7 @@ export default defineGame({
             : 'Mrs Finch is by the red hive.'
         )
       }
-      if (g.room !== 'path' || noun !== 'brass-key' || (target && target !== 'keeper')) {
+      if (g.locationId !== 'path' || noun !== 'brass-key' || (target && target !== 'keeper')) {
         return g.fail('Mrs Finch is waiting for her shed key.')
       }
       return g.ok('You hand the key to Mrs Finch. She unlocks the shed.')
@@ -454,7 +454,7 @@ export default defineGame({
       }
       const parts = ['red', 'roof', 'nails']
       if (
-        g.room !== 'orchard' ||
+        g.locationId !== 'orchard' ||
         noun === target ||
         !parts.includes(noun ?? '') ||
         (target && target !== 'hammer' && !parts.includes(target))
@@ -495,7 +495,7 @@ export default defineGame({
       if (noun === 'roof' || noun === 'nails' || noun === 'red' || noun === 'white') {
         return repair(noun, target)
       }
-      if (g.room !== 'path' || noun !== 'brass-key' || (target && target !== 'shed')) {
+      if (g.locationId !== 'path' || noun !== 'brass-key' || (target && target !== 'shed')) {
         return g.fail('You can’t use that here.')
       }
       return g.ok('The key turns. Mrs Finch pulls the shed door open.')
@@ -566,13 +566,13 @@ export default defineGame({
       if (verb === 'examine' && noun === 'red' && g.here('strand')) g.place('glint', 'orchard')
 
       // g.random(2) picks index 0 or 1. Undo restores the same sequence of choices.
-      if (verb === 'wait' && g.room === 'orchard') {
+      if (verb === 'wait' && g.locationId === 'orchard') {
         g.say(['A pear lands with a thump beyond the fence.', 'A branch taps the fence.'][g.random(2)])
       }
 
       // OPEN SHED, GIVE KEY and USE KEY all set up the same repair.
       if (
-        g.room === 'path' &&
+        g.locationId === 'path' &&
         ((verb === 'open' && noun === 'shed') || verb === 'give' || verb === 'use')
       ) {
         g.state.shedOpen = true
@@ -584,8 +584,8 @@ export default defineGame({
         g.objects.shed.description = 'The door stands open.'
         g.location.description = 'The shed door stands open. Mrs Finch has gone north to the hives.'
 
-        // g.rooms lets us update another room before the player arrives.
-        g.rooms.orchard.description =
+        // g.locations lets us update another location before the player arrives.
+        g.locations.orchard.description =
           'Mrs Finch has fitted the roof back onto the red hive and started a nail in each corner. ' +
           'She grips the edges as another gust rattles the pear tree.\n\n“Quickly, ' +
           'before we lose it again!”\n\nThe white hive hums nearby. ' +
