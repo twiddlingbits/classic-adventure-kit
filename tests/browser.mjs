@@ -22,20 +22,51 @@ try {
   await page.goto('http://localhost/')
   for(const json of [true,false]) {
     const result=await page.evaluate(async(json)=>{
-      const {createSession,loadRules}=await import('classic-adventure-kit')
+      const {createParser,createSession,loadRules,panelEntry,runCommand}=await import('classic-adventure-kit')
       const game=json? loadRules(await (await fetch('/adventure.json')).json()) : (await import('/orchard.js')).default
       const s=createSession(game)
-      s.start()
-      for(const command of ['open gate','e','lift roof']) s.submit(command)
-      const first=s.submit('examine hive')
+      const opening=s.start()
+      runCommand(s,'open gate')
+      const arrival=runCommand(s,'e')
+      const orchard=s.getPlayerView()
+      const look=runCommand(s,'look')
+      runCommand(s,'lift roof')
+      const first=runCommand(s,'examine hive')
       localStorage.setItem('save',JSON.stringify(s.snapshot()))
       const other=createSession(game)
-      other.restore(JSON.parse(localStorage.getItem('save')))
-      const answer=other.submit('white').text
-      for(const command of ['take key','south','give key','north']) other.submit(command)
-      return [first.status,answer,other.submit('fix roof').outcome,other.undo().status,other.getPlayerView().turn]
+      const restored=other.restore(JSON.parse(localStorage.getItem('save')))
+      const {question}=other.getPlayerView()
+      const parsed=createParser().parse('white',other.getParserContext())
+      if (parsed.kind!=='actions') throw Error('Expected a resolved hive')
+      const answer=other.executeLine(parsed.actions)
+      for(const command of ['take key','south','give key','north']) runCommand(other,command)
+      const finish=runCommand(other,'fix roof')
+      const undo=other.undo()
+      return {
+        opening:opening.parts.at(-1), arrival:arrival.parts.at(-1), orchard,
+        beside:panelEntry(arrival,orchard.location).besideScene?.text,
+        look:look.parts.at(-1), story:panelEntry(look,orchard.location).text,
+        first:first.status, question, actions:parsed.actions, answer:answer.text,
+        restore:[restored.status,restored.text], finish:finish.outcome,
+        undo:[undo.status,undo.text,other.getPlayerView().turn]
+      }
     },json)
-    assert.deepEqual(result,['clarify','Two leather straps hold the white lid snug. A steady humming comes from inside.','victory','ok',7])
+    assert.equal(result.opening.source,'automatic')
+    assert.equal(result.orchard.location.id,'orchard')
+    const {location,visibleObjects,exits}=result.orchard
+    const snapshot={...location,visibleObjects,exits}
+    assert.deepEqual(result.arrival,{type:'location',source:'automatic',location:snapshot})
+    assert.equal(result.beside,'')
+    assert.deepEqual(result.look,{type:'location',source:'reply',location:snapshot})
+    assert.ok(result.story.includes(location.description))
+    assert.equal(result.first,'clarify')
+    assert.deepEqual(result.restore,['ok',''])
+    assert.match(result.question.prompt,/Which hive\?/)
+    assert.deepEqual(result.question.choices.map(c=>c.id).sort(),['red','white'])
+    assert.deepEqual(result.actions,[{verb:'examine',noun:'white'}])
+    assert.equal(result.answer,'Two leather straps hold the white lid snug. A steady humming comes from inside.')
+    assert.equal(result.finish,'victory')
+    assert.deepEqual(result.undo,['ok','',7])
   }
-  console.log('Chrome ran both Orchard editions offline, including save, restore, clarification, win and undo.')
+  console.log('Chrome ran both Orchard editions offline, including arrival, LOOK, save, restore, clarification, win and undo.')
 } finally {await browser.close()}

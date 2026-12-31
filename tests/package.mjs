@@ -18,7 +18,7 @@ const npm=(args,where=cwd,input='')=>execFileSync(process.execPath,[process.env.
 try {
   const [pack]=JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',parent],process.cwd()))
   const shipped=pack.files.map(f=>f.path)
-  for (const path of ['dist/cli/main.js','dist/src/host-interface.d.ts','README.md','docs/guides.json'])
+  for (const path of ['dist/cli/main.js','dist/src/commands.js','dist/src/commands.d.ts','dist/src/host-interface.d.ts','README.md','docs/guides.json'])
     assert.ok(shipped.includes(path), 'Missing '+path)
   const orchardFiles=['adventure.json','game.ts','game.test.ts',
     ...readdirSync('examples/orchard/tests').filter(f=>f.endsWith('.json')).map(f=>'tests/'+f)]
@@ -200,12 +200,13 @@ try {
   const fog=npm(['exec','--offline','--','cak','p','fog.json'],cwd,'x\nread latch\nquit\n')
   assert.match(fog,/Examine what\?[\s\S]*The fog hides the details\./)
   writeFileSync(join(cwd,'host.ts'),[example('hosting','ts'), example('sessions','ts'),
+    "console.log(play(createSession(game), ['open gate', 'east', 'examine hive', 'white']))",
     "const saved = createSession(game)", "saved.start()", "console.log(applyLine(saved, saved.snapshot(), 'open gate').response.text)"].join('\n'))
   // Supply the surrounding world for the three documented TypeScript fragments.
   writeFileSync(join(cwd,'fragments.ts'),`
-    import { defineGame, createSession } from 'classic-adventure-kit'
-    const room = { id:'yard', name:'Yard', description:'An empty yard.' }
-    const world = { id:'trial', title:'Trial', start:'yard', rooms:[room] }
+    import { defineGame, createSession, runCommand } from 'classic-adventure-kit'
+    const location = { id:'yard', name:'Yard', description:'An empty yard.' }
+    const world = { id:'trial', title:'Trial', start:'yard', locations:[location] }
     const s = createSession(defineGame({
       ...world, initial: {gateOpen:false},
       objects: [
@@ -219,7 +220,7 @@ try {
       }
     }))
     s.start()
-    console.log(s.submit('get red hive').text, s.submit('rattle the pear tree').text)
+    console.log(runCommand(s,'get red hive').text, runCommand(s,'rattle the pear tree').text)
     const box = createSession(defineGame({
       ...world,
       ${example('typescript-actions','ts',1)}
@@ -230,7 +231,7 @@ try {
       register(g) { g.standard() }
     }))
     box.start()
-    console.log(box.submit('open chest').text, box.submit('take ruby').status)
+    console.log(runCommand(box,'open chest').text, runCommand(box,'take ruby').status)
   `)
   const fragments=execFileSync(process.execPath,['fragments.ts'],{cwd,encoding:'utf8',windowsHide:true})
   assert.match(fragments,/thousand bees/)
@@ -246,6 +247,7 @@ try {
   assert.equal(paired.match(/6\/6 walkthroughs passed/g)?.length,2)
   const output=execFileSync(process.execPath,['host.ts'],{cwd,encoding:'utf8',windowsHide:true})
   assert.match(output,/jar of honey/)
+  assert.match(output,/Which hive\?[\s\S]*steady humming/)
   assert.match(output,/latch lifts/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
