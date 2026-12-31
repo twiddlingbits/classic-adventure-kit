@@ -2,7 +2,7 @@
 
 Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. Classic Adventure Kit gives you two ways to write your game — JSON rules or TypeScript functions. A clean interface separates the game engine from the host, so the same adventure can run in a terminal, a desktop app or a browser.
 
-You can also publish your game to [takealantern.com](https://www.takealantern.com/) or even publish it on npm. With npm, players can launch your game from a shell with a single command, such as `npx my-fun-adventure`.
+You can also publish your game to [takealantern.com](https://www.takealantern.com/) or even publish it on npm. With npm, players can launch your game from a shell with a single command, such as `npx my-fun-adventure`. On supported terminals, the game opens in retro ANSI mode.
 
 **Choose how you want to run or distribute your game.**
 
