@@ -11,7 +11,7 @@ Open `game.ts` from [your first edit](typescript.md). Inside `register(g)`, each
 
 1. Find the east exit in the courtyard. It starts with `hidden: true`. Try EAST before and after opening the gate.
 2. Find the action beginning `open|pull|push`. OPEN, LIFT, UNLATCH and UNLOCK all reach this function. The [three-letter parser](commands.md#traditional-input-limits) can accept `UNL` because the handler uses the noun to decide which object to open.
-3. Read the gate branch. It refuses an extra tool or an already open gate. Otherwise it sets `g.state.gateOpen`, reveals the exit with `g.exit('east').hidden = false`, updates the location and gate, then returns `g.ok(…)`.
+3. Read the gate branch. It refuses an extra tool or an already open gate. Otherwise it calls `setGate(true)`. That function updates the latch, the courtyard description and both exits. Try `CLOSE GATE` from the orchard. The same function hides both routes through the gate.
 
 ## Reuse a function
 

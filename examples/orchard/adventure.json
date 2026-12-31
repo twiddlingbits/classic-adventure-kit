@@ -29,7 +29,7 @@
     {
       "id": "orchard",
       "name": "The orchard",
-      "description": "Under a pear tree stand two hives, one white and one red. A wooden roof lies in the grass. A path winds south to the shed. The gate leads west.",
+      "description": "Under a pear tree stand two hives, one white and one red. A wooden roof lies in the grass. A path winds south to the shed. The iron gate is to the west.",
       "exits": [
         {
           "id": "west",
@@ -243,7 +243,7 @@
     },
 
     "take": {
-      "aliases": ["catch"],
+      "aliases": ["catch", "grab"],
       "args": "noun",
       "blockers": [
         {
@@ -336,6 +336,27 @@
       ]
     },
 
+    "close": {
+      "aliases": ["shut"],
+      "args": "noun",
+      "blockers": [
+        { "if": { "noun": false }, "text": "Close what?" },
+        { "if": { "not": { "noun": "gate" } }, "text": "You can’t close that." },
+        { "if": { "state": { "gateOpen": false } }, "text": "The gate is already closed." }
+      ],
+      "rules": [
+        {
+          "effects": [
+            { "set": { "gateOpen": false } },
+            { "location": "courtyard", "exit": "east", "hidden": true },
+            { "location": "orchard", "exit": "west", "hidden": true },
+            { "object": "gate", "name": "Iron gate (closed)", "description": "A brass latch holds the gate shut." }
+          ],
+          "text": "The gate swings shut. The latch clicks into place."
+        }
+      ]
+    },
+
     "open": {
       "aliases": ["pull", "push", "unlatch", "unlock", "lift", "raise"],
       "meaning": "Open a gate or door, or move something to see underneath.",
@@ -375,10 +396,11 @@
           "effects": [
             { "set": { "gateOpen": true } },
             { "location": "courtyard", "exit": "east", "hidden": false },
+            { "location": "orchard", "exit": "west", "hidden": false },
             {
               "object": "gate",
               "name": "Iron gate (open)",
-              "description": "The latch is up. The way east is clear."
+              "description": "The latch is up. The gate stands open."
             }
           ],
           "text": "The latch lifts. The gate swings open."
@@ -483,10 +505,14 @@
         "talk to", "speak", "speak to", "ask", "ask about key", "ask about the key",
         "ask finch about key", "ask keeper about key", "ask beekeeper about key",
         "ask mrs finch about key", "ask mrs finch about the key", "tell mrs finch about key",
-        "greet"
+        "greet", "hi", "hello"
       ],
       "turns": 0,
       "rules": [
+        {
+          "if": { "at": "courtyard", "noun": false, "state": { "shedOpen": false } },
+          "text": "“Hello!” Mrs Finch calls back from the path. “I’m by the shed, just south of the hives.”"
+        },
         {
           "if": {
             "at": "orchard",
@@ -737,6 +763,7 @@
               "noun": ["red", "roof", "nails"],
               "any": [
                 { "target": false },
+                { "target": "keeper", "preposition": "with", "here": "keeper" },
                 { "target": ["red", "roof", "nails", "hammer"] }
               ]
             }
@@ -849,6 +876,16 @@
   },
 
   "events": {
+    "enter": [
+      {
+        "if": { "at": ["courtyard", "orchard"] },
+        "effects": [{ "moveObject": "gate", "to": "$here" }]
+      },
+      {
+        "if": { "at": ["courtyard", "orchard"], "state": { "gateOpen": true } },
+        "effects": [{ "object": "gate", "description": "The latch is up. The gate stands open." }]
+      }
+    ],
     "after": [
       {
         "if": { "verb": ["take", "open", "search"], "noun": "roof" },

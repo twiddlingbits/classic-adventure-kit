@@ -17,7 +17,7 @@ Find `gateOpen` under `initial`. It starts as `false`. Now read `actions.open` f
 
 Read `details.courtyard`. It adds a sentence about the fountain based on which objects are there and another about the gate based on `gateOpen`. Open the gate before examining the fountain, then try the reverse order. The same two rules describe the open gate and the ripples either way.
 
-Find the east exit in the courtyard. It starts with `"hidden":true`. Opening the gate reveals the exit so standard GO can use it. Try EAST before and after lifting the latch.
+Find the east exit in the courtyard. It starts with `"hidden":true`. Opening the gate reveals the exit so standard GO can use it. Try EAST before and after lifting the latch. Once you reach the orchard, try CLOSE GATE. The rule in `events.enter` puts the gate within reach on either side. The CLOSE rule hides both routes through it.
 
 ## Share the discovery across commands
 

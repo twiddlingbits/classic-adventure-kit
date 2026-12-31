@@ -17,7 +17,9 @@ Sketch the courtyard, orchard and south path. Draw an east exit from the courtya
 
 Give each exit a label that helps the player picture the route, such as “West through the gate” or “South to the shed”. The shed itself is an object on the path. Players can see inside it without moving. Give a place its own exit when the player can actually go there.
 
-A **location** describes one place. An **exit** leads to another location. An **object** can stay in one place, like the gate, or travel with the player, like the key. The **state** records changing facts. The gate and the east exit both depend on `gateOpen`. The key starts at `nowhere`. Once discovered, its placement tells you whether the player has taken it or left it somewhere else.
+A **location** describes one place. An **exit** leads to another location. An **object** can stay in one place, like the fountain, or travel with the player, like the key. The **state** records changing facts. The key starts at `nowhere`. Once discovered, its placement tells you whether the player has taken it or left it somewhere else.
+
+One gate connects two locations. When you enter the courtyard or orchard, the game puts the same gate object within reach on your side. Opening or closing it changes `gateOpen` and both exits together. Try `OPEN GATE`, `EAST`, `SHUT GATE` and `EXAMINE GATE`.
 
 ## Define stable IDs and state
 

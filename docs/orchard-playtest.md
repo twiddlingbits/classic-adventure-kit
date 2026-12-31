@@ -16,7 +16,8 @@ The pear, the climb and the changing sounds under the tree reward exploration. T
 
 ## Repeatable checks
 
-- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 235 steps in total. They check refusal and recovery, hidden exits, placement, showing and handing over the key, opening the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
+- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 250 steps in total. They check refusal and recovery, hidden exits, placement, showing and handing over the key, opening the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
+- Try `HI` and `GRAB SPARROW` before leaving the courtyard. Close and reopen the gate from each side. At the red hive, `FIX ROOF WITH FINCH` lets you work together. Leave the hammer at the shed and repeat the command to check that you still need the tool.
 - Run `node --test examples/orchard/game.test.ts`. Check all four parser setting combinations, undo of a single command, restoring a pending hive question, seeded WAIT and matching public replies and views. A direct assertion checks the repaired hive description. Play has ended by then, so it does not appear in the walkthrough transcript.
 - Run `npm test`, `npm run test:browser` and `npm run test:package`. These cover original game comparisons, both formats in Chrome, the plain and ANSI shells and the installed guide examples.
 
@@ -32,4 +33,4 @@ Try `OPEN LID` after examining both hives. Answer `WHITE` and check that the key
 
 Try `SEARCH`, then `LOOK UNDER TREE` with and without the windfall pear. Eat it and check that the other pears are out of reach. At the shed, `SHOW KEY` should leave the shed locked and the key where it was. After `GIVE KEY`, examine a rake and try taking a spade. The hammer should still be the only tool in your inventory. In plain play, the closing line about the bees should run straight into `VICTORY` with no object or exit list.
 
-An independent replay checked both editions against saves from the previous game. Older saves can retain earlier descriptions and exit labels. If an older save opens beside an already unlocked shed, examine the shed or revisit the path to see the garden rack. Start a fresh game to check the current wording.
+An independent replay checked both editions against saves from the previous game. Older saves can retain earlier descriptions and exit labels. If you resume in the orchard with no gate in sight, go west and return east. If you resume beside an already unlocked shed, examine the shed or revisit the path to see the garden rack. Start a fresh game to check the current wording.

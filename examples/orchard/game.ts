@@ -49,7 +49,7 @@ export default defineGame({
       description:
         'Under a pear tree stand two hives, one white and one red. ' +
         'A wooden roof lies in the grass. A path winds south to the shed. ' +
-        'The gate leads west.',
+        'The iron gate is to the west.',
       exits: [
         {
           id: 'west',
@@ -251,7 +251,7 @@ export default defineGame({
     g.action('go|walk|enter|cross', action => g.go(action), { args: 'noun' })
 
     g.action(
-      'take|get|pick up|catch',
+      'take|get|pick up|catch|grab',
       ({ noun }) => {
         // g.fail blocks the action and explains why.
         if (noun === 'rack') return g.fail('Mrs Finch lent you a hammer. Best not to push your luck.')
@@ -393,6 +393,36 @@ export default defineGame({
       { args: 'none' }
     )
 
+    const openGateDescription = 'The latch is up. The gate stands open.'
+
+    // g.on registers an event handler. The same gate is within reach from either side.
+    g.on('enter', () => {
+      if (g.locationId === 'courtyard' || g.locationId === 'orchard') {
+        g.place('gate', g.locationId)
+        // Earlier saves described the way east even when looking west from the orchard.
+        if (g.state.gateOpen) g.objects.gate.description = openGateDescription
+      }
+    })
+
+    function setGate(open: boolean) {
+      g.state.gateOpen = open
+      // g.exit finds a declared exit even when it is hidden. Keep both directions in sync.
+      g.exit('east', 'courtyard').hidden = !open
+      g.exit('west', 'orchard').hidden = !open
+      g.objects.gate.name = open ? 'Iron gate (open)' : 'Iron gate (closed)'
+      g.objects.gate.description = open ? openGateDescription : 'A brass latch holds the gate shut.'
+      // g.locations lets us update the courtyard even from the orchard.
+      g.locations.courtyard.description = courtyard(open, g.objects.sparrow.at === 'courtyard')
+    }
+
+    g.action('close|shut', ({ noun }) => {
+      if (!noun) return g.fail('Close what?')
+      if (noun !== 'gate') return g.fail('You can’t close that.')
+      if (!g.state.gateOpen) return g.fail('The gate is already closed.')
+      setGate(false)
+      return g.ok('The gate swings shut. The latch clicks into place.')
+    }, { args: 'noun' })
+
     // UNLATCH and UNLOCK share the prefix UNL. The noun distinguishes them.
     g.action(
       'open|pull|push|unlatch|unlock|lift|raise',
@@ -407,15 +437,7 @@ export default defineGame({
         if (noun === 'gate') {
           if (target) return g.fail('The latch lifts by hand.')
           if (g.state.gateOpen) return g.fail('It is already open.')
-          g.state.gateOpen = true
-
-          // g.exit finds an exit by ID, even when the exit is hidden.
-          g.exit('east').hidden = false
-
-          // g.location is the current location. Update the view as well as the route.
-          g.location.description = courtyard(true, g.here('sparrow'))
-          g.objects.gate.name = 'Iron gate (open)'
-          g.objects.gate.description = 'The latch is up. The way east is clear.'
+          setGate(true)
           return g.ok('The latch lifts. The gate swings open.')
         }
         if (noun === 'roof' && (!target || g.state.shedOpen)) return liftRoof()
@@ -432,7 +454,7 @@ export default defineGame({
     )
 
     const conversation = [
-      'talk', 'talk to', 'speak', 'speak to', 'ask', 'greet', 'ask about key',
+      'talk', 'talk to', 'speak', 'speak to', 'ask', 'greet', 'hi', 'hello', 'ask about key',
       'ask about the key', 'ask finch about key', 'ask keeper about key',
       'ask beekeeper about key', 'ask mrs finch about key', 'ask mrs finch about the key',
       'tell mrs finch about key'
@@ -441,6 +463,9 @@ export default defineGame({
     g.action(
       conversation.join('|'),
       ({ noun }) => {
+        if (g.locationId === 'courtyard' && !noun && !g.state.shedOpen) {
+          return g.ok('“Hello!” Mrs Finch calls back from the path. “I’m by the shed, just south of the hives.”')
+        }
         if (g.locationId === 'orchard' && g.state.shedOpen && (!noun || noun === 'keeper')) {
           return g.ok('“I’ll hold the roof steady. You drive in the nails.”')
         }
@@ -490,16 +515,17 @@ export default defineGame({
       return g.ok('You hand the key to Mrs Finch. She unlocks the shed.')
     })
 
-    function repair(noun?: string, target?: string) {
+    function repair(noun?: string, target?: string, preposition?: string) {
       if (noun === 'white' || target === 'white') {
         return g.fail('The white hive is snug and dry. Its roof needs no work.')
       }
       const parts = ['red', 'roof', 'nails']
+      const together = target === 'keeper' && preposition === 'with' && g.here('keeper')
       if (
         g.locationId !== 'orchard' ||
         noun === target ||
         !parts.includes(noun ?? '') ||
-        (target && target !== 'hammer' && !parts.includes(target))
+        (target && !together && target !== 'hammer' && !parts.includes(target))
       ) {
         return g.fail('That won’t help with the roof.')
       }
@@ -513,6 +539,7 @@ export default defineGame({
       g.place('roof', 'nowhere')
       g.place('nails', 'nowhere')
       g.objects.red.description = 'Four bright nail heads gleam in the rain.'
+      // g.location is the current location.
       g.location.description = 'Rain drums on both hive roofs. The bees are safe.'
 
       // g.say adds text to this turn's reply without ending the action.
@@ -529,7 +556,7 @@ export default defineGame({
     g.action(
       'replace|fix|repair|cover|mend|nail|hammer|secure|fasten|nail down|hammer down|' +
         'hammer in|drive|drive in|hit',
-      ({ noun, target }) => repair(noun, target)
+      ({ noun, target, preposition }) => repair(noun, target, preposition)
     )
 
     g.action('use|put', ({ noun, target }) => {
@@ -586,7 +613,7 @@ export default defineGame({
       { turns: 0 }
     )
 
-    // g.on registers an event handler. 'after' runs when an action succeeds and play continues.
+    // 'after' runs when an action succeeds and play continues.
     g.on('after', ({ verb, noun }) => {
       if (
         (verb === 'examine' || verb === 'search') &&
@@ -626,7 +653,6 @@ export default defineGame({
         g.objects.shed.description = 'The door stands open. Inside are rakes, spades and an empty hammer hook.'
         g.location.description = 'The tool shed stands open. The path leads north to the hives.'
 
-        // g.locations lets us update another location before the player arrives.
         g.locations.orchard.description =
           'Mrs Finch holds the roof steady on the red hive. ' +
           'She’s started a nail in each corner. The white hive hums nearby. ' +
