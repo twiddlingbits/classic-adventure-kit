@@ -132,6 +132,7 @@ The optional `panelEntry(result, view.location)` helper keeps full `text` for hi
 | Only inventory, visible objects or exits change | No additional output. | Refresh the panel. |
 | Ask to `LOOK` | Print the game’s actual reply. | Keep the game’s actual reply in the story. |
 | The game emits text | Print it in order. | Print it in order. |
+| Play ends | Keep the closing text. If the final room appears automatically, show its heading and description without the object and exit lists. | Keep the closing text in the story and show the outcome. |
 
 For each structured location, the plain terminal prints the room name as a heading such as `** The courtyard **`, followed by the description, visible objects and exits. It separates these sections with blank lines and omits empty lists. The heading belongs to the terminal. Other hosts can use the same location name in a panel.
 

@@ -80,6 +80,47 @@ test('the courtyard keeps the gate and fountain independent in either order', ()
   }
 })
 
+test('showing the key leaves it available for GIVE IT, and undo hides the shed tools again', () => {
+  for (const s of pairedSessions()) {
+    for (const line of ['open gate','east','lift roof','get key','south']) runCommand(s,line)
+    const before = s.getPlayerView()
+    const show = runCommand(s,'show key')
+    assert.equal(show.turnsSpent,0)
+    assert.match(formatReply(show.parts),/my key/)
+    assert.deepEqual(s.getPlayerView(),before)
+    assert.match(formatReply(runCommand(s,'give it').parts),/unlocks the shed/)
+    assert.ok(s.getPlayerView().visibleObjects.some(o=>o.id==='rack'))
+    s.undo()
+    assert.deepEqual(s.getPlayerView(),before)
+  }
+})
+
+test('earlier open-shed saves reveal tools on a visit or inspection, never on inventory', () => {
+  for (const s of pairedSessions()) {
+    for (const line of ['open gate','east','lift roof','get key','south','unlock shed']) runCommand(s,line)
+    const saved = JSON.parse(JSON.stringify(s.snapshot()))
+    delete saved.objects.rack
+    for (const visit of [['examine shed'],['peek inside'],['north','south']]) {
+      s.restore(structuredClone(saved))
+      const before = s.snapshot()
+      runCommand(s,'inventory')
+      assert.deepEqual(s.snapshot(),before)
+      for (const line of visit) runCommand(s,line)
+      assert.match(formatReply(runCommand(s,'examine spade').parts),/Rakes and spades/)
+    }
+  }
+})
+
+test('searching the tree after a snack never supplies another pear', () => {
+  for (const s of pairedSessions()) {
+    for (const line of ['open gate','east','eat pear']) runCommand(s,line)
+    const reply = runCommand(s,'look under tree')
+    assert.match(formatReply(reply.parts),/beetle/)
+    assert.equal(reply.turnsSpent,0)
+    assert.equal(runCommand(s,'take pear').status,'blocked')
+  }
+})
+
 test('Mrs Finch calls once and the work still to do stays in the orchard', () => {
   for (const s of pairedSessions()) {
     for (const line of ['open gate','east','lift roof','get key','south']) runCommand(s,line)

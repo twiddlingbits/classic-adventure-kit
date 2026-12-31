@@ -83,11 +83,13 @@ Authors can include a multiline `titleArt` string with ANSI SGR styling, such as
 
 Put essential goals in the opening or replies. Both terminals show the score at the ending when available. The ANSI panel also includes the current goal when the game supplies one.
 
-Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints it in full. The ANSI panel shows the current room. If a move has no other reply, the story shows the destination name under the command. Go east into the orchard and then west. The earlier move still says “The orchard.” When the panel cannot fit, the terminal shows the full replies, including automatic descriptions.
+Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints the room in the transcript. The ANSI panel shows the current room. If a move has no other reply, the story shows the destination name under the command. Go east into the orchard and then west. The earlier move still says “The orchard.” When the panel cannot fit, the terminal shows the full replies, including automatic descriptions.
 
 The plain terminal prints “Made with Classic Adventure Kit” once above the title. The ANSI terminal centers the same credit above “Press Enter to begin” when space permits. The credit stays out of the story and the playtest log.
 
 In plain text, the introduction comes before the first room. Each room starts with a heading like `** The courtyard **`. The description comes next, followed by visible objects and exits. Empty lists are omitted.
+
+When you win or lose, the plain terminal leaves the object and exit lists off the final automatic room display. In *The Orchard*, the last line about the rain on the hive roofs leads straight into `VICTORY`. Use `UNDO` to return to the full room and try a different move.
 
 Open the gate in *The Orchard*. The courtyard changes, so the terminal prints the reply and the whole updated room, including `Exits: East through the gate`. Taking a pear changes only the object lists, so you see just the reply. Both terminals print the game’s answer to `LOOK`. The standard answer includes the full room. An author can write a different answer. See [what each host displays](hosting.md#what-each-host-displays).
 

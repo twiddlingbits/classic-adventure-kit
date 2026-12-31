@@ -18,7 +18,7 @@ You can mix both in one walkthrough. If a command fails, try the equivalent stru
 
 ## A walkthrough example for The Orchard
 
-In *The Orchard*, a closed gate blocks the way east. This test opens the gate and enters the orchard on one line. Undo should take the player back to the courtyard and close the gate. The rest of the test checks that handing over the key gives the player a hammer and that repairing the hive wins the game.
+In *The Orchard*, a closed gate blocks the way east. This test opens the gate and enters the orchard with two structured actions. Undo should take the player back to the courtyard and close the gate. The test then checks that showing Mrs Finch the key leaves it in your inventory, giving it to her gets you a hammer and repairing the hive wins the game.
 
 In your [Orchard project](authoring.md#install-the-kit), save the following walkthrough as `tests/recovery.json`.
 
@@ -39,6 +39,8 @@ In your [Orchard project](authoring.md#install-the-kit), save the following walk
     { "command":"take key", "expect":{"status":"ok"} },
     { "command":"south",
       "expect":{"status":"ok","location":"path","inventory":["brass-key"]} },
+    { "command":"show key",
+      "expect":{"status":"ok","turnsSpent":0,"inventory":["brass-key"],"state":{"shedOpen":false}} },
     { "command":"give key to keeper",
       "expect":{"status":"ok","outcome":null,"inventory":["hammer"],"turn":6} },
     { "command":"north", "expect":{"status":"ok"} },

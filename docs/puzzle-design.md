@@ -28,7 +28,8 @@ A player who spots brass under the roof has earned a reasonable guess. Let them 
 | EXAMINE HIVE | There are two hives. | Ask which one before revealing a clue. |
 | RED, then TAKE KEY | Something glints under the roof, just out of reach. | The clue is visible. The key is not yet in the inventory. |
 | LIFT ROOF, then TAKE KEY | The key has a torn red ribbon. | A second search cannot produce another key. |
-| SOUTH, then GIVE KEY TO MRS FINCH | She can now get her tools. | The key changes hands once. The hive still needs work. |
+| SOUTH, then SHOW KEY | Mrs Finch recognizes the key and asks you to open the shed. | Showing her the key costs no turn. You keep the key and the shed stays locked. |
+| GIVE KEY TO MRS FINCH | She can now get her tools. | The key changes hands once. The hive still needs work. |
 | NORTH, then FIX ROOF | Mrs Finch steadies the roof while the player secures it. | Repairing the roof wins. Finding the key alone does not. |
 
 Keep a changing fact in one place. For instance, the roof can hide the key until a search moves it into the orchard. Dropping the key elsewhere should never make it reappear under the roof.

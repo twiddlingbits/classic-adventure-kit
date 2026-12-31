@@ -427,6 +427,27 @@ test('plain play preserves custom LOOK and ignores object-only and exit-only cha
   }
 })
 
+test('plain play omits only the final automatic lists and brings them back on undo',()=>{
+  const game=defineGame({
+    id:'tide',title:'Tide',initial:{},start:'pier',
+    locations:[{id:'pier',name:'Pier',description:'Low tide.',exits:[{id:'east',destinationId:'pier'}]}],
+    objects:[{id:'boat',name:'Boat',at:'pier'}],
+    register(g) {
+      g.standard(['go'])
+      g.on('after',()=>{g.data.score=3; return g.lose('The tide has turned.')})
+    }
+  })
+  const tty=host(createSession(game),'.local',undefined,'plain')
+  const opening=tty.start().text
+  assert.match(opening,/You see Boat\.\n\nExits: East/i)
+  const last=tty.input('east')!.text
+  assert.match(last,/\*\* Pier \*\*\n\nLow tide\.\n\nThe tide has turned\.\nDEFEAT\nScore 3\nUNDO/)
+  assert.doesNotMatch(last,/You see|Exits:/)
+  assert.equal(tty.view().visibleObjects[0].id,'boat')
+  assert.equal(tty.view().exits[0].id,'east')
+  assert.equal(tty.input('undo')!.text,'Undone.\n\n'+opening)
+})
+
 test('an ending on arrival keeps its words and score beside the panel and after undo',()=>{
   const game=defineGame({
     id:'path',title:'Path',initial:{},start:'a',

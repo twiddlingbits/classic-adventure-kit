@@ -219,6 +219,16 @@ export default defineGame({
       at: 'path',
       aliases: ['door', 'shed door', 'locked shed', 'padlock', 'lock'],
       description: 'The shed is locked. A bee is engraved on the brass padlock.'
+    },
+    {
+      id: 'rack',
+      name: 'Garden rack',
+      at: 'nowhere',
+      aliases: [
+        'rake', 'rakes', 'spade', 'spades', 'garden rake', 'garden spade', 'tool rack',
+        'hook', 'hammer hook', 'empty hammer hook'
+      ],
+      description: 'Rakes and spades hang in a neat row. Only the hammer’s hook is empty.'
     }
   ],
 
@@ -244,6 +254,7 @@ export default defineGame({
       'take|get|pick up|catch',
       ({ noun }) => {
         // g.fail blocks the action and explains why.
+        if (noun === 'rack') return g.fail('Mrs Finch lent you a hammer. Best not to push your luck.')
         if (noun === 'nails') {
           return g.fail('The nails are already set in the wood.')
         }
@@ -329,6 +340,15 @@ export default defineGame({
     g.action(
       'search|move|turn over|look under|look beneath|check under|peek under|push aside',
       ({ noun }) => {
+        if (!noun) return g.fail('What do you want to search?')
+        if (noun === 'tree') {
+          return g.ok(
+            g.here('pear')
+              ? 'A windfall pear lies in the grass among the roots.'
+              : 'You part the grass among the roots. A beetle makes a run for it.',
+            { turns: 0 }
+          )
+        }
         if (noun === 'roof') return liftRoof()
         if (noun === 'fountain') {
           return g.ok(
@@ -432,6 +452,18 @@ export default defineGame({
           '“I was fastening the red hive when the wind took its roof. ' +
             'It snapped the ribbon on my apron, too. That’s where I kept the key.”'
         )
+      },
+      { turns: 0 }
+    )
+
+    g.action(
+      'show|show her|show mrs finch|show finch|show keeper|show the keeper|show beekeeper|show the beekeeper',
+      ({ noun, target }) => {
+        if (!noun) return g.fail('Show what?')
+        if (target && target !== 'keeper') return g.fail('There’s no reply.')
+        if (!g.here('keeper')) return g.fail('Mrs Finch isn’t here.')
+        if (noun !== 'brass-key') return g.fail('Mrs Finch gives it a polite nod.')
+        return g.ok('“That’s my key!” Mrs Finch beams. “Would you mind opening the shed for me?”')
       },
       { turns: 0 }
     )
@@ -540,7 +572,10 @@ export default defineGame({
       ({ noun }) => {
         if (noun !== 'pear') return g.fail('You can’t use that here.')
         g.place('pear', 'nowhere')
-        return g.ok('One bite turns into three. You keep the pips for next spring.')
+        return g.ok(
+          'One bite turns into three. You keep the pips for next spring. ' +
+            'The rest of the pears hang well out of reach.'
+        )
       },
       { args: 'noun' }
     )
@@ -582,6 +617,7 @@ export default defineGame({
         ((verb === 'open' && noun === 'shed') || verb === 'give' || verb === 'use')
       ) {
         g.state.shedOpen = true
+        g.place('rack', 'path')
         g.place('brass-key', 'nowhere')
         g.place('hammer', 'carried')
         g.place('nails', 'orchard')
@@ -602,6 +638,12 @@ export default defineGame({
           'Mrs Finch hands you a hammer and hurries north with a handful of nails. ' +
             '“Quickly! Meet me at the red hive!”'
         )
+      }
+
+      // Older saves can have an open shed without the rack. Reveal it on a visit or inspection.
+      const inspectingShed = ['examine', 'search', 'peek'].includes(verb) && (!noun || noun === 'shed')
+      if (g.locationId === 'path' && g.state.shedOpen && !g.here('rack') && (verb === 'go' || inspectingShed)) {
+        g.place('rack', 'path')
       }
     })
   }

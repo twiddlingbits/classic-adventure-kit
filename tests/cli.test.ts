@@ -100,10 +100,11 @@ test('after the key handoff the plain shell shows the open shed and the north ex
     assert.equal(replies[3].trim(),'Which lid?')
     assert.match(replies[6],/You see Mrs Finch, Tool shed\.\n\nExits: North to the hives\n$/)
     const path = '** The south path **\n\nThe tool shed stands open. The path leads north to the hives.'+
-      '\n\nYou see Tool shed (open).\n\nExits: North to the hives\n'
+      '\n\nYou see Tool shed (open), Garden rack.\n\nExits: North to the hives\n'
     assert.ok(replies[7].endsWith('red hive!”\n\n'+path))
     assert.equal(replies[8],path)
-    assert.match(replies[10],/VICTORY/)
+    assert.match(replies[10],/jar of honey\.\n\n\*\* The orchard \*\*\n\nRain drums on both hive roofs\. The bees are safe\.\nVICTORY/)
+    assert.doesNotMatch(replies[10],/You see|Exits:/)
   }
 })
 

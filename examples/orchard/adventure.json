@@ -195,6 +195,16 @@
       "at": "path",
       "aliases": ["door", "shed door", "locked shed", "padlock", "lock"],
       "description": "The shed is locked. A bee is engraved on the brass padlock."
+    },
+    {
+      "id": "rack",
+      "name": "Garden rack",
+      "at": "nowhere",
+      "aliases": [
+        "rake", "rakes", "spade", "spades", "garden rake", "garden spade", "tool rack",
+        "hook", "hammer hook", "empty hammer hook"
+      ],
+      "description": "Rakes and spades hang in a neat row. Only the hammer’s hook is empty."
     }
   ],
 
@@ -236,6 +246,10 @@
       "aliases": ["catch"],
       "args": "noun",
       "blockers": [
+        {
+          "if": { "noun": "rack" },
+          "text": "Mrs Finch lent you a hammer. Best not to push your luck."
+        },
         {
           "if": { "noun": "ripples" },
           "text": "Too late. The sparrow flew off with the scrap."
@@ -407,6 +421,21 @@
       "args": "noun",
       "rules": [
         {
+          "if": { "noun": false },
+          "text": "What do you want to search?",
+          "result": "blocked"
+        },
+        {
+          "if": { "noun": "tree", "here": "pear" },
+          "text": "A windfall pear lies in the grass among the roots.",
+          "turns": 0
+        },
+        {
+          "if": { "noun": "tree" },
+          "text": "You part the grass among the roots. A beetle makes a run for it.",
+          "turns": 0
+        },
+        {
           "if": { "noun": "roof", "state": { "shedOpen": true } },
           "text": "Mrs Finch is already holding it in place.",
           "result": "blocked"
@@ -491,6 +520,36 @@
         },
         {
           "text": "There’s no reply.",
+          "result": "blocked"
+        }
+      ]
+    },
+
+    "show": {
+      "aliases": ["show her", "show mrs finch", "show finch", "show keeper", "show the keeper", "show beekeeper", "show the beekeeper"],
+      "turns": 0,
+      "rules": [
+        {
+          "if": { "noun": false },
+          "text": "Show what?",
+          "result": "blocked"
+        },
+        {
+          "if": { "target": true, "not": { "target": "keeper" } },
+          "text": "There’s no reply.",
+          "result": "blocked"
+        },
+        {
+          "if": { "not": { "here": "keeper" } },
+          "text": "Mrs Finch isn’t here.",
+          "result": "blocked"
+        },
+        {
+          "if": { "noun": "brass-key" },
+          "text": "“That’s my key!” Mrs Finch beams. “Would you mind opening the shed for me?”"
+        },
+        {
+          "text": "Mrs Finch gives it a polite nod.",
           "result": "blocked"
         }
       ]
@@ -708,7 +767,7 @@
         {
           "if": { "noun": "pear" },
           "effects": [{ "moveObject": "pear", "to": "nowhere" }],
-          "text": "One bite turns into three. You keep the pips for next spring."
+          "text": "One bite turns into three. You keep the pips for next spring. The rest of the pears hang well out of reach."
         },
         {
           "text": "You can’t use that here.",
@@ -843,6 +902,7 @@
         },
         "effects": [
           { "set": { "shedOpen": true } },
+          { "moveObject": "rack", "to": "path" },
           { "moveObject": "brass-key", "to": "nowhere" },
           { "moveObject": "hammer", "to": "carried" },
           { "moveObject": "nails", "to": "orchard" },
@@ -868,6 +928,19 @@
           { "object": "red", "description": "Mrs Finch has the roof squarely in place." }
         ],
         "text": "Mrs Finch hands you a hammer and hurries north with a handful of nails. “Quickly! Meet me at the red hive!”"
+      },
+
+      {
+        "if": {
+          "at": "path",
+          "state": { "shedOpen": true },
+          "not": { "here": "rack" },
+          "any": [
+            { "verb": "go" },
+            { "verb": ["examine", "search", "peek"], "any": [{ "noun": false }, { "noun": "shed" }] }
+          ]
+        },
+        "effects": [{ "moveObject": "rack", "to": "path" }]
       },
 
       {

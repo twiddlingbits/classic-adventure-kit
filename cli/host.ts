@@ -30,13 +30,18 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     const parts = [...result.parts]
     // A timed LOOK can describe the room before an event changes it.
     const {id,description} = view.location
-    if (before && 'results' in result && before.id===id && before.description!==description &&
-        !parts.some(p=>p.type==='location' && p.location.id===id && p.location.description===description)) {
+    let current = parts.findLastIndex(p=>p.type==='location' && p.location.id===id && p.location.description===description)
+    if (before && 'results' in result && before.id===id && before.description!==description && current<0) {
+      current = parts.length
       parts.push(room(view))
     }
-    const headed = parts.flatMap<ReplyPart>(part=>part.type==='location'
-      ? [{type:'text',text:'** '+part.location.name+' **'},part]
-      : [part])
+    const headed = parts.flatMap<ReplyPart>((part,index)=>{
+      if (part.type!=='location') return [part]
+      // Keep the final scene, but stop advertising objects and exits once play ends.
+      const closing = view.outcome && index===current && part.source==='automatic'
+      return [{type:'text',text:'** '+part.location.name+' **'},
+        closing ? {type:'text',text:part.location.description} : part]
+    })
     return {text:formatReply(headed)}
   }
   function run(command: string): Result | LineResult | string | null {
