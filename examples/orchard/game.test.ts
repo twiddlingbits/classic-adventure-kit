@@ -99,13 +99,39 @@ test('Mrs Finch calls once and the work still to do stays in the orchard', () =>
   }
 })
 
+test('both lids are in scope and the white lid never reveals the key', () => {
+  for (const s of pairedSessions()) {
+    for (const command of ['open gate','east','exa white','exa redd']) runCommand(s,command)
+    const closed = s.getPlayerView()
+    const question = runCommand(s,'open lid')
+    assert.equal(question.status,'clarify')
+    assert.equal(question.turnsSpent,0)
+    assert.deepEqual(s.getPlayerView().question?.choices.map(o=>o.id),['white','roof'])
+    const pending = JSON.stringify(s.snapshot())
+    for (const answer of ['white','white lid','1']) {
+      s.restore(JSON.parse(pending))
+      const refusal = runCommand(s,answer)
+      assert.equal(refusal.status,'blocked')
+      assert.match(formatReply(refusal.parts),/straps hold.*bees/)
+      assert.deepEqual(s.getPlayerView(),closed)
+    }
+    for (const answer of ['fallen','roof','red lid','2']) {
+      s.restore(JSON.parse(pending))
+      const lift = runCommand(s,answer)
+      assert.equal(lift.turnsSpent,1)
+      assert.match(formatReply(lift.parts),/brass key/)
+      assert.ok(s.getPlayerView().visibleObjects.some(o=>o.id==='brass-key'))
+    }
+  }
+})
+
 test('taking the roof lifts it without carrying it, in either edition', () => {
   for (const s of pairedSessions()) {
     const setup = () => { for (const command of ['open gate','east','examine roof']) runCommand(s, command) }
     setup()
     const lift = runCommand(s, 'lift roof')
     const revealed = s.getPlayerView()
-    for (const command of ['take roof','get the roof','tak roo','get it','pick up the lid',null]) {
+    for (const command of ['take roof','get the roof','tak roo','get it','pick up the fallen lid',null]) {
       s.reset()
       setup()
       const result = command ? runCommand(s, command) : s.execute({verb:'take',noun:'roof'})
@@ -131,16 +157,37 @@ test('the scrap leaves with the sparrow, and only the key answers to ribbon on r
     assert.match(formatReply(runCommand(s, 'get scrap').parts),/flew off/)
     for (const input of ['drop key','get rib']) assert.equal(runCommand(s, input).status,'ok',input)
     for (const input of ['east','go into the shed']) assert.equal(runCommand(s, input).status,'ok',input)
-    assert.equal(runCommand(s, 'go shed').status,'blocked')
-    assert.equal(runCommand(s, 'give key').status,'ok')
-    for (const input of ['go shed','go she','enter shed','walk shed','go into the tool shed']) {
-      const result = runCommand(s, input)
-      assert.match(formatReply(result.parts),/empty hammer hook/)
-      assert.equal(result.turnsSpent,0)
-      assert.equal(s.getPlayerView().location?.id,'path')
-    }
+    assert.equal(s.getPlayerView().location.id,'path')
   }
   assert.deepEqual(sessions[0].getPlayerView(),sessions[1].getPlayerView())
+})
+
+test('the shed is a destination from the orchard and an object on the path', () => {
+  for (const s of pairedSessions()) {
+    for (const input of ['open gate','east','lift roof','take key']) runCommand(s,input)
+    for (const travel of ['go shed','go she','enter the shed','walk shed','go into the tool shed']) {
+      assert.equal(runCommand(s,travel).status,'ok',travel)
+      assert.equal(s.getPlayerView().location.id,'path')
+      assert.equal(runCommand(s,'north').status,'ok')
+    }
+    runCommand(s,'south to the shed')
+    for (const open of [false,true]) {
+      if (open) assert.equal(runCommand(s,'give key').status,'ok')
+      const path = s.getPlayerView()
+      assert.deepEqual(path.exits,[{id:'north',label:'North to the hives'}])
+      for (const input of ['inside','in','look inside shed','inspect shed','peek','peek inside','peek in shed','peek into the shed']) {
+        const result = runCommand(s,input)
+        assert.match(formatReply(result.parts),open ? /empty hammer hook/ : /locked/,input)
+        assert.equal(result.turnsSpent,0)
+        assert.deepEqual(s.getPlayerView(),path)
+      }
+      const move = runCommand(s,'go inside')
+      assert.equal(move.status,'blocked')
+      assert.equal(move.turnsSpent,0)
+    }
+    assert.equal(runCommand(s,'north to the hives').status,'ok')
+    assert.equal(runCommand(s,'fix roof').outcome,'victory')
+  }
 })
 
 test('abbreviations and longer commands produce the same journey in both editions', () => {

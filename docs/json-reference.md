@@ -74,7 +74,7 @@ A blocker needs `if` and `text`. It can apply effects or end the game. Otherwise
 
 For short commands and full sentences together, use `"parser":{"threeLetters":true,"twoWords":false}` at the top level. Both settings default to false. See [word matching and command length](commands.md#traditional-input-limits).
 
-When only a few cases need special rules, add `"fallback":"standard"` beside `rules` on a standard action. The first matching rule wins. If no rule matches, the standard handler runs. For example, *The Orchard* handles the shed doorway in GO and leaves ordinary exits to the standard handler. Set the argument restrictions and cost as you would for any replacement.
+When only a few cases need special rules, add `"fallback":"standard"` beside `rules` on a standard action. The first matching rule wins. If no rule matches, the standard handler runs. In *The Orchard*, INSIDE and INSPECT share the three-letter spelling INS. Both call EXAMINE. On the south path, a request without an object looks inside the shed. The standard handler describes a named object as usual. Set the argument restrictions and cost as you would for any replacement.
 
 ## Conditions
 

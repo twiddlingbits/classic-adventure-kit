@@ -79,6 +79,7 @@ Try these commands one at a time. Watch the location and inventory as you play.
 | `LIFT LATCH` | The gate opens and the courtyard description changes. |
 | `EAST` | You can now reach the orchard. |
 | `EXAMINE HIVE` | The game asks which one. Answer `WHITE`, then try `EXAMINE RED`. |
+| `OPEN LID` | Both hives have lids. Answer `WHITE` to see what holds that one in place. |
 
 *The Orchard* enables [three-letter matching](commands.md#traditional-input-limits). You can also use full words and longer commands such as `GO THROUGH THE GATE`. If you want to solve the mystery yourself, play on before reading the tutorials.
 

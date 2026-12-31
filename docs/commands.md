@@ -19,7 +19,7 @@ A ribbon sticks out from under the fallen roof in *The Orchard*. What would a pl
 | --- | --- |
 | Verb | `LIFT ROOF`, `TAKE ROOF`, `GET ROOF` |
 | Phrasing | `LOOK UNDER ROOF`, `LOOK UNDER THE ROOF` |
-| Name of an object | `RAISE LID`, `LIFT WOODEN ROOF` |
+| Name of an object | `RAISE FALLEN LID`, `LIFT WOODEN ROOF` |
 
 Give alternate names to the same object. If different verbs reach the same result, share the part of the rule that changes the world. Make sure a player can finish the game using simple commands in the offline shell. If the right action is hard to express, improve the clue, the vocabulary or the action itself.
 
@@ -45,6 +45,8 @@ Test representative wordings with [typed commands](testing.md#choose-which-paths
 3. The TypeScript handler or JSON rule receives `{"verb":"examine","noun":"red"}`. The game decides whether to reveal a glint of brass.
 
 With two visible hives, `EXAMINE HIVE` asks which one. Answer with `RED` or the number of the matching choice, starting at 1. Then `EXAMINE IT` can refer to the same hive. The game never needs to parse the article, adjective or pronoun.
+
+If your descriptions use the same word for two things, give both that alias. In *The Orchard*, the white hive has a tightly strapped lid and the fallen roof is the red hive’s lid. `OPEN LID` asks “Which lid?” Answer `WHITE` or `FALLEN`. The question costs no time. `OPEN WHITE LID` and `LIFT FALLEN LID` each identify one object immediately.
 
 At the shed, `UNLOCK SHED WITH KEY` can become `{"verb":"open","noun":"shed","preposition":"with","target":"brass-key"}`. Read the optional preposition only when it changes what happens, as in putting something IN a box or ON it.
 

@@ -62,7 +62,7 @@ Save the file. Run `npx cak check --json` to check that the game opens, then `np
 | `TAKE ROOF`, `GET ROOF` or `LIFT ROOF` | Choose one. The brass key appears and the roof stays in the orchard. |
 | `TAKE BEE KEY` | You get the brass key. |
 | `SOUTH`, then `GIVE KEY TO MRS FINCH` | Mrs Finch opens the shed and gives you a hammer. |
-| `GO SHED` | You peek inside the open shed and stay on the path. |
+| `PEEK INSIDE SHED` | You see the tools and stay on the path. |
 | `NORTH`, then `GET NAILS` | Mrs Finch has already started a nail in each corner. |
 | `FIX ROOF` | You repair the red hive and earn a jar of honey. |
 

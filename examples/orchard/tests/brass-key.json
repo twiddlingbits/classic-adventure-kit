@@ -29,7 +29,7 @@
     {"action":{"verb":"go","noun":"south"},"expect":{"status":"ok","location":"path","turn":5}},
     {"command":"talk to keeper","expect":{"status":"ok","textContains":"my key"}},
     {"command":"give the brass key to Mrs Finch","expect":{"status":"ok","outcome":null,"state":{"shedOpen":true},"textContains":["hammer","Quickly"],"turn":6,"inventory":["hammer"]}},
-    {"command":"go shed","expect":{"status":"ok","turn":6,"location":"path","textContains":"empty hammer hook"}},
+    {"command":"peek inside shed","expect":{"status":"ok","turn":6,"location":"path","exits":["north"],"textContains":"empty hammer hook"}},
     {"command":"north","expect":{"status":"ok","turn":7,"location":"orchard","textContains":"started a nail in each corner","textExcludes":"Quickly"}},
     {"command":"get nails","expect":{"status":"blocked","turn":7,"textContains":"set in the wood","inventory":["hammer"]}},
     {"command":"fix shed","expect":{"status":"blocked","textContains":"survived the storm","turn":7}},

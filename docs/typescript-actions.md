@@ -70,7 +70,7 @@ In [The Orchard](../examples/orchard/game.ts), find the handler for `open|pull|p
 | --- | --- | --- | --- |
 | OPEN GATE | `open` | `gate` | The latch lifts and the east exit appears. |
 | LIFT LATCH | `open` | `gate` | The latch is an alias of the gate. |
-| RAISE LID | `open` | `roof` | In the orchard, lifting the roof reveals the key. |
+| RAISE FALLEN LID | `open` | `roof` | In the orchard, lifting the roof reveals the key. |
 
 The handler checks for a missing noun once. It then branches on the object ID. If the player names a tool, the gate branch can explain that the latch lifts by hand. The shed branch checks whether the player has the right key.
 

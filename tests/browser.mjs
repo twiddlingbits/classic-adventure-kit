@@ -65,7 +65,7 @@ try {
     assert.match(result.question.prompt,/Which hive\?/)
     assert.deepEqual(result.question.choices.map(c=>c.id).sort(),['red','white'])
     assert.deepEqual(result.actions,[{verb:'examine',noun:'white'}])
-    assert.equal(result.answer,'Two leather straps hold the white lid snug. A steady humming comes from inside.')
+    assert.match(result.answer,/Two leather straps.*wooden lid.*steady humming/)
     assert.equal(result.finish,'victory')
     assert.deepEqual(result.undo,['ok','',7])
   }

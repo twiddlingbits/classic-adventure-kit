@@ -16,7 +16,7 @@ The pear, the climb and the changing sounds under the tree reward exploration. T
 
 ## Repeatable checks
 
-- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 200 steps in total. They check refusal and recovery, hidden exits, placement, two ways into the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
+- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 208 steps in total. They check refusal and recovery, hidden exits, placement, two ways to unlock the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
 - Run `node --test examples/orchard/game.test.ts`. Check all four parser setting combinations, undo of a single command, restoring a pending hive question, seeded WAIT and matching public replies and views. A direct assertion checks the repaired hive description. Play has ended by then, so it does not appear in the walkthrough transcript.
 - Run `npm test`, `npm run test:browser` and `npm run test:package`. These cover original game comparisons, both formats in Chrome, the plain and ANSI shells and the installed guide examples.
 
@@ -26,4 +26,8 @@ In a separate local replay of the human route, both editions produced matching r
 
 Start a fresh game. Open the gate before examining the fountain, then try the opposite order. The bird stays in the courtyard until it takes the ribbon. The room then shows ripples, even after a trip east and back. Mrs Finch calls to you once at the shed. Returning to the hives shows her holding the roof and the nails ready for the hammer.
 
-Scripted runs in the plain terminal, ANSI terminal and a local Take a Lantern browser test reached victory in both editions. The plain terminal printed the room on arrival. With a separate room panel, the latest quiet move showed the destination name. Earlier entries expanded to their full descriptions when the panel changed rooms. An independent review also checked both gate orders, undo and the return to the shed. Older saves can retain earlier descriptions.
+In the plain terminal, check that the introduction comes before `** The courtyard **`. Opening the gate should show the updated room with `Exits: East through the gate`. After giving Mrs Finch the key, check for the open shed and `Exits: North to the hives`. Taking the key should print only the pickup reply. With a full ANSI or web panel, the story keeps a quiet move’s destination name even after the next move.
+
+Try `OPEN LID` after examining both hives. Answer `WHITE` and check that the key stays hidden. Repeat the command and answer `FALLEN`. Save and restore the question to check both choices. Try `PEEK INSIDE` on the path with the shed locked, then again after the handoff. Neither attempt should move the player or cost a turn.
+
+An independent replay checked both editions against saves from the previous game. Older saves can retain earlier descriptions and exit labels. Start a fresh game to check the current wording.

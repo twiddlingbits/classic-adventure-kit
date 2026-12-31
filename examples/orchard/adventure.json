@@ -17,7 +17,7 @@
         {
           "id": "east",
           "destinationId": "orchard",
-          "label": "East",
+          "label": "East through the gate",
           "aliases": [
             "gate", "iron gate", "through gate", "through the gate", "through the iron gate",
             "through it", "orchard", "into orchard", "to orchard"
@@ -34,7 +34,7 @@
         {
           "id": "west",
           "destinationId": "courtyard",
-          "label": "West",
+          "label": "West through the gate",
           "aliases": [
             "gate", "iron gate", "through gate", "through the gate", "through the iron gate",
             "through it", "courtyard"
@@ -43,7 +43,7 @@
         {
           "id": "south",
           "destinationId": "path",
-          "label": "South",
+          "label": "South to the shed",
           "aliases": [
             "path", "south path", "shed", "to shed", "to the shed", "tool shed", "the tool shed",
             "into shed", "into the shed", "into tool shed", "into the tool shed", "to tool shed",
@@ -60,17 +60,11 @@
         {
           "id": "north",
           "destinationId": "orchard",
-          "label": "North",
+          "label": "North to the hives",
           "aliases": [
             "orchard", "path", "hives", "to orchard", "to the orchard", "back", "red hive",
             "roof"
           ]
-        },
-        {
-          "id": "inside",
-          "label": "Inside the shed",
-          "destinationId": "path",
-          "aliases": ["shed", "tool shed", "in"]
         }
       ]
     }
@@ -116,22 +110,23 @@
       "id": "white",
       "name": "White hive",
       "at": "orchard",
-      "aliases": ["white beehive", "hives"],
-      "description": "Two leather straps hold the white lid snug. A steady humming comes from inside."
+      "aliases": ["white beehive", "hives", "lid", "white lid", "white hive lid", "wooden lid", "white roof"],
+      "description": "Two leather straps hold its wooden lid firmly in place. A steady humming comes from inside."
     },
     {
       "id": "red",
       "name": "Red hive",
       "at": "orchard",
       "aliases": ["red beehive", "hives"],
-      "description": "The straps are torn. Something brass glints beneath the fallen roof."
+      "description": "The red hive stands open to the weather. Its leather straps hang torn and useless. Something brass glints beneath its fallen roof."
     },
     {
       "id": "roof",
       "name": "Fallen roof",
       "at": "orchard",
       "aliases": [
-        "lid", "fallen lid", "wooden roof", "hive roof", "red hive roof", "cover", "roof down"
+        "lid", "fallen lid", "red lid", "red hive lid", "wooden lid", "wooden roof", "hive roof",
+        "red hive roof", "cover", "roof down"
       ],
       "description": "A strand of red ribbon sticks out from under one edge."
     },
@@ -199,7 +194,7 @@
       "name": "Tool shed",
       "at": "path",
       "aliases": ["door", "shed door", "locked shed", "padlock", "lock"],
-      "description": "A bee is engraved on the brass padlock."
+      "description": "The shed is locked. A bee is engraved on the brass padlock."
     }
   ],
 
@@ -213,30 +208,27 @@
   },
 
   "actions": {
-    "go": {
-      "aliases": ["enter", "cross"],
-      "args": "noun",
-      "fallback": "standard",
-      "rules": [
-        {
-          "if": { "noun": "inside", "state": { "shedOpen": true } },
-          "text": "You peek inside. Rakes, spades, an empty hammer hook. Nothing else you need.",
-          "turns": 0
-        },
-        {
-          "if": { "noun": "inside" },
-          "text": "The shed is locked.",
-          "result": "blocked",
-          "turns": 0
-        }
-      ]
-    },
+    "go": { "aliases": ["enter", "cross"] },
 
     "examine": {
       "inheritAliases": false,
       "aliases": [
         "look at", "read", "watch", "look in", "look inside", "look into", "look up into",
-        "inspect"
+        "inspect", "inside", "in"
+      ],
+      "args": "noun",
+      "turns": 0,
+      "fallback": "standard",
+      "rules": [
+        {
+          "if": { "at": "path", "noun": false, "state": { "shedOpen": true } },
+          "text": "You peek inside. Rakes, spades, an empty hammer hook. Nothing else you need."
+        },
+        {
+          "if": { "at": "path", "noun": false },
+          "text": "The shed is locked.",
+          "result": "blocked"
+        }
       ]
     },
 
@@ -337,6 +329,10 @@
         {
           "if": { "noun": false },
           "text": "Open what?"
+        },
+        {
+          "if": { "noun": "white" },
+          "text": "The straps hold it firmly in place. The bees seem quite content with that arrangement."
         },
         {
           "if": { "noun": "strand" },
@@ -753,16 +749,16 @@
     },
 
     "peek": {
-      "aliases": ["peek inside", "peek into"],
+      "aliases": ["peek in", "peek inside", "peek into"],
       "args": "noun",
       "turns": 0,
       "rules": [
         {
-          "if": { "noun": "shed", "state": { "shedOpen": true } },
+          "if": { "at": "path", "any": [{ "noun": "shed" }, { "noun": false }], "state": { "shedOpen": true } },
           "text": "You peek inside. Rakes, spades, an empty hammer hook. Nothing else you need."
         },
         {
-          "if": { "noun": "shed" },
+          "if": { "at": "path", "any": [{ "noun": "shed" }, { "noun": false }] },
           "text": "The shed is locked.",
           "result": "blocked"
         },
@@ -851,7 +847,11 @@
           { "moveObject": "hammer", "to": "carried" },
           { "moveObject": "nails", "to": "orchard" },
           { "moveObject": "keeper", "to": "orchard" },
-          { "object": "shed", "name": "Tool shed (open)", "description": "The door stands open." },
+          {
+            "object": "shed",
+            "name": "Tool shed (open)",
+            "description": "The door stands open. Inside are rakes, spades and an empty hammer hook."
+          },
           {
             "location": "path",
             "description": "The tool shed stands open. The path leads north to the hives."

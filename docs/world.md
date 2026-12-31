@@ -15,6 +15,8 @@ Put what a player can see now in the location description. Use the action reply 
 
 Sketch the courtyard, orchard and south path. Draw an east exit from the courtyard and a west exit back. From the orchard, south leads to the shed. Mrs Finch waits there until the shed opens, then moves to the red hive. Walk the return route on paper before you add a locked door.
 
+Give each exit a label that helps the player picture the route, such as “West through the gate” or “South to the shed”. The shed itself is an object on the path. Players can see inside it without moving. Give a place its own exit when the player can actually go there.
+
 A **location** describes one place. An **exit** leads to another location. An **object** can stay in one place, like the gate, or travel with the player, like the key. The **state** records changing facts. The gate and the east exit both depend on `gateOpen`. The key starts at `nowhere`. Once discovered, its placement tells you whether the player has taken it or left it somewhere else.
 
 ## Define stable IDs and state

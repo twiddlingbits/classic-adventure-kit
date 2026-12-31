@@ -47,7 +47,7 @@ This is a short version of the SHAKE handler in *The Orchard*. It belongs inside
 | `meaning` | Give an optional AI parser a brief public description of the verb. Keep puzzle solutions private. |
 | `turns` | Set the cost of resolved attempts, including refusals. A cost on the returned result takes priority. |
 
-Use [verb and object aliases](commands.md#how-matches-are-chosen) for alternate wording. In *The Orchard*, GO SHED resolves to the south exit in the orchard and the shed entrance on the path. The GO handler checks whether the door is unlocked before showing the inside.
+Use [verb and object aliases](commands.md#how-matches-are-chosen) for alternate wording. In *The Orchard*, GO SHED follows the south exit from the hives. On the path, the shed is an object. PEEK INSIDE SHED checks the lock and lets the player look in from the path. The only exit leads north to the hives.
 
 Set `g.unknown = word => ...` to return a custom message for an unknown verb. Return a string and leave game data unchanged. Mutating the world in `g.unknown` throws and rolls back the line.
 

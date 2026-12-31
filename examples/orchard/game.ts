@@ -34,7 +34,7 @@ export default defineGame({
         {
           id: 'east',
           destinationId: 'orchard',
-          label: 'East',
+          label: 'East through the gate',
           hidden: true,
           aliases: [
             'gate', 'iron gate', 'through gate', 'through the gate', 'through the iron gate',
@@ -54,7 +54,7 @@ export default defineGame({
         {
           id: 'west',
           destinationId: 'courtyard',
-          label: 'West',
+          label: 'West through the gate',
           aliases: [
             'gate', 'iron gate', 'through gate', 'through the gate', 'through the iron gate',
             'through it', 'courtyard'
@@ -63,7 +63,7 @@ export default defineGame({
         {
           id: 'south',
           destinationId: 'path',
-          label: 'South',
+          label: 'South to the shed',
           aliases: [
             'path', 'south path', 'shed', 'to shed', 'to the shed', 'tool shed', 'the tool shed',
             'into shed', 'into the shed', 'into tool shed', 'into the tool shed', 'to tool shed',
@@ -82,13 +82,12 @@ export default defineGame({
         {
           id: 'north',
           destinationId: 'orchard',
-          label: 'North',
+          label: 'North to the hives',
           aliases: [
             'orchard', 'path', 'hives', 'to orchard', 'to the orchard', 'back', 'red hive',
             'roof'
           ]
-        },
-        { id: 'inside', destinationId: 'path', label: 'Inside the shed', aliases: ['shed', 'tool shed', 'in'] }
+        }
       ]
     }
   ],
@@ -133,21 +132,26 @@ export default defineGame({
       id: 'white',
       name: 'White hive',
       at: 'orchard',
-      aliases: ['white beehive', 'hives'],
-      description: 'Two leather straps hold the white lid snug. A steady humming comes from inside.'
+      aliases: ['white beehive', 'hives', 'lid', 'white lid', 'white hive lid', 'wooden lid', 'white roof'],
+      description: 'Two leather straps hold its wooden lid firmly in place. A steady humming comes from inside.'
     },
     {
       id: 'red',
       name: 'Red hive',
       at: 'orchard',
       aliases: ['red beehive', 'hives'],
-      description: 'The straps are torn. Something brass glints beneath the fallen roof.'
+      description:
+        'The red hive stands open to the weather. Its leather straps hang torn and useless. ' +
+        'Something brass glints beneath its fallen roof.'
     },
     {
       id: 'roof',
       name: 'Fallen roof',
       at: 'orchard',
-      aliases: ['lid', 'fallen lid', 'wooden roof', 'hive roof', 'red hive roof', 'cover', 'roof down'],
+      aliases: [
+        'lid', 'fallen lid', 'red lid', 'red hive lid', 'wooden lid', 'wooden roof', 'hive roof',
+        'red hive roof', 'cover', 'roof down'
+      ],
       description: 'A strand of red ribbon sticks out from under one edge.'
     },
     {
@@ -214,7 +218,7 @@ export default defineGame({
       name: 'Tool shed',
       at: 'path',
       aliases: ['door', 'shed door', 'locked shed', 'padlock', 'lock'],
-      description: 'A bee is engraved on the brass padlock.'
+      description: 'The shed is locked. A bee is engraved on the brass padlock.'
     }
   ],
 
@@ -225,19 +229,16 @@ export default defineGame({
     g.standard(['look', 'inventory', 'drop', 'wait'])
 
     // g.action registers a handler for a verb and its aliases, separated by |.
-    // g.examine returns the current description of the object the parser identified.
+    // INSIDE and INSPECT both shorten to INS. With no object on the south path,
+    // look inside the shed. Otherwise g.examine describes the named object.
     g.action(
-      'examine|look at|read|watch|look in|look inside|look into|look up into|inspect',
-      ({ noun }) => g.examine(noun),
+      'examine|look at|read|watch|look in|look inside|look into|look up into|inspect|inside|in',
+      ({ noun }) => !noun && g.locationId === 'path' ? peek('shed') : g.examine(noun),
       { args: 'noun', turns: 0 }
     )
 
-    // g.go follows an exit. The shed is a special case. Players can only peek inside.
-    g.action(
-      'go|walk|enter|cross',
-      action => (action.noun === 'inside' ? peek('shed') : g.go(action)),
-      { args: 'noun' }
-    )
+    // GO SHED follows the south exit. On the path the shed is an object.
+    g.action('go|walk|enter|cross', action => g.go(action), { args: 'noun' })
 
     g.action(
       'take|get|pick up|catch',
@@ -352,12 +353,12 @@ export default defineGame({
     )
 
     function peek(noun?: string) {
-      if (noun !== 'shed') return g.fail('You can’t use that here.')
+      if (g.locationId !== 'path' || (noun && noun !== 'shed')) return g.fail('You can’t use that here.')
       if (!g.state.shedOpen) return g.fail('The shed is locked.')
       return g.ok(insideShed, { turns: 0 })
     }
 
-    g.action('peek|peek inside|peek into', ({ noun }) => peek(noun), { args: 'noun', turns: 0 })
+    g.action('peek|peek in|peek inside|peek into', ({ noun }) => peek(noun), { args: 'noun', turns: 0 })
 
     // g.locationId is the current location's ID.
     g.action(
@@ -377,6 +378,9 @@ export default defineGame({
       'open|pull|push|unlatch|unlock|lift|raise',
       ({ noun, target }) => {
         if (!noun) return g.fail('Open what?')
+        if (noun === 'white') {
+          return g.fail('The straps hold it firmly in place. The bees seem quite content with that arrangement.')
+        }
         if (noun === 'strand') {
           return g.fail('The ribbon is pinned under the roof. You’ll have to lift it first.')
         }
@@ -583,7 +587,7 @@ export default defineGame({
         g.place('nails', 'orchard')
         g.place('keeper', 'orchard')
         g.objects.shed.name = 'Tool shed (open)'
-        g.objects.shed.description = 'The door stands open.'
+        g.objects.shed.description = 'The door stands open. Inside are rakes, spades and an empty hammer hook.'
         g.location.description = 'The tool shed stands open. The path leads north to the hives.'
 
         // g.locations lets us update another location before the player arrives.

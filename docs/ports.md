@@ -6,7 +6,7 @@ Use this index to find the game that exercises a particular rule. Each title lin
 
 | Game | What it tests |
 | --- | --- |
-| [The Orchard](../examples/orchard/tests) | The teaching example checks three-letter commands, ambiguous hives, revealing the key, handing it over and finishing the repair. |
+| [The Orchard](../examples/orchard/tests) | The teaching example checks three-letter commands, ambiguous hives and lids, revealing the key, handing it over and finishing the repair. |
 
 ## Additional games in the source repository
 
