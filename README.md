@@ -46,8 +46,6 @@ Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Typ
 
 Follow the [authoring guide](docs/authoring.md) to change a clue in *The Orchard* and start your own game in JSON or TypeScript.
 
-<a id="test-the-kit"></a>
-
 ## Test Classic Adventure Kit
 
 If you cloned the [source repository](https://github.com/twiddlingbits/classic-adventure-kit), run `npm ci` and `npm test` from its root. See [what each game tests](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/docs/ports.md) and [how to run the catalog tests](docs/testing.md#run-all-games-from-the-source-checkout).
