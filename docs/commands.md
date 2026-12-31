@@ -49,6 +49,28 @@ The **host** handles player input and displays the results. The two terminal hos
 
 For example, [Take a Lantern](https://www.takealantern.com/authoring/classic/hosting/) uses OpenAI’s **GPT-6 Luna** (`gpt-6-luna`) with medium reasoning effort for its optional Classic parser. It can translate “go back and get the ruby” into ordinary moves and a pickup using rooms the player has visited. Your game decides whether each action succeeds.
 
+### Help the AI parser understand your game
+
+Imagine a player types “Move the roof so I can see underneath.” How would the parser know that counts as OPEN? The answer is in the public `meaning` of OPEN in both editions of *The Orchard*.
+
+> Open a gate or door, or move something to see underneath.
+
+The description connects the player’s words to an action. It leaves the discovery under the roof to the game.
+
+- **Name things the way players see them.** If a description mentions a latch, include `latch` among the gate’s aliases. Put recurring sights and sounds in the room description if players can act on them. Take a Lantern sends the current scene, available verbs and recent actions with their status. Luna can see that a move was blocked. It doesn’t see the reply the player read or your private rules.
+- **Explain what the character does.** Use aliases for other names and `meaning` for intent. In [JSON](json-reference.md#actions-and-time), put `meaning` on the action. In [TypeScript](typescript-reference.md#register-a-verb), include it in the options for `g.action`. If the verb takes no object, set `args` to `"none"`.
+- **Describe timing when it matters.** For a room where a bell rings regularly, WAIT might mean “Let a turn pass. To time an action with a recurring sound, wait just before that action.” Leave out which route is safe, what the bell unlocks and any hidden conditions.
+
+Try these requests from the same starting position, several times each. Check which actions ran, their order and the turns spent.
+
+| Player request | What to check |
+| --- | --- |
+| “Head east as the bell rings.” | If the next ring is still to come, WAIT precedes GO EAST even though the player mentions the bell last. |
+| “Go east, then wait for the bell.” | GO EAST comes first. The game can interrupt the sequence. |
+| “Sneak east.” | If there’s no way to sneak, the parser should ask for a rephrase. The player hasn’t chosen to use the bell. |
+
+First verify the individual actions in the terminal. Then try the longer phrases in an AI-enabled host. A [walkthrough](testing.md#choose-which-paths-to-test) can check how the game handles an action sequence. Only the live parser test checks how it interprets the sentence.
+
 ### Commands and aliases
 
 The two formats share these standard verbs and aliases when enabled. In JSON, add aliases to the main verb. Standard aliases stay active unless you set [`inheritAliases`](json-reference.md#actions-and-time) to `false`. For example, a separate `read` action would normally conflict with EXAMINE. In TypeScript, omit the standard verb when registering your own handler for it.

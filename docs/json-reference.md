@@ -29,7 +29,7 @@ Start by [listing likely player commands](commands.md#support-the-words-players-
 
 Standards include LOOK, INVENTORY, EXAMINE, TAKE, DROP, WAIT and GO. Containers supply PUT and, for lids, OPEN and CLOSE. LOOK, INVENTORY and EXAMINE start free. A host reading the room or inventory panel costs no time.
 
-Each key in `actions` is a lowercase verb ID. Supply `aliases`, a short public `meaning`, or flags as needed. An optional AI interpreter sees the meaning. Keep solutions out of it.
+Each key in `actions` is a lowercase verb ID. Supply `aliases`, a short public `meaning`, or flags as needed. [Use the meaning to explain the action to an AI parser](commands.md#help-the-ai-parser-understand-your-game). Keep solutions in the rules.
 
 | Field | Behavior |
 | --- | --- |

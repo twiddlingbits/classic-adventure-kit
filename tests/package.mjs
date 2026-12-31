@@ -57,6 +57,13 @@ try {
   for(const path of orchardFiles) assert.deepEqual(readFileSync(join(cwd,path)),readFileSync(join('examples/orchard',path)))
   assert.ok(readFileSync(join(cwd,'AGENTS.md'),'utf8').includes('npx cak guide'))
   const kit=join(cwd,'node_modules','classic-adventure-kit')
+  const commandsGuide=readFileSync(join(kit,'docs','commands.md'),'utf8')
+  const openMeaning=JSON.parse(readFileSync(join(cwd,'adventure.json'),'utf8')).actions.open.meaning
+  assert.ok(commandsGuide.includes('> '+openMeaning), 'Explain OPEN using the shipped Orchard meaning')
+  assert.ok(readFileSync(join(cwd,'game.ts'),'utf8').includes(openMeaning))
+  for(const page of ['json-reference','typescript-actions','puzzle-design'])
+    assert.ok(readFileSync(join(kit,'docs',page+'.md'),'utf8').includes('commands.md#help-the-ai-parser-understand-your-game'))
+  assert.ok(commandsGuide.includes('### Help the AI parser understand your game'))
   const manifest=JSON.parse(readFileSync(join(kit,'package.json'),'utf8'))
   const failed=spawnSync(process.execPath,[join(kit,manifest.bin.cak),'create','incomplete'],{
     cwd:parent,env:{...env,npm_config_package_lock_only:'true'},encoding:'utf8',windowsHide:true,timeout:60000

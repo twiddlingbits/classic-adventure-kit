@@ -96,7 +96,7 @@ Return `g.ok(text)` for success and `g.fail(text)` for a refusal. Success, atten
 
 Use `g.on('after', ...)` for a consequence of a successful action, including free ones. Use `g.on('turnEnd', ...)` for a lamp or deadline. A result with `turns: 3` runs the action once and advances up to three ticks. A timed warning can interrupt the wait. Event handlers may return a result without a cost or finish without returning anything. See [the order of events](architecture.md#from-one-line-to-one-action).
 
-Set a short public `meaning` in the action options, such as `{meaning: "Offer a reachable object to someone."}`. An optional AI parser sees that explanation. Keep the solution and outcome in your handler.
+Set a short public `meaning` in the action options, such as `{meaning: "Offer a reachable object to someone."}`. [Use the meaning to explain the action to an AI parser](commands.md#help-the-ai-parser-understand-your-game). Keep the solution and outcome in your handler.
 
 Use `parser: { twoWords: true, threeLetters: true }` for a traditional two-word game. The switches are independent. Use `literal: true` for a code such as `ENTER 0015`, `magic: true` for a spoken verb, or `inventoryOnly: true` to restrict the noun to carried items. Use [ordinary vocabulary](commands.md#how-matches-are-chosen) to make the same actions available to every host.
 

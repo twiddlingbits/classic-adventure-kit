@@ -30,7 +30,7 @@ Keep a changing fact in one place. For instance, the roof can hide the key until
 
 ## Respect the words you put on screen
 
-For each intended solution, [plan the commands a player might type](commands.md#support-the-words-players-will-try). Include other ways to describe the same move even when the clue never uses those words.
+For each intended solution, [plan the commands a player might type](commands.md#support-the-words-players-will-try). Include other ways to describe the same move even when the clue never uses those words. If players can use an AI parser, [test the difference between naming a method and asking for a result](commands.md#help-the-ai-parser-understand-your-game).
 
 If the description says a **latch** holds the gate shut, try LIFT LATCH as well as OPEN GATE. Both should reach the same action. If a player names a hive without specifying which one, ask for the color. A good clarification lets them answer RED without repeating the command.
 
