@@ -110,6 +110,11 @@ try {
     assert.ok(readme.includes('https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/'+file), 'Missing catalog link to '+file)
   const quickStart = readme.replaceAll('\r','').split('```sh\n')[1].split('```')[0].trim().split('\n')
   assert.deepEqual(quickStart, ['npx -y classic-adventure-kit create orchard','cd orchard','npx cak play --ansi'])
+  const adventurePrompt = readme.match(/`npx -y classic-adventure-kit create ([a-z-]+)`/)
+  assert.ok(adventurePrompt, 'Missing project setup command in the authoring prompt')
+  const folder = adventurePrompt[1]
+  assert.match(npm([...create,folder],parent),/npx cak play --ansi/)
+  assert.match(npm(['exec','--offline','--','cak','play','--ansi'],join(parent,folder),'quit\n'),/The Orchard/)
   assert.deepEqual(readFileSync(join(kit,manifest.bin.cak)),readFileSync(manifest.bin.cak))
   const play = quickStart[2].split(' ').slice(1)
   assert.match(npm(['exec','--offline','--',...play],cwd,'examine gate\nquit\n'),/latch/i)

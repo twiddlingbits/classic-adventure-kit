@@ -28,6 +28,12 @@ In your own host, you can use an AI model as a **sophisticated natural-language 
 
 Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adventure-kit), lets you build games with the **Thinking engine**, where an AI Game Master uses your plain-English adventure module to decide what happens.
 
+## Write an adventure
+
+Follow the [authoring guide](docs/authoring.md) to change a clue in *The Orchard* and start your own game in JSON or TypeScript.
+
+**Or ask your AI assistant** “Use `npx -y classic-adventure-kit create castaway` to start a new game. Follow `AGENTS.md` in the new folder. Write a text adventure where I’m a castaway stranded on an island. Pirates buried their treasure here years ago. Give me a trail of clues to follow, then launch the game in ANSI terminal mode.”
+
 ## Play a game
 
 Classic Adventure Kit includes one simple adventure, *The Orchard*, in both JSON and TypeScript. With [Node.js 24 or newer](https://nodejs.org/) installed, run these commands to create a new `orchard` folder and play the TypeScript edition.
@@ -41,10 +47,6 @@ npx cak play --ansi
 Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell. For JSON, run `npx cak play --json --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
 
 **Using a coding assistant?** Give it this prompt instead. “Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.”
-
-## Write an adventure
-
-Follow the [authoring guide](docs/authoring.md) to change a clue in *The Orchard* and start your own game in JSON or TypeScript.
 
 ## Test Classic Adventure Kit
 
