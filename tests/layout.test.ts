@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { stripVTControlCharacters as strip } from 'node:util'
 import { spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { render, titleScreen } from '../cli/ansi.ts'
+import { render, scene, titleScreen } from '../cli/ansi.ts'
 import { widthOf, wrap } from '../cli/text.ts'
 import { host } from '../cli/host.ts'
 import { defineGame, loadRules } from '../src/index.ts'
@@ -28,6 +28,25 @@ test('normal prose wraps on word boundaries in both panels and the text shell',(
     assert.match(frame,/> look$/)
   }
 })
+test('ANSI moves whole object and exit names to a new line, including names with commas',()=>{
+  const view={
+    screen:'play' as const,title:'Hall',turn:0,
+    visibleObjects:[{name:'Polished brass'},{name:'Helmeted skeleton'}],
+    inventory:[{name:'Copper lamp'},{name:'Rope, tightly coiled'}],
+    exits:[{label:'West to the road'},{label:'East through the gate'}],
+    carriedContents:[{name:'A miniature clock with very long brass hands'}]
+  }
+  assert.ok(scene(view).includes('You see     Polished brass, Helmeted skeleton'))
+  for (const columns of [25,39,40,41]) {
+    const frame=strip(render(view,[],{draft:'',cursor:0,offset:0},columns,40))
+    assert.match(frame,/Polished brass,\r\n *Helmeted skeleton/)
+    assert.match(frame,/Copper lamp,\r\n *Rope, tightly coiled/)
+    assert.match(frame,/West to the road,\r\n *East through the gate/)
+    assert.ok(frame.includes('A miniature clock'))
+    assert.ok(frame.split('\r\n').every(line=>widthOf(line)<columns))
+  }
+})
+
 test('LOOK prints the whole room in the stream even with the same scene above it',()=>{
   const data = {
     id:'attic',title:'Attic',initial:{},start:'top',opening:'The door shuts.',

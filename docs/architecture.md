@@ -66,6 +66,8 @@ Each system file below has a corresponding guide. Use [the three package entry p
 
 The terminal displays use a small `TerminalHost` adapter. Its `view()` supplies public information. Its `start()` and `input(line)` methods can return a transcript entry immediately or asynchronously. Returning `null` ends play. Only the Classic adapter needs to know about the parser, save files and game actions. The two packages share the display code and plain text formatter. Each package installs and runs independently.
 
+A terminal host can supply a title credit and a picture sized to fit the available rows and columns. The shared display accepts character art or a bitmap for a terminal that supports sixel, Kitty graphics or iTerm2 images. The host selects the format. The display checks the payload and writes the control sequences itself. Typing updates only the command row. The Classic player supplies its credit and the author’s text title or ANSI title art.
+
 Register handlers once per new session. Read changing data through the world inside each handler. A mutable module variable or closure counter would disappear on the next replica. A save includes mutable locations and objects, placements, author variables, clock, random sequence, score, ending, focus and pending question. A change to the save format or an incompatible game revision should fail explicitly. Increase the game's `saveVersion` when old progress no longer makes sense.
 
 ## From one line to one action

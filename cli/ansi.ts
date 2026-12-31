@@ -1,6 +1,6 @@
 import { emitKeypressEvents, type Key } from 'node:readline'
 import type { PanelEntry, TerminalHost, TerminalView } from './terminal.ts'
-import { plain, widthOf, wrap, styled, pictureRows } from './text.ts'
+import { plain, widthOf, wrap, styled, pictureRows, eraseKitty } from './text.ts'
 
 const reset = '\x1b[0m'
 const accent = '\x1b[1;33m'
@@ -16,10 +16,12 @@ function working(columns:number) {
   return center(accent+'Working…'.slice(0,Math.max(1,columns-1))+reset,columns)
 }
 
-export function titleScreen(view: TerminalView, width:number, height:number, picture?: TerminalHost['picture'], titleCredit?:string) {
+type Screen = {text: string; protocol?: 'kitty' | 'iterm' | 'sixel'}
+
+function titlePage(view: TerminalView, width:number, height:number, picture?: TerminalHost['picture'], titleCredit?:string): Screen {
   const available=Math.max(1,width-1)
   const prompt=['Press Enter to begin.','Press Enter','Enter'].find(s=>s.length<=available) ?? '↵'
-  if (height<=1) return clear+center(prompt,width)
+  if (height<=1) return {text:clear+center(prompt,width)}
   const art = styled(view.titleArt ?? '')
   const rows = art.split('\n')
   const rule=faint+'─'.repeat(Math.max(1,Math.min(width-2,widthOf(view.title)+12)))+reset
@@ -40,19 +42,70 @@ export function titleScreen(view: TerminalView, width:number, height:number, pic
     ...(fits ? rows.map(r=>inset+r+reset) : []),
     ...(fits && !includesTitle ? [''] : []),
     ...(fits && includesTitle ? [] : title.slice(0,space))]
-  const image=pictureRows(picture,available,space-lines.length-1)
-  if (image.length) lines.push('',...image.map(s=>center(s,width)))
+  const image=pictureRows(picture,available,space-lines.length-1,true)
+  const first=lines.length+2
+  if (image.lines.length) lines.push('',...image.lines.map(s=>image.bitmap ? '' : center(s,width)))
   lines.push(...footer)
-  return clear+'\r\n'.repeat(Math.floor((height-lines.length)/2))+lines.join('\r\n')
+  const padding=Math.floor((height-lines.length)/2)
+  let text=clear+'\r\n'.repeat(padding)+lines.join('\r\n')
+  if (image.bitmap) {
+    const column=1+Math.floor((width-image.bitmap.columns)/2)
+    text+=cursorAt(padding+first,column)+image.bitmap.sequence+cursorAt(padding+lines.length,widthOf(footer.at(-1)!)+1)
+  }
+  return {text,protocol:image.bitmap?.protocol}
+}
+
+export function titleScreen(...args:Parameters<typeof titlePage>) {
+  return titlePage(...args).text
+}
+
+// Wrap at the boundaries supplied by the game. An object name can itself
+// contain commas, spaces or wide characters.
+function listRows(names:string[], width:number, prefix='') {
+  const lines:string[]=[]
+  let line=prefix
+  names.forEach((name,i)=>{
+    const item=plain(name)
+    const token=i+1<names.length && widthOf(item)!==width ? item+',' : item
+    const next=line+(line && line!==prefix ? ' ' : '')+token
+    if (!next.includes('\n') && widthOf(next)<=width) {
+      line=next
+      return
+    }
+    if (line) lines.push(line.trimEnd())
+    const rows=wrap(token,width)
+    line=rows.pop()!
+    lines.push(...rows)
+  })
+  return [...lines,line]
+}
+
+function sceneRows(view:TerminalView,width?:number) {
+  const description=view.location?.description ?? ''
+  const lines=width ? [...wrap(description,width),''] : [description,'']
+  const names=(objects:{name:string}[])=>objects.map(o=>o.name)
+  function field(title:string, value:string | string[]) {
+    const prefix=title.padEnd(12)
+    if (!width) return [prefix+(typeof value==='string' ? value : value.join(', '))]
+    if (width<28) {
+      if (typeof value==='string') return wrap(prefix+value,width)
+      if (width<=12) return [...wrap(title,width),...listRows(value,width)]
+      return listRows(value,width,prefix)
+    }
+    const rows=typeof value==='string' ? wrap(value,width-12) : listRows(value,width-12)
+    return rows.map((row,n)=>(n ? '            ' : label+prefix+reset)+row)
+  }
+  if (view.visibleObjects?.length) lines.push(...field('You see',names(view.visibleObjects)))
+  lines.push(...field('Exits',view.exits?.length ? view.exits.map(e=>e.label) : 'none known'))
+  lines.push(...field('Carrying',view.inventory?.length ? names(view.inventory) : 'nothing'))
+  if (view.carriedContents?.length) lines.push(...field('Inside',names(view.carriedContents)))
+  if (view.objective) lines.push(...field('Goal',view.objective))
+  for (const goal of view.optionalObjectives ?? []) lines.push(...field('Optional',goal))
+  return lines
 }
 
 export function scene(view:TerminalView) {
-  const list = (choices: {name:string}[] = []) => choices.map(o=>o.name).join(', ')
-  return [view.location?.description ?? '','',...(view.visibleObjects?.length ? ['You see     '+list(view.visibleObjects)] : []),
-    'Exits       '+(view.exits?.map(e=>e.label).join(', ')||'none known'),'Carrying    '+(list(view.inventory)||'nothing'),
-    ...(view.carriedContents?.length ? ['Inside      '+list(view.carriedContents)] : []),
-    ...(view.objective ? ['Goal        '+view.objective] : []),
-    ...(view.optionalObjectives ?? []).map(goal=>'Optional    '+goal)]
+  return sceneRows(view)
 }
 
 export type Editor = {draft:string; cursor:number; offset:number}
@@ -99,15 +152,18 @@ function frame(view:TerminalView, log:Log, editor:Editor, columns:number, height
     accent+name+reset+' '.repeat(width-widthOf(name)-count.length)+faint+count+reset :
     accent+wrap(name,width)[0]+reset
   const question=view.question ? wrap(view.question.prompt,width) : []
-  const details=scene(view).flatMap((s,i)=>{
-    if (i<2 || width<28) return wrap(s,width)
-    const words=wrap(s.slice(12),width-12)
-    return words.map((row,n)=>(n ? '            ' : label+s.slice(0,12)+reset)+row)
-  })
+  const details=sceneRows(view,width)
   const compact = details.length+question.length+7>height
-  const image=pictureRows(picture,width,height-details.length-question.length-9)
+  const area=height-details.length-question.length-9
+  const gapFits=height>=20 && area>=2
+  const image=pictureRows(picture,width,gapFits ? area-1 : area,true)
+  const gap=image.lines.length && gapFits ? [''] : []
+  const imageRow=(height>=20 ? 3 : 2)+gap.length
+  const imageWidth=image.bitmap?.columns ?? Math.max(0,...image.lines.map(widthOf))
+  const margin=' '.repeat(Math.floor((width-imageWidth)/2))
+  const imageLines=image.bitmap ? image.lines : image.lines.map(line=>margin+line)
   const top=compact ? [head,...(width>=23 && height>=9 ? [faint+'F2 for full scene'+reset] : [])] :
-    [...(height>=20?['']:[]),head,...image,'',...details,'']
+    [...(height>=20?['']:[]),head,...gap,...imageLines,'',...details,'']
   const divider=faint+'─'.repeat(width)+reset
   const space=Math.max(1,height-top.length-2-question.length)
   const rows=transcript(log,view,!compact && !!view.location).flatMap(s=>wrap(s,width).map(row=>row.startsWith('> ') ? label+row+reset : row))
@@ -120,7 +176,10 @@ function frame(view:TerminalView, log:Log, editor:Editor, columns:number, height
   const screen=[...top,divider,...visible,...pad,...question].map(row=>inset+row)
   screen.push(prompt.text)
   const row=Math.min(height,screen.length)
-  return {row,text:clear+screen.slice(-row).join('\r\n')+cursorAt(row,prompt.column)}
+  // Paint after the empty rows and surrounding text. Never write spaces over pixels.
+  let text=clear+screen.slice(-row).join('\r\n')
+  if (image.bitmap) text+=cursorAt(imageRow,inset.length+margin.length+1)+image.bitmap.sequence
+  return {row,text:text+cursorAt(row,prompt.column),protocol:image.bitmap?.protocol}
 }
 
 export function render(...args:Parameters<typeof frame>) {
@@ -137,6 +196,12 @@ export function playAnsi(game:TerminalHost):Promise<void> {
   let index=0, saved='', started=false, closed=false
   const raw=input.isRaw
   let view:TerminalView
+  let previous:Screen['protocol']
+  function paint(next:Screen) {
+    const erase=previous==='kitty' ? eraseKitty : ''
+    previous=next.protocol
+    output.write(erase+next.text)
+  }
 
   let prompt: {columns:number;rows:number;row:number} | undefined
   const draw=()=> {
@@ -147,10 +212,10 @@ export function playAnsi(game:TerminalHost):Promise<void> {
       if (started) {
         const next=frame(view,log,editor,columns,rows,game.picture,waiting)
         prompt={columns,rows,row:next.row}
-        output.write(next.text)
+        paint(next)
       } else if (waiting) {
-        output.write(clear+'\r\n'.repeat(Math.max(0,Math.floor((rows-1)/2)))+working(columns))
-      } else output.write(titleScreen(view,columns,rows,game.picture,game.titleCredit))
+        paint({text:clear+'\r\n'.repeat(Math.max(0,Math.floor((rows-1)/2)))+working(columns)})
+      } else paint(titlePage(view,columns,rows,game.picture,game.titleCredit))
     } catch (error) { stop(error) }
   }
   // Only the command row changes during editing. A resize invalidates its position.
@@ -176,6 +241,7 @@ export function playAnsi(game:TerminalHost):Promise<void> {
     try {
       input.setRawMode(raw)
       input.pause()
+      if (previous) output.write((previous==='kitty' ? eraseKitty : '')+clear)
       output.write(reset+'\x1b[?1049l')
     } catch (failure) { error ??= failure }
     try { game.close?.() } catch (failure) { error ??= failure }
@@ -205,7 +271,7 @@ export function playAnsi(game:TerminalHost):Promise<void> {
       } else if (k.name==='pageup' || k.name==='pagedown') {
         editor.offset+=(k.name==='pageup'?1:-1)*Math.max(1,Math.floor(output.rows/4))
       } else if (k.name==='f2') {
-        log.push(...scene(game.view()))
+        log.push(...sceneRows(game.view(),dimensions(output.columns).width).map(plain))
         editor.offset=0
       } else if (k.name==='up' || k.name==='down') {
         if (index===history.length) saved=editor.draft
@@ -271,6 +337,7 @@ export function playAnsi(game:TerminalHost):Promise<void> {
   output.on('resize',draw)
   process.on('SIGTERM',close)
   process.on('SIGINT',close)
+  input.resume()
   draw()
   return finished
 }
