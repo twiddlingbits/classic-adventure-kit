@@ -39,7 +39,7 @@ test('log is opt-in, survives EOF, preserves output and never replaces a previou
   const files=readdirSync(folder)
   assert.equal(files.length,1)
   const file=join(folder,files[0])
-  assert.ok(logged.stderr.includes(file))
+  assert.equal(logged.stderr,'Logging to: '+file+'\n\n')
   const text=readFileSync(file,'utf8')
   assert.match(text,/aviary \| typescript \| plain/)
   assert.match(text,/> exaine gate\n  \[unknown \+0\]/)

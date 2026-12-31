@@ -82,6 +82,6 @@ export function openPlaytestLog(file:string, session:GameSession<unknown>, mode:
   process.once('exit',()=>closeSync(fd))
   const write = (text:string) => writeFileSync(fd,text)
   write('Playtest | '+single(session.getPlayerView().title)+' | '+session.gameId+' | '+session.format+' | '+mode+'\n')
-  console.error('Recording playtest commands and replies in '+single(file))
+  console.error('Logging to: '+single(file)+'\n')
   return playtestRecorder(write)
 }
