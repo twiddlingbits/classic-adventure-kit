@@ -1,8 +1,8 @@
 # Classic Adventure Kit
 
-Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. Classic Adventure Kit provides tested code for moving between locations, managing inventory and counting turns.
+Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. Classic Adventure Kit gives you two ways to write your game — JSON rules or TypeScript functions. A clean interface separates the game engine from the host, so the same adventure can run in a terminal, a desktop app or a browser.
 
-**Choose how you want to run your game.** Classic Adventure Kit includes two terminal players. You can also use the same adventure in a desktop app or a browser.
+**Choose how you want to run or distribute your game.**
 
 - **Plain text (TTY)** — Play in your shell, or [pipe in commands and capture the transcript](docs/terminal.md#pipe-commands-into-a-game).
 - **ANSI terminal** — Play in a [full-screen terminal](docs/terminal.md) with a location panel above the scrolling story.
@@ -11,7 +11,7 @@ Classic Adventure Kit is a free, open-source toolkit for writing, testing and pl
 - **Your own website** — [Embed the game](docs/hosting.md) so visitors can play in a browser.
 - **Take a Lantern** — [Submit your adventure](docs/authoring.md#share-your-game-on-take-a-lantern) for review and publication.
 
-Classic Adventure Kit gives you two ways to write your game — JSON rules or TypeScript functions. Many adventures work equally well in either format. Choose the way you prefer to write.
+Many adventures work equally well in JSON or TypeScript. Choose the way you prefer to write.
 
 - With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
 - With the **[TypeScript framework](docs/typescript.md)**, write functions to handle actions. You have the power and flexibility of a full programming language for calculations, branching and reusable puzzle logic.
