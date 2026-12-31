@@ -38,11 +38,9 @@ cd orchard
 npx cak play --ansi
 ```
 
-Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell.\
-For JSON, run `npx cak play --json --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
+Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell. For JSON, run `npx cak play --json --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
 
-**Or give this prompt to a coding assistant**\
-“Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.”
+**Using a coding assistant?** Give it this prompt instead. “Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.”
 
 ## Write an adventure
 
@@ -58,8 +56,7 @@ Run these commands inside `orchard`. Add `--json` or `--typescript` to choose an
 - `npx cak test` runs the walkthroughs in `tests/`.
 - `npx cak play --log` records a [private playtest](docs/playtesting.md).
 
-Use `npx cak --help` for all commands or `npx cak guide` to find the installed [authoring guide](docs/authoring.md#explore-the-kit).\
-Only run TypeScript games you trust. They run with your permissions.
+Use `npx cak --help` for all commands or `npx cak guide` to find the installed [authoring guide](docs/authoring.md#explore-the-kit). Only run TypeScript games you trust. They run with your permissions.
 
 <a id="test-the-kit"></a>
 
