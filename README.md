@@ -44,19 +44,7 @@ Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Typ
 
 ## Write an adventure
 
-[Start with The Orchard](docs/authoring.md). Change a clue or teach the game another name for the key. Both editions share the same [walkthroughs](docs/testing.md), so you can check that the puzzles still work after each edit.
-
-| Format | First edit | Write your own game | Reference |
-| --- | --- | --- | --- |
-| JSON | [Edit `adventure.json`](docs/json-rules.md) | [Build the opening](docs/json-game.md) | [JSON rules](docs/json-reference.md) |
-| TypeScript | [Edit `game.ts`](docs/typescript.md) | [Build the opening](docs/typescript-game.md) | [TypeScript API](docs/typescript-reference.md) |
-
-Run these commands inside `orchard`. Add `--json` or `--typescript` to choose an edition.
-- `npx cak check` checks the opening.
-- `npx cak test` runs the walkthroughs in `tests/`.
-- `npx cak play --log` records a [private playtest](docs/playtesting.md).
-
-Use `npx cak --help` for all commands or `npx cak guide` to find the installed [authoring guide](docs/authoring.md#explore-the-kit). Only run TypeScript games you trust. They run with your permissions.
+Follow the [authoring guide](docs/authoring.md) to change a clue in *The Orchard* and start your own game in JSON or TypeScript.
 
 <a id="test-the-kit"></a>
 
