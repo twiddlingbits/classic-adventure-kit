@@ -111,6 +111,26 @@ test('title preserves safe colors and skips artwork when it cannot fit',()=>{
   assert.doesNotMatch(main,/\x1b\[5J/)
   assert.doesNotMatch(titleScreen(view,40,4),/★/)
 })
+test('only the Classic terminal adds its credit to the ANSI title, when space permits',async()=>{
+  for (const file of ['game.ts','adventure.json']) {
+    const shell=host(createSession(await loadGame('examples/orchard',file)),'.local')
+    const credit='Made with Classic Adventure Kit'
+    const view=shell.view()
+    const title=(w:number,h:number)=>strip(titleScreen(view,w,h,shell.picture))
+    for (const [w,h] of [[80,24],[40,16]]) {
+      const page=title(w,h)
+      assert.match(page,/The Orchard[\s\S]+Made with Classic Adventure Kit\s+Press Enter to begin\./)
+      assert.equal(page.split(credit).length,2)
+    }
+    for (const small of [title(30,16),title(40,5)]) {
+      assert.ok(!small.includes(credit))
+      assert.ok(small.includes('Press Enter to begin.'))
+    }
+    assert.ok(!JSON.stringify(view).includes(credit))
+    assert.ok(!shell.start().text.includes(credit))
+    assert.deepEqual(shell.picture(80,24),[])
+  }
+})
 if (hollow) test('both Hollow editions show the same ANSI title once or fall back to text',async()=>{
   const rules=await loadGame(hollow,'adventure.json')
   const view=createSession(await loadGame(hollow,'game.ts')).getPlayerView()
@@ -163,8 +183,10 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
     {encoding:'utf8',windowsHide:true,timeout:10000})
   assert.equal(r.status,0,r.stderr)
   assert.match(r.stdout,/steady humming/)
+  assert.equal(r.stdout.match(/Made with Classic Adventure Kit/g)?.length,1)
   assert.match(r.stdout,/VICTORY/)
   const log=readFileSync(join(saves,'ansi.log'),'utf8')
+  assert.doesNotMatch(log,/Made with Classic Adventure Kit/)
   assert.match(log,/typescript \| ansi/)
   assert.match(log,/Description: Water trickles into a stone fountain/)
   assert.match(log,/Player note \| #7 .*More detail here\./)

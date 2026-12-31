@@ -110,7 +110,9 @@ Implement this host in the website repository. It owns catalog integration, the 
 
 ### Title screen
 
-Every adventure supplies a text `title`. Authors can add ANSI `titleArt`. The host shows the title alone if the art cannot fit legibly or the host lacks styling support. Put credits and instructions in the opening text. Take a Lantern can use its catalog cover independently.
+Every adventure supplies a text `title`. Authors can add ANSI `titleArt`. The host shows the title alone if the art cannot fit legibly or the host lacks styling support. Put the author’s credits and instructions in the opening text. Take a Lantern can use its catalog cover independently.
+
+The Classic terminal host supplies “Made with Classic Adventure Kit” once above the plain title or centered between the ANSI title and the start prompt when space permits. Keep this credit out of shared artwork, game replies, playtest logs and the web host.
 
 The terminal and Take a Lantern share the same artwork. Preserve fixed-width Unicode characters, spaces and line breaks without wrapping. Support color, emphasis and reset codes. Ignore other terminal controls and treat the artwork as text, including characters that resemble HTML.
 

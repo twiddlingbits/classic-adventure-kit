@@ -63,7 +63,7 @@ test('play and test accept a current folder, another folder or an explicit game 
 })
 
 test('plain play credits the kit once above the title, even after a restart',()=>{
-  const credit = 'Written with Classic Adventure Kit'
+  const credit = 'Made with Classic Adventure Kit'
   for (const format of ['--typescript','--json']) {
     const output = run(orchard,['play',format,'--plain'],0,'restart\nlook\nquit\n')
     assert.ok(output.startsWith(credit+'\n\nThe Orchard\n'))

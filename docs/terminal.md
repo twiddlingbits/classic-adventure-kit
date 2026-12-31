@@ -85,7 +85,9 @@ Put essential goals in the opening or replies. Both terminals show the score at 
 
 Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints it in full. The ANSI panel shows the current room. If a move has no other reply, the story shows the destination name under the command. Go east into the orchard and then west. The earlier move still says “The orchard.” When the panel cannot fit, the terminal shows the full replies, including automatic descriptions.
 
-The plain terminal prints “Written with Classic Adventure Kit” once above the title. The introduction comes before the first room. Each room starts with a heading like `** The courtyard **`. The description comes next, followed by visible objects and exits. Empty lists are omitted.
+The plain terminal prints “Made with Classic Adventure Kit” once above the title. The ANSI terminal centers the same credit above “Press Enter to begin” when space permits. The credit stays out of the story and the playtest log.
+
+In plain text, the introduction comes before the first room. Each room starts with a heading like `** The courtyard **`. The description comes next, followed by visible objects and exits. Empty lists are omitted.
 
 Open the gate in *The Orchard*. The courtyard changes, so the terminal prints the reply and the whole updated room, including `Exits: East through the gate`. Taking a pear changes only the object lists, so you see just the reply. Both terminals print the game’s answer to `LOOK`. The standard answer includes the full room. An author can write a different answer. See [what each host displays](hosting.md#what-each-host-displays).
 
