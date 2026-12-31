@@ -15,9 +15,9 @@ function scratch(t: TestContext) {
   return folder
 }
 
-function run(cwd: string, args: string[], status=0) {
+function run(cwd: string, args: string[], status=0, input='examine gate\nquit\n') {
   const result = spawnSync(process.execPath,[join(root,'cli','main.ts'),...args],{
-    cwd, encoding:'utf8', input:'examine gate\nquit\n', timeout:15000, windowsHide:true
+    cwd, encoding:'utf8', input, timeout:15000, windowsHide:true
   })
   assert.ifError(result.error)
   assert.equal(result.status,status,['cak '+args.join(' '),result.stderr,result.stdout].join('\n'))
@@ -60,6 +60,22 @@ test('play and test accept a current folder, another folder or an explicit game 
   assert.match(run(orchard,['t','adventure.json','tests/brass-key.json']),/1\/1 walkthroughs passed/)
   const both = run(orchard,['test','--both','.','tests/brass-key.json'])
   assert.equal(both.match(/1\/1 walkthroughs passed/g)?.length,2)
+})
+
+test('plain Orchard prints changed rooms, including free events, without repeating lists',()=>{
+  const input = 'examine fountain\nopen gate\neast\ntake pear\ndrop pear\nlook\nwest\nquit\n'
+  for (const format of ['--typescript','--json']) {
+    const output = run(orchard,['play',format,'--plain'],0,input)
+    const [,bird,gate,east,take,drop,look,west] = output.split('> ')
+    assert.match(bird,/flies toward the hives[\s\S]*\n\n.*iron gate.*east/i)
+    assert.match(gate,/gate swings open\.\n\n.*stands open.*east/i)
+    assert.doesNotMatch(bird+gate,/You see|Exits:/)
+    assert.equal((east.match(/Under a pear tree/g) ?? []).length,1)
+    assert.equal(look,east)
+    assert.doesNotMatch(take+drop,/pear tree|You see|Exits:/)
+    assert.equal((west.match(/stands open/g) ?? []).length,1)
+    assert.match(west,/You see[\s\S]*Exits: East/)
+  }
 })
 
 test('invalid options and JSON-only commands never import the TypeScript game', t=>{

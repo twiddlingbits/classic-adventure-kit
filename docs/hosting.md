@@ -106,7 +106,7 @@ An `Action` has a required `verb` and optional `noun`, `preposition`, `target` a
 
 ### Show the scene and the story
 
-`getPlayerView()` describes what the player can see **now**. Each entry in `result.parts` describes what happened **at that point in the reply**.
+An action returns a reply in `result.parts`. Call `session.getPlayerView()` separately after each input for the [current public view](#start-and-refresh-a-session), including the room, visible objects, exits and inventory. Each part captures what the player saw **at that point in the reply**. Reading the view costs no turns.
 
 | Part | What to show |
 | --- | --- |
@@ -122,7 +122,20 @@ The shared display types also allow an optional `illustration` on a location or 
 
 The optional `panelEntry(result, view.location)` helper keeps full `text` for history, logs and displays without a room panel. With a full panel, use `entry.besideScene ?? entry` for each entry, including earlier moves. After a quiet move, show the saved destination name if the short reply is empty. Keep the opening separate from player commands. Use `withoutPrompt` while the question appears beside the input. Intermediate stops, authored words and requested descriptions stay in the transcript.
 
-Refresh the panel from `getPlayerView()` after each command. An arrival captures the room after the move’s timed changes. A later change to the description, objects or exits updates the panel without rewriting the arrival. For example, if the tide carries a boat away, say so in an event reply. Updating the object list alone gives a plain terminal nothing to print about the boat until the next `LOOK` or arrival.
+### What each host displays
+
+| Change | Plain terminal (TTY) | ANSI with a full panel and Take a Lantern |
+| --- | --- | --- |
+| Enter a room | Print the full arrival, including visible objects and exits. | Refresh the panel. Show the destination name if the move has no other reply. |
+| The current room’s description changes | Print the new description once, after the reply. | Refresh the panel. Keep earlier replies as they were. |
+| Pick up or drop an object | Print the game’s reply. | Print the reply and refresh the panel. |
+| Only inventory, visible objects or exits change | No additional output. | Refresh the panel. |
+| Ask to `LOOK` | Print the game’s actual reply. | Keep the game’s actual reply in the story. |
+| The game emits text | Print it in order. | Print it in order. |
+
+For a scrolling terminal, compare `location.id` and `location.description` before and after the input. If the ID is unchanged and the description differs, append the new description unless a structured location part already supplied it. Check even when the command costs no time. Leave object and exit lists alone. If the tide carries a boat away, the author can describe that event in a reply.
+
+The standard `LOOK` describes the room. Authors can customize its reply or charge a turn for it. If `LOOK` shows “Low tide.” and a timed event changes the room to “High tide.”, the plain terminal prints both in order. A panel shows high tide while the story keeps the original reply. Never issue a second `LOOK` to refresh the scene.
 
 ### Use an optional interpreter
 

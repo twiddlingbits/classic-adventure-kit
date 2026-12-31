@@ -103,14 +103,14 @@ async function main() {
     return
   }
   const adventure = await load(entries[0])
-  const ansi = mode==='--ansi' && supportsAnsi()
+  const terminal = mode==='--ansi' && supportsAnsi() ? 'ansi' : 'plain'
   const home = join(homedir(),'.classic-adventure-kit')
   const session = createSession(adventure,{traceActions:log!==undefined})
   const record = log===undefined ? undefined :
     openPlaytestLog(log || join(home,'playtests',session.gameId+'-'+Date.now()+'-'+process.pid+'.log'),
-      session, ansi ? 'ansi' : 'plain')
-  const game = host(session,saves ?? join(home,'saves'),record)
-  if (ansi) await playAnsi(game)
+      session,terminal)
+  const game = host(session,saves ?? join(home,'saves'),record,terminal)
+  if (terminal==='ansi') await playAnsi(game)
   else await playPlain(game)
 }
 main().catch(error=>{ console.error(plain(String(error))); process.exitCode=1 })

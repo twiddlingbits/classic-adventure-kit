@@ -4,10 +4,12 @@ export { plain } from './text.ts'
 import type { GameSession, LineResult, PlayerView, Result } from '../src/host-interface.ts'
 import { runCommand } from '../src/commands.ts'
 import { reply } from '../src/engine.ts'
+import { formatReply } from '../src/format.ts'
 import { panelEntry, type PanelEntry } from '../src/presentation.ts'
 import type { PlaytestRecorder } from './playtest.ts'
+import type { TerminalMode } from './terminal.ts'
 
-export function host<Save>(session: GameSession<Save>, saves: string, record?: PlaytestRecorder) {
+export function host<Save>(session: GameSession<Save>, saves: string, record?: PlaytestRecorder, mode: TerminalMode = 'ansi') {
   const title = session.getPlayerView().title
   function acknowledge(result: Result, text: string) {
     if (result.status==='blocked') return reply('blocked','Nothing to undo.')
@@ -61,6 +63,7 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
       return {text:record({note:note[1]}) ? 'Note recorded.' : 'Could not record the note.'}
     }
     try {
+      const before = mode==='plain' ? session.getPlayerView().location : undefined
       const reply = run(command)
       const result = typeof reply==='object' && reply!==null ? reply : undefined
       const view = session.getPlayerView()
@@ -70,6 +73,12 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
         return text===null ? null : {text}
       }
       const entry = panelEntry(result,view.location)
+      // A timed LOOK can describe the room before an event changes it.
+      const {id,description} = view.location
+      if (before && 'results' in result && before.id===id && before.description!==description &&
+          !result.parts.some(p=>p.type==='location' && p.location.id===id && p.location.description===description)) {
+        entry.text = formatReply([...result.parts,{type:'text',text:description}])
+      }
       if (view.question && result.status==='ok' && /^(undo|restore|load)\b/i.test(command)) {
         entry.withoutPrompt = entry.text
         entry.text += '\n\n'+view.question.prompt

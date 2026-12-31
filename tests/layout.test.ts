@@ -303,7 +303,7 @@ test('quiet arrivals keep their own destination in ANSI history, even after movi
   }
 })
 
-test('an arrival captures scripted changes and later changes affect only the live panel',()=>{
+test('an arrival captures scripted changes and plain play prints later changes once',()=>{
   const data = {
     id:'dock',title:'Tides',start:'road',initial:{},
     locations:[{id:'road',name:'Road',description:'Dry.',exits:[{id:'east',destinationId:'pier'}]},
@@ -328,8 +328,14 @@ test('an arrival captures scripted changes and later changes affect only the liv
       {if:{verb:'wait'},effects:[{location:'pier',description:'High tide.'},{moveObject:'boat',to:'nowhere'}]}
     ]
   }})
-  for (const session of [createSession(ts),createSession(json)]) {
-    const shell=host(session,'.local')
+  for (const fresh of [()=>createSession(ts),()=>createSession(json)]) {
+    const tty=host(fresh(),'.local',undefined,'plain')
+    tty.start()
+    assert.equal(tty.input('east')!.text,'Rising tide.\n\nYou see Boat.')
+    assert.equal(tty.input('wait')!.text,'Time passes.\n\nHigh tide.')
+    assert.equal(tty.input('wait')!.text,'Time passes.')
+    assert.equal(tty.input('look')!.text,'High tide.')
+    const shell=host(fresh(),'.local')
     shell.start()
     const arrival=shell.input('east')!
     const log=['> east',arrival]
@@ -344,6 +350,56 @@ test('an arrival captures scripted changes and later changes affect only the liv
     assert.doesNotMatch(frame,/Rising tide|Boat/)
     assert.equal(arrival.text,'Rising tide.\n\nYou see Boat.')
     assert.equal(shell.input('look')!.text,'High tide.')
+  }
+})
+
+test('plain play keeps a timed LOOK, adds the new description, and never repeats undo or restore',t=>{
+  const data = {
+    id:'tide',title:'Tide',initial:{},start:'pier',
+    locations:[{id:'pier',name:'Pier',description:'Low tide.'}]
+  }
+  const ts=defineGame({...data,register(g){
+    g.standard(['look'],{turns:1})
+    g.on('turnEnd',()=>{g.location.description='High tide.'})
+  }})
+  const json=loadRules({...data,actions:{look:{turns:1}},
+    events:{turnEnd:[{effects:[{location:'pier',description:'High tide.'}]}]}})
+  const directory=mkdtempSync(join(tmpdir(),'tide-'))
+  t.after(()=>rmSync(directory,{recursive:true,force:true}))
+  for (const session of [createSession(ts),createSession(json)]) {
+    const tty=host(session,directory,undefined,'plain')
+    tty.start()
+    tty.input('save')
+    assert.equal(tty.input('look')!.text,'Low tide.\n\nHigh tide.')
+    assert.equal(tty.view().turn,1)
+    assert.equal(tty.input('undo')!.text,'Undone.\n\nLow tide.')
+    tty.input('look')
+    assert.equal(tty.input('look')!.text,'High tide.')
+    assert.equal(tty.input('restore')!.text,'Restored.\n\nLow tide.')
+  }
+})
+
+test('plain play preserves custom LOOK and ignores object-only and exit-only changes',()=>{
+  const data = {
+    id:'cell',title:'Cell',initial:{},start:'cell',
+    locations:[{id:'cell',name:'Cell',description:'Cold stone.',exits:[{id:'east',destinationId:'cell',hidden:true}]}],
+    objects:[{id:'coin',name:'Coin',at:'cell',portable:true}]
+  }
+  const ts=defineGame({...data,register(g){
+    g.standard(['take','drop','wait'])
+    g.action('look',()=>g.ok('A chalk mark.'))
+    g.on('after',({verb})=>{if (verb==='wait') g.exit('east').hidden=false})
+  }})
+  const json=loadRules({...data,actions:{look:{rules:[{text:'A chalk mark.'}]}},
+    events:{after:[{if:{verb:'wait'},effects:[{location:'cell',exit:'east',hidden:false}]}]}})
+  for (const session of [createSession(ts),createSession(json)]) {
+    const tty=host(session,'.local',undefined,'plain')
+    tty.start()
+    assert.equal(tty.input('look')!.text,'A chalk mark.')
+    assert.equal(tty.input('take coin')!.text,'I got the coin.')
+    assert.equal(tty.input('drop coin')!.text,'Dropped.')
+    assert.equal(tty.input('wait')!.text,'Time passes.')
+    assert.equal(tty.view().exits[0].id,'east')
   }
 })
 
