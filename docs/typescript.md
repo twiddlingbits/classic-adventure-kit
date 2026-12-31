@@ -2,7 +2,7 @@
 
 A TypeScript game uses ordinary functions to decide what happens when a player tries something. Start with the world at the top of the file. Then follow one command into the function that handles it.
 
-Use your own copy of [The Orchard](../examples/orchard/game.ts). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Edit `orchard/game.ts` and run the commands below from the folder containing `orchard/`.
+Use your own copy of [The Orchard](../examples/orchard/game.ts). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Work inside the `orchard` folder. Edit `game.ts` there and run the following commands in the same folder.
 
 ## Give the player a clue
 
@@ -34,7 +34,7 @@ KEY and BEE KEY now refer to the same object ID. You didn’t need a second puzz
 
 ## Try the change and test the game
 
-Save the file and start a fresh game with `npx cak play orchard/game.ts`. Try each command on its own.
+Save the file. Run `npx cak check --typescript` to check that the game opens, then `npx cak play --typescript` to play. Try each command on its own.
 
 | Command | Expected result |
 | --- | --- |
@@ -53,12 +53,12 @@ Save the file and start a fresh game with `npx cak play orchard/game.ts`. Try ea
 Type `QUIT` to return to your terminal. Run the original walkthroughs to make sure the old commands still work.
 
 ```sh
-npx cak test orchard/game.ts
+npx cak test --typescript
 ```
 
 ## Test the new clue and command
 
-The four original walkthroughs check the puzzle. They don’t try your new name for the key. Save this walkthrough as `orchard/tests/bee-key.json`. Walkthroughs use JSON in both editions.
+The four original walkthroughs check the puzzle. They don’t try your new name for the key. Save this walkthrough as `tests/bee-key.json`. Walkthroughs use JSON in both editions.
 
 ```json
 {
@@ -77,7 +77,7 @@ The four original walkthroughs check the puzzle. They don’t try your new name 
 Run the same command again.
 
 ```sh
-npx cak test orchard/game.ts
+npx cak test --typescript
 ```
 
 Expect `5/5 walkthroughs passed`. The first TAKE checks that the key stays hidden. The second proves that the new name works after discovery. The other edition shares this folder, so run `--both` only if you’ve made the same edits in both games.

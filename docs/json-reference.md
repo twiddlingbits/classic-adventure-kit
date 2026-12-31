@@ -6,7 +6,7 @@ Use this guide to look up fields in `adventure.json`. Start with [your first edi
 
 Every `adventure.json` needs five fields. Give the game an `id` and a `title`, put at least one room in `rooms`, set `start` to a room ID and supply `initial` for changing values. Use `{}` if the game has no variables yet.
 
-From the folder containing `adventure.json`, run `npx cak play adventure.json`. If the game opens, type `QUIT` to return to the terminal. Once you’ve added a [walkthrough in a neighboring tests folder](json-game.md#test-the-refusal-and-the-win), run `npx cak test adventure.json` to check how the game plays.
+From the folder containing `adventure.json`, run `npx cak check --json` to load the game and run its opening. Try it with `npx cak play --json` and type `QUIT` to return to the terminal. Once you’ve added a [walkthrough in a neighboring tests folder](json-game.md#test-the-refusal-and-the-win), run `npx cak test --json` to check how the game plays.
 
 Keep `actions`, `events`, `details`, `lighting` and `limits` at the top level alongside the world fields.
 

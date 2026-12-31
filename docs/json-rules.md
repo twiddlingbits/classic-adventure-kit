@@ -2,7 +2,7 @@
 
 A JSON game is a list of places, objects and rules. Start by changing what a player can read and say. Then find the rule that keeps the gate closed.
 
-Use your own copy of [The Orchard](../examples/orchard/adventure.json). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Edit `orchard/adventure.json` and run the commands below from the folder containing `orchard/`.
+Use your own copy of [The Orchard](../examples/orchard/adventure.json). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Work inside the `orchard` folder. Edit `adventure.json` there and run the following commands in the same folder.
 
 ## Give the player a clue
 
@@ -45,7 +45,7 @@ KEY and BEE KEY now refer to the same object ID. You didn’t need a second puzz
 
 ## Try the change and test the game
 
-Save the file and start a fresh game with `npx cak play orchard/adventure.json`. Try each command on its own.
+Save the file. Run `npx cak check --json` to check that the game opens, then `npx cak play --json` to play. Try each command on its own.
 
 | Command | Expected result |
 | --- | --- |
@@ -64,12 +64,12 @@ Save the file and start a fresh game with `npx cak play orchard/adventure.json`.
 Type `QUIT` to return to your terminal. Run the original walkthroughs to make sure the old commands still work.
 
 ```sh
-npx cak test orchard/adventure.json
+npx cak test --json
 ```
 
 ## Test the new clue and command
 
-The four original walkthroughs check the puzzle. They don’t try your new name for the key. Save this walkthrough as `orchard/tests/bee-key.json`. Walkthroughs use JSON in both editions.
+The four original walkthroughs check the puzzle. They don’t try your new name for the key. Save this walkthrough as `tests/bee-key.json`. Walkthroughs use JSON in both editions.
 
 ```json
 {
@@ -88,7 +88,7 @@ The four original walkthroughs check the puzzle. They don’t try your new name 
 Run the same command again.
 
 ```sh
-npx cak test orchard/adventure.json
+npx cak test --json
 ```
 
 Expect `5/5 walkthroughs passed`. The first TAKE checks that the key stays hidden. The second proves that the new name works after discovery. The other edition shares this folder, so run `--both` only if you’ve made the same edits in both games.

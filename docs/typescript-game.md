@@ -4,15 +4,14 @@ Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key
 
 ## Set up your project
 
-If you already installed the kit for *The Orchard*, use the folder containing `orchard/`. Otherwise, open an empty folder in a terminal with Node.js 24 or newer and run these commands once.
+If you already [created The Orchard](authoring.md#install-the-kit), open the `orchard` folder. Otherwise, use Node.js 24 or newer and run these commands from the folder where you keep your adventures.
 
 ```sh
-npm init -y
-npm pkg set type=module
-npm install classic-adventure-kit
+npx -y classic-adventure-kit create orchard
+cd orchard
 ```
 
-Create `orchard-start/` with a `tests/` folder inside it. Run the commands below from its parent folder. This keeps the exercise separate from the complete game and its saves.
+Inside `orchard`, create a subfolder named `orchard-start` with a `tests/` folder of its own. Stay in `orchard` to run the commands below. The file paths select the exercise, and its own game ID keeps its saves separate from the complete game.
 
 ## Write the game
 

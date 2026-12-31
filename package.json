@@ -42,6 +42,7 @@
     "examples/orchard/adventure.json",
     "examples/orchard/tests/*.json",
     "docs/guides.json",
+    "docs/starter.md",
     "docs/authoring.md",
     "docs/world.md",
     "docs/commands.md",

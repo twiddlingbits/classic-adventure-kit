@@ -1,6 +1,6 @@
 # JSON actions and events
 
-You’ve changed what the player reads in [The Orchard](json-rules.md). Now open `orchard/adventure.json` and trace what changes in the world. An **action** responds to the player’s command. An **event** can respond to what happened, however the player made it happen.
+You’ve changed what the player reads in [The Orchard](json-rules.md). Now open `adventure.json` and trace what changes in the world. An **action** responds to the player’s command. An **event** can respond to what happened, however the player made it happen.
 
 ## Follow LIFT LATCH
 
@@ -24,6 +24,6 @@ Read `events.after`. After examining the fountain, the sparrow flies off with a 
 
 Try going south without the key and talking to Mrs Finch. Come back with the key. Notice that the game is still running. Give it to her or open the shed. An event moves her to the orchard and puts the hammer in your hand. Go north and try `FIX ROOF`. The final event awards victory after a successful repair.
 
-Try changing the text of the win and run `npx cak test orchard/adventure.json`. If a test checks the old reply, decide which part of the promise to the player it should still check.
+Try changing the text of the win and run `npx cak test --json`. If a test checks the old reply, decide which part of the promise to the player it should still check.
 
 Next, [write your own adventure in JSON](json-game.md). Build the opening of *The Orchard* from scratch and test the route to the key.

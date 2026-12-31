@@ -23,16 +23,23 @@ The kit includes one adventure, *The Orchard*, in both JSON and TypeScript. Both
 
 A storm is coming. Find the key to Mrs Finch’s tool shed and help her mend the damaged hive. Take your time. Try [three-letter commands](docs/commands.md#traditional-input-limits) like `EXA FOU` or write in full.
 
-With Node.js 24 or newer, open an empty folder outside any existing npm project. Run these two commands to play the included JSON edition.
+With Node.js 24 or newer, open a terminal where you want to keep your adventures. If `orchard` already exists, replace it with a new folder name in both of the first two commands.
 
 ```sh
-npm install classic-adventure-kit
-npx cak play node_modules/classic-adventure-kit/examples/orchard/adventure.json --ansi
+npx -y classic-adventure-kit create orchard
+cd orchard
+npx cak play --ansi
 ```
 
 Press **Enter** to begin. Try `EXAMINE GATE` for a clue. Type `HELP` for more commands or `QUIT` to return to the shell. Omit `--ansi` for a plain scrolling terminal.
 
-To change the game, [make an editable copy](docs/authoring.md#install-the-kit). The guide shows how to play either edition and run the same [walkthroughs](docs/testing.md) against both.
+The new `orchard` folder contains both editions, the tests and a local installation of the kit. You can [edit the game](docs/authoring.md#install-the-kit) right there. TypeScript is the default. Use `npx cak play --json --ansi` for JSON or `npx cak play --typescript --ansi` for TypeScript.
+
+If you’d like a coding assistant to set up the game, give it this prompt in the parent folder instead of running the commands yourself.
+
+```text
+Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.
+```
 
 ### From the source repository
 
@@ -53,18 +60,24 @@ npm run play -- examples/orchard/adventure.json
 
 ## Command reference
 
-Run these commands in the folder where you installed the kit. Replace `game.ts` with the path to your game.
+Run these commands inside the folder you created. The kit uses `game.ts` if present, otherwise `adventure.json`. Add `--json` or `--typescript` to `play`, `check` or `test` to choose an edition.
 
 | Command | What it does |
 | --- | --- |
-| `npx cak play game.ts` | Play in a scrolling terminal or pipe in commands. |
-| `npx cak play game.ts --ansi` | Keep the room, exits and inventory above the story. |
-| `npx cak play game.ts --log` | Record a private transcript. Add [notes](docs/playtesting.md#add-a-player-note) with `/note`. |
-| `npx cak test game.ts` | Check the JSON walkthroughs beside the game. |
-| `npx cak test game.ts tests/escape.json` | Run one walkthrough. |
-| `npx cak test orchard --both` | Test both editions after [copying The Orchard](docs/authoring.md#install-the-kit). |
+| `npx cak play` | Play in a scrolling terminal or pipe in commands. |
+| `npx cak play --ansi` | Keep the room, exits and inventory above the story. |
+| `npx cak play --log` | Record a private transcript. Add [notes](docs/playtesting.md#add-a-player-note) with `/note`. |
+| `npx cak check` | Load the game and run the opening. For a separate TypeScript check, see [Check your types](docs/typescript-actions.md#check-your-types). |
+| `npx cak test` | Run the JSON [walkthroughs](docs/testing.md) in `tests/`. |
+| `npx cak test game.ts tests/brass-key.json` | Run one walkthrough against the TypeScript edition. |
+| `npx cak check --both`, `npx cak test --both` | Check both openings or run the walkthroughs against both editions. |
+| `npx cak guide` | Print the path to the installed authoring guide. |
+| `npx cak --help` | List commands and options. |
+| `npx cak --version` | Show the installed kit version. |
 
-Use `p` for `play` and `t` for `test`. For a JSON game, substitute `adventure.json` for `game.ts`.
+Use `p` for `play` and `t` for `test`. Explicit paths work too, for example `npx cak p adventure.json` or `npx cak t game.ts`.
+
+The generated project also provides `npm start`, `npm run check` and `npm test` as shortcuts for `npx cak play`, `npx cak check` and `npx cak test` with their default settings.
 
 In [either terminal](docs/terminal.md), enter one command per line. Use `UNDO` to reverse the last change. Save with `SAVE morning` and resume with `LOAD morning`.
 
@@ -85,7 +98,7 @@ Only load games whose code you trust. A TypeScript game has the permissions of t
 
 ## Share your adventure
 
-To publish on [Take a Lantern](https://www.takealantern.com/), follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md). Open one pull request with the whole game folder. Include `listing.json`, `cover.webp` and your JSON or TypeScript game files. If you have walkthroughs, include them in `tests/`.
+To publish on [Take a Lantern](https://www.takealantern.com/), follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md). Open one pull request with a [game folder](docs/authoring.md#share-your-game-on-take-a-lantern) containing `listing.json`, `cover.webp` and your JSON or TypeScript game files. You can include walkthroughs in `tests/`. Leave the npm project files, `AGENTS.md` and `game.test.ts` in your workspace.
 
 ## Test the kit
 

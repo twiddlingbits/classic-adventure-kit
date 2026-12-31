@@ -1,6 +1,6 @@
 # TypeScript actions and events
 
-Open `orchard/game.ts` from [your first edit](typescript.md). Inside `register(g)`, each **handler** is a function that answers a command. An **event** lets you respond to what happened, however the player made it happen.
+Open `game.ts` from [your first edit](typescript.md). Inside `register(g)`, each **handler** is a function that answers a command. An **event** lets you respond to what happened, however the player made it happen.
 
 ## Follow LIFT LATCH
 
@@ -18,11 +18,11 @@ Try `TAKE ROOF` and `GET KEY` on separate lines. Only the key goes into your inv
 
 Follow `g.on('after', …)`. Examining the fountain can set the sparrow in motion. Waiting in the orchard triggers a random sound. Reaching Mrs Finch gives the player a chance to talk. Giving her the key or opening the shed puts a hammer in your hand and moves her to the red hive. Go north and try `FIX ROOF`. The `repair` function checks the object and tool before calling `g.win(…)`.
 
-Try reaching the path without the key and walking back for it. Run `npx cak test orchard/game.ts` to check the original routes.
+Try reaching the path without the key and walking back for it. Run `npx cak test --typescript` to check the original routes.
 
 ## Check your types
 
-Node's built-in TypeScript support runs erasable syntax in your local files. Use `import type` for type-only imports, and include `.ts` on relative TypeScript imports. Node executes your code without checking types. For type checking, install `typescript` and `@types/node` as development dependencies and run `npx tsc --ignoreConfig --noEmit --strict --target es2023 --module nodenext --allowImportingTsExtensions orchard/game.ts`.
+Node's built-in TypeScript support runs erasable syntax in your local files. Use `import type` for type-only imports, and include `.ts` on relative TypeScript imports. The command `npx cak check --typescript` runs the opening without checking types. For type checking, install `typescript` and `@types/node` as development dependencies and run `npx tsc --ignoreConfig --noEmit --strict --target es2023 --module nodenext --allowImportingTsExtensions game.ts`.
 
 ## Choose the right building block
 

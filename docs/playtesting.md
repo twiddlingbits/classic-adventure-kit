@@ -6,18 +6,18 @@ A [walkthrough](testing.md) tells you whether the commands you expect still work
 
 **Use `--log` for both human and AI playtests.** Tell human players what will be recorded and get their agreement first. For a blind AI playtest, give a fresh assistant the command to play and ask it to work from the terminal alone. Give the transcript to a reviewer afterward.
 
-From an author project with The Orchard copied into it, choose your edition.
+In your [Orchard project](authoring.md#install-the-kit), choose your edition.
 
 **TypeScript with the default log**
 
 ```sh
-npx cak play orchard/game.ts --ansi --log
+npx cak play --typescript --ansi --log
 ```
 
 **JSON with a named log**
 
 ```sh
-npx cak play orchard/adventure.json --log ../private-playtests/first-run.log
+npx cak play --json --log ../private-playtests/first-run.log
 ```
 
 In a kit checkout, try `npm run play -- examples/orchard/game.ts --ansi --log`. The flag also works with piped input. Without a filename the kit creates a separate file in `~/.classic-adventure-kit/playtests/` under your home folder. It prints the full path to standard error. For a custom path, use a fresh `.log` filename in a private folder outside your package. Relative paths start in your current folder. Existing files are never overwritten. Without `--log`, neither shell records a transcript. SAVE works independently.
@@ -81,7 +81,7 @@ Use three fresh AI sessions to find commands you missed when writing the game. E
 For example, with [The Orchard installed](authoring.md#install-the-kit), give the first player this command. Replace `traditional` in both paths with `natural` or `experimental` for the others. Use a new private folder for each round.
 
 ```sh
-npx cak play orchard/game.ts --plain --saves ../private-playtests/traditional-saves --log ../private-playtests/traditional.log
+npx cak play --typescript --plain --saves ../private-playtests/traditional-saves --log ../private-playtests/traditional.log
 ```
 
 **Prompt for each player**

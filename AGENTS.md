@@ -12,7 +12,9 @@ For every puzzle, [support the words players will try](docs/commands.md#support-
 
 Ship only *The Orchard* in npm. Use the same JSON and TypeScript editions, shared walkthroughs and TypeScript tests for the README, first edit, play, testing and host tutorials. Draw examples from the game whenever possible. If a feature needs a different example, show the smallest useful snippet without introducing another game. Exercise runnable examples from the printed text in `tests/package.mjs`.
 
-Keep test games here and document [what each game tests](docs/ports.md). Link to published games as optional advanced references. No lesson should require a second checkout. When the starter changes, check both editions, guides, README, packed tests and release workflow together. Include changes to the adventure in the owner’s playtest.
+Start the [author workflow](docs/authoring.md#install-the-kit) with `npx -y classic-adventure-kit create orchard` in the parent folder. Run subsequent `npx cak` examples from inside the new project. Use explicit edition flags for format-specific lessons. Keep source checkout commands separate.
+
+Keep test games here and document [what each game tests](docs/ports.md). Link to published games as optional advanced references. No lesson should require a second checkout. When the starter changes, check both editions, [generated project instructions](docs/starter.md), guides, README, packed tests, release workflow and Take a Lantern’s derived instructions together. Include changes to the adventure in the owner’s playtest.
 
 ## Published games
 

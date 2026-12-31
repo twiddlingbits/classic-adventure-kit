@@ -41,7 +41,8 @@ Each system file below has a corresponding guide. Import author and host APIs fr
 
 | Source under `cli/` | Behavior to look up |
 | --- | --- |
-| `main.ts` | [Game loading, shell selection and flags](terminal.md#choose-a-shell). |
+| `create.ts` | [Project creation, game ID and local kit installation](authoring.md#install-the-kit). |
+| `main.ts` | [Edition selection and installed guide](authoring.md#choose-an-edition-to-play), [game loading and shell options](terminal.md#choose-a-shell), [opening checks and walkthroughs](testing.md#run-the-full-regression-suite-for-a-game). |
 | `host.ts` | [Controls, slots and terminal replies](terminal.md#play-and-save). |
 | `ansi.ts` | [Title, keyboard controls, panels and compact mode](terminal.md#ansi-controls-and-title-art). |
 | `plain.ts` | [Pipes, prompts, diagnostics and exit status](terminal.md#pipe-commands-into-a-game). |

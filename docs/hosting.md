@@ -8,13 +8,13 @@ Both JSON and TypeScript adventures use the same programming interface. Your hos
 
 The same **game** definition can serve multiple players. Give each player a separate session. The host keeps that session between inputs or restores it from a [compact save](sessions.md#compact-saves).
 
-Save the following as `host.ts` beside your [copy of The Orchard](authoring.md#install-the-kit). Run it with `node host.ts` to see the winning moves.
+In your [Orchard project](authoring.md#install-the-kit), save the following as `host.ts` beside `game.ts`. Run it with `node host.ts` to see the winning moves.
 
 Import `GameSession` from `classic-adventure-kit`. The interface and the public data types live together in `src/host-interface.ts` in the source repository. A host that accepts `GameSession<Save>` can store the value returned by `snapshot()` and send it back to `restore()` without knowing any of its fields.
 
 ```ts
 import { createSession, type GameSession } from 'classic-adventure-kit'
-import game from './orchard/game.ts'
+import game from './game.ts'
 
 function play<Save>(session: GameSession<Save>, commands: string[]) {
   const transcript = [session.start().text]

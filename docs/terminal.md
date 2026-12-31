@@ -4,38 +4,39 @@ Classic Adventure Kit includes two ways to play a text adventure in a terminal. 
 
 Choose **ANSI** for a title screen with optional color art and a live panel above the scrolling story. In *The Orchard*, open the gate, walk east, look under the fallen roof and pick up the key. Watch it move from *You see* to *Carrying*. Choose **plain text** for a scrolling transcript or to pipe commands into the game.
 
-After you [install the kit and copy The Orchard](authoring.md#install-the-kit), pick your edition and display. Type `QUIT` to leave the game before trying another display.
+Inside your [Orchard project](authoring.md#install-the-kit), run `npx cak play` to start in plain text. The kit uses `game.ts` if present, otherwise `adventure.json`. To choose an edition and display, use one of the commands below. Type `QUIT` to leave the game before trying another display.
 
 **JSON in ANSI**
 
 ```sh
-npx cak play orchard/adventure.json --ansi
+npx cak play --json --ansi
 ```
 
 **JSON in plain text**
 
 ```sh
-npx cak play orchard/adventure.json --plain
+npx cak play --json --plain
 ```
 
 **TypeScript in ANSI**
 
 ```sh
-npx cak play orchard/game.ts --ansi
+npx cak play --typescript --ansi
 ```
 
 **TypeScript in plain text**
 
 ```sh
-npx cak play orchard/game.ts --plain
+npx cak play --typescript --plain
 ```
 
 ## Choose a shell
 
-Run `npx cak --help` for the command summary. Use `play` or `p` followed by the game file. Add options after the file. The CLI loads a JSON document or the default export of a trusted `.ts`, `.mts`, `.js` or `.mjs` module. A module can do anything the Node.js process can do. Only run code you trust.
+Use `play` or `p` with an optional file or folder path, for example `npx cak p adventure.json`. The CLI loads a JSON document or the default export of a trusted `.ts`, `.mts`, `.js` or `.mjs` module. A module can do anything the Node.js process can do. Only run code you trust. Run `npx cak --help` for the command summary.
 
 | Option | Effect |
 | --- | --- |
+| `--json`, `--typescript` | Choose one edition in the current folder or the folder you name. |
 | `--plain` | Scrolling text, the default. Play starts immediately. |
 | `--ansi` | Start on the title screen. Press Enter to begin. Requires an interactive terminal on both input and output. Redirecting either stream selects plain mode. |
 | `--saves <folder>` | Choose a different directory for save slots. |
@@ -82,9 +83,9 @@ Put essential goals in the opening or replies. Both terminals show the score at 
 The plain shell reads one line at a time until QUIT or end of input. Piped output includes the title, opening, replies and `> ` prompts. Redirected output preserves the game's line breaks. The terminal does not echo piped commands into redirected output.
 
 ```sh
-printf 'open gate\neast\nlift roof\nget key\nsouth\ngive key\nnorth\nfix roof\n' | npx cak play orchard/game.ts
+printf 'open gate\neast\nlift roof\nget key\nsouth\ngive key\nnorth\nfix roof\n' | npx cak play --typescript
 ```
 
-In PowerShell use `"open gate", "east", "lift roof", "get key", "south", "give key", "north", "fix roof" | npx cak p orchard/game.ts`.
+In PowerShell use `"open gate", "east", "lift roof", "get key", "south", "give key", "north", "fix roof" | npx cak p --typescript`.
 
 An invalid launch or thrown command error in plain mode writes a diagnostic to standard error and sets a failing exit status. Ordinary refusals, unknown words and defeat are game results. For assertions on the outcome, use [walkthrough tests](testing.md#run-the-full-regression-suite-for-a-game).

@@ -35,7 +35,11 @@ Both formats share the same standard actions, command parser, clock, state model
 
 Loading the definition starts no game and performs no input or output. Each host uses the same definition to start independent sessions. The adventure and core library run without a terminal, Node.js APIs, a network connection or an AI service.
 
-The command is `cak`. Use `cak play <game.ts>` or `cak p <game.ts>` for a scrolling shell. Add `--ansi` for the fixed scene. Use `cak test <game.ts>` or `cak t <game.ts>` for walkthroughs. The game is selected at runtime.
+The [starter command](docs/authoring.md#install-the-kit) `npx -y classic-adventure-kit create orchard` creates a private npm project with both editions of *The Orchard*, their tests, `AGENTS.md`, `.gitignore` and a local installation of the same kit version. Use the new folder name as the game ID in both editions. Refuse an existing folder.
+
+Run `npx cak` inside the project. Use `play` or `p` for a scrolling shell. Add `--ansi` for the fixed scene. Use `check` to load the game and run the opening, and `test` or `t` to run the walkthroughs. Use `guide` to find the installed authoring guide and `--help` for command usage.
+
+Select the game at runtime. Default to the current folder and prefer `game.ts` when both editions are present. Use `--json` or `--typescript` to choose an edition. Both `check` and `test` also accept `--both`.
 
 Both shells and the test runner accept a path to either format. The guide must show the exact commands to install the kit, play the example in either shell, pipe commands into the plain text shell and run the JSON walkthroughs and TypeScript tests. Authors need no wrapper or custom build script for these steps.
 

@@ -15,7 +15,7 @@ You can mix both in one walkthrough. If a command fails, try the equivalent stru
 
 In *The Orchard*, a closed gate blocks the way east. This test opens the gate and enters the orchard on one line. Undo should take the player back to the courtyard and close the gate. The rest of the test checks that handing over the key gives the player a hammer and that repairing the hive wins the game.
 
-[Install the kit and copy The Orchard](authoring.md#install-the-kit). Save the following walkthrough as `orchard/tests/recovery.json`.
+In your [Orchard project](authoring.md#install-the-kit), save the following walkthrough as `tests/recovery.json`.
 
 ```json
 {
@@ -43,45 +43,50 @@ In *The Orchard*, a closed gate blocks the way east. This test opens the gate an
 }
 ```
 
-From the folder containing `orchard/`, choose the command for your edition.
+From inside `orchard`, name the game file for your edition and the walkthrough you want to run.
 
 **JSON**
 
 ```sh
-npx cak test orchard/adventure.json orchard/tests/recovery.json
+npx cak test adventure.json tests/recovery.json
 ```
 
 **TypeScript**
 
 ```sh
-npx cak test orchard/game.ts orchard/tests/recovery.json
+npx cak test game.ts tests/recovery.json
 ```
 
 A successful run reports `1/1 walkthroughs passed`.
 
 ## Run the full regression suite for a game
 
-After changing a game, run all the JSON files in its `tests/` folder. Choose one command. You can shorten `test` to `t`.
+After an edit, `npx cak check` loads the game and runs the opening. Then use `npx cak test` to run all the JSON walkthroughs in its `tests/` folder. Both commands use `game.ts` when present, otherwise `adventure.json`. You can shorten `test` to `t`.
+
+To choose which edition to check or test, use one of these sets of commands.
 
 **JSON**
 
 ```sh
-npx cak test orchard/adventure.json
+npx cak check --json
+npx cak test --json
 ```
 
 **TypeScript**
 
 ```sh
-npx cak test orchard/game.ts
+npx cak check --typescript
+npx cak test --typescript
 ```
 
 **Both editions** — use this only when both games should pass the same tests. For example, the bee key walkthrough needs the new clue and alias in both copies of *The Orchard*.
 
 ```sh
-npx cak test orchard --both
+npx cak check --both
+npx cak test --both
 ```
 
-Use `cak test <game-file> [file-or-folder]` to select one file or a directory. The default is the game's adjacent `tests/` folder. The runner reads the immediate `.json` files there in filename order. It skips nested folders. An empty directory is an error.
+Use `npx cak test <game-file-or-folder> [walkthrough-file-or-folder]` to give explicit paths. For example, `npx cak test . tests/brass-key.json --both` runs one walkthrough against both editions in the current folder. The default is the game's adjacent `tests/` folder. The runner reads the immediate `.json` files there in filename order. It skips nested folders. An empty directory is an error.
 
 Each file starts a new session. A failed comparison reports the step number, input, expected result and actual result. The runner continues with the next file and returns a nonzero exit code if any file failed. With `--both`, the folder must contain `game.ts`, `adventure.json` and `tests/`. Each edition runs independently against the same expectations. To require agreement on a reply, cost or state change, assert that field explicitly.
 
@@ -152,7 +157,7 @@ Use the winning route as a starting point. For each puzzle, add a short test for
 
 ## Test saves and other session behavior in TypeScript
 
-Use a TypeScript test when you need to compare two sessions or check how a save restores a question or a random event. Run the [Orchard example](../examples/orchard/game.test.ts) with `node --test orchard/game.test.ts`.
+Use a TypeScript test when you need to compare two sessions or check how a save restores a question or a random event. Run the [Orchard example](../examples/orchard/game.test.ts) separately with `node --test game.test.ts`. Some of its tests compare the two editions and need both game files. For static type checks, see [Check your types](typescript-actions.md#check-your-types).
 
 Use `session.snapshot()` to test persistence and `session.inspectWorld()` to inspect the complete state. A compact save omits unchanged items, including those the player can see.
 
@@ -160,7 +165,7 @@ When your tests pass, [watch a new player try the puzzle](playtesting.md). They 
 
 ## Coverage in the kit repository
 
-The following reports are for contributors running the kit’s own examples and games. For your own adventure, use `npx cak test` with your game file as shown above.
+The following reports are for contributors running the kit’s own examples and games. For your own adventure, use `npx cak test` in your game folder as shown above.
 
 ### Run all games from the source checkout
 

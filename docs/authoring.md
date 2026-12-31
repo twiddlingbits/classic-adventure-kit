@@ -13,7 +13,7 @@ The kit includes both [JSON](../examples/orchard/adventure.json) and [TypeScript
 | Decision | JSON rules | TypeScript framework |
 | --- | --- | --- |
 | A good fit when… | You like seeing all the possible outcomes in a list. | You prefer writing functions or need to calculate an outcome. |
-| File to edit | `orchard/adventure.json` | `orchard/game.ts` |
+| File to edit | `adventure.json` | `game.ts` |
 | How the gate works | An effect reveals the east exit when the gate opens. | The OPEN handler makes the east exit visible. |
 | What to learn first | Objects, lists and a few rule fields. | Functions, conditions and return values. |
 
@@ -21,30 +21,44 @@ The same engine moves the player, tracks inventory and counts turns. You can pla
 
 ## Install the kit
 
-Use Node.js 24 or newer. Open a terminal in a new, empty folder. Run these commands once to install the kit and copy the example. Keep your edits in `orchard/`. Copying it again can overwrite your changes.
+Use Node.js 24 or newer. Start in the folder where you want to keep your adventures. If you’ve already created `orchard`, open it and skip to [choosing an edition](#choose-an-edition-to-play).
 
-```sh
-npm init -y
-npm pkg set type=module
-npm install classic-adventure-kit
-node -e "require('node:fs').cpSync('node_modules/classic-adventure-kit/examples/orchard','orchard',{recursive:true})"
+To have a coding assistant set up the game, give it this prompt.
+
+```text
+Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.
 ```
 
-Choose the command for your edition.
+To do the same setup yourself, run these commands in a terminal.
+
+```sh
+npx -y classic-adventure-kit create orchard
+cd orchard
+```
+
+`create` uses the new folder name as the game ID in both editions. It refuses to overwrite an existing folder. For your own adventure, choose a name of 1–40 characters starting with a lowercase letter. Use lowercase letters, digits and hyphens. Avoid `constructor` and reserved Windows names such as `con`.
+
+The new folder is a private npm project. It contains both editable games, shared walkthroughs in `tests/`, a TypeScript test in `game.test.ts`, instructions for your assistant in `AGENTS.md` and a `.gitignore` file. The project installs the exact version of the kit that created it. If installation stopped before it finished, run `npm install` inside the new folder.
+
+## Choose an edition to play
+
+Run the remaining commands from inside `orchard`. Choose the command for your edition.
 
 **JSON**
 
 ```sh
-npx cak play orchard/adventure.json --ansi
+npx cak play --json --ansi
 ```
 
 **TypeScript**
 
 ```sh
-npx cak play orchard/game.ts --ansi
+npx cak play --typescript --ansi
 ```
 
-Press Enter at the title screen. If you prefer scrolling text, leave off `--ansi`. You can find the [terminal controls and save commands](terminal.md) whenever you need them.
+Press Enter at the title screen. Leave off `--ansi` for [scrolling text](terminal.md). With no edition specified, `npx cak play` starts `game.ts` when present and `adventure.json` otherwise.
+
+Run `npx cak --help` to see the commands or `npx cak guide` to find this guide in your local installation.
 
 ## Play the opening
 
@@ -68,6 +82,16 @@ Type `QUIT` to leave the terminal game. Now change the gate’s description in t
 
 Each tutorial ends with a trip to the beekeeper and a command to test your work. You only need one tutorial.
 
+## Check your changes
+
+After an edit, check that the game loads and runs its opening. Then [replay the walkthroughs](testing.md) to check that the puzzles still work.
+
+| Edition | Check the opening | Run the walkthroughs |
+| --- | --- | --- |
+| JSON | `npx cak check --json` | `npx cak test --json` |
+| TypeScript | `npx cak check --typescript` | `npx cak test --typescript` |
+| Both, if you’ve made matching edits | `npx cak check --both` | `npx cak test --both` |
+
 ## Explore the kit
 
 | I want to… | Read |
@@ -86,8 +110,8 @@ Playtest your game before you submit it. Follow the catalog’s [submission chec
 - For JSON, add `adventure.json`. For TypeScript, add `game.ts` and the local `.ts` files it imports beside it. You can include both editions.
 - If you have [walkthroughs](testing.md), include them as `tests/*.json`. Both editions should pass the same tests. If you submit without walkthroughs, maintainers add them before publication.
 
-Keep saves, private playtest logs and credentials out of the folder.
+Leave `AGENTS.md`, `.gitignore`, `game.test.ts`, `package.json`, `package-lock.json` and `node_modules/` in your project. Keep saves, private playtest logs and credentials out of the submission.
 
 ## Build the kit locally
 
-For a local build, run `npm ci` and `npm pack` in the kit checkout. Substitute the path to the resulting `.tgz` file for the package name in the install command.
+In the kit checkout, run `npm ci` and `npm run test:package` to build the package and try the printed examples in a temporary project. To use the build in an existing project, run `npm pack` in the checkout, then run `npm install` in your project with the path to the resulting `.tgz` file.
