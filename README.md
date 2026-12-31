@@ -1,13 +1,11 @@
 # Classic Adventure Kit
 
-Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the world and its puzzles. When a player types `TAKE THE RUBY`, you decide whether the ruby slips quietly into a pocket or the dragon wakes up.
-
-The built-in parser turns the player’s words into actions. The engine counts turns and tracks where players go, what they carry and what they leave behind. Players can undo a move or save their game for later. You can turn a winning sequence of commands into an automated test.
+Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. Classic Adventure Kit provides tested code for moving between locations, managing inventory and counting turns.
 
 **Choose how you want to run your game.** Classic Adventure Kit includes two terminal players. You can also use the same adventure in a desktop app or a browser.
 
-- **Plain text (TTY)** — Play at a traditional `>` prompt in your shell, or [pipe in commands and capture the transcript](docs/terminal.md#pipe-commands-into-a-game).
-- **ANSI terminal** — Play in a [full-screen terminal](docs/terminal.md) with a title screen and a live room panel above the scrolling story.
+- **Plain text (TTY)** — Play in your shell, or [pipe in commands and capture the transcript](docs/terminal.md#pipe-commands-into-a-game).
+- **ANSI terminal** — Play in a [full-screen terminal](docs/terminal.md) with a location panel above the scrolling story.
 - **Publish on npm** — [Share a lightweight ANSI terminal game](docs/terminal.md#publish-a-terminal-game-on-npm) that players can launch from a modern shell with a single `npx` command.
 - **Desktop app** — [Build your own player](docs/hosting.md) with Electron and ship it with your game.
 - **Your own website** — [Embed the game](docs/hosting.md) so visitors can play in a browser.
