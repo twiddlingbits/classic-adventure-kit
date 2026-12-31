@@ -551,8 +551,9 @@ test('ANSI edits, command recall and a pending turn repaint only the command row
       view:()=>open? {title:'Crossing',screen:'play',location:{name:'Pier',description:'Still water.'}} :
                       {title:'Crossing',screen:'title'},
       async start(){ await tick(); open=true; return {text:'Ready.'} },
-      input(line){
-        assert.equal(line,'wait')
+      input(line,onOpening){
+        if (line==='again') onOpening()
+        else assert.equal(line,'wait')
         return new Promise(resolve=>{reply=resolve})
       },
       picture(width,height){ pictures++; return Array(height).fill('WATER') }
@@ -604,6 +605,18 @@ test('ANSI edits, command recall and a pending turn repaint only the command row
     assert.equal(strip(writes.at(-1)),'> wait')
     edit('\x1b[B',3)
     assert.equal(strip(writes.at(-1)),'> ')
+    input.write('again\r')
+    assert.equal(strip(writes.at(-1)),'\r\n'.repeat(9)+' '.repeat(18)+'Getting ready…')
+    Object.assign(output,{columns:120,rows:40})
+    output.emit('resize')
+    assert.equal(strip(writes.at(-1)),'\r\n'.repeat(19)+' '.repeat(53)+'Getting ready…')
+    reply({text:'A fresh opening.'})
+    await tick()
+    assert.match(strip(writes.at(-1)),/WATER[\s\S]*A fresh opening\./)
+    input.write('wait\r')
+    assert.equal(strip(writes.at(-1)),'  Working…')
+    reply({text:'A minute passes.'})
+    await tick()
     input.write('\x03')
     await finished
   `
