@@ -43,7 +43,7 @@ test('an early end suppresses later events and commands, undo covers the whole l
   const line=s.executeLine([{verb:'wait'},{verb:'wait'}])
   assert.equal(line.turnsSpent,1)
   assert.equal(line.results.length,1)
-  assert.equal(line.text,'Time passes.\nFall.\nEnd.')
+  assert.equal(line.text,'Time passes.\n\nFall.\n\nEnd.')
   s.undo()
   assert.equal(s.getPlayerView().turn,0)
   assert.equal(s.getPlayerView().outcome,undefined)

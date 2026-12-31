@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createSession, defineGame, loadRules, type Action, type ActionResult } from '../src/index.ts'
+import { createSession, defineGame, loadRules, type Action, type ActionResult, type Session, type Variables } from '../src/index.ts'
 import { host } from '../cli/host.ts'
 
 const yard = {
@@ -39,6 +39,38 @@ test('room paragraphs are spaced at source in both formats, without changing aut
     assert.equal(session.submit('look').text,room)
     assert.equal(session.submit('east').text,'Home.')
   }
+})
+
+test('actions, arrival messages and restored rooms have distinct paragraphs in both formats',()=>{
+  const sign = 'The sign reads:\n  MIND THE STEP'
+  const ts = defineGame({...yard,register(g){
+    g.standard()
+    g.on('enter',()=>{ g.say(sign); return g.ok('A bell rings.') })
+  }})
+  const json = loadRules({...yard,events:{enter:[{text:sign},{text:'A bell rings.'}]}})
+  function check<S extends Variables>(s:Session<S>) {
+    const room = s.start().text
+    const line = s.executeLine([{verb:'wait'},{verb:'go',noun:'east'}])
+    const arrival = sign+'\n\nA bell rings.\n\nHome.'
+    assert.equal(line.results[1].text,arrival)
+    assert.equal(line.text,'Time passes.\n\n'+arrival)
+    assert.deepEqual(line.messages,['Time passes.',sign,'A bell rings.','Home.'])
+    const save = s.snapshot()
+    assert.equal(s.undo().text,'Undone.\n\n'+room)
+    assert.equal(s.restore(save).text,'Restored.\n\nHome.')
+  }
+  check(createSession(ts))
+  check(createSession(json))
+})
+
+test('existing newlines count toward the gap between messages',()=>{
+  const messages = ['First.\n','Second.','\nThird.\n\n','\nFourth.','\n','\r\n\r\nLast.\r\n  Signed.']
+  const s = createSession(defineGame({...yard,register(g){
+    g.on('start',()=>{ for (const message of messages) g.say(message) })
+  }}))
+  const opening = s.start({describeRoom:false})
+  assert.equal(opening.text,'First.\n\nSecond.\n\nThird.\n\nFourth.\n\nLast.\r\n  Signed.')
+  assert.deepEqual(opening.messages,messages)
 })
 
 const unlock = {verb:'unlock',noun:'iron-gate',preposition:'with',target:'brass-key'}
@@ -125,7 +157,7 @@ test('multi-turn results resolve once and stop on a clock warning in both format
     const r=s.executeLine([{verb:'rest'},{verb:'push'}])
     assert.equal(r.status,'attention')
     assert.equal(r.turnsSpent,2)
-    assert.equal(r.text,'Rest.\nWake up!')
+    assert.equal(r.text,'Rest.\n\nWake up!')
     assert.equal(s.snapshot().state.count,3)
     s.undo()
     assert.equal(s.snapshot().turn,0)
@@ -158,13 +190,13 @@ test('movement hooks can refuse a fall, interrupt a long action or supply the on
   for (const s of [createSession(ts),createSession(json)]) {
     s.start()
     assert.equal(s.submit('rest').turnsSpent,1)
-    assert.equal(s.submit('slip').text,'Slip.\nShut.')
+    assert.equal(s.submit('slip').text,'Slip.\n\nShut.')
     assert.equal(s.snapshot().room,'outside')
     assert.equal(s.snapshot().state.count,0)
     const jump=s.submit('jump')
     assert.equal(jump.outcome,'victory')
     assert.equal(jump.turnsSpent,0)
-    assert.equal(jump.text,'Safe!\nEnd.')
+    assert.equal(jump.text,'Safe!\n\nEnd.')
   }
 })
 

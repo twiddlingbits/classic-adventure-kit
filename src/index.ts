@@ -1,6 +1,7 @@
 import type { GameSession, InputResult } from './host-interface.ts'
 import type { Action, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
 import { Engine, reply, type Game } from './engine.ts'
+import { paragraphs } from './world.ts'
 import { Parser, rephrase, type References } from './parser.ts'
 import { acceptsArguments, validAction } from './action.ts'
 import { readSave, validate, writeSave } from './snapshot.ts'
@@ -19,7 +20,7 @@ function undoState({focus, pending, ...world}: Snapshot<Variables>) {
 function summary(results: Result[]): LineResult {
   const last = results.at(-1) ?? reply('unknown','Try a command.')
   const messages = results.flatMap(r=>r.messages)
-  return {...last,results,messages,text:results.map(r=>r.text).filter(Boolean).join('\n'),
+  return {...last,results,messages,text:paragraphs(messages),
     turnsSpent:results.reduce((n,r)=>n+r.turnsSpent,0)}
 }
 

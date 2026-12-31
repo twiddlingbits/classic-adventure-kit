@@ -119,7 +119,7 @@ The host supplies any prompt or button to begin. Piped input and automated tests
 
 Produce both kinds of display from the same playthrough.
 
-- **Scrolling text.** Return the complete reply in reading order, including prompts and deliberate line breaks. A host can print it as received.
+- **Scrolling text.** Return the complete reply in reading order, including prompts. Leave a blank line between messages, between action replies and between the room description, visible objects and exits. Count existing line breaks toward that gap. Preserve deliberate line breaks within each message so a host can print the text as received.
 - **Structured display.** Return ordered messages and the outcome of each action. The host calls `getPlayerView()` on the session to populate or refresh its panels after starting, acting, restoring or resizing.
 
 `getPlayerView()` returns the current screen and its public content. On the title screen this includes `title` and any `titleArt`. During play it includes the location name and description, visible objects, known exits, inventory, turn count, any public score or objective, current prompt, pending choices and game outcome. Give selectable items stable public references. Keep objects inside an accessible carried container in `packed`, separate from items the player holds directly.

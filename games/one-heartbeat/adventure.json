@@ -95,18 +95,18 @@
         {
           "if": {"at":"air"},
           "effects": [{"set":{"exposed":true}},{"movePlayer":"lair"}],
-          "text": "Steel skids across bronze. The dragon turns on you.\nThe dragon answers with fire.",
+          "text": "Steel skids across bronze. The dragon turns on you.\n\nThe dragon answers with fire.",
           "result": "defeat"
         },
         {
           "effects": [{"set":{"exposed":true}},{"add":{"timeLeft":-1}}],
-          "text": "Steel skids across bronze. The dragon turns on you.\nThe dragon answers with fire.",
+          "text": "Steel skids across bronze. The dragon turns on you.\n\nThe dragon answers with fire.",
           "result": "defeat",
           "if": {"at":"ledge"}
         },
         {
           "effects": [{"set":{"exposed":true}}],
-          "text": "Steel skids across bronze. The dragon turns on you.\nThe dragon answers with fire.",
+          "text": "Steel skids across bronze. The dragon turns on you.\n\nThe dragon answers with fire.",
           "result": "defeat"
         }
       ],
@@ -163,13 +163,13 @@
       {
         "if": {"at":"air","any":[{"not":{"verb":"go"}},{"status":"blocked"}],"state":{"struck":true}},
         "effects": [{"movePlayer":"lair"}],
-        "text": "You hit the coins, roll and get to your feet with a few bruises.\nThe great heart beats once more, then stops. Somewhere in all this gold there must be a pair of trousers.",
+        "text": "You hit the coins, roll and get to your feet with a few bruises.\n\nThe great heart beats once more, then stops. Somewhere in all this gold there must be a pair of trousers.",
         "result": "victory"
       },
       {
         "if": {"at":"air","any":[{"not":{"verb":"go"}},{"status":"blocked"}]},
         "effects": [{"movePlayer":"lair"},{"set":{"caught":true}}],
-        "text": "You hit the coins, roll and get to your feet with a few bruises.\nThe clatter of coins gives you away. A claw pins you against the hoard. The dragon bats you between its paws for a moment.\nThe dragon eats you in one gulp.",
+        "text": "You hit the coins, roll and get to your feet with a few bruises.\n\nThe clatter of coins gives you away. A claw pins you against the hoard. The dragon bats you between its paws for a moment.\n\nThe dragon eats you in one gulp.",
         "result": "defeat"
       }
     ]

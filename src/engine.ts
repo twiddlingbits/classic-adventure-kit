@@ -1,13 +1,13 @@
 import { RuleInterpreter } from './json-rules/interpreter.ts'
 import type { RulesGame } from './json-rules/schema.ts'
-import { World } from './world.ts'
+import { paragraphs, World } from './world.ts'
 import { acceptsArguments, validAction } from './action.ts'
 import type { ResolvedAction, Adventure, Result, Status, Variables } from './types.ts'
 
 export type Game<S extends Variables> = Adventure<S> | RulesGame<S>
 
 export function reply(status: Status, ...messages: string[]): Result {
-  return {status,messages,text:messages.join('\n'),turnsSpent:0}
+  return {status,messages,text:paragraphs(messages),turnsSpent:0}
 }
 
 export class Engine<S extends Variables> {
