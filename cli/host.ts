@@ -18,7 +18,7 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     if (/^quit$/i.test(command)) return null
     if (/^help$/i.test(command)) {
       const common = ['look','examine','inventory','take','drop','go','wait','put','open','close']
-      const names = session.verbs().filter(v=>!v.magic && common.includes(v.name)).map(v=>v.name)
+      const names = session.getParserContext().verbs.filter(v=>!v.magic && common.includes(v.name)).map(v=>v.name)
       return [names.join(', ').toUpperCase(), session.help, 'Enter one command per line.',
         'SAVE [slot], RESTORE [slot], LOAD [slot], UNDO, RESTART, QUIT.',
         record ? '/note <comment> adds a player note to the playtest log.' : ''].filter(Boolean).join('\n')
@@ -63,23 +63,26 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     try {
       const reply = run(command)
       const result = typeof reply==='object' && reply!==null ? reply : undefined
-      const text = typeof reply==='string' || reply===null ? reply :
-        /^undo$/i.test(command) ? reply.text : display(reply.text)
       const view = session.getPlayerView()
-      if (view.question && result?.status==='ok' && /^(undo|restore|load)\b/i.test(command)) {
-        const entry = panelEntry(result,view.location)
+      if (!result) {
+        const text = typeof reply==='string' ? reply : null
+        record?.({line,text,view})
+        return text===null ? null : {text}
+      }
+      const entry = panelEntry(result,view.location)
+      if (view.question && result.status==='ok' && /^(undo|restore|load)\b/i.test(command)) {
         entry.withoutPrompt = entry.text
         entry.text += '\n\n'+view.question.prompt
         if (entry.besideScene) {
           entry.besideScene.withoutPrompt = entry.besideScene.text
           entry.besideScene.text += '\n\n'+view.question.prompt
         }
-        record?.({line,text:entry.text,result,view})
-        return entry
       }
-      record?.({line, text, result, view})
-      if (text===null) return null
-      return result && view.screen==='play' ? panelEntry(result,view.location) : {text}
+      // When a scene panel shows all of a command’s reply, leave its destination in the story.
+      if ('results' in result && entry.besideScene?.text==='') entry.besideScene.text = view.location.name
+      if (view.screen!=='play' && !/^undo$/i.test(command)) entry.text = display(entry.text)
+      record?.({line,text:entry.text,result,view})
+      return view.screen==='play' ? entry : {text:entry.text}
     } catch (error) {
       record?.({line, text:'Command failed.', error:true, view:session.getPlayerView()})
       throw error
@@ -88,9 +91,10 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
   function start(): PanelEntry {
     const result = session.start()
     const view = session.getPlayerView()
-    const text = display(result.text)
+    const entry = panelEntry(result,view.location)
+    const text = display(entry.text)
     record?.({text, result, view})
-    return view.screen==='play' ? panelEntry(result,view.location) : {text}
+    return view.screen==='play' ? entry : {text}
   }
   return { title, input, view:() => session.getPlayerView(), start }
 }

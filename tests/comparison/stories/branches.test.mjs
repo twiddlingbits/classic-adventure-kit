@@ -3,7 +3,7 @@ import { hollow, loadGame, ports } from '../../games.ts';
 // Keep the action sequence and expectations independent of the TypeScript rules.
 import assert from 'node:assert/strict';
 import test, {describe} from 'node:test';
-import { createSession, runCommand } from '../../../src/index.ts';
+import { formatReply, createSession, runCommand } from '../../../src/index.ts';
 
 for (const format of ['typescript','json-rules']) describe(format,()=>{
   async function open(folder) {
@@ -15,7 +15,7 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
 
   function act(session, verb, noun, status = 'ok') {
     const result = session.execute({ verb, ...(noun && { noun }) });
-    assert.equal(result.status, status, [verb, noun, result.text].join(' '));
+    assert.equal(result.status, status, [verb, noun, formatReply(result.parts)].join(' '));
     return result;
   }
 

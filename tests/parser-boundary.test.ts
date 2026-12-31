@@ -1,5 +1,5 @@
 import { interpretInput } from './interpret.ts'
-import { createParser, permitsAction, publicBriefing, runCommand, runParsed } from '../src/index.ts'
+import { formatReply, createParser, permitsAction, publicBriefing, runCommand, runParsed } from '../src/index.ts'
 import {Parser} from '../src/parser.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -46,7 +46,7 @@ test('IT stays local, survives restore, and needs an available object',async()=>
   for (const game of games) {
     const s=createSession(game,{traceActions:true})
     s.start()
-    assert.equal(runCommand(s, 'pick it up').text,'Which object do you mean?')
+    assert.equal(formatReply(runCommand(s, 'pick it up').parts),'Which object do you mean?')
     runCommand(s, 'east')
     runCommand(s, 'examine parcel')
     const here=s.snapshot()
@@ -67,7 +67,7 @@ test('IT stays local, survives restore, and needs an available object',async()=>
     s.restore(here)
     assert.equal(runCommand(s, 'pick it up').status,'ok')
     s.reset()
-    assert.equal(runCommand(s, 'pick it up').text,'Which object do you mean?')
+    assert.equal(formatReply(runCommand(s, 'pick it up').parts),'Which object do you mean?')
   }
 })
 
@@ -100,7 +100,7 @@ test('compound requests never dispatch a prefix, even before a second verb or a 
       const result=runCommand(s, line)
       assert.equal(result.compound,true,line)
       assert.equal(result.status,'unknown',line)
-      assert.match(result.text,/Please rephrase/)
+      assert.match(formatReply(result.parts),/Please rephrase/)
       assert.equal(result.turnsSpent,0)
       assert.equal(result.action,undefined)
       assert.equal(result.createsUndoPoint,false)
@@ -108,7 +108,7 @@ test('compound requests never dispatch a prefix, even before a second verb or a 
     }
     assert.equal(s.undo().status,'blocked')
     assert.equal(runCommand(s, 'east.').status,'ok')
-    if (s.verbs().some(v=>v.magic)) assert.equal(runCommand(s, 'say xyzzy').outcome,'victory')
+    if (s.getParserContext().verbs.some(v=>v.magic)) assert.equal(runCommand(s, 'say xyzzy').outcome,'victory')
   }
 })
 
@@ -118,7 +118,7 @@ test('two object commands keep their target, and extra instructions are never dr
   ],register(g){g.action('swing',()=>g.ok())}}),{traceActions:true})
   s.start()
   const extra=runCommand(s, 'swing the bat at the ball with gusto')
-  assert.match(extra.text,/simpler sentence structure/)
+  assert.match(formatReply(extra.parts),/simpler sentence structure/)
   assert.equal(extra.action,undefined)
   assert.equal(extra.turnsSpent,0)
   assert.deepEqual(runCommand(s, 'swing the bat at the ball').action,
@@ -162,7 +162,7 @@ test('parsing is read-only and hosts can execute the same resolved IDs',()=>{
     const look = parser.parse('look',s.getParserContext())
     if (look.kind!=='actions') assert.fail()
     const reply = s.execute(look.actions[0])
-    assert.equal(reply.text,arrival.text)
+    assert.equal(formatReply(reply.parts),formatReply(arrival.parts))
     const snapshot = {id:'hall',name:'Hall',description:'Inside.',
       exits:[],visibleObjects:[{id:'parcel',name:'Parcel'}]}
     assert.deepEqual(arrival.parts,[{type:'location',source:'automatic',location:snapshot}])
@@ -199,4 +199,30 @@ test('blank quoted literals never produce invalid actions or consume a turn',()=
     assert.equal(runCommand(s,command).turnsSpent,0)
   }
   assert.deepEqual(s.snapshot(),before)
+})
+
+test('a host can use its own input language without invoking any Classic parser',t=>{
+  for (const method of ['parse','resolve','verb','single'] as const)
+    t.mock.method(Parser.prototype,method,()=>{ throw Error('Built-in parser called') })
+  for (const game of games) {
+    const session = createSession(game,{seed:22})
+    assert.equal(session.getPlayerView().screen,'title')
+    const opening = session.start()
+    assert.equal('text' in opening || 'messages' in opening,false)
+    assert.equal('verbs' in session,false)
+    // This host accepts a route number and the name of an item to collect there.
+    function parse(text: string) {
+      const [index,item] = text.split('/')
+      return [{verb:'go',noun:session.getPlayerView().exits[Number(index)-1].id},
+              {verb:'take',noun:item}]
+    }
+    const result = session.executeLine(parse('1/parcel'))
+    assert.equal(result.status,'ok')
+    assert.equal('text' in result || 'messages' in result,false)
+    assert.deepEqual(result.parts.map(p=>p.type),['location','text'])
+    assert.match(formatReply(result.parts),/^Inside\.[\s\S]*I got the parcel\./)
+    assert.equal(session.getPlayerView().inventory[0].id,'parcel')
+    session.undo()
+    assert.equal(session.getPlayerView().location.id,'porch')
+  }
 })

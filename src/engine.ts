@@ -1,20 +1,14 @@
 import { RuleInterpreter } from './json-rules/interpreter.ts'
 import type { RulesGame } from './json-rules/schema.ts'
-import { formatPart } from './presentation.ts'
-import { paragraphs, World } from './world.ts'
+import { World } from './world.ts'
 import { acceptsArguments, validAction } from './action.ts'
 import type { ResolvedAction, Adventure, ReplyPart, Result, Status, Variables } from './types.ts'
 
 export type Game<S extends Variables> = Adventure<S> | RulesGame<S>
 
-export function output(parts: ReplyPart[]) {
-  const messages = parts.map(formatPart)
-  return {parts,messages,text:paragraphs(messages)}
-}
-
 export function reply(status: Status, ...parts: (string | ReplyPart)[]): Result {
-  return {status,turnsSpent:0,...output(parts.map(part =>
-    typeof part === 'string' ? {type:'text',text:part} : part))}
+  return {status,turnsSpent:0,parts:parts.map(part =>
+    typeof part === 'string' ? {type:'text',text:part} : part)}
 }
 
 export class Engine<S extends Variables> {
@@ -33,7 +27,7 @@ export class Engine<S extends Variables> {
   private finish(action: ResolvedAction, turnsSpent: number): Result {
     const g = this.world
     if (g.data.outcome) g.emit('end',action)
-    return {status:g.data.outcome ? 'ended' : g.status, ...output(g.parts), outcome:g.data.outcome, turnsSpent}
+    return {status:g.data.outcome ? 'ended' : g.status, parts:g.parts, outcome:g.data.outcome, turnsSpent}
   }
   start() {
     const g = this.world

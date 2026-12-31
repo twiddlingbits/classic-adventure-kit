@@ -1,5 +1,5 @@
 import { interpretInput } from './interpret.ts'
-import { runCommand } from '../src/index.ts'
+import { formatReply, formatPart, runCommand } from '../src/index.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSession, defineGame, loadRules, type Action, type ActionResult, type Session, type Variables } from '../src/index.ts'
@@ -24,29 +24,29 @@ const yard = {
 test('phrasal verbs keep ordinary missing and ambiguous noun handling', () => {
   const s = createSession(defineGame({...yard, register(g) { g.standard() }}))
   s.start()
-  assert.equal(runCommand(s, 'pick missing up').text, "You can’t see 'missing' here.")
-  assert.equal(runCommand(s, 'take gate with key').text,'Try a simpler command.')
+  assert.equal(formatReply(runCommand(s, 'pick missing up').parts), "You can’t see 'missing' here.")
+  assert.equal(formatReply(runCommand(s, 'take gate with key').parts),'Try a simpler command.')
   assert.equal((s.getPlayerView().question?.choices ?? []).length,0)
-  assert.equal(runCommand(s, 'pick the gate up').text,'Which gate?')
+  assert.equal(formatReply(runCommand(s, 'pick the gate up').parts),'Which gate?')
   assert.equal(runCommand(s, 'iron').status,'blocked')
-  assert.equal(runCommand(s, 'pick it up').text,'Which object do you mean?')
+  assert.equal(formatReply(runCommand(s, 'pick it up').parts),'Which object do you mean?')
 })
 
-test('location paragraphs are spaced at source in both formats, without changing authored lines',()=>{
+test('formatReply spaces paragraphs in both formats without changing authored lines',()=>{
   const data = {...yard, opening:'North wind.\nCold rain.'}
   for (const session of [createSession(defineGame({...data,register(g){ g.standard() }})),createSession(loadRules(data))]) {
     const description = 'Two gates.\n\nYou see Iron gate, Wooden gate, Red keypad.\n\nExits: east'
     const opening = session.start()
-    assert.equal(opening.text,data.opening+'\n\n'+description)
-    assert.deepEqual(opening.messages,[data.opening,description])
+    assert.equal(formatReply(opening.parts),data.opening+'\n\n'+description)
+    assert.deepEqual(opening.parts.map(formatPart),[data.opening,description])
     const {location,visibleObjects,exits} = session.getPlayerView()
     const scene = {...location,visibleObjects,exits}
     assert.deepEqual(opening.parts,[{type:'text',text:data.opening},{type:'location',source:'automatic',location:scene}])
     const look = runCommand(session, 'look')
-    assert.equal(look.text,description)
+    assert.equal(formatReply(look.parts),description)
     assert.deepEqual(look.parts,[{type:'location',source:'reply',location:scene}])
     const move = runCommand(session, 'east')
-    assert.equal(move.text,'Home.')
+    assert.equal(formatReply(move.parts),'Home.')
     assert.deepEqual(move.parts,[{type:'location',source:'automatic',location:home}])
     assert.deepEqual(session.reset().parts,opening.parts)
   }
@@ -63,11 +63,11 @@ test('actions, arrival messages and restored locations have distinct paragraphs 
     s.start()
     const line = s.executeLine([{verb:'wait'},{verb:'go',noun:'east'}])
     const arrival = sign+'\n\nA bell rings.\n\nHome.'
-    assert.equal(line.results[1].text,arrival)
+    assert.equal(formatReply(line.results[1].parts),arrival)
     assert.deepEqual(line.parts.map(p=>p.type),['text','text','text','location'])
     assert.deepEqual(line.parts,line.results.flatMap(r=>r.parts))
-    assert.equal(line.text,'Time passes.\n\n'+arrival)
-    assert.deepEqual(line.messages,['Time passes.',sign,'A bell rings.','Home.'])
+    assert.equal(formatReply(line.parts),'Time passes.\n\n'+arrival)
+    assert.deepEqual(line.parts.map(formatPart),['Time passes.',sign,'A bell rings.','Home.'])
     const save = s.snapshot()
     assert.deepEqual(s.undo().parts,[])
     assert.equal(s.getPlayerView().location.id,'outside')
@@ -89,16 +89,16 @@ test('the engine identifies identical lines by source, without deciding which to
     assert.deepEqual(s.start().parts[0],{type:'text',text:data.opening})
     const choices = runCommand(s, 'examine gate')
     assert.equal(choices.status,'clarify')
-    assert.deepEqual(choices.parts,[{type:'text',text:choices.text}])
+    assert.deepEqual(choices.parts,[{type:'text',text:formatReply(choices.parts)}])
     assert.deepEqual(s.restore(s.snapshot()).parts,[])
-    assert.equal(s.getPlayerView().question?.prompt,choices.text)
+    assert.equal(s.getPlayerView().question?.prompt,formatReply(choices.parts))
     s.reset()
     const line = s.executeLine([{verb:'go',noun:'east'},{verb:'look'}])
     assert.deepEqual(line.parts,[
       {type:'text',text:'Home.'}, {type:'location',source:'automatic',location:home},
       {type:'location',source:'reply',location:home}
     ])
-    assert.equal(line.text,'Home.\n\nHome.\n\nHome.')
+    assert.equal(formatReply(line.parts),'Home.\n\nHome.\n\nHome.')
   }
   check(createSession(ts))
   check(createSession(json))
@@ -110,8 +110,8 @@ test('existing newlines count toward the gap between messages',()=>{
     g.on('start',()=>{ for (const message of messages) g.say(message) })
   }}))
   const opening = s.start()
-  assert.equal(opening.text,'First.\n\nSecond.\n\nThird.\n\nFourth.\n\nLast.\r\n  Signed.\n\n'+opening.messages.at(-1))
-  assert.deepEqual(opening.messages.slice(0,-1),messages)
+  assert.equal(formatReply(opening.parts),'First.\n\nSecond.\n\nThird.\n\nFourth.\n\nLast.\r\n  Signed.\n\n'+opening.parts.map(formatPart).at(-1))
+  assert.deepEqual(opening.parts.map(formatPart).slice(0,-1),messages)
 })
 
 const unlock = {verb:'unlock',noun:'iron-gate',preposition:'with',target:'brass-key'}
@@ -160,8 +160,8 @@ test('a TypeScript game opts into verbs and their aliases, independently of obje
   s.start()
   assert.equal(runCommand(s, 'east').status,'unknown')
   assert.equal(runCommand(s, 'put key in panel').status,'unknown')
-  assert.equal(runCommand(s, 'wait brass key').text,'brass-key')
-  assert.equal(runCommand(s, 'look wooden gate').text,'wooden-gate')
+  assert.equal(formatReply(runCommand(s, 'wait brass key').parts),'brass-key')
+  assert.equal(formatReply(runCommand(s, 'look wooden gate').parts),'wooden-gate')
   assert.doesNotMatch(host(s,'.').input('help')!.text, /SECRET|GO|PUT|TAKE/)
   assert.throws(()=>createSession(defineGame({...yard,register(g) {
     g.standard(['take'])
@@ -198,7 +198,7 @@ test('multi-turn results resolve once and stop on a clock warning in both format
     const r=s.executeLine([{verb:'rest'},{verb:'push'}])
     assert.equal(r.status,'attention')
     assert.equal(r.turnsSpent,2)
-    assert.equal(r.text,'Rest.\n\nWake up!')
+    assert.equal(formatReply(r.parts),'Rest.\n\nWake up!')
     assert.equal(s.snapshot().state.count,3)
     s.undo()
     assert.equal(s.snapshot().turn,0)
@@ -231,13 +231,13 @@ test('movement hooks can refuse a fall, interrupt a long action or supply the on
   for (const s of [createSession(ts),createSession(json)]) {
     s.start()
     assert.equal(runCommand(s, 'rest').turnsSpent,1)
-    assert.equal(runCommand(s, 'slip').text,'Slip.\n\nShut.')
+    assert.equal(formatReply(runCommand(s, 'slip').parts),'Slip.\n\nShut.')
     assert.equal(s.snapshot().locationId,'outside')
     assert.equal(s.snapshot().state.count,0)
     const jump=runCommand(s, 'jump')
     assert.equal(jump.outcome,'victory')
     assert.equal(jump.turnsSpent,0)
-    assert.equal(jump.text,'Safe!\n\nEnd.')
+    assert.equal(formatReply(jump.parts),'Safe!\n\nEnd.')
   }
 })
 
@@ -272,8 +272,8 @@ test('inventoryOnly restricts both a pronoun and an explicit object in either fo
     runCommand(s, 'drop brass key')
     assert.equal(runCommand(s, 'polish brass key').status,'blocked')
     assert.equal(runCommand(s, 'polish it').status,'blocked')
-    assert.equal(runCommand(s, 'take it').text,'I got the brass key.')
-    assert.equal(runCommand(s, 'polish it').text,'Shiny.')
+    assert.equal(formatReply(runCommand(s, 'take it').parts),'I got the brass key.')
+    assert.equal(formatReply(runCommand(s, 'polish it').parts),'Shiny.')
   }
 })
 
@@ -338,9 +338,9 @@ test('RIDE THE RED DRAGON looks up a declared ID even when it differs from the n
     }}))
     s.start()
     assert.equal(runCommand(s, 'ride dragon').status,'clarify')
-    assert.equal(runCommand(s, 'red').text,id)
-    assert.equal(runCommand(s, 'ride the red dragon').text,id)
-    assert.equal(runCommand(s, 'ride it').text,id)
+    assert.equal(formatReply(runCommand(s, 'red').parts),id)
+    assert.equal(formatReply(runCommand(s, 'ride the red dragon').parts),id)
+    assert.equal(formatReply(runCommand(s, 'ride it').parts),id)
   }
 })
 
@@ -350,18 +350,18 @@ test('literal punctuation, command boundaries and signal tokens stay distinct',(
     g.standard(['wait'])
   }}))
   s.start()
-  assert.equal(runCommand(s, 'write "Hello." on the panel.').text,'Hello. / panel')
+  assert.equal(formatReply(runCommand(s, 'write "Hello." on the panel.').parts),'Hello. / panel')
   assert.equal(runCommand(s, 'write 0015 . wait').status,'unknown')
-  assert.equal(runCommand(s, 'write 0015').text,'0015 / -')
+  assert.equal(formatReply(runCommand(s, 'write 0015').parts),'0015 / -')
   assert.equal(runCommand(s, 'write .-. then wait').status,'unknown')
-  assert.equal(runCommand(s, 'write .-.').text,'.-. / -')
-  assert.equal(runCommand(s, 'write . . -').text,'. . - / -')
-  assert.equal(runCommand(s, 'write - .. .').text,'- .. . / -')
+  assert.equal(formatReply(runCommand(s, 'write .-.').parts),'.-. / -')
+  assert.equal(formatReply(runCommand(s, 'write . . -').parts),'. . - / -')
+  assert.equal(formatReply(runCommand(s, 'write - .. .').parts),'- .. . / -')
   assert.equal(runCommand(s, 'write . . - then wait').status,'unknown')
   assert.equal(runCommand(s, 'write . . - . wait').status,'unknown')
   assert.equal(runCommand(s, 'wait . . -').status,'unknown')
-  assert.equal(runCommand(s, 'write ..- on the panel.').text,'..- / panel')
-  assert.match(runCommand(s, 'write "unfinished').text,/quotation/)
+  assert.equal(formatReply(runCommand(s, 'write ..- on the panel.').parts),'..- / panel')
+  assert.match(formatReply(runCommand(s, 'write "unfinished').parts),/quotation/)
 })
 
 test('two objects, optional help and a stopped line reach the shell without exposing secrets',()=>{
@@ -376,9 +376,9 @@ test('two objects, optional help and a stopped line reach the shell without expo
   assert.match(terminal.input('help')!.text,/Try WAVE or RAISE/)
   assert.doesNotMatch(terminal.input('help')!.text,/PASSWORD/i)
   for(const pair of ['behind','up to','down','against','by','toward'])
-    assert.equal(runCommand(s, 'raise the brass key '+pair+' the iron gate').text,'brass-key '+pair+' iron-gate')
-  assert.match(runCommand(s, 'take all').text,/one item/)
-  assert.match(runCommand(s, 'take panel and key').text,/Please rephrase/)
+    assert.equal(formatReply(runCommand(s, 'raise the brass key '+pair+' the iron gate').parts),'brass-key '+pair+' iron-gate')
+  assert.match(formatReply(runCommand(s, 'take all').parts),/one item/)
+  assert.match(formatReply(runCommand(s, 'take panel and key').parts),/Please rephrase/)
   assert.match(terminal.input('take panel then wait twice')!.text,/Please rephrase/)
   assert.doesNotMatch(terminal.input('wait then wait')!.text,/Skipped/)
   assert.equal(s.executeLine([{verb:'take',noun:'panel'},{verb:'wait'}]).skipped,1)
@@ -396,7 +396,7 @@ test('LOOK AROUND describes the location and MY can name carried objects without
   const typed = defineGame({...yard,register(g) {g.standard()}})
   for (const s of [createSession(typed),createSession(loadRules(yard))]) {
     s.start()
-    assert.equal(runCommand(s, 'look around').text,runCommand(s, 'look').text)
+    assert.equal(formatReply(runCommand(s, 'look around').parts),formatReply(runCommand(s, 'look').parts))
     assert.equal(runCommand(s, 'drop my key').status,'clarify')
     assert.equal(runCommand(s, 'my silver key').status,'ok')
     assert.equal(runCommand(s, 'drop my key').status,'ok')
@@ -408,6 +408,13 @@ test('LOOK AROUND describes the location and MY can name carried objects without
     {id:'box',name:'Box',at:'outside'}
   ],register(g) {g.action('use', a=>g.ok(a.noun+' '+a.target))}}))
   s.start()
-  assert.equal(runCommand(s, 'use box with my diary').text,'box title')
+  assert.equal(formatReply(runCommand(s, 'use box with my diary').parts),'box title')
   assert.equal(runCommand(s, 'use box with diary').status,'clarify')
+})
+
+test('optional illustration references leave useful text in plain replies',()=>{
+  const part: import('../src/index.ts').ReplyPart = {
+    type:'illustration', illustration:{kind:'image',ref:'sign'}, text:'The sign says NORTH.'
+  }
+  assert.equal(formatReply([part]),'The sign says NORTH.')
 })

@@ -2,7 +2,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { hollow, hollowId, loadGame, ports } from '../../games.ts';
-import { createSession, runCommand } from '../../../src/index.ts';
+import { formatReply, createSession, runCommand } from '../../../src/index.ts';
 import { actions } from './actions.mjs';
 
 const fixtures = new URL('./reference/', import.meta.url);
@@ -86,8 +86,8 @@ function inspect(session, expected, step, result) {
   }
   if (step.control === 'undo') check('undo', 'ok', result.status);
   if (step.status) check('status', step.status, result.status);
-  for (const text of step.visible ?? []) if (!result.text.includes(text)) diffs.push(['missing text', text]);
-  for (const text of step.absent ?? []) if (result.text.includes(text)) diffs.push(['unexpected text', text]);
+  for (const text of step.visible ?? []) if (!formatReply(result.parts).includes(text)) diffs.push(['missing text', text]);
+  for (const text of step.absent ?? []) if (formatReply(result.parts).includes(text)) diffs.push(['unexpected text', text]);
   return diffs;
 }
 

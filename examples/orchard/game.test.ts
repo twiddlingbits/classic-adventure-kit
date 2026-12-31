@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createSession, loadRules, runCommand } from 'classic-adventure-kit'
+import { formatReply, createSession, loadRules, runCommand } from 'classic-adventure-kit'
 import game from './game.ts'
 
 test('both the question and the next random text reply survive a save', () => {
@@ -15,7 +15,7 @@ test('both the question and the next random text reply survive a save', () => {
   const answer = runCommand(session, 'white')
   const waitReply = runCommand(session, 'wait')
   const end = session.snapshot()
-  assert.match(answer.text,/steady humming/)
+  assert.match(formatReply(answer.parts),/steady humming/)
   assert.equal(end.turn,4)
   session.restore(save)
   assert.equal(session.getPlayerView().question?.choices.length,2)
@@ -52,7 +52,7 @@ test('taking the roof lifts it without carrying it, in either edition', () => {
       setup()
       const result = command ? runCommand(s, command) : s.execute({verb:'take',noun:'roof'})
       assert.equal(result.status,'ok')
-      assert.equal(result.text,lift.text)
+      assert.equal(formatReply(result.parts),formatReply(lift.parts))
       assert.equal(result.turnsSpent,1)
       assert.deepEqual(s.getPlayerView(),revealed)
       assert.equal(runCommand(s, 'take key').status,'ok')
@@ -67,17 +67,17 @@ test('the scrap leaves with the sparrow, and only the key answers to ribbon on r
   for (const s of sessions) {
     for (const input of ['ex fou','x fou']) assert.equal(runCommand(s, input).status,'unknown')
     assert.equal(runCommand(s, 'exa fou').status,'ok')
-    assert.match(runCommand(s, 'get fou').text,/block of stone/)
+    assert.match(formatReply(runCommand(s, 'get fou').parts),/block of stone/)
     for (const input of ['open gate','east','lift roof','get key','west']) assert.equal(runCommand(s, input).status,'ok',input)
-    assert.match(runCommand(s, 'exa rib').text,/stamped/)
-    assert.match(runCommand(s, 'get scrap').text,/flew off/)
+    assert.match(formatReply(runCommand(s, 'exa rib').parts),/stamped/)
+    assert.match(formatReply(runCommand(s, 'get scrap').parts),/flew off/)
     for (const input of ['drop key','get rib']) assert.equal(runCommand(s, input).status,'ok',input)
     for (const input of ['east','go into the shed']) assert.equal(runCommand(s, input).status,'ok',input)
     assert.equal(runCommand(s, 'go shed').status,'blocked')
     assert.equal(runCommand(s, 'give key').status,'ok')
     for (const input of ['go shed','go she','enter shed','walk shed','go into the tool shed']) {
       const result = runCommand(s, input)
-      assert.match(result.text,/empty hammer hook/)
+      assert.match(formatReply(result.parts),/empty hammer hook/)
       assert.equal(result.turnsSpent,0)
       assert.equal(s.getPlayerView().location?.id,'path')
     }

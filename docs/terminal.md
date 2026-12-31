@@ -5,7 +5,7 @@ description: Run a Classic text adventure in your terminal. Choose a way to play
 
 # Play in a terminal
 
-Classic Adventure Kit includes two ways to play a text adventure in a terminal. The game engine applies your rules. The **terminal host** reads commands and displays the results. Both hosts run JSON and TypeScript adventures with the kit’s built-in command parser, so you can play without an internet connection or an AI service.
+Classic Adventure Kit includes two ways to play a text adventure in a terminal. The game engine applies your rules. The **terminal host** reads commands and displays the results. The two displays also work with AI Adventure Kit. Classic Adventure Kit runs JSON and TypeScript adventures with its built-in command parser, so you can play without an internet connection or an AI service.
 
 Choose **ANSI** for a title screen with optional color art and a live panel above the scrolling story. In *The Orchard*, open the gate, walk east, look under the fallen roof and pick up the key. Watch it move from *You see* to *Carrying*. Choose **plain text** for a scrolling transcript or to pipe commands into the game.
 
@@ -81,9 +81,9 @@ The input editor accepts up to 1,000 characters. Scrollback is limited. Notes ca
 
 Authors can include a multiline `titleArt` string with ANSI SGR styling, such as `\u001b[33m★\u001b[0m` in JSON. Keep the text title meaningful on its own. If the letters and digits in the picture spell the title exactly, ignoring case and spacing, the ANSI shell shows it only once. The ANSI host omits oversized art and the plain host uses the title alone. Use spaces for alignment. Ordinary prose loses tabs and terminal controls. Both interactive layouts wrap prose at spaces and split a token only when it exceeds the line width. Wide characters can vary by terminal.
 
-Put essential goals in the opening or replies. Both terminals show the score at the ending when available. Neither displays a separate objective panel.
+Put essential goals in the opening or replies. Both terminals show the score at the ending when available. The ANSI panel also includes the current goal when the game supplies one.
 
-Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints it in full. The ANSI terminal shows the current location in a panel and keeps authored events in the story. Type `LOOK` to print the location, visible objects and exits in the story as well. Earlier locations stay in the scrollback. When the full panel cannot fit, the story includes the automatic descriptions.
+Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints it in full. The ANSI terminal shows the current location in a panel and keeps authored events in the story. If a move has no other reply, the story shows the destination name under the command. Type `LOOK` to print the location, visible objects and exits in the story as well. Earlier locations stay in the scrollback. When the full panel cannot fit, the story includes the automatic descriptions.
 
 ## Pipe commands into a game
 

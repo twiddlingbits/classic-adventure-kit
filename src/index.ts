@@ -1,12 +1,14 @@
 import type { GameSession, InputResult } from './host-interface.ts'
 import type { Action, Question, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
-import { Engine, output, reply, type Game } from './engine.ts'
+import { Engine, reply, type Game } from './engine.ts'
+import { version } from './version.ts'
 import { validateVocabulary } from './parser.ts'
 export { createParser, permitsAction, publicBriefing } from './parser.ts'
 export { runCommand, runParsed } from './commands.ts'
 import { validAction } from './action.ts'
 import { readSave, validate, writeSave } from './snapshot.ts'
 export * from './types.ts'
+export { formatPart, formatReply } from './format.ts'
 export { panelEntry, type PanelEntry } from './presentation.ts'
 export { defineGame } from './typescript/game.ts'
 export { loadRules } from './json-rules/load.ts'
@@ -15,13 +17,18 @@ export type { Game } from './engine.ts'
 export type { StandardVerb } from './standard.ts'
 export type { World } from './world.ts'
 
+/** Identify the installed engine without loading a game. */
+export function aboutEngine() {
+  return {type:'classic' as const, version}
+}
+
 function undoState({focus, pending, ...world}: Snapshot<Variables>) {
   return JSON.stringify(world)
 }
 
 function summary(results: Result[]): LineResult {
   const last = results.at(-1) ?? reply('unknown','Try a command.')
-  return {...last,results,...output(results.flatMap(r=>r.parts)),
+  return {...last,results,parts:results.flatMap(r=>r.parts),
     turnsSpent:results.reduce((n,r)=>n+r.turnsSpent,0)}
 }
 
@@ -104,7 +111,6 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
       },false)
     },
     unknown: verb => transaction(()=>engine.unknown(verb),false),
-    verbs: () => engine.world.vocabulary(),
     execute: (a: Action) => transaction(()=>dispatch(a)),
     executeLine(actions) {
       if (!Array.isArray(actions)) throw TypeError('Expected an array of actions')

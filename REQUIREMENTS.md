@@ -16,7 +16,7 @@ Two included terminal hosts let authors play as they write, without an internet 
 
 ## 1. A simple host
 
-A scrolling terminal starts the game, displays the returned text and sends the player’s next line to the kit’s command runner. The built-in parser handles one command or one answer to a follow-up question per line. A host can also submit a structured action or a validated list of actions.
+A scrolling terminal starts the game, formats its reply parts as text and sends the player’s next line to the command runner. The built-in parser handles one command or one answer to a follow-up question per line. A host can also submit a structured action or a validated list of actions.
 
 ### The interface between the game and host
 
@@ -119,9 +119,9 @@ The host supplies any prompt or button to begin. Piped input and automated tests
 
 Produce both kinds of display from the same playthrough.
 
-- **Scrolling text.** Return a complete formatted reply in reading order. Leave a blank line between messages, between action replies and between the location description, visible objects and exits. Preserve deliberate line breaks within each message.
-- **Structured display.** Give all hosts the same ordered `parts`. A `text` part carries authored words or a reply. A `location` part captures the public `id`, `name`, `description`, `visibleObjects` and `exits` when produced. Set `source` to `automatic` for an opening or arrival and `reply` for a requested description such as LOOK. Always capture the same data regardless of host or screen size. Keep display choices in the host.
-- **Scene panels.** A panel may show the final automatic location in place of repeating it in the current transcript entry. Keep earlier locations, explicit replies and authored events in order. Never identify a description by matching text or inspecting the player’s command.
+- **Scrolling text.** A host can call `formatReply(result.parts)` to produce a complete transcript entry in reading order. Leave a blank line between messages, between action replies and between the location description, visible objects and exits. Preserve deliberate line breaks within each message.
+- **Structured display.** Give all hosts the same ordered `parts`. Store the reply once. The host chooses a display format. A `text` part carries authored words or a reply. A `location` part captures the public `id`, `name`, `description`, `visibleObjects` and `exits` when produced. Set `source` to `automatic` for an opening or arrival and `reply` for a requested description such as LOOK. Always capture the same data regardless of host or screen size. Keep display choices in the host.
+- **Scene panels.** A panel may show the final automatic location in place of repeating it in the current transcript entry. If this would leave a command with no reply, the ANSI terminal and Take a Lantern show the destination name. Keep earlier locations, explicit replies and authored events in order. Never identify a description by matching text or inspecting the player’s command.
 
 `getPlayerView()` returns the current screen and its public content. Display `title` and any `titleArt` on the title screen. During play, show the `location`, `visibleObjects`, `exits`, `inventory`, `carriedContents`, `turn` and any `score`, `objective`, `question` or `outcome`. Give selectable items stable IDs, exits a `label` and accessible items in carried containers a `containerId`. A pending question has a `prompt` and `choices`. Keep questions written by the author in the story as ordinary text. The host supplies the ordinary command prompt.
 

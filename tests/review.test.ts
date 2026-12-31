@@ -1,5 +1,5 @@
 import { interpretInput } from './interpret.ts'
-import { runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/index.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSession, defineGame, type World } from '../src/index.ts'
@@ -44,7 +44,7 @@ test('an object ID matching the typed noun does not settle ambiguity', () => {
 test('quoted prepositions and separators both belong to the literal', () => {
   const s = play(g => g.action('chant', a => g.ok(a.literal!), { literal: true }))
   const r = runCommand(s, 'chant "Wait in place THEN run"')
-  assert.equal(r.text, 'Wait in place THEN run')
+  assert.equal(formatReply(r.parts), 'Wait in place THEN run')
   assert.equal(r.turnsSpent, 1)
 })
 
@@ -53,7 +53,7 @@ test('a clarification retains the original literal after saving', () => {
   assert.equal(runCommand(s, 'write 0015 on key').status, 'clarify')
   s.restore(s.snapshot())
   const r = runCommand(s, 'silver')
-  assert.equal(r.text, '0015 on silver')
+  assert.equal(formatReply(r.parts), '0015 on silver')
   assert.equal(r.turnsSpent, 1)
 })
 

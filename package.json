@@ -65,7 +65,7 @@
   "scripts": {
     "test:package": "npm run build && node tests/package.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/version.mjs && tsc -p tsconfig.build.json",
     "check": "npm run build && tsc --noEmit",
     "test": "npm run check && node --test tests/*.test.ts tests/comparison/stories/branches.test.mjs examples/orchard/*.test.ts && npm run compare",
     "test:catalog": "npm run build && node tests/catalog.ts",

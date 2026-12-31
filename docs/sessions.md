@@ -41,7 +41,7 @@ Treat a **revision** as a count of accepted requests. The game clock measures ti
 
 For UNDO, restore the most recent prior save and remove that history entry in the same transaction. Return a blocked reply when the history is empty. Limit history length. Clear it when loading a named save or restarting. Store a transcript separately if the player needs scrollback.
 
-Add this function below [the host example](hosting.md#the-host-interface) so it can use the same `GameSession` import. It illustrates the engine work between the database read and conditional commit. No database connection belongs in the game.
+Add this function below [the host example](hosting.md#the-host-interface) so it can use the same `GameSession` and `formatReply` imports. It illustrates the engine work between the database read and conditional commit. No database connection belongs in the game.
 
 ```ts
 import { runCommand } from 'classic-adventure-kit'
@@ -52,7 +52,7 @@ function applyLine<Save>(session: GameSession<Save>, before: Save, line: string)
   return {
     current: session.snapshot(),
     undo: reply.createsUndoPoint ? before : undefined,
-    response: { text: reply.text, status: reply.status, view: session.getPlayerView() }
+    response: { text: formatReply(reply.parts), status: reply.status, view: session.getPlayerView() }
   }
 }
 ```

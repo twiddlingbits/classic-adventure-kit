@@ -1,4 +1,4 @@
-import { runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/index.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSession, defineGame } from '../src/index.ts'
@@ -45,7 +45,7 @@ if (hollow) test('Hollow recognizes the vault destination in both formats and ke
       const result = runCommand(s, destination)
       assert.equal(result.status,'blocked',destination)
       assert.equal(result.turnsSpent,1,destination)
-      assert.match(result.text,/screech/i)
+      assert.match(formatReply(result.parts),/screech/i)
       assert.equal(s.getPlayerView().location.id,'roost')
       s.undo()
       assert.equal(runCommand(s, 'wait').status,'ok')

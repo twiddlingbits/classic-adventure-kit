@@ -1,5 +1,5 @@
 import { tmpdir } from 'node:os'
-import { runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/index.ts'
 import { join } from 'node:path'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { test } from 'node:test'
@@ -15,7 +15,7 @@ import moon from '../games/paper-moon/game.ts'
 
 test('normal prose wraps on word boundaries in both panels and the text shell',()=>{
   const s=createSession(moon)
-  const lines=s.start().text
+  const lines=formatReply(s.start().parts)
   for (const width of [39,78,90,119]) {
     const rows=wrap(lines,width)
     assert.ok(rows.every(row=>widthOf(row)<=width))
@@ -183,4 +183,133 @@ test('an ending during the opening shows the result and score on both start and 
   }}),'.local')
   assert.match(game.start().text,/The audience cheers\.\nVICTORY\nScore 5/)
   assert.match(game.input('restart')!.text,/VICTORY\nScore 5/)
+})
+
+test('plain play keeps piped commands in order during async startup and omits terminal codes',()=>{
+  const code=String.raw`
+    import {playPlain} from './cli/plain.ts'
+    import assert from 'node:assert/strict'
+    import {setTimeout as pause} from 'node:timers/promises'
+    const calls=[]
+    let busy=false
+    const game={
+      title:'Adventure\x1b[2J',
+      async start(){ await pause(10); return {text:'Ready'} },
+      async input(line){
+        assert.ok(!busy)
+        busy=true
+        await pause(5)
+        calls.push(line)
+        busy=false
+        if(line==='quit') return null
+        return {text:'\x1b]0;unsafe\x07'+line+'\x1b[5J'}
+      },
+      picture(){ throw Error('No picture in a pipe') },
+      onPresented(mode){ calls.push(mode) },
+      close(){ calls.push('closed') }
+    }
+    await playPlain(game)
+    assert.deepEqual(calls,['plain','one','plain','two','plain','quit','closed'])
+  `
+  const r=spawnSync(process.execPath,['--input-type=module','-e',code],{
+    encoding:'utf8',windowsHide:true,timeout:10000,input:'one\n\ntwo\nquit\n'
+  })
+  assert.equal(r.status,0,r.stderr)
+  assert.match(r.stdout,/Adventure\nReady\n> one\n> > two\n> /)
+  assert.doesNotMatch(r.stdout,/\x1b|Working|unsafe/)
+})
+
+test('async ANSI play waits, sanitizes errors, draws once per turn and restores on interrupt',()=>{
+  const code=String.raw`
+    import {PassThrough} from 'node:stream'
+    import {setImmediate as tick} from 'node:timers/promises'
+    import assert from 'node:assert/strict'
+    import {playAnsi} from './cli/ansi.ts'
+    const input=new PassThrough()
+    input.isRaw=false
+    input.setRawMode=raw=>{input.isRaw=raw}
+    Object.defineProperty(process,'stdin',{value:input})
+    Object.assign(process.stdout,{columns:80,rows:30})
+    const original=process.stdout.listenerCount('resize')
+    let open=false, pending, closed=0
+    const calls=[]
+    const finished=playAnsi({
+      title:'Test',
+      view:()=>open ? {
+        title:'Test',screen:'play',location:{name:'Pier',description:'Still water.'},
+        objective:'Find the boat',optionalObjectives:['Keep dry']
+      } : {title:'Test',screen:'title'},
+      async start(){ calls.push('start'); await tick(); open=true; return {text:'Ready.'} },
+      async input(line){
+        calls.push(line)
+        if(line==='bad') throw Error('Try again.\x1b[3J')
+        if(line==='last') return new Promise(resolve=>{pending=resolve})
+        return {text:'Answered.'}
+      },
+      picture:()=>['\x1b[36mPICTURE\x1b[0m\x1b[5J'],
+      onPresented:mode=>calls.push(mode),
+      close:()=>closed++
+    })
+    input.write('z\r\r')
+    await tick()
+    input.write('bad\r')
+    await tick()
+    input.write('ok\r')
+    await tick()
+    input.write('\x1bOQ')
+    process.stdout.emit('resize')
+    input.write('last\rignored\r')
+    input.write('\x03')
+    await finished
+    pending({text:'TOO LATE'})
+    await tick()
+    assert.equal(input.isRaw,false)
+    assert.equal(input.listenerCount('keypress'),0)
+    assert.equal(process.stdout.listenerCount('resize'),original)
+    assert.deepEqual(calls,['start','ansi','bad','ok','ansi','last'])
+    assert.equal(closed,1)
+  `
+  const r=spawnSync(process.execPath,['--input-type=module','-e',code],{
+    encoding:'utf8',windowsHide:true,timeout:10000
+  })
+  assert.equal(r.status,0,r.stderr)
+  assert.match(r.stdout,/Press Enter[\s\S]*Working…[\s\S]*Ready\./)
+  assert.match(r.stdout,/PICTURE[\s\S]*Keep dry[\s\S]*Try again\.[\s\S]*Answered\./)
+  assert.doesNotMatch(r.stdout,/TOO LATE|\x1b\[[35]J/)
+  assert.ok(r.stdout.endsWith('\x1b[?1049l'))
+})
+
+test('a quiet arrival leaves a destination below the command when the ANSI panel shows the details',()=>{
+  const game = {
+    id:'route',title:'Trail',initial:{},start:'a',
+    locations:[{id:'a',name:'A',description:'Outside.',exits:[{id:'east',destinationId:'b'}]},
+               {id:'b',name:'B',description:'Inside.'}]
+  }
+  for (const session of [createSession(defineGame({...game,register(g){ g.standard() }})),createSession(loadRules(game))]) {
+    const shell=host(session,'.local')
+    assert.equal(shell.start().besideScene?.text,'')
+    const entry=shell.input('e')!
+    assert.equal(entry.text,'Inside.')
+    assert.equal(entry.besideScene?.text,'B')
+    const draw=(height:number)=>strip(render(shell.view(),['> e',entry],{draft:'',cursor:0,offset:0},80,height))
+    assert.match(draw(30),/> e\s+B\s+>/)
+    assert.match(draw(8),/> e\s+Inside\.\s+>/)
+    assert.equal(shell.input('look')!.text,'Inside.')
+  }
+})
+
+test('renewing an image reference keeps the same automatic location in the ANSI panel',()=>{
+  const saved = {id:'hut',name:'Hut',description:'The hut is dark.',illustration:{kind:'image',ref:'old'}}
+  const entry = {text:saved.description,besideScene:{text:'',location:saved}}
+  const question = {prompt:'Which door?'}
+  const draw=(id:string,description:string)=>{
+    const location = {...saved,id,description,illustration:{kind:'image',ref:'new'}}
+    return strip(render({title:'Home',screen:'play',location,question},
+      [entry,'> open door',{text:question.prompt,withoutPrompt:''}],{draft:'',cursor:0,offset:0},80,30))
+  }
+  const frame=draw('hut',saved.description)
+  assert.equal(frame.split(saved.description).length,2)
+  assert.equal(frame.split(question.prompt).length,2)
+  assert.equal(draw('other-hut',saved.description).split(saved.description).length,3)
+  assert.match(draw('hut','Daylight.'),/Daylight\.[\s\S]*The hut is dark\./)
 })

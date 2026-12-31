@@ -10,15 +10,6 @@ import { initial } from './snapshot.ts'
 export const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
 const choice = ({id, name}: Choice): Choice => ({id, name})
 
-/** Separate messages without rewriting the author's line breaks inside them. */
-export function paragraphs(messages: readonly string[]) {
-  return messages.filter(message => message.trim()).map((message, i, parts) => {
-    if (i > 0) message = message.replace(/^[\r\n]+/, '')
-    if (i < parts.length - 1) message = message.replace(/[\r\n]+$/, '')
-    return message
-  }).join('\n\n')
-}
-
 /** One world per session. Handlers read current data through the world even after restore. */
 export class World<S extends Variables> {
   rules?: {

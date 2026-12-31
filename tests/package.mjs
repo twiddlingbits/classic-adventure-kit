@@ -212,7 +212,8 @@ try {
     "const saved = createSession(game)", "saved.start()", "console.log(applyLine(saved, saved.snapshot(), 'open gate').response.text)"].join('\n'))
   // Supply the surrounding world for the three documented TypeScript fragments.
   writeFileSync(join(cwd,'fragments.ts'),`
-    import { defineGame, createSession, runCommand } from 'classic-adventure-kit'
+    import { aboutEngine, formatReply, defineGame, createSession, runCommand } from 'classic-adventure-kit'
+    if (aboutEngine().type !== 'classic' || aboutEngine().version !== '${manifest.version}') throw Error('Unexpected engine version')
     const location = { id:'yard', name:'Yard', description:'An empty yard.' }
     const world = { id:'trial', title:'Trial', start:'yard', locations:[location] }
     const s = createSession(defineGame({
@@ -228,7 +229,7 @@ try {
       }
     }))
     s.start()
-    console.log(runCommand(s,'get red hive').text, runCommand(s,'rattle the pear tree').text)
+    console.log(formatReply(runCommand(s,'get red hive').parts), formatReply(runCommand(s,'rattle the pear tree').parts))
     const box = createSession(defineGame({
       ...world,
       ${example('typescript-actions','ts',1)}
@@ -239,7 +240,7 @@ try {
       register(g) { g.standard() }
     }))
     box.start()
-    console.log(runCommand(box,'open chest').text, runCommand(box,'take ruby').status)
+    console.log(formatReply(runCommand(box,'open chest').parts), runCommand(box,'take ruby').status)
   `)
   const fragments=execFileSync(process.execPath,['fragments.ts'],{cwd,encoding:'utf8',windowsHide:true})
   assert.match(fragments,/thousand bees/)

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { createSession, runCommand, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
+import { createSession, formatReply, runCommand, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
 import { reply } from '../src/engine.ts'
 import { validAction } from '../src/action.ts'
 
@@ -36,8 +36,9 @@ export function walkthrough<S extends Variables>(game: Game<S>, data: unknown, o
     if (!record(step.expect)) fail('Expected an assertion object')
     const view = session.getPlayerView()
     const world = session.inspectWorld()
+    const text = formatReply(result.parts)
     const actual = {
-      status:result.status, text:result.text, turn:view.turn, turnsSpent:result.turnsSpent,
+      status:result.status, text, turn:view.turn, turnsSpent:result.turnsSpent,
       skipped:'skipped' in result ? result.skipped : 0,
       description:view.location.description, objective:view.objective ?? null, location:view.location.id, outcome:view.outcome ?? null, score:view.score ?? null,
       inventory:view.inventory.map(o=>o.id).sort(), objects:view.visibleObjects.map(o=>o.id).sort(),
@@ -52,8 +53,8 @@ export function walkthrough<S extends Variables>(game: Game<S>, data: unknown, o
         const phrases = Array.isArray(value) ? value : [value]
         if (!phrases.length) fail('Expected at least one phrase for '+key)
         for (const phrase of phrases) {
-          if (typeof phrase!=='string' || !phrase || result.text.includes(phrase)!==(key==='textContains'))
-            fail(key+' expected '+JSON.stringify(phrase)+', got '+JSON.stringify(result.text))
+          if (typeof phrase!=='string' || !phrase || text.includes(phrase)!==(key==='textContains'))
+            fail(key+' expected '+JSON.stringify(phrase)+', got '+JSON.stringify(text))
         }
       } else if (key==='placements' || key==='state') {
         if (!record(value)) return fail('Invalid '+key)

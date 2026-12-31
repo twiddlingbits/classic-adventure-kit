@@ -22,7 +22,7 @@ try {
   await page.goto('http://localhost/')
   for(const json of [true,false]) {
     const result=await page.evaluate(async(json)=>{
-      const {createParser,createSession,loadRules,panelEntry,runCommand}=await import('classic-adventure-kit')
+      const {aboutEngine,createParser,createSession,loadRules,formatReply,panelEntry,runCommand}=await import('classic-adventure-kit')
       const game=json? loadRules(await (await fetch('/adventure.json')).json()) : (await import('/orchard.js')).default
       const s=createSession(game)
       const opening=s.start()
@@ -43,14 +43,15 @@ try {
       const finish=runCommand(other,'fix roof')
       const undo=other.undo()
       return {
-        opening:opening.parts.at(-1), arrival:arrival.parts.at(-1), orchard,
+        engine:aboutEngine(), opening:opening.parts.at(-1), arrival:arrival.parts.at(-1), orchard,
         beside:panelEntry(arrival,orchard.location).besideScene?.text,
         look:look.parts.at(-1), story:panelEntry(look,orchard.location).text,
-        first:first.status, question, actions:parsed.actions, answer:answer.text,
-        restore:[restored.status,restored.text], finish:finish.outcome,
-        undo:[undo.status,undo.text,other.getPlayerView().turn]
+        first:first.status, question, actions:parsed.actions, answer:formatReply(answer.parts),
+        restore:[restored.status,formatReply(restored.parts)], finish:finish.outcome,
+        undo:[undo.status,formatReply(undo.parts),other.getPlayerView().turn]
       }
     },json)
+    assert.deepEqual(result.engine,{type:'classic',version:JSON.parse(readFileSync('package.json','utf8')).version})
     assert.equal(result.opening.source,'automatic')
     assert.equal(result.orchard.location.id,'orchard')
     const {location,visibleObjects,exits}=result.orchard

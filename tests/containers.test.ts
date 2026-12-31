@@ -1,4 +1,4 @@
-import { runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/index.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSession, defineGame, loadRules, type Variables } from '../src/index.ts'
@@ -43,9 +43,9 @@ test('a container can start closed with an item already inside in both formats',
 test('both choices require explicit answers across resume, with one charge and one undo',()=>{
   const s=createSession(game)
   s.start()
-  assert.equal(runCommand(s, 'put gem in box').text,'Which gem?')
+  assert.equal(formatReply(runCommand(s, 'put gem in box').parts),'Which gem?')
   s.restore(s.snapshot())
-  assert.equal(runCommand(s, 'round').text,'Which box?')
+  assert.equal(formatReply(runCommand(s, 'round').parts),'Which box?')
   assert.equal(s.getPlayerView().turn,0)
   s.restore(s.snapshot())
   assert.equal(runCommand(s, 'gold').status,'ok')

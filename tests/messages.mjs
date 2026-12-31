@@ -1,3 +1,4 @@
+import { formatReply } from '../src/index.ts'
 // A message is a distinct authored string, independent of its source location.
 // Only replies and visible panel text count. Never search private world data.
 import { readFileSync, readdirSync } from 'node:fs'
@@ -41,7 +42,7 @@ export function matcher(text) {
   }
 }
 export function screen(result,view) {
-  return [result.text,view.location.description,view.objective].filter(Boolean)
+  return [formatReply(result.parts),view.location.description,view.objective].filter(Boolean)
 }
 if (import.meta.main) {
   const total=[0,0,0]

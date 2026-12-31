@@ -11,6 +11,8 @@ Both JSON and TypeScript adventures use the same API. A host that accepts text c
 
 ## The host interface
 
+Call `aboutEngine()` to identify the installed engine before loading a game. It returns `{ type: "classic", version }`, where `version` is the package version. A host that supports both Classic and Thinking can choose its input handling here. Classic accepts actions. Thinking accepts the player’s words.
+
 The same **game** definition can serve multiple players. Give each player a separate session. The host keeps that session between inputs or restores it from a [compact save](sessions.md#compact-saves).
 
 In your [Orchard project](authoring.md#install-the-kit), save the following as `host.ts` beside `game.ts`. Run it with `node host.ts` to see the winning moves.
@@ -18,12 +20,12 @@ In your [Orchard project](authoring.md#install-the-kit), save the following as `
 Import `GameSession` from `classic-adventure-kit`. The interface and the public data types live together in `src/host-interface.ts` in the source repository. A host that accepts `GameSession<Save>` can store the value returned by `snapshot()` and send it back to `restore()` without knowing any of its fields.
 
 ```ts
-import { createParser, createSession, runParsed, type GameSession } from 'classic-adventure-kit'
+import { createParser, createSession, formatReply, runParsed, type GameSession } from 'classic-adventure-kit'
 import game from './game.ts'
 
 function play<Save>(session: GameSession<Save>, commands: string[]) {
   const parser = createParser()
-  const transcript = [session.start().text]
+  const transcript = [formatReply(session.start().parts)]
   for (const line of commands) {
     const parsed = parser.parse(line, session.getParserContext())
     if (parsed.kind === 'clarification') {
@@ -32,11 +34,11 @@ function play<Save>(session: GameSession<Save>, commands: string[]) {
       continue
     }
     if (parsed.kind === 'unrecognized') {
-      transcript.push(runParsed(session, parsed).text)
+      transcript.push(formatReply(runParsed(session, parsed).parts))
       continue
     }
     const result = session.executeLine(parsed.actions)
-    transcript.push(result.text)
+    transcript.push(formatReply(result.parts))
     if (result.outcome) break
   }
   return transcript.join('\n\n')
@@ -60,8 +62,7 @@ For a scrolling terminal, `runCommand(session, line)` handles the whole exchange
 | `start()` | Get the opening text and initial location. |
 | `getPlayerView()` | Read the public scene, inventory, any question and any ending without spending a turn. |
 | `unknown(verb)` | Get the game’s reply to an unknown verb without spending a turn. |
-| `verbs()` | List registered verbs and their aliases. |
-| `getParserContext()` | Get the vocabulary, scene and local parser memory for this input. Keep the full context private. |
+| `getParserContext()` | Read the scene, local parser memory and vocabulary. The `verbs` list includes aliases. Keep the full context private. |
 | `rememberClarification(question)` | Save a parser question so the next input can answer it. Pass `undefined` to clear it. |
 | `execute(action)`, `executeLine(actions)` | Run one action or group several actions under one undo point. |
 | `snapshot()`, `restore(save)` | Save a detached JSON value or resume a compatible save. Restoring clears local undo history. |
@@ -99,7 +100,7 @@ Call `start()` once on a new playthrough. `reset()` creates and starts a new wor
 An `Action` has a required `verb` and optional `noun`, `preposition`, `target` and `literal`. Supply nonempty strings. A literal replaces the noun. Omit unused fields. For structured input, use registered verb and object IDs, or a visible exit ID for GO. The engine checks availability even with exact IDs.
 
 - `execute()` returns `unknown` for a malformed action during play. `executeLine()` checks the shape of the whole array first. A malformed entry throws before the first action runs. A valid but unsuccessful action follows the normal [line rules](architecture.md#from-one-line-to-one-action).
-- A `Result` gives the [status](testing.md#action-results), `turnsSpent`, any `outcome` and the reply in reading order. A plain terminal can print `text` directly. It joins the formatted `messages` with blank lines.
+- A `Result` gives the [status](testing.md#action-results), `turnsSpent`, any `outcome` and the reply in reading order. The engine returns the reply once, as `parts`. A host can display them individually or call `formatReply(result.parts)` to join the paragraphs with blank lines.
 - A `LineResult` adds `results` for attempted actions and `skipped` for any remaining actions. The status comes from the last result. The turn count includes all attempted actions.
 - Input operations add `createsUndoPoint`. A change to pronoun focus or a pending question alone is worth saving but does not use an undo slot. One undo reverses all completed actions on a game-changing line. An empty history returns `blocked`.
 
@@ -113,9 +114,13 @@ An `Action` has a required `verb` and optional `noun`, `preposition`, `target` a
 | `{ type: 'location', source: 'automatic', location }` | Show the opening or arrival in the story or in a separate scene panel. |
 | `{ type: 'location', source: 'reply', location }` | Keep a requested description in the story, even with the panel visible. |
 
+Use `formatPart(part)` for the plain text of one part. To update an older host, replace `result.text` with `formatReply(result.parts)`, `result.messages` with `result.parts.map(formatPart)` and `session.verbs()` with `session.getParserContext().verbs`. The helpers are separate from the session.
+
 A location part captures `id`, `name`, `description`, `visibleObjects` and `exits` together. In *The Orchard*, open the gate and type `GO EAST`. The panel shows the orchard. Now type `LOOK`. The description appears in the story too. A game can charge a turn for LOOK, so an event may change the scene after that reply. Always refresh the panel from `getPlayerView()`.
 
-The optional `panelEntry(result, view.location)` helper keeps the full `text` for history. When a panel already displays the final automatic location, use `besideScene.text` if present. It can be empty. Use `withoutPrompt` when the question appears beside the input. Earlier stops and explicit replies stay in the transcript. The host never needs to compare words, even if an author writes a line identical to the description.
+The shared display types also allow an optional `illustration` on a location or object and an illustration part with a `text` alternative. Classic games currently produce text and location parts. A text host needs no image or video support.
+
+The optional `panelEntry(result, view.location)` helper keeps the full `text` for history. When a panel already displays the final automatic location, use `besideScene.text` if present. This can be empty. After a move with no other reply, the ANSI host shows the destination name there. Use `withoutPrompt` when the question appears beside the input. Earlier stops and explicit replies stay in the transcript. The host never needs to compare words, even if an author writes a line identical to the description.
 
 ### Use an optional interpreter
 

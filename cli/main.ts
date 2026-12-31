@@ -3,10 +3,11 @@ import { readFileSync, statSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
-import { createSession, loadRules } from '../src/index.ts'
+import { aboutEngine, createSession, loadRules } from '../src/index.ts'
 import { createProject, root } from './create.ts'
 import { host, plain } from './host.ts'
 import { playPlain } from './plain.ts'
+import { supportsAnsi } from './terminal.ts'
 import { playAnsi } from './ansi.ts'
 import { openPlaytestLog } from './playtest.ts'
 import { runTests } from './walkthrough.ts'
@@ -78,7 +79,7 @@ async function main() {
   const [command,...args] = process.argv.slice(2)
   const operation = command==='p' ? 'play' : command==='t' ? 'test' : command
   if (!operation || operation==='--help' || operation==='help') return console.log(usage)
-  if (operation==='--version' && !args.length) return console.log(JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version)
+  if (operation==='--version' && !args.length) return console.log(aboutEngine().version)
   if (operation==='guide' && !args.length) return console.log(join(root,'docs','authoring.md'))
   if (operation==='create' && args.length===1 && args[0] && !args[0].startsWith('-')) return createProject(resolve(args[0]))
   if (!['play','test','check'].includes(operation)) throw Error(usage)
@@ -102,15 +103,14 @@ async function main() {
     return
   }
   const adventure = await load(entries[0])
-  const ansi = mode==='--ansi' && process.stdin.isTTY && process.stdout.isTTY &&
-    (process.env.TERM!=='dumb' || process.platform==='win32' || process.env.WT_SESSION)
+  const ansi = mode==='--ansi' && supportsAnsi()
   const home = join(homedir(),'.classic-adventure-kit')
   const session = createSession(adventure,{traceActions:log!==undefined})
   const record = log===undefined ? undefined :
     openPlaytestLog(log || join(home,'playtests',session.gameId+'-'+Date.now()+'-'+process.pid+'.log'),
       session, ansi ? 'ansi' : 'plain')
   const game = host(session,saves ?? join(home,'saves'),record)
-  if (ansi) playAnsi(game)
+  if (ansi) await playAnsi(game)
   else await playPlain(game)
 }
 main().catch(error=>{ console.error(plain(String(error))); process.exitCode=1 })

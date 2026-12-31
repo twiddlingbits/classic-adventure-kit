@@ -1,5 +1,5 @@
 import { interpretInput } from './interpret.ts'
-import { runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/index.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -37,7 +37,7 @@ function store<Save>(open: () => GameSession<Save>) {
     const move = undo ? undefined : runCommand(session, input)
     const previous = history.at(-1)
     const result = move ?? (previous ? session.restore(JSON.parse(previous)) : session.undo())
-    const response = JSON.stringify({revision: expected+1, text:result.text, status:result.status, view:session.getPlayerView()})
+    const response = JSON.stringify({revision: expected+1, text:formatReply(result.parts), status:result.status, view:session.getPlayerView()})
     const next = JSON.stringify(session.snapshot())
     beforeCommit?.()
 
@@ -156,5 +156,5 @@ test('a database reordering JSON keys cannot change the meaning of a numbered ch
   resumed.restore(saved)
   assert.deepEqual(resumed.getPlayerView(),live.getPlayerView())
   assert.deepEqual(runCommand(resumed, 'examine hive'),runCommand(live, 'examine hive'))
-  assert.match(runCommand(resumed, '1').text,/steady humming/)
+  assert.match(formatReply(runCommand(resumed, '1').parts),/steady humming/)
 })

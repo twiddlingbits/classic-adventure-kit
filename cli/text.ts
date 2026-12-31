@@ -26,3 +26,16 @@ export function wrap(text:string,columns:number) {
   }
   return rows
 }
+
+/** Retain only styling for trusted title art and rasterized pictures. */
+export function styled(text: string) {
+  return text.split(/(\x1b\[[0-9;]*m)/)
+    .map(part => /^\x1b\[[0-9;]*m$/.test(part) ? part : plain(part)).join('')
+}
+
+export function pictureRows(picture: ((width: number, height: number) => string[]) | undefined,
+    width: number, height: number) {
+  if (!picture || height < 1 || width < 2) return []
+  const rows = picture(width, height).map(line => styled(line) + '\x1b[0m')
+  return rows.length <= height && rows.every(row => !row.includes('\n') && widthOf(row) <= width) ? rows : []
+}

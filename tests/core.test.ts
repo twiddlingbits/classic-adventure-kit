@@ -1,5 +1,5 @@
 import { interpretInput } from './interpret.ts'
-import { runCommand, publicBriefing } from '../src/index.ts'
+import { formatReply, runCommand, publicBriefing } from '../src/index.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSession, defineGame, type World } from '../src/index.ts'
@@ -45,7 +45,7 @@ test('an early end suppresses later events and commands, undo covers the whole l
   const line=s.executeLine([{verb:'wait'},{verb:'wait'}])
   assert.equal(line.turnsSpent,1)
   assert.equal(line.results.length,1)
-  assert.equal(line.text,'Time passes.\n\nFall.\n\nEnd.')
+  assert.equal(formatReply(line.parts),'Time passes.\n\nFall.\n\nEnd.')
   s.undo()
   assert.equal(s.getPlayerView().turn,0)
   assert.equal(s.getPlayerView().outcome,undefined)
@@ -113,12 +113,12 @@ test('parser resolves adjectives, pronouns, prepositions and quoted literals',()
   assert.equal(runCommand(s, 'take red lamp and gloves').turnsSpent,0)
   assert.equal(runCommand(s, 'get gloves').turnsSpent,1)
   assert.equal(runCommand(s, 'drop them').turnsSpent,1)
-  assert.equal(runCommand(s, 'take red lamp').text,'I got the red lamp.')
-  assert.equal(runCommand(s, 'put it on the green lamp').text,'lamp on light')
-  assert.equal(s.execute({verb:'put',noun:'light',target:'lamp',preposition:'in'}).text,'light in lamp')
-  assert.equal(runCommand(s, 'say "Wait THEN run, now."').text,'Wait THEN run, now.')
+  assert.equal(formatReply(runCommand(s, 'take red lamp').parts),'I got the red lamp.')
+  assert.equal(formatReply(runCommand(s, 'put it on the green lamp').parts),'lamp on light')
+  assert.equal(formatReply(s.execute({verb:'put',noun:'light',target:'lamp',preposition:'in'}).parts),'light in lamp')
+  assert.equal(formatReply(runCommand(s, 'say "Wait THEN run, now."').parts),'Wait THEN run, now.')
   assert.equal(runCommand(s, 'take sign').status,'blocked')
-  assert.equal(runCommand(s, 'look sign').text,'Walk.')
+  assert.equal(formatReply(runCommand(s, 'look sign').parts),'Walk.')
 })
 
 test('retro vocabulary conflicts and clarifications',()=>{
@@ -127,7 +127,7 @@ test('retro vocabulary conflicts and clarifications',()=>{
   assert.equal(runCommand(s, 'GET LAM').status,'clarify')
   assert.equal(runCommand(s, 'gre').status,'ok')
   assert.equal(runCommand(s, 'dro it').status,'ok')
-  assert.equal(runCommand(s, 'ENT 0015').text,'0015')
+  assert.equal(formatReply(runCommand(s, 'ENT 0015').parts),'0015')
   assert.throws(()=>fixture(g=>g.action('taken',()=>g.ok()),{threeLetters:true}),/conflicting/)
 })
 
@@ -185,7 +185,7 @@ test('restore and rollback preserve placements, author data and deterministic ra
   })
   s.execute({verb:'take',noun:'lamp'})
   const save=s.snapshot()
-  assert.equal(runCommand(s, 'typo').text,'No typo')
+  assert.equal(formatReply(runCommand(s, 'typo').parts),'No typo')
   const expected=s.execute({verb:'discover'})
   s.execute({verb:'drop',noun:'lamp'})
   s.restore(JSON.parse(JSON.stringify(save)))

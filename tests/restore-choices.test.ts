@@ -1,4 +1,4 @@
-import { runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/index.ts'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {createSession,defineGame,loadRules} from '../src/index.ts'
@@ -25,7 +25,7 @@ for (const format of ['typescript','json-rules']) {
     const resumed=session('Carved door')
     resumed.restore(save)
     assert.deepEqual((resumed.getPlayerView().question?.choices ?? []).map(c=>c.name),['Carved door','Iron door'])
-    assert.equal(runCommand(resumed, '1').text,'Hinges.')
+    assert.equal(formatReply(runCommand(resumed, '1').parts),'Hinges.')
     assert.equal(save.pending!.choices[0].name,'Oak door')
     assert.throws(()=>session('Carved door',true).restore(save),/pending/i)
     save.pending!.choices[0].id='missing'

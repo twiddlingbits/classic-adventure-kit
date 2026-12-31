@@ -1,5 +1,5 @@
 import { interpretInput } from './interpret.ts'
-import { runCommand, publicBriefing } from '../src/index.ts'
+import { formatReply, formatPart, runCommand, publicBriefing } from '../src/index.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -25,7 +25,7 @@ test('JSON actions can choose their aliases without replacing the standard handl
     const result = runCommand(s, 'examine lamp')
     assert.equal(result.status,'ok')
     assert.equal(result.turnsSpent,0)
-    for (const alias of ['inspect','look at']) assert.equal(runCommand(s, alias+' lamp').text,result.text)
+    for (const alias of ['inspect','look at']) assert.equal(formatReply(runCommand(s, alias+' lamp').parts),formatReply(result.parts))
     for (const alias of ['x','read'])
       assert.equal(runCommand(s, alias+' lamp').status,option.inheritAliases===false ? 'unknown' : 'ok')
   }
@@ -73,14 +73,14 @@ test('conditions, bounded integers, exact answers, word matching, effects and en
   assert.throws(()=>s.restore({...before,state:{...before.state,attempts:3}}),/outside limits/)
   assert.deepEqual(s.snapshot(),before)
   const enter=(literal:string)=>s.execute({verb:'enter',literal})
-  assert.equal(enter('bad').text,'Attempt 01.')
-  assert.equal(enter('START AGAIN').text,'Reset.')
+  assert.equal(formatReply(enter('bad').parts),'Attempt 01.')
+  assert.equal(formatReply(enter('START AGAIN').parts),'Reset.')
   assert.equal(s.snapshot().state.attempts,0)
-  assert.equal(enter('7').text,'Attempt 01.')
-  assert.equal(enter('7').text,'Attempt 02.')
-  assert.equal(enter('7').text,'Attempt 02.')
+  assert.equal(formatReply(enter('7').parts),'Attempt 01.')
+  assert.equal(formatReply(enter('7').parts),'Attempt 02.')
+  assert.equal(formatReply(enter('7').parts),'Attempt 02.')
   assert.equal(s.execute({verb:'enter'}).status,'blocked')
-  assert.deepEqual(enter('007').messages,['Unlocked.','First.','Second.'])
+  assert.deepEqual(enter('007').parts.map(formatPart),['Unlocked.','First.','Second.'])
   assert.equal(s.getPlayerView().score,5)
   assert.equal(s.getPlayerView().location.id,'vault')
 })
@@ -123,7 +123,7 @@ test('a container opened in darkness hides its concealed contents',()=>{
     objects:[...base.objects,{id:'coin',at:'in:red',portable:true,name:'Gold coin',hidden:true}],
     lighting:{darkLocations:['hall'],sources:[{object:'lamp',active:'light'}],visibleInDark:['red'],description:'Dark.'}})
   s.start()
-  assert.doesNotMatch(runCommand(s, 'open red key').text,/coin/i)
+  assert.doesNotMatch(formatReply(runCommand(s, 'open red key').parts),/coin/i)
   assert.doesNotMatch(JSON.stringify(publicBriefing(s.getParserContext())),/coin/i)
 })
 
@@ -160,14 +160,14 @@ test('a free refusal updates room and object details without success events or a
   const r=runCommand(s, 'push')
   assert.equal(r.status,'blocked')
   assert.equal(r.turnsSpent,0)
-  assert.equal(r.text,'It jams.')
+  assert.equal(formatReply(r.parts),'It jams.')
   const jammed=s.snapshot()
   assert.equal(s.getPlayerView().location.description,'A stone hall. Jammed.')
   s.undo()
   assert.match(s.getPlayerView().location.description,/Unlocked/)
   s.restore(jammed)
-  assert.match(runCommand(s, 'look').text,/A stone hall. Jammed/)
-  assert.match(runCommand(s, 'examine red key').text,/Jammed/)
+  assert.match(formatReply(runCommand(s, 'look').parts),/A stone hall. Jammed/)
+  assert.match(formatReply(runCommand(s, 'examine red key').parts),/Jammed/)
 })
 
 test('GO conditions retain the arrival room when successive locations reuse the same exit ID',()=>{
@@ -183,6 +183,6 @@ test('GO conditions retain the arrival room when successive locations reuse the 
     }
   })
   s.start()
-  assert.deepEqual(runCommand(s, 'east').messages.slice(0,4),['Leaving hall.','Entering vault.','In vault.','Still dark.'])
-  assert.deepEqual(runCommand(s, 'east').messages,['Entering garden.','Daylight.'])
+  assert.deepEqual(runCommand(s, 'east').parts.map(formatPart).slice(0,4),['Leaving hall.','Entering vault.','In vault.','Still dark.'])
+  assert.deepEqual(runCommand(s, 'east').parts.map(formatPart),['Entering garden.','Daylight.'])
 })

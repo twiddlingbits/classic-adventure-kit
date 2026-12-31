@@ -30,8 +30,10 @@ Each system file below has a corresponding guide. Import author and host APIs fr
 | Source under `src/` | Behavior to look up |
 | --- | --- |
 | `index.ts` | [Session creation, reset, Undo and inputs](hosting.md#start-and-refresh-a-session). Exports `Game`, `Session`, `World`, `StandardVerb` and the public entry points. |
+| `version.ts` | [Engine identity](hosting.md#the-host-interface) for `aboutEngine()`. The build derives the version from the package manifest. |
 | `host-interface.ts` | [GameSession and PlayerView](hosting.md#the-host-interface), [Action, Result, LineResult and InputResult](hosting.md#supply-actions-and-read-results), [Parser context and public briefing](hosting.md#use-an-optional-interpreter). |
 | `commands.ts` | [Host helpers for parsing and running a line](hosting.md#the-host-interface), `runCommand` and `runParsed`. |
+| `format.ts` | [Optional plain text rendering](hosting.md#show-the-scene-and-the-story) with `formatReply` and `formatPart`. |
 | `presentation.ts` | [Optional host helper for a separate scene panel and transcript](hosting.md#supply-actions-and-read-results). |
 | `types.ts` | [Definition, Location, Exit, Thing and Variables](typescript-reference.md#define-the-world), [Handler and VerbOptions](typescript-reference.md#register-a-verb), [ActionResult and Hook](typescript-reference.md#return-a-result), [Snapshot](sessions.md#compact-saves). |
 | `typescript/game.ts` | [Adventure, defineGame and state inference](typescript-reference.md#define-the-world). |
@@ -51,11 +53,14 @@ Each system file below has a corresponding guide. Import author and host APIs fr
 | `create.ts` | [Project creation, game ID and local kit installation](authoring.md#install-the-kit). |
 | `main.ts` | [Edition selection and installed guide](authoring.md#choose-an-edition-to-play), [game loading and shell options](terminal.md#choose-a-shell), [opening checks and walkthroughs](testing.md#run-the-full-regression-suite-for-a-game). |
 | `host.ts` | [Controls, slots and terminal replies](terminal.md#play-and-save). |
+| `terminal.ts` | [Shared terminal interface and display selection](terminal.md#choose-a-shell). |
 | `ansi.ts` | [Title, keyboard controls, panels and compact mode](terminal.md#ansi-controls-and-title-art). |
 | `plain.ts` | [Pipes, prompts, diagnostics and exit status](terminal.md#pipe-commands-into-a-game). |
 | `text.ts` | [Wrapping, styling and terminal control filtering](terminal.md#ansi-controls-and-title-art). |
 | `playtest.ts` | [Private transcripts, notes and write failures](playtesting.md#record-a-playtest). |
 | `walkthrough.ts` | [File discovery](testing.md#run-the-full-regression-suite-for-a-game), [inputs and assertions](testing.md#write-a-walkthrough-step). |
+
+The terminal displays use a small `TerminalHost` adapter. Its `view()` supplies public information. Its `start()` and `input(line)` methods can return a transcript entry immediately or asynchronously. Returning `null` ends play. Only the Classic adapter needs to know about the parser, save files and game actions. The two packages share the display code and plain text formatter. Each package installs and runs independently.
 
 Register handlers once per new session. Read changing data through the world inside each handler. A mutable module variable or closure counter would disappear on the next replica. A save includes mutable locations and objects, placements, author variables, clock, random sequence, score, ending, focus and pending question. A change to the save format or an incompatible game revision should fail explicitly. Increase the game's `saveVersion` when old progress no longer makes sense.
 

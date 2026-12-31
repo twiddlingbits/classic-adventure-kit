@@ -1,4 +1,4 @@
-import { runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/index.ts'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -61,7 +61,7 @@ function testRoute(dir:string, file:string, label:string, solution:string, requi
       assert.deepEqual(replica.inspectWorld(),local.inspectWorld(),command)
       const result=runCommand(replica, command)
       assert.deepEqual(result,runCommand(local, command),command)
-      replies.push(result.text)
+      replies.push(formatReply(result.parts))
       assert.deepEqual(replica.getPlayerView(),local.getPlayerView(),command)
       stored=JSON.stringify(replica.snapshot())
       assert.deepEqual(JSON.parse(stored),JSON.parse(JSON.stringify(local.snapshot())),command)

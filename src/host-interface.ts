@@ -8,9 +8,11 @@ export type Action = {
   target?: string
   literal?: string
 }
-export type Choice = { id: string; name: string }
+/** Optional public media references. A text host can ignore them. */
+export type Illustration = {ref:string; caption?:string} & ({kind:'image'} | {kind:'video'; loopStart?:number})
+export type Choice = { id: string; name: string; illustration?: Illustration }
 export type ExitView = { id: string; label: string }
-export type LocationView = { id: string; name: string; description: string }
+export type LocationView = { id: string; name: string; description: string; illustration?: Illustration }
 export type LocationSnapshot = LocationView & { visibleObjects: Choice[]; exits: ExitView[] }
 export type Clarification = { prompt: string; choices: Choice[] }
 export type PlayerView = {
@@ -24,10 +26,11 @@ export type PlayerView = {
 /** Capture public details when the description is produced. Later actions may change the view. */
 export type ReplyPart =
   | { type: 'text'; text: string }
+  | { type: 'illustration'; illustration: Illustration; text: string }
   | { type: 'location'; source: 'automatic' | 'reply'; location: LocationSnapshot }
 export type Result = {
   parts: ReplyPart[]
-  messages: string[]; text: string; status: Status; turnsSpent: number
+  status: Status; turnsSpent: number
   outcome?: Outcome; choices?: Choice[]
   /** Only present for resolved actions when the host opts into traceActions. */
   action?: Readonly<Action>
@@ -73,7 +76,6 @@ export interface GameSession<Save> {
   getParserContext(): ParserContext
   rememberClarification(question: Question | undefined): void
   unknown(verb: string): Result
-  verbs(): Briefing['verbs']
 
   execute(action: Action): InputResult
   executeLine(actions: Action[]): InputResult<LineResult>
