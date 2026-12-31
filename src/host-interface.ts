@@ -17,7 +17,11 @@ export type PlayerView = {
   turn: number; score?: number; objective?: string; outcome?: Outcome
   prompt: string; choices: Choice[]
 }
+/** Each part is labeled where it is produced. Only automatic descriptions use
+ * "room". An explicit LOOK is an ordinary reply to the player's command. */
+export type ReplyPart = { kind: 'story' | 'room' | 'prompt' | 'confirmation'; text: string }
 export type Result = {
+  parts: ReplyPart[]
   messages: string[]; text: string; status: Status; turnsSpent: number
   outcome?: Outcome; choices?: Choice[]
   /** Only present for resolved actions when the host opts into traceActions. */
@@ -45,7 +49,7 @@ export interface GameSession<Save> {
   readonly gameId: string
   readonly help?: string
   readonly format: 'typescript' | 'json-rules'
-  start(options?: { describeRoom?: boolean }): Result
+  start(): Result
   getPlayerView(): PlayerView
   getBriefing(): Briefing
   verbs(): Briefing['verbs']

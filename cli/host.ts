@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 export { plain } from './text.ts'
 import type { GameSession, LineResult, Result } from '../src/host-interface.ts'
+import { panelEntry, type PanelEntry } from '../src/presentation.ts'
 import type { PlaytestRecorder } from './playtest.ts'
 
 export function host<Save>(session: GameSession<Save>, saves: string, record?: PlaytestRecorder) {
@@ -42,33 +43,36 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     }
     return text
   }
-  function input(line: string) {
+  function input(line: string): PanelEntry | null {
     const command = line.trim()
-    if (!command) return ''
+    if (!command) return {text:''}
     // Comments belong to the transcript, even when a question or ending is on screen.
     const note = /^\/note(?:\s+([\s\S]+))?$/i.exec(command)
     if (note) {
-      if (!record) return 'Logging is off. Start a playtest with --log to record notes.'
-      if (!note[1]) return 'Use /note followed by your comment.'
-      return record({note:note[1]}) ? 'Note recorded.' : 'Could not record the note.'
+      if (!record) return {text:'Logging is off. Start a playtest with --log to record notes.'}
+      if (!note[1]) return {text:'Use /note followed by your comment.'}
+      return {text:record({note:note[1]}) ? 'Note recorded.' : 'Could not record the note.'}
     }
     try {
       const reply = run(command)
       const result = typeof reply==='object' && reply!==null ? reply : undefined
       const text = typeof reply==='string' || reply===null ? reply :
         /^undo$/i.test(command) ? reply.text : display(reply.text)
-      record?.({line, text, result, view:session.getPlayerView()})
-      return text
+      const view = session.getPlayerView()
+      record?.({line, text, result, view})
+      if (text===null) return null
+      return result && view.screen==='play' ? panelEntry(result,view.location) : {text}
     } catch (error) {
       record?.({line, text:'Command failed.', error:true, view:session.getPlayerView()})
       throw error
     }
   }
-  function start(panels=false) {
-    const result = session.start({describeRoom: !panels})
+  function start(): PanelEntry {
+    const result = session.start()
+    const view = session.getPlayerView()
     const text = display(result.text)
-    record?.({text, result, view:session.getPlayerView()})
-    return text
+    record?.({text, result, view})
+    return view.screen==='play' ? panelEntry(result,view.location) : {text}
   }
   return { title, input, view:() => session.getPlayerView(), start }
 }

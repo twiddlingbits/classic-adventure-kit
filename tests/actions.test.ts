@@ -36,8 +36,14 @@ test('room paragraphs are spaced at source in both formats, without changing aut
     const opening = session.start()
     assert.equal(opening.text,data.opening+'\n\n'+room)
     assert.deepEqual(opening.messages,[data.opening,room])
-    assert.equal(session.submit('look').text,room)
-    assert.equal(session.submit('east').text,'Home.')
+    assert.deepEqual(opening.parts,[{kind:'story',text:data.opening},{kind:'room',text:room}])
+    const look = session.submit('look')
+    assert.equal(look.text,room)
+    assert.deepEqual(look.parts,[{kind:'story',text:room}])
+    const move = session.submit('east')
+    assert.equal(move.text,'Home.')
+    assert.deepEqual(move.parts,[{kind:'room',text:'Home.'}])
+    assert.deepEqual(session.reset().parts,opening.parts)
   }
 })
 
@@ -53,11 +59,40 @@ test('actions, arrival messages and restored rooms have distinct paragraphs in b
     const line = s.executeLine([{verb:'wait'},{verb:'go',noun:'east'}])
     const arrival = sign+'\n\nA bell rings.\n\nHome.'
     assert.equal(line.results[1].text,arrival)
+    assert.deepEqual(line.parts.map(p=>p.kind),['story','story','story','room'])
+    assert.deepEqual(line.parts,line.results.flatMap(r=>r.parts))
     assert.equal(line.text,'Time passes.\n\n'+arrival)
     assert.deepEqual(line.messages,['Time passes.',sign,'A bell rings.','Home.'])
     const save = s.snapshot()
-    assert.equal(s.undo().text,'Undone.\n\n'+room)
-    assert.equal(s.restore(save).text,'Restored.\n\nHome.')
+    const undo = s.undo(), restore = s.restore(save)
+    assert.equal(undo.text,'Undone.\n\n'+room)
+    assert.deepEqual(undo.parts.map(p=>p.kind),['confirmation','room'])
+    assert.equal(restore.text,'Restored.\n\nHome.')
+    assert.deepEqual(restore.parts.map(p=>p.kind),['confirmation','room'])
+  }
+  check(createSession(ts))
+  check(createSession(json))
+})
+
+test('the engine identifies identical lines by source, without deciding which to display',()=>{
+  const data = {...yard,opening:'You see mist.\n\nExits: a painted gate.'}
+  const ts = defineGame({...data,register(g){
+    g.standard()
+    g.on('enter',()=>g.ok('Home.'))
+  }})
+  const json = loadRules({...data,events:{enter:[{text:'Home.'}]}})
+  function check<S extends Variables>(s:Session<S>){
+    assert.deepEqual(s.start().parts[0],{kind:'story',text:data.opening})
+    const choices = s.submit('examine gate')
+    assert.equal(choices.status,'clarify')
+    assert.deepEqual(choices.parts,[{kind:'prompt',text:choices.text}])
+    assert.deepEqual(s.restore(s.snapshot()).parts.map(p=>p.kind),['confirmation','room','prompt'])
+    s.reset()
+    const line = s.executeLine([{verb:'go',noun:'east'},{verb:'look'}])
+    assert.deepEqual(line.parts,[
+      {kind:'story',text:'Home.'}, {kind:'room',text:'Home.'}, {kind:'story',text:'Home.'}
+    ])
+    assert.equal(line.text,'Home.\n\nHome.\n\nHome.')
   }
   check(createSession(ts))
   check(createSession(json))
@@ -68,9 +103,9 @@ test('existing newlines count toward the gap between messages',()=>{
   const s = createSession(defineGame({...yard,register(g){
     g.on('start',()=>{ for (const message of messages) g.say(message) })
   }}))
-  const opening = s.start({describeRoom:false})
-  assert.equal(opening.text,'First.\n\nSecond.\n\nThird.\n\nFourth.\n\nLast.\r\n  Signed.')
-  assert.deepEqual(opening.messages,messages)
+  const opening = s.start()
+  assert.equal(opening.text,'First.\n\nSecond.\n\nThird.\n\nFourth.\n\nLast.\r\n  Signed.\n\n'+opening.parts.at(-1)!.text)
+  assert.deepEqual(opening.messages.slice(0,-1),messages)
 })
 
 const unlock = {verb:'unlock',noun:'iron-gate',preposition:'with',target:'brass-key'}
@@ -121,7 +156,7 @@ test('a TypeScript game opts into verbs and their aliases, independently of obje
   assert.equal(s.submit('put key in panel').status,'unknown')
   assert.equal(s.submit('wait brass key').text,'brass-key')
   assert.equal(s.submit('look wooden gate').text,'wooden-gate')
-  assert.doesNotMatch(host(s,'.').input('help')!, /SECRET|GO|PUT|TAKE/)
+  assert.doesNotMatch(host(s,'.').input('help')!.text, /SECRET|GO|PUT|TAKE/)
   assert.throws(()=>createSession(defineGame({...yard,register(g) {
     g.standard(['take'])
     g.action('take',()=>g.ok())
@@ -327,22 +362,22 @@ test('two objects, optional help and a stopped line reach the shell without expo
   }}))
   const terminal=host(s,'.')
   terminal.start()
-  assert.match(terminal.input('help')!,/Try WAVE or RAISE/)
-  assert.doesNotMatch(terminal.input('help')!,/PASSWORD/i)
+  assert.match(terminal.input('help')!.text,/Try WAVE or RAISE/)
+  assert.doesNotMatch(terminal.input('help')!.text,/PASSWORD/i)
   for(const pair of ['behind','up to','down','against','by','toward'])
     assert.equal(s.submit('raise the brass key '+pair+' the iron gate').text,'brass-key '+pair+' iron-gate')
   assert.match(s.submit('take all').text,/one item/)
   assert.match(s.submit('take panel and key').text,/Please rephrase/)
-  assert.match(terminal.input('take panel then wait twice')!,/Please rephrase/)
-  assert.doesNotMatch(terminal.input('wait then wait')!,/Skipped/)
+  assert.match(terminal.input('take panel then wait twice')!.text,/Please rephrase/)
+  assert.doesNotMatch(terminal.input('wait then wait')!.text,/Skipped/)
   assert.equal(s.executeLine([{verb:'take',noun:'panel'},{verb:'wait'}]).skipped,1)
   const game=loadRules({...yard,help,objects:[{id:'all',name:'All',at:'outside',portable:true},
     {id:'poster',name:'Poster behind door',at:'outside',portable:true}]})
   const other=host(createSession(game),'.')
   other.start()
-  assert.match(other.input('help')!,/Try WAVE or RAISE/)
-  assert.equal(other.input('take all'),'I got the all.')
-  assert.equal(other.input('take the poster behind door'),'I got the poster behind door.')
+  assert.match(other.input('help')!.text,/Try WAVE or RAISE/)
+  assert.equal(other.input('take all')!.text,'I got the all.')
+  assert.equal(other.input('take the poster behind door')!.text,'I got the poster behind door.')
   assert.throws(()=>loadRules({...yard,help:3}),/game.help/)
 })
 

@@ -38,7 +38,7 @@ The caller chooses the game. To use JSON in the example, import `loadRules` and 
 | --- | --- |
 | `format`, `gameId` | Scope storage by game format, game ID and player. The two formats are `typescript` and `json-rules`. |
 | `getPlayerView()` | A detached public view, including the title, location, exits, visible and carried items, accessible contents, turn, prompt, choices and any ending. Reading it costs no turn. |
-| `start()` | Opening text and the initial room. Use `start({describeRoom:false})` when a panel already shows the room. |
+| `start()` | Opening text and the initial room. Every host starts the same way. |
 | `submit(line)` | One command with its reply, status and turns spent. |
 | `execute(action)` | One structured action. `executeLine(actions)` groups several under one undo point. |
 | `verbs()`, `getBriefing()` | Vocabulary and current parser context. Keep the briefing separate from the player display. |
@@ -68,6 +68,8 @@ An `Action` has a required `verb` and optional `noun`, `preposition`, `target` a
 
 - `execute()` returns `unknown` for a malformed action during play. `executeLine()` checks the shape of the whole array first. A malformed entry throws before the first action runs. A valid but unsuccessful action follows the normal [line rules](architecture.md#from-one-line-to-one-action).
 - A `Result` contains an ordered `messages` array, formatted `text`, [status](testing.md#action-results), actual `turnsSpent` and, when applicable, choices or outcome. Display `text` as returned. The kit leaves a blank line between messages, including event warnings and room descriptions. It also separates the room description, visible objects and exits. Line breaks within a message stay as the author wrote them.
+- Use `result.parts` to lay out a reply. Each part has `kind` and `text`. A `story` part is a reply or event, including a requested LOOK. A `room` part is an automatic description. A `prompt` asks for clarification. A `confirmation` acknowledges undo or restore. The optional host helper `panelEntry(result, view.location)` keeps the full `text` and supplies `besideScene.text` when the panel shows the current room. Each form also provides `withoutPrompt` when the question can appear beside the input. An empty string is a valid reply when the panel shows everything.
+- Call `getPlayerView()` for the current room, exits, visible items, inventory, container contents and pending choices. A scrolling terminal can print the full reply. A host with a scene panel can show the current room there, keep earlier stops in the transcript and place a pending question beside the input. Neither host needs to recognize words in the story.
 - A `LineResult` adds `results` for attempted actions and `skipped` when the runner discarded one or more remaining actions. Its `text` separates replies with a blank line. The status comes from the last result and the turn count includes all attempted actions.
 - Input operations add `createsUndoPoint`. Changes only to pronoun focus or a pending question are still saved but do not create an undo point. A single undo reverses all completed actions on one game-changing line. If the stack is empty, Undo returns `blocked`.
 

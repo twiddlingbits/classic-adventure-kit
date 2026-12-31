@@ -119,11 +119,11 @@ test('the shell accepts an adapter with an opaque string save and no TypeScript 
   const directory = mkdtempSync(join(tmpdir(),'kit-save-'))
   try {
     const shell = host(adapter,directory)
-    assert.match(shell.start(true),/shed key/)
-    assert.equal(shell.input('save'),'Saved.')
+    assert.match(shell.start().text,/shed key/)
+    assert.equal(shell.input('save')!.text,'Saved.')
     shell.input('open gate')
     assert.equal(shell.view().turn,1)
-    assert.match(shell.input('load')!,/Restored/)
+    assert.match(shell.input('load')!.text,/Restored/)
     assert.equal(shell.view().turn,0)
   } finally { rmSync(directory,{recursive:true,force:true}) }
 })

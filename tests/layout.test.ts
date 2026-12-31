@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { render, titleScreen } from '../cli/ansi.ts'
 import { widthOf, wrap } from '../cli/text.ts'
 import { host } from '../cli/host.ts'
-import { createSession } from '../src/index.ts'
+import { createSession, defineGame, loadRules, panelEntry } from '../src/index.ts'
 import { hollow, loadGame } from './games.ts'
 import moon from '../games/paper-moon/game.ts'
 
@@ -24,6 +24,80 @@ test('normal prose wraps on word boundaries in both panels and the text shell',(
     assert.match(frame,/> look$/)
   }
 })
+test('LOOK prints the whole room in the stream even with the same scene above it',()=>{
+  const data = {
+    id:'attic',title:'Attic',initial:{},start:'top',opening:'The door shuts.',
+    rooms:[{id:'top',name:'Attic',description:'Bright rafters.',exits:[{id:'down',to:'top'}]}],
+    objects:[{id:'lamp',name:'Brass lamp',at:'top'}]
+  }
+  for (const shell of [host(createSession(defineGame({...data,register(g){g.standard()}})),'.local'),
+    host(createSession(loadRules(data)),'.local')]) {
+    const opening = shell.start()
+    const expected = 'Bright rafters.\n\nYou see Brass lamp.\n\nExits: down'
+    assert.equal(opening.text,data.opening+'\n\n'+expected)
+    const look = shell.input('look')!
+    assert.equal(look.text,expected)
+    const frame = strip(render(shell.view(),[opening,'> look',look],{draft:'',cursor:0,offset:0},80,40))
+    assert.equal(frame.match(/Bright rafters\./g)?.length,2)
+    assert.deepEqual(frame.split('> look')[1].split('\r\n').slice(1,6).map(line=>line.trim()), expected.split('\n'))
+    assert.equal(shell.view().turn,0)
+  }
+})
+
+test('restoring a pending question prints it once with or without the ANSI scene panel',()=>{
+  const data = {
+    id:'gate',title:'Gate',start:'yard',initial:{},
+    rooms:[{id:'yard',name:'Yard',description:'Two gates.'}],
+    objects:[{id:'red',name:'Red gate',at:'yard'},{id:'blue',name:'Blue gate',at:'yard'}]
+  }
+  for (const session of [createSession(defineGame({...data,register(g){g.standard()}})),createSession(loadRules(data))]) {
+    session.start()
+    const ask = session.submit('examine gate')
+    assert.equal(ask.status,'clarify')
+    const restored = session.restore(session.snapshot())
+    const view = session.getPlayerView()
+    const entry = panelEntry(restored,view.location)
+    assert.equal(entry.besideScene?.withoutPrompt,'Restored.')
+    assert.ok(entry.withoutPrompt?.includes('Two gates.'))
+    for (const height of [9,10,11,40]) {
+      const frame = strip(render(view,[entry],{draft:'',cursor:0,offset:0},80,height))
+      assert.equal(frame.split(view.prompt).length,2)
+      assert.equal(frame.split('Two gates.').length,2)
+    }
+  }
+})
+
+test('the terminal and web panel keep earlier stops and literal words after a JSON round trip',()=>{
+  const game = defineGame({
+    id:'route',title:'A walk',start:'a',initial:{},opening:'Which gate?',
+    rooms:[
+      {id:'a',name:'A',description:'First.',exits:[{id:'east',to:'b'}]},
+      {id:'b',name:'B',description:'Middle.',exits:[{id:'east',to:'c'}]},
+      {id:'c',name:'C',description:'Home.'}
+    ],
+    register(g){ g.standard(); g.on('enter',()=>g.ok('Home.')) }
+  })
+  const s = createSession(game)
+  const plain = s.start()
+  const shell = host(createSession(game),'.local')
+  assert.deepEqual(shell.start(),panelEntry(plain,s.getPlayerView().location))
+  const move = {verb:'go',noun:'east'}
+  const route = JSON.parse(JSON.stringify(s.executeLine([move,move])))
+  const view = s.getPlayerView()
+  const entry = panelEntry(route,view.location)
+  assert.equal(entry.besideScene?.text,'Home.\n\nMiddle.\n\nExits: east\n\nHome.')
+  const draw = (height:number) => strip(render(view,[entry],{draft:'',cursor:0,offset:0},80,height))
+  assert.match(draw(40),/Middle\./)
+  assert.equal(draw(40).match(/Home\./g)?.length,3)
+  assert.match(draw(8),/Home\./)
+  const look = s.submit('look')
+  assert.equal(panelEntry(look,view.location).besideScene,undefined)
+  const question = {...view,choices:[{id:'gate',name:'Gate'}],prompt:'Which gate?'}
+  const words = strip(render(question,['Which gate?',{text:'Which gate?',withoutPrompt:''}],
+    {draft:'',cursor:0,offset:0},80,40))
+  assert.equal(words.match(/Which gate\?/g)?.length,2)
+})
+
 test('title preserves safe colors and skips artwork when it cannot fit',()=>{
   const view=createSession(moon).getPlayerView()
   view.titleArt='  \x1b[31m★\x1b[0m\x1b[5J'
@@ -102,6 +176,6 @@ test('an ending during the opening shows the result and score on both start and 
       return g.win('The audience cheers.')
     })
   }}),'.local')
-  assert.match(game.start(true),/The audience cheers\.\nVICTORY\nScore 5/)
-  assert.match(game.input('restart')!,/VICTORY\nScore 5/)
+  assert.match(game.start().text,/The audience cheers\.\nVICTORY\nScore 5/)
+  assert.match(game.input('restart')!.text,/VICTORY\nScore 5/)
 })

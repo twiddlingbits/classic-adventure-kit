@@ -80,6 +80,8 @@ Put essential goals in the opening or replies. Both terminals show the score at 
 
 ## Pipe commands into a game
 
+The ANSI panel shows the current room, so the story can focus on what just happened. Type `LOOK` to print the room, visible objects and exits in the story as well. Earlier rooms stay in the scrollback. When the full panel cannot fit, the story includes the automatic descriptions.
+
 The plain shell reads one line at a time until QUIT or end of input. Piped output includes the title, opening, replies and `> ` prompts. Redirected output preserves the game's line breaks. The terminal does not echo piped commands into redirected output.
 
 ```sh

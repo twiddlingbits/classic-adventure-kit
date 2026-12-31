@@ -3,7 +3,7 @@ import { registerStandard, type StandardVerb } from './standard.ts'
 import { accessible, inScope } from './containers.ts'
 import type {
   ResolvedAction, Definition, Briefing, Choice, ActionResult, EventName, Handler, Hook, Timing, PlayerView,
-  WorldData, Status, Thing, Variables, Verb, VerbOptions
+  WorldData, ReplyPart, Status, Thing, Variables, Verb, VerbOptions
 } from './types.ts'
 import { initial } from './snapshot.ts'
 
@@ -34,7 +34,7 @@ export class World<S extends Variables> {
   arrival?: string
   interrupted = false
   readonly hooks = new Map<EventName, Hook[]>()
-  messages: string[] = []
+  parts: ReplyPart[] = []
   status: Status = 'ok'
   unknown = (verb: string) => verb ? "I don’t understand '"+verb+"'" : 'I don’t understand that command.'
 
@@ -80,7 +80,7 @@ export class World<S extends Variables> {
       throw new Error('Invalid placement ' + id + ' in ' + at)
     this.objects[id].at = at
   }
-  say(message: string) { if (message) this.messages.push(message) }
+  say(message: string) { if (message) this.parts.push({kind:'story',text:message}) }
   ok(text = '', timing: Timing = {}): ActionResult { return {status:'ok', text, ...timing} }
   fail(text = '', timing: Timing = {}): ActionResult { return {status:'blocked', text, ...timing} }
   attention(text = '', timing: Timing = {}): ActionResult { return {status:'attention', text, ...timing} }
@@ -89,7 +89,7 @@ export class World<S extends Variables> {
   quit(text = '', timing: Timing = {}): ActionResult { return {status:'ended', outcome:'quit', text, ...timing} }
 
   beginAction() {
-    this.messages = []
+    this.parts = []
     this.status = 'ok'
     this.arrival = undefined
     this.interrupted = false
@@ -199,12 +199,9 @@ export class World<S extends Variables> {
     this.emit('enter', action)
     return true
   }
-  // Preserve the individual messages for structured hosts.
-  replyText() {
-    return paragraphs(this.messages)
-  }
   sayRoom() {
-    this.say(this.describe())
+    const text = this.describe()
+    if (text) this.parts.push({kind:'room',text})
   }
   describe() {
     const here = this.visible.map(o => o.name)

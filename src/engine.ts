@@ -2,12 +2,18 @@ import { RuleInterpreter } from './json-rules/interpreter.ts'
 import type { RulesGame } from './json-rules/schema.ts'
 import { paragraphs, World } from './world.ts'
 import { acceptsArguments, validAction } from './action.ts'
-import type { ResolvedAction, Adventure, Result, Status, Variables } from './types.ts'
+import type { ResolvedAction, Adventure, ReplyPart, Result, Status, Variables } from './types.ts'
 
 export type Game<S extends Variables> = Adventure<S> | RulesGame<S>
 
-export function reply(status: Status, ...messages: string[]): Result {
-  return {status,messages,text:paragraphs(messages),turnsSpent:0}
+export function output(parts: ReplyPart[]) {
+  const messages = parts.map(part=>part.text)
+  return {parts,messages,text:paragraphs(messages)}
+}
+
+export function reply(status: Status, ...parts: (string | ReplyPart)[]): Result {
+  return {status,turnsSpent:0,...output(parts.map(part =>
+    typeof part === 'string' ? {kind:'story',text:part} : part))}
 }
 
 export class Engine<S extends Variables> {
@@ -26,16 +32,16 @@ export class Engine<S extends Variables> {
   private finish(action: ResolvedAction, turnsSpent: number): Result {
     const g = this.world
     if (g.data.outcome) g.emit('end',action)
-    return {status:g.data.outcome ? 'ended' : g.status, messages:g.messages, text:g.replyText(), outcome:g.data.outcome, turnsSpent}
+    return {status:g.data.outcome ? 'ended' : g.status, ...output(g.parts), outcome:g.data.outcome, turnsSpent}
   }
-  start(describeRoom = true) {
+  start() {
     const g = this.world
     if (g.data.started) return reply('blocked','Already started.')
     g.data.started = true
     g.beginAction()
     g.say(g.game.opening ?? '')
     g.emit('start',{verb:'start'})
-    if (describeRoom && !g.data.outcome) g.sayRoom()
+    if (!g.data.outcome) g.sayRoom()
     return this.finish({verb:'start'},0)
   }
   unknown(word: string) {

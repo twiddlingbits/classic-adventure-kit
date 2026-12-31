@@ -1,11 +1,11 @@
 import type { GameSession, InputResult } from './host-interface.ts'
 import type { Action, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
-import { Engine, reply, type Game } from './engine.ts'
-import { paragraphs } from './world.ts'
+import { Engine, output, reply, type Game } from './engine.ts'
 import { Parser, rephrase, type References } from './parser.ts'
 import { acceptsArguments, validAction } from './action.ts'
 import { readSave, validate, writeSave } from './snapshot.ts'
 export * from './types.ts'
+export { panelEntry, type PanelEntry } from './presentation.ts'
 export { defineGame } from './typescript/game.ts'
 export { loadRules } from './json-rules/load.ts'
 export type { RulesGame } from './json-rules/schema.ts'
@@ -19,8 +19,7 @@ function undoState({focus, pending, ...world}: Snapshot<Variables>) {
 
 function summary(results: Result[]): LineResult {
   const last = results.at(-1) ?? reply('unknown','Try a command.')
-  const messages = results.flatMap(r=>r.messages)
-  return {...last,results,messages,text:paragraphs(messages),
+  return {...last,results,...output(results.flatMap(r=>r.parts)),
     turnsSpent:results.reduce((n,r)=>n+r.turnsSpent,0)}
 }
 
@@ -40,6 +39,12 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     engine.world.data = {...next,state:current}
   }
   const snapshot = () => structuredClone(currentSave)
+  function restored(confirmation:string): Result {
+    const pending = engine.world.data.pending
+    return reply('ok',{kind:'confirmation',text:confirmation},
+      {kind:'room',text:engine.world.describe()},
+      ...(pending ? [{kind:'prompt' as const,text:pending.prompt}] : []))
+  }
   function commit<T extends Result>(before: Snapshot<S>, result: T, remember = true): InputResult<T> {
     validate(game,engine.world.data)
     const after = writeSave(game,engine.world.data)
@@ -92,7 +97,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     if (typeof resolved==='string') return reply('blocked',resolved)
     if ('choices' in resolved) {
       w.data.pending = resolved
-      return {...reply('clarify',resolved.prompt),choices:structuredClone(resolved.choices)}
+      return {...reply('clarify',{kind:'prompt',text:resolved.prompt}),choices:structuredClone(resolved.choices)}
     }
     const result = engine.execute(resolved)
     if (resolved.noun && resolved.verb!=='go' && result.status!=='blocked') w.data.focus = resolved.noun
@@ -152,7 +157,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
   }
   return {
     gameId: game.id, help: game.help, format:'rules' in game ? 'json-rules' : 'typescript',
-    start: options => transaction(()=>engine.start(options?.describeRoom),false),
+    start: () => transaction(()=>engine.start(),false),
     getPlayerView: () => engine.world.view(),
     getBriefing: () => engine.world.briefing(),
     verbs: () => engine.world.vocabulary(),
@@ -177,7 +182,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
       replace(readSave(game,prev))
       history.pop()
       currentSave = prev
-      return reply('ok','Undone.',engine.world.describe(),...(prev.pending ? [prev.pending.prompt] : []))
+      return restored('Undone.')
     },
     restore(data: Snapshot<S> | WorldData<S>) {
       available()
@@ -199,7 +204,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
         throw error
       }
       history.length = 0
-      return reply('ok','Restored.',engine.world.describe(),...(next.pending ? [next.pending.prompt] : []))
+      return restored('Restored.')
     },
     reset() {
       available()

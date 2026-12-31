@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { createSession, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
+import { reply } from '../src/engine.ts'
 import { validAction } from '../src/action.ts'
 
 function record(value: unknown): value is Record<string,unknown> {
@@ -27,7 +28,7 @@ export function walkthrough<S extends Variables>(game: Game<S>, data: unknown, o
     else if (step.control==='undo') result = session.undo()
     else if (step.control==='save') {
       save = session.snapshot()
-      result = {text:'Saved.',messages:['Saved.'],status:'ok',turnsSpent:0}
+      result = reply('ok',{kind:'confirmation',text:'Saved.'})
     } else if (step.control==='restore' && save) result = session.restore(save)
     else return fail('Invalid input or missing save')
     observe?.(result,session.getPlayerView())

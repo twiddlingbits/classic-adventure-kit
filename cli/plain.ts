@@ -11,17 +11,17 @@ export async function playPlain(game: Host) {
   }
   if (terminal) print(game.title+'\n'+'─'.repeat(Math.min(88,widthOf(game.title))))
   else print(game.title)
-  print(game.start())
+  print(game.start().text)
   process.stdout.write('> ')
   for await (const line of lines) {
     try {
-      const text = game.input(line)
-      if (text===null) {
+      const reply = game.input(line)
+      if (reply===null) {
         lines.close()
         process.stdin.pause()
         break
       }
-      if (text) print(text)
+      if (reply.text) print(reply.text)
     } catch (error) {
       console.error(plain(String(error)))
       process.exitCode = 1

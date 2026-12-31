@@ -40,7 +40,7 @@ test('game IDs and slot names cannot overwrite one another across games', t => {
     shell.input('restart')
   }
   for (const [i, shell] of games.entries()) {
-    assert.match(shell.input('load ' + slots[i])!, /restored/i)
+    assert.match(shell.input('load ' + slots[i])!.text, /restored/i)
     assert.equal(shell.view().turn, i)
   }
 })
@@ -142,7 +142,7 @@ test('the ANSI pending question appears once and stays visible in scrollback', (
   const view = { ...session.getPlayerView(), prompt, choices: [
     { id: 'red', name: 'red hive' }, { id: 'white', name: 'white hive' }
   ] }
-  const log = [...Array(30).fill('Older replies'), '> examine hive', prompt, '']
+  const log = [...Array(30).fill('Older replies'), '> examine hive', {text:prompt,withoutPrompt:''}, '']
   for (const offset of [0, 15]) {
     const frame = render(view, log, { draft: 'whte', cursor: 2, offset }, 40, 12)
     const text = stripVTControlCharacters(frame)

@@ -26,6 +26,7 @@ Each system file below has a corresponding guide. Import author and host APIs fr
 | --- | --- |
 | `index.ts` | [Session creation, reset, Undo and inputs](hosting.md#start-and-refresh-a-session). Exports `Game`, `Session`, `World`, `StandardVerb` and the public entry points. |
 | `host-interface.ts` | [GameSession and PlayerView](hosting.md#the-host-interface), [Action, Result, LineResult and InputResult](hosting.md#supply-actions-and-read-results), [Briefing and Interpreter](hosting.md#use-an-optional-interpreter). |
+| `presentation.ts` | [Optional host helper for a separate scene panel and transcript](hosting.md#supply-actions-and-read-results). |
 | `types.ts` | [Definition, Room, Exit, Thing and Variables](typescript-reference.md#define-the-world), [Handler and VerbOptions](typescript-reference.md#register-a-verb), [ActionResult and Hook](typescript-reference.md#return-a-result), [Snapshot](sessions.md#compact-saves). |
 | `typescript/game.ts` | [Adventure, defineGame and state inference](typescript-reference.md#define-the-world). |
 | `json-rules/schema.ts` | [JSON fields](json-reference.md#the-world), [conditions](json-reference.md#conditions) and [effects](json-reference.md#effects-and-replies). |

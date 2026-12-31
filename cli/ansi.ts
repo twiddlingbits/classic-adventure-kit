@@ -1,7 +1,8 @@
 import { emitKeypressEvents, type Key } from 'node:readline'
+import { isDeepStrictEqual } from 'node:util'
 import type { Host } from './host.ts'
 import { plain, widthOf, wrap } from './text.ts'
-import type { PlayerView } from '../src/index.ts'
+import type { PanelEntry, PlayerView } from '../src/index.ts'
 
 const reset = '\x1b[0m'
 const accent = '\x1b[1;33m'
@@ -36,7 +37,23 @@ export function scene(view:PlayerView) {
 }
 
 export type Editor = {draft:string; cursor:number; offset:number}
-export function render(view:PlayerView, log:string[], editor:Editor, columns:number, height:number) {
+type Log = (string | PanelEntry)[]
+
+// Keep complete entries for scrollback and small terminals. Only the latest
+// automatic scene and the pending question can already be on the screen.
+function transcript(log:Log, view:PlayerView, showScene:boolean) {
+  const room = showScene ? log.findLastIndex(line=>typeof line!=='string' && line.besideScene) : -1
+  const question = view.choices.length ? log.findLastIndex(line=>typeof line!=='string' && line.withoutPrompt!==undefined) : -1
+  return log.map((line,index) => {
+    if (typeof line==='string') return line
+    if (view.screen!=='play') return line.text
+    const beside = line.besideScene
+    const body = index===room && beside && isDeepStrictEqual(beside.location,view.location) ? beside : line
+    return index===question ? body.withoutPrompt ?? body.text : body.text
+  })
+}
+
+export function render(view:PlayerView, log:Log, editor:Editor, columns:number, height:number) {
   const inset=columns>=60?'  ':''
   const width=Math.max(4,Math.min(columns-1-inset.length*2,90))
   const count='Turns '+view.turn
@@ -55,11 +72,7 @@ export function render(view:PlayerView, log:string[], editor:Editor, columns:num
     [...(height>=20?['']:[]),head,'',...details,'']
   const divider=faint+'─'.repeat(width)+reset
   const room=Math.max(1,height-top.length-2-question.length)
-  const rows=log.flatMap(s=>wrap(s,width).map(row=>row.startsWith('> ') ? label+row+reset : row))
-  if (question.length && !editor.offset) {
-    const last = rows.findLastIndex(row=>!!row)
-    if (rows.slice(last-question.length+1,last+1).join(' ')===question.join(' ')) rows.splice(last-question.length+1)
-  }
+  const rows=transcript(log,view,!compact).flatMap(s=>wrap(s,width).map(row=>row.startsWith('> ') ? label+row+reset : row))
   editor.offset=Math.max(0,Math.min(editor.offset,rows.length-room))
   const end=rows.length-editor.offset
   const visible=rows.slice(Math.max(0,end-room),end)
@@ -78,7 +91,7 @@ export function render(view:PlayerView, log:string[], editor:Editor, columns:num
 
 export function playAnsi(game:Host) {
   const input=process.stdin, output=process.stdout
-  const log:string[]=[], history:string[]=[]
+  const log:Log=[], history:string[]=[]
   const editor:Editor={draft:'',cursor:0,offset:0}
   let index=0, saved='', started=false, closed=false
   const raw=input.isRaw
@@ -104,8 +117,8 @@ export function playAnsi(game:Host) {
       if (k.ctrl && (k.name==='c'||k.name==='d')) return close()
       if (!started) {
         if (k.name!=='return' && k.name!=='enter') return
-        const opening=game.start(true)
-        if (opening) log.push('',opening,'')
+        const opening=game.start()
+        if (opening.text) log.push('',opening,'')
         started=true
       } else if (k.name==='pageup' || k.name==='pagedown') {
         editor.offset+=(k.name==='pageup'?1:-1)*Math.max(1,Math.floor(output.rows/4))
