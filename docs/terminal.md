@@ -69,7 +69,7 @@ Slots use 1–40 ASCII letters, digits, dashes or underscores. Names are case-in
 | Up, Down | Recall earlier commands or return to your draft. |
 | Left, Right, Home, End | Move through the current line. Use Backspace or Delete to edit it. |
 | Page Up, Page Down | Scroll through recent play. |
-| F2 | Copy the current scene into the transcript without spending a turn. Especially useful when the room panel collapses on a small screen. |
+| F2 | Copy the current scene into the transcript without spending a turn. Especially useful when the location panel collapses on a small screen. |
 | Ctrl+C, Ctrl+D | Leave and restore the previous terminal display. |
 
 The input editor accepts up to 1,000 characters. Scrollback is limited. Notes can remain in the on-screen history even if writing to disk fails. Use recording if you need a complete transcript.
@@ -78,9 +78,9 @@ Authors can include a multiline `titleArt` string with ANSI SGR styling, such as
 
 Put essential goals in the opening or replies. Both terminals show the score at the ending when available. Neither displays a separate objective panel.
 
-## Pipe commands into a game
+Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints it in full. The ANSI terminal shows the current location in a panel and keeps authored events in the story. Type `LOOK` to print the location, visible objects and exits in the story as well. Earlier locations stay in the scrollback. When the full panel cannot fit, the story includes the automatic descriptions.
 
-The ANSI panel shows the current room, so the story can focus on what just happened. Type `LOOK` to print the room, visible objects and exits in the story as well. Earlier rooms stay in the scrollback. When the full panel cannot fit, the story includes the automatic descriptions.
+## Pipe commands into a game
 
 The plain shell reads one line at a time until QUIT or end of input. Piped output includes the title, opening, replies and `> ` prompts. Redirected output preserves the game's line breaks. The terminal does not echo piped commands into redirected output.
 

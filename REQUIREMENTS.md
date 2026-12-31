@@ -8,11 +8,11 @@ Authors can write an adventure by hand or work with an AI coding assistant. Use 
 
 Both formats share a **game engine** that processes one action at a time, applies the author’s rules and tracks the game state. It provides tested operations for movement, inventory, time, saves and undo.
 
-For example, when a player takes a brass key, the kit moves it from the room to the player’s inventory. The author decides which lock it fits and what happens when the gate opens. Reusing the same tested code for taking, dropping, saving and restoring objects helps prevent mistakes such as a key appearing in two places after an undo.
+For example, when a player takes a brass key, the kit moves it from the location to the player’s inventory. The author decides which lock it fits and what happens when the gate opens. Reusing the same tested code for taking, dropping, saving and restoring objects helps prevent mistakes such as a key appearing in two places after an undo.
 
 The **host** accepts player input and displays the results. Keeping the host separate from the engine lets the same adventure run in a browser or a Node.js app. The host can use the built-in command parser, supply its own or ask an AI model to interpret unfamiliar phrasing. The game decides what happens and what the player reads.
 
-Two included terminal hosts let authors play as they write, without an internet connection. The plain text shell accepts piped commands. The ANSI terminal keeps the room and inventory in view above the story. Authors can save walkthroughs as JSON and run them automatically to catch changes in either format.
+Two included terminal hosts let authors play as they write, without an internet connection. The plain text shell accepts piped commands. The ANSI terminal keeps the location and inventory in view above the story. Authors can save walkthroughs as JSON and run them automatically to catch changes in either format.
 
 ## 1. A simple host
 
@@ -20,13 +20,13 @@ A scrolling terminal starts the game, displays the returned text and sends the p
 
 ### The interface between the game and host
 
-Both shells use the exported [`GameSession<Save>` interface](src/host-interface.ts). It describes public actions, results, the player view, the parser briefing and session controls. Use both `format` and `gameId` for storage identity. Only the engine that produced a save needs to understand its contents. Both formats support this interface. Reject cross-format restores even when game IDs match.
+Both shells use the exported [`GameSession<Save>` interface](src/host-interface.ts). The web host uses it too. It describes actions, results, the player view, the local parser context and session controls. Use both `format` and `gameId` for storage identity. Only the engine that produced a save needs to understand its contents. Both formats support this interface. Reject cross-format restores even when game IDs match.
 
 ### One adventure, any host
 
 Distribute `classic-adventure-kit` on npm with TypeScript types, author guides, one example written in both formats, its tests, a command-line walkthrough runner and two Node.js shell hosts.
 
-Each adventure supplies an ID, title, starting room, rooms, optional objects and declared initial variables. The author chooses one of two formats. A paired example keeps `game.ts`, `adventure.json` and one `tests/` directory together.
+Each adventure supplies an ID, a title, a list of locations, a starting location ID, optional objects and declared initial variables. The author chooses one of two formats. A paired example keeps `game.ts`, `adventure.json` and one `tests/` directory together.
 
 - **TypeScript** exports a typed definition with a registration function. Authors can split a game into modules and use normal calculations, pattern matching and custom logic. See the [TypeScript guide](docs/typescript.md).
 - **JSON rules** are standalone data. Validate field names, references, types and effects. Support common puzzles with ordered conditions, blockers, state updates, movement, descriptions and endings. Keep custom code, general parameter dictionaries and Game Master instructions outside the format. See the [rules reference](docs/json-rules.md). There is no compatibility layer for AI Adventure's earlier JSON schema.
@@ -48,7 +48,7 @@ Both shells and the test runner accept a path to either format. The guide must s
 | Host | Implementation owner | Purpose |
 | --- | --- | --- |
 | Plain text shell | Classic Adventure Kit | Play in a scrolling terminal or pipe commands and replies through another program. |
-| ANSI terminal | Classic Adventure Kit | Play with a persistent room display and command area. |
+| ANSI terminal | Classic Adventure Kit | Play with a persistent location display and command area. |
 | Take a Lantern | Take a Lantern website | Play from the catalog on desktop or phone, with the site's navigation, saves and optional AI parsing. |
 
 The two shells must exchange saves. Verify browser compatibility by running the example entirely in a browser. A standalone web player is outside the initial three hosts.
@@ -91,7 +91,7 @@ A steady humming comes from inside.
 > _
 ```
 
-- Preserve the author’s capitalization and point of view. Lead with the room name and description. Show completed turns discreetly at the right. Use restrained color.
+- Preserve the author’s capitalization and point of view. Lead with the location name and description. Show completed turns discreetly at the right. Use restrained color.
 - Give visible objects, known exits and inventory separate rows. Omit an empty **You see** row. Use **Exits** with “none known” and **Carrying** with “nothing” when appropriate.
 - Use a simple `>` prompt. Support command history and scrollback. Preserve the draft, cursor and pending question through scrolling and resizing.
 - Wrap each list independently on narrow screens. Keep distinguishing words such as “white” and “red” visible. If space runs out, prioritize the latest reply and input. Let the player inspect the full scene and inventory from the public view without issuing a command or spending a turn.
@@ -119,10 +119,11 @@ The host supplies any prompt or button to begin. Piped input and automated tests
 
 Produce both kinds of display from the same playthrough.
 
-- **Scrolling text.** Return the complete reply in reading order, including prompts. Leave a blank line between messages, between action replies and between the room description, visible objects and exits. Count existing line breaks toward that gap. Preserve deliberate line breaks within each message so a host can print the text as received.
-- **Structured display.** Return ordered messages and the outcome of each action. The host calls `getPlayerView()` on the session to populate or refresh its panels after starting, acting, restoring or resizing.
+- **Scrolling text.** Return a complete formatted reply in reading order. Leave a blank line between messages, between action replies and between the location description, visible objects and exits. Preserve deliberate line breaks within each message.
+- **Structured display.** Give all hosts the same ordered `parts`. A `text` part carries authored words or a reply. A `location` part captures the public `id`, `name`, `description`, `visibleObjects` and `exits` when produced. Set `source` to `automatic` for an opening or arrival and `reply` for a requested description such as LOOK. Always capture the same data regardless of host or screen size. Keep display choices in the host.
+- **Scene panels.** A panel may show the final automatic location in place of repeating it in the current transcript entry. Keep earlier locations, explicit replies and authored events in order. Never identify a description by matching text or inspecting the player’s command.
 
-`getPlayerView()` returns the current screen and its public content. On the title screen this includes `title` and any `titleArt`. During play it includes the location name and description, visible objects, known exits, inventory, turn count, any public score or objective, current prompt, pending choices and game outcome. Give selectable items stable public references. Keep objects inside an accessible carried container in `packed`, separate from items the player holds directly.
+`getPlayerView()` returns the current screen and its public content. Display `title` and any `titleArt` on the title screen. During play, show the `location`, `visibleObjects`, `exits`, `inventory`, `carriedContents`, `turn` and any `score`, `objective`, `question` or `outcome`. Give selectable items stable IDs, exits a `label` and accessible items in carried containers a `containerId`. A pending question has a `prompt` and `choices`. Keep questions written by the author in the story as ordinary text. The host supplies the ordinary command prompt.
 
 The host can read the view at any time. Reading it never issues LOOK or INVENTORY, runs events, changes game state or pronoun references, or advances time.
 
@@ -131,6 +132,8 @@ The host can read the view at any time. Reading it never issues LOOK or INVENTOR
 ### The host owns parsing
 
 The host chooses the parser. Both the Classic parser and an AI parser translate player input into the same structured game actions. The host may also submit actions directly. The command runner passes one action at a time to the engine. The engine must be able to execute a resolved action without calling a parser or knowing how the player expressed it.
+
+The host calls `createParser().parse(text, session.getParserContext())` without changing the session. A successful parse returns `kind: 'actions'` and an action list that can go directly to `session.executeLine`. For `kind: 'clarification'`, the host calls `session.rememberClarification(parsed.question)` and displays the question. For `kind: 'unrecognized'`, the host can display the message or request an interpretation if appropriate. The exported host helpers `runCommand` and `runParsed` support this flow.
 
 Keep grammar general across adventures. For example, the parser can recognize PICK IT UP as TAKE IT and resolve IT to the lamp using its local memory of the last object. An AI parser may understand more wording and break a request into several actions. Every action must follow from the player's request. Never add a missing puzzle step or silently drop a condition the player gave.
 
@@ -207,7 +210,7 @@ Once the game receives a valid action, its decision stands. A refusal by the gam
 
 To reduce model calls, a host can try the default parser once for a line and use AI only for unfamiliar phrasing. With this policy, keep any clarification or refusal for a recognized action. For example, TAKE KEY works locally. “Please pick up that little brass key for me” can use the model.
 
-The kit lets hosts and author tools enumerate registered verbs and synonyms. For each AI request, combine reusable vocabulary with relevant facts from the latest `getPlayerView()` and the current command. Keep this briefing separate from the player’s display, hints and suggestions.
+For each AI request, use `publicBriefing(session.getParserContext())` and the current command. Send only the public fields the interpreter needs. Keep this briefing separate from the player’s display, hints and suggestions.
 
 | Include in the briefing | Purpose |
 | --- | --- |
@@ -218,17 +221,17 @@ The kit lets hosts and author tools enumerate registered verbs and synonyms. For
 
 Keep the Classic parser’s pronoun focus out of AI briefings. It can be stale after a failed attempt and cannot identify which of two objects the player means. Hosts may use recent public actions as context. Decline an ambiguous request.
 
-Supply one host callback for interpretation. The single-action callback never receives fragments of a compound request. If it declines or fails, leave the world unchanged. An optional numeric reply can also resolve a choice. Only the verbs and aliases, accepted argument conventions, visible references and public scene are available to the interpreter. Pass a literal exactly as supplied in the current command.
+The host asks for an interpretation of the complete request. If the interpreter declines or fails, leave the world unchanged. Pass a literal exactly as supplied in the current command.
 
 Use descriptive verb names such as `insert-fare`. Keep hidden objects and locations, puzzle conditions, private variables, solution instructions and predicted results out of the briefing.
 
-The kit’s `submitWithParser` callback accepts one proposed action with the same fields as the default parser, or a decline. The kit validates the proposal against the current world and handles any clarification. If neither parser recognizes the request, return `unknown`. The model cannot invoke host controls, change state, decide success or write the reply. No narration call is needed.
+The host validates the proposal before passing its actions to the engine. If neither parser recognizes the request, return `unknown`. The model cannot invoke host controls, change state, decide success or write the reply.
 
-A host can separately ask its AI parser to [plan several actions](docs/hosting.md#plan-several-actions-in-the-host) for one request. For “Go back to the lair,” Take a Lantern supplies recent public observations and the AI suggests a route. The host validates the sequence before submitting it through `executeLine`. The same engine processes one action at a time and the normal stopping and undo rules apply.
+A host can ask its AI parser to [plan several actions](docs/hosting.md#plan-several-actions-in-the-host) for one request. For “Go back to the lair,” Take a Lantern supplies recent public observations and the AI suggests a route. The host validates the sequence before submitting it through `executeLine`. The same engine processes one action at a time and the normal stopping and undo rules apply.
 
 ### Magic words and puzzle answers
 
-If an author registers PLUGH and XYZZY as verbs, the parser can recognize both by name. The briefing explains how to recognize an attempt and leaves out where each word works and what it does. The player must supply the word. The kit verifies it against the original text of the current command before accepting the action. Apply the same check to literal puzzle answers, preserving spelling and leading zeros.
+If an author registers PLUGH and XYZZY as verbs, the parser can recognize both by name. The briefing explains how to recognize an attempt and leaves out where each word works and what it does. The player must supply the word. The host checks it against the original text of the current command with `permitsAction` before accepting a proposal. Apply the same check to literal puzzle answers, preserving spelling and leading zeros.
 
 - PLUGH and SAY PLUGH are explicit attempts. A question such as “What does PLUGH mean?” or a negation such as “Don’t say PLUGH” never invokes the spell.
 - For SAY THE MAGIC WORD, ask which word. Never fill it in from the briefing, an earlier move or another command on the same line.
@@ -236,17 +239,17 @@ If an author registers PLUGH and XYZZY as verbs, the parser can recognize both b
 
 ## 4. Compound commands and action results
 
-Only the host can submit several structured actions with `executeLine`. The following stopping and undo rules apply to that list. The built-in text parser never constructs one. The engine handles one action per call.
+The host passes a list of structured actions to `executeLine`. A successful built-in parse supplies one action. A validated plan may contain several. Each action uses IDs, so an ambiguous name must be resolved before dispatch.
 
-- **After `ok`**, the runner takes the next command on the same line, if any, resolves it against the updated game and executes it.
-- **After any other status**, the runner keeps the results so far and discards all remaining commands on that line. For `clarify`, it retains just the action awaiting an answer. Answering the question never restarts the discarded commands. When actions are discarded, return their count in `skipped` to the host.
+- **After `ok`**, the runner checks the next action against the updated world and executes it.
+- **After any other status**, keep the results so far and discard the remaining actions. Report the number discarded in `skipped`. Never reinterpret an invalid ID as player input.
 
 | Status | Meaning | Example |
 | --- | --- | --- |
 | `ok` | Completed normally. | The player takes a key. |
 | `blocked` | The game understood the attempt and refused it. It can still cost time. | The door is locked. |
-| `clarify` | The player must resolve an ambiguity. Free. | Which key? |
-| `unknown` | The game could not interpret the action. Free. | An unrecognized verb. |
+| `clarify` | The host needs the player to resolve an ambiguity before execution. Free. | Which key? |
+| `unknown` | The parser rejected a command or the engine received an invalid action. Free. | An unrecognized verb. |
 | `attention` | The action completed but the situation calls for a fresh decision. | A bridge collapses and the player lands in a river. |
 | `ended` | Play finished. Report victory, defeat or quit. | The player escaped. |
 
@@ -265,7 +268,7 @@ TypeScript games start with no verbs. Authors can install the full set with `g.s
 | INVENTORY, I | List carried objects. | 0 |
 | GO, named directions and their abbreviations | Follow an exit, including compass directions, UP, DOWN, IN and OUT. | 1 |
 | TAKE, GET, PICK UP | Carry a reachable portable object. | 1 |
-| DROP | Put a carried object in the current room. | 1 |
+| DROP | Put a carried object at the current location. | 1 |
 | WAIT, Z | Let one turn pass without moving. | 1 |
 
 Puzzle verbs such as USE, GIVE or UNLOCK have author-defined behavior.
@@ -274,7 +277,7 @@ Authors may customize the reply to an unrecognized verb. This only changes the m
 
 ### Host controls
 
-The host recognizes HELP, SAVE, RESTORE, LOAD, UNDO, RESTART and QUIT before sending gameplay input to the parser. Both shells share this handling. These controls take no game time. HELP includes optional public `help` text supplied by the author and keeps the parser briefing private.
+The host recognizes HELP, SAVE, RESTORE, LOAD, UNDO, RESTART and QUIT before sending gameplay input to the parser. Both shells share this handling. These controls take no game time. The host handles any confirmation before acting. After successful Undo or Restore the host supplies any acknowledgment and reads the refreshed view. HELP includes optional public `help` text supplied by the author and keeps the parser briefing private.
 
 SAVE asks the session for a [snapshot](#two-kinds-of-state-one-save) and stores it in a host-managed slot. RESTORE and LOAD are synonyms. The host retrieves the snapshot and asks the session to restore it. Saving and restoring require no adventure handlers and trigger no gameplay events.
 
@@ -282,7 +285,7 @@ SAVE asks the session for a [snapshot](#two-kinds-of-state-one-save) and stores 
 
 One TypeScript handler owns each verb and its aliases. It can switch on the resolved noun, check any restrictions, change the world and return one result. A fixed fountain needs only `portable: false`. For a portable key behind bars the author can return `g.fail('You can’t reach through the bars.')` while the gate is shut and otherwise return `g.take(noun)`. EXAMINE still works. No author check runs twice.
 
-Ordinarily allow GIVE for a reachable item in the room or in inventory. Require direct possession only when the puzzle needs it. A pronoun follows the same rules. An ambiguous request asks for the player's choice.
+Ordinarily allow GIVE for a reachable item at the location or in inventory. Require direct possession only when the puzzle needs it. A pronoun follows the same rules. An ambiguous request asks for the player's choice.
 
 ### The clock
 
@@ -302,15 +305,15 @@ Run `start` once per new game. Run hooks for each event in registration order.
 4. Increment the clock one tick at a time and run `turnEnd` after each increment. A paid refusal advances time. An event interruption prevents additional ticks. If play already ended in the action, count its cost once without ordinary timed events.
 5. Report the final status, messages and elapsed time. Show the arrival description after timed changes. Run `end` once for a completed game. An ending takes precedence over any other result.
 
-For ordinary travel run `leave` in the old room, verify that the original route still leads to the same destination, move and run `enter` in the new room. Stop if leaving is refused or the route changes. Never rerun the action handler.
+For ordinary travel run `leave` in the old location, verify that the original route still leads to the same destination, move and run `enter` in the new location. Stop if leaving is refused or the route changes. Never rerun the action handler.
 
 ## 6. Writing an adventure
 
-Define locations and objects as plain JSON-compatible records, inline or in files. Give each its own stable ID. Report duplicate IDs, an unknown starting location, missing exit destinations and invalid starting placements before play.
+Define `locations` and `objects` as plain JSON-compatible records with stable IDs, inline or in files. Give exits an `id`, `destinationId` and optional display `label`. Report duplicate IDs, an unknown starting location, missing exit destinations and invalid starting placements before play.
 
-- **Locations.** Define descriptions and exits. Query the current room, move the player, change descriptions or exits, and enumerate objects present.
-- **Objects.** Define names with distinguishing adjectives, aliases, descriptions, a boolean `portable` flag and starting placement. An object can be in a room, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
-- **Inventory.** Support starting equipment, taking, giving, dropping and checking possession. Moving an object updates its placement once. Authors never synchronize separate room and inventory lists.
+- **Locations.** Define descriptions and exits. Query the current location, move the player, change descriptions or exits, and enumerate objects present.
+- **Objects.** Define names with distinguishing adjectives, aliases, descriptions, a boolean `portable` flag and starting placement. An object can be at a location, carried or **nowhere**. Nowhere means the object still exists but has no placement, is absent from public views and cannot be targeted. A handler can introduce it later or remove it again.
+- **Inventory.** Support starting equipment, taking, giving, dropping and checking possession. Moving an object updates its placement once. Authors never synchronize separate location and inventory lists.
 - **Handlers.** Use ordinary functions in TypeScript. In JSON, try blockers in order, run the first matching action rule and evaluate matching event rules in order. Emit messages in order, preserve intentional wording and line breaks, and support victory, defeat and quit.
 
 ### Containers
@@ -319,7 +322,7 @@ Allow one level of containment, including portable baskets, opaque chests and de
 
 ### Two kinds of state, one save
 
-**Framework state** includes placements, player location, changes to rooms, exits and objects, turn count, prompts, outcome and the random sequence needed to resume play.
+**Framework state** includes placements, player location, changes to locations, exits and objects, turn count, prompts, outcome and the random sequence needed to resume play.
 
 **Author variables** hold integers and native TypeScript booleans. Declare them once with initial values such as `oil = 27`, `gateOpen = false` and `wormAttacks = 0`. Infer names and types so TypeScript catches misspellings and attempts to assign a number to a boolean. Reject unknown names, fractional numbers and mismatched types, including on restore. Preserve both `0` and `false` through saves and undo.
 
@@ -329,7 +332,7 @@ Every playthrough has its own state. The host can capture an independent, serial
 
 ### Compact save format
 
-Each engine stores only changed fields of rooms and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. TypeScript can read the earlier kit’s version 1 saves. Write version 2 compact saves and distinguish JSON rules saves explicitly. See [compact saves](docs/sessions.md#compact-saves).
+Each engine stores only changed fields of locations and objects relative to the starting game definition. A return to the original value removes the override. Retain the complete small session state and author variables. Each compact save and undo point must restore independently with the same adventure build. Keep full-world inspection available for author tests. Write version 3 compact saves and distinguish JSON rules saves explicitly. Read compatible version 1 and 2 saves by migrating field names on load. Keep the game’s own `saveVersion` independent. See [compact saves](docs/sessions.md#compact-saves).
 
 ## 7. Hosting and trust
 
@@ -358,9 +361,9 @@ Run the same case against either game format. For paired sources, `cak test <fol
 
 The kit includes a command-line runner for complete games and short puzzle tests. Keep one walkthrough per JSON file in the adventure’s `tests/` folder. Authors can run one file or the whole folder. The runner starts a fresh game for each file with a reproducible random seed and runs offline. Use structured actions for most puzzle and state tests. Reserve typed commands for vocabulary, pronouns, clarification and a short winning route. These use the same parser and command runner as the shells.
 
-In [the Orchard walkthrough](examples/orchard/tests/brass-key.json), the closed gate blocks the first move east. The player opens it and enters the orchard on turn two. EXAMINE HIVE interrupts the line to ask which hive. Answering WHITE costs nothing and leaves the player in the orchard. The player finds the key beneath the fallen roof, gives it to the beekeeper and returns with the hammer to repair the hive.
+In [the Orchard walkthrough](examples/orchard/tests/brass-key.json), the closed gate blocks the first move east. The player opens it and enters the orchard on turn two. When the player types EXAMINE HIVE, the parser asks which hive. Answering WHITE costs nothing and leaves the player in the orchard. The player finds the key beneath the fallen roof, gives it to the beekeeper and returns with the hammer to repair the hive.
 
-The following excerpt tests the question and the interrupted journey.
+The following excerpt tests the question and the answer.
 
 ```json
 {
@@ -383,7 +386,7 @@ A step supplies exactly one input. Use `action` for one operation, `actions` for
 | `turn`, `turnsSpent` | Total completed turns and turns spent on this input line, respectively. |
 | `location`, `inventory` | Current location ID and the complete set of carried object IDs, in any order. |
 | `score`, `objects`, `exits` | The score or the exact set of visible object or exit IDs. |
-| `placements` | Placement of each named object by ID. Use `"carried"`, `"nowhere"`, `"in:chest"` or a room reference such as `{"location": "courtyard"}`. |
+| `placements` | Placement of each named object by ID. Use `"carried"`, `"nowhere"`, `"in:chest"` or a location reference such as `{"location": "courtyard"}`. |
 | `state` | Only the named author variables, preserving integer and boolean types. |
 
 In this example, the winning shot uses up the last arrow. The player keeps the bow.
@@ -422,6 +425,7 @@ Test a clean installation of the packed npm artifact before release. These check
 - Run the bundled JSON walkthrough alone and with the whole folder. Verify repeatable results and confirm a deliberately wrong expectation reports the failing step, returns a nonzero exit status and leaves other tests independent.
 - Display the title, start, resize or refresh and resume. Confirm one opening, no time spent and no lost input. Switch shells using the same save.
 - Try a title alone and a title with ANSI art. Check color, the title-only fallback, unsupported control codes and normal styling in the opening. Verify that piped input reaches the first command.
+- Verify the same opening, arrival and LOOK data in every host. Have the author print exactly the location description as an event. Show the automatic location in a panel and confirm the author’s words and LOOK still appear in the story. Check earlier stops in a multi-action line.
 - Read `getPlayerView()` repeatedly during a pending question and after restoring a save. Check public details, stable references and unchanged state, even when INVENTORY would spend a turn.
 - At 80×24 and 40×12, try a long inventory and a partial answer to “Which hive?” Resize, inspect the scene and scroll back. Verify the draft, question, cursor, turn count and game state are unchanged.
 - Try GET LAM in three-letter mode, resolve two matching lamps and use a pronoun in the next action. Confirm the parser never silently chooses between ambiguous objects. Ask for explicit verbs on a noun list before moving anything.
@@ -430,11 +434,11 @@ Test a clean installation of the packed npm artifact before release. These check
 - Verify that neither parser adds an unstated prerequisite or executes an unconditional move when it cannot interpret a condition.
 - When using the default parser first, check that a recognized command needs no model call. Test a compound with a familiar first verb. Check that no action runs locally and a host can request one full proposal using the starting scene.
 - Register PLUGH and XYZZY. Verify both appear in the parser briefing without revealing their effects or adding them to the player’s display. Test a bare word, explicit speech, a typo, a negation and a question. After success, SAY THE MAGIC WORD must still ask which word. Reject a simulated tool call that supplies a word the player omitted.
-- Reject an unavailable reference for free. If leaving closes a route, refuse travel and keep the player in the original room.
+- Reject an unavailable reference for free. If leaving closes a route, refuse travel and keep the player in the original location.
 - Check that a custom unknown-verb reply returns `unknown` without changing state. Try `ENTER 0015` in three-letter mode and `SAY "Wait THEN run"` in full mode. Verify the exact string reaches the handler once.
 - Compare a free refusal with a timed refusal. Only the timed refusal runs the clock hooks. Verify the order of hooks during movement. End the game in an after hook during a structured action list and confirm one counted turn, one ending and no further actions.
 - Try a structured plan that succeeds, one that is blocked halfway through and one that triggers unexpected travel. Verify elapsed turns, discarded actions and undo. Repeat WAIT until a warning interrupts the sequence.
-- From the open gate, submit a structured plan to go east, examine the hive and go south. Confirm the player reaches the orchard, spends one turn and gets “Which hive?” Answer WHITE. The player examines the white hive and stays in the orchard.
+- From the open gate, submit a plan to go east, examine the nonexistent ID `hive` and go south. Confirm the first move stands, the invalid reference stops the plan and no question is pending. Then type EXAMINE HIVE and answer WHITE. The player examines the white hive and stays in the orchard.
 - In both shells, check SAVE, RESTORE and LOAD without invoking the AI parser, spending time or running gameplay hooks.
 - Save with a burning lamp, a carried key and a bow nowhere. Introduce the bow, drop the key and wait until the lamp goes out. Restore and verify placements, timers, integer and boolean values and the next random outcome.
 - Recreate the session between commands. Check the reply and resulting state against continuous play. Verify a retry, two concurrent submissions, an empty undo, a saved question and a store that reorders JSON keys.

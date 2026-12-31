@@ -41,7 +41,7 @@ A note costs no turns and leaves the game, pronouns, Undo and pending questions 
 
 ### Read a playtest log
 
-The unnumbered opening shows the initial scene. Each command entry shows the submission number, UTC time, game turn and room **after** that input. The submission number always increases, even when a question takes no time or Undo moves the clock back. The recorder also captures changes in the public player view. Object IDs, choice lists, scores or objectives can appear in the log without appearing on the terminal. Check the actual reply and [shell layout](terminal.md#ansi-controls-and-title-art) before concluding that the player saw a clue.
+The unnumbered opening shows the initial scene. Each command entry shows the submission number, UTC time, game turn and location **after** that input. The submission number always increases, even when a question takes no time or Undo moves the clock back. The recorder also captures changes in the public player view. Object IDs, choice lists, scores or objectives can appear in the log without appearing on the terminal. Check the actual reply and [shell layout](terminal.md#ansi-controls-and-title-art) before concluding that the player saw a clue.
 
 - `>` marks the player's input. The following rows show one status and turn cost per attempted action. Resolved actions include their IDs. `[blocked +0]` is a free refusal. `[blocked +1]` used one turn.
 - `|` marks the game's reply. A compound input in the terminal should ask for a rephrase without spending a turn.
@@ -53,7 +53,7 @@ Keep logs private. They contain player notes, commands, typed answers, save name
 
 ### Turn observations into improvements
 
-Read every **Player note** alongside the command and reply it refers to. Keep the player’s own suggestions separate from your interpretation. Start with one point where the player struggled. Find the room, the preceding clue, the player's command, the interpreted action and what the player tried next. Look for these patterns.
+Read every **Player note** alongside the command and reply it refers to. Keep the player’s own suggestions separate from your interpretation. Start with one point where the player struggled. Find the location, the preceding clue, the player's command, the interpreted action and what the player tried next. Look for these patterns.
 
 | Observation | What to check |
 | --- | --- |

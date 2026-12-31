@@ -6,7 +6,7 @@ Try `EXAMINE GATE` followed by `OPEN IT`. Then restart and try `RAISE THE GATE L
 
 ## Support the words players will try
 
-**For each puzzle, list the different ways a player might describe the same move. Implement those commands as part of the puzzle.** Start with the words in the room, object descriptions, clues and replies. Then imagine what someone who has figured out the solution would type without knowing your verb names.
+**For each puzzle, list the different ways a player might describe the same move. Implement those commands as part of the puzzle.** Start with the words in location and object descriptions, clues and replies. Then imagine what someone who has figured out the solution would type without knowing your verb names.
 
 A ribbon sticks out from under the fallen roof in *The Orchard*. What would a player who spotted it ask to do?
 
@@ -47,7 +47,7 @@ The parser can quote an unrecognized verb or missing object in the player's own 
 
 The **host** handles player input and displays the results. The two terminal hosts use the kit’s built-in command parser. A [custom host](hosting.md#use-an-optional-interpreter) can supply its own parser or ask an AI model to interpret unfamiliar wording. A host or [walkthrough](testing.md#write-a-walkthrough-step) can also supply the same IDs directly. The engine still checks whether the player can refer to the objects and applies your rules one action at a time.
 
-For example, [Take a Lantern](https://www.takealantern.com/authoring/classic/hosting/) uses OpenAI’s **GPT-6 Luna** (`gpt-6-luna`) with medium reasoning effort for its optional Classic parser. It can translate “go back and get the ruby” into ordinary moves and a pickup using rooms the player has visited. Your game decides whether each action succeeds.
+For example, [Take a Lantern](https://www.takealantern.com/authoring/classic/hosting/) uses OpenAI’s **GPT-6 Luna** (`gpt-6-luna`) with medium reasoning effort for its optional Classic parser. It can translate “go back and get the ruby” into ordinary moves and a pickup using locations the player has visited. Your game decides whether each action succeeds.
 
 ### Help the AI parser understand your game
 
@@ -57,9 +57,9 @@ Imagine a player types “Move the roof so I can see underneath.” How would th
 
 The description connects the player’s words to an action. It leaves the discovery under the roof to the game.
 
-- **Name things the way players see them.** If a description mentions a latch, include `latch` among the gate’s aliases. Put recurring sights and sounds in the room description if players can act on them. Take a Lantern sends the current scene, available verbs and recent actions with their status. Luna can see that a move was blocked. It doesn’t see the reply the player read or your private rules.
+- **Name things the way players see them.** If a description mentions a latch, include `latch` among the gate’s aliases. Put recurring sights and sounds in the location description if players can act on them. Take a Lantern sends the current scene, available verbs and recent actions with their status. Luna can see that a move was blocked. It doesn’t see the reply the player read or your private rules.
 - **Explain what the character does.** Use aliases for other names and `meaning` for intent. In [JSON](json-reference.md#actions-and-time), put `meaning` on the action. In [TypeScript](typescript-reference.md#register-a-verb), include it in the options for `g.action`. If the verb takes no object, set `args` to `"none"`.
-- **Describe timing when it matters.** For a room where a bell rings regularly, WAIT might mean “Let a turn pass. To time an action with a recurring sound, wait just before that action.” Leave out which route is safe, what the bell unlocks and any hidden conditions.
+- **Describe timing when it matters.** For a location where a bell rings regularly, WAIT might mean “Let a turn pass. To time an action with a recurring sound, wait just before that action.” Leave out which route is safe, what the bell unlocks and any hidden conditions.
 
 Try these requests from the same starting position, several times each. Check which actions ran, their order and the turns spent.
 
@@ -105,7 +105,7 @@ The parser compares words without case or extra spaces and strips a leading A, A
 
 For example, after EXAMINE LAMP, the parser recognizes the two parts of PICK UP around IT. PICK UP is a TAKE alias, and IT refers to the lamp. The handler receives the lamp’s ID. A refusal leaves the earlier reference in place. After UNLOCK GATE WITH KEY, IT refers to the gate. Name the key explicitly to pick it up. When the reference is missing or unavailable the parser asks which object you mean. This local shortcut stays out of the AI briefing.
 
-In a structured action, an exact ID takes precedence. When a noun or target cannot be resolved the line stops. Answering a clarification finishes that action. Enter any remaining commands again.
+The parser resolves names before giving the host an action. For example, `EXAMINE HIVE` can lead to “Which hive?” Once the player answers `WHITE`, the action names the exact object ID `white`. A [direct action](hosting.md#supply-actions-and-read-results) must already contain IDs. The engine checks those IDs against the current world.
 
 The host chooses how to interpret player input. A host can [plan several actions](hosting.md#plan-several-actions-in-the-host) from a request. A game defines what each action does. Keep the same actions available through ordinary commands such as WAIT followed by EAST on the next line. The offline parser will never insert WAIT to solve a puzzle.
 
@@ -113,7 +113,7 @@ With GO enabled, use an exit ID, name or alias, or a direction alone. Movement p
 
 ### Traditional input limits
 
-Both editions of *The Orchard* use the same two optional settings. Each defaults to `false`. Set them on the game definition, alongside `start` and `rooms`.
+Both editions of *The Orchard* use the same two optional settings. Each defaults to `false`. Set them on the game definition, alongside `start` and `locations`.
 
 **JSON** — add this field to `adventure.json`.
 
@@ -149,7 +149,7 @@ The two settings are independent. *The Orchard* leaves `twoWords` off, so player
 
 *The Orchard* gives OPEN both `unlatch` and `unlock` as aliases. They share `UNL` and call the same action. `UNL GAT` raises the latch. `UNL SHE` tries the shed lock. The action still checks which object is present and whether the key is available.
 
-Two **different** verbs sharing a prefix can prevent a game from starting. So can two exit IDs or aliases with the same prefix in one room. Give them distinct spellings, share a handler when the action is the same, or turn off `threeLetters`. The kit has no configurable four-letter minimum. Ambiguous object names are different. `EXAMINE HIVE` asks which hive the player means.
+Two **different** verbs sharing a prefix can prevent a game from starting. So can two exit IDs or aliases with the same prefix at one location. Give them distinct spellings, share a handler when the action is the same, or turn off `threeLetters`. The kit has no configurable four-letter minimum. Ambiguous object names are different. `EXAMINE HIVE` asks which hive the player means.
 
 Matching happens before game rules run. Both editions receive the same IDs. Literal answers, prepositions and shell commands have their own matching rules. Test those spellings separately.
 

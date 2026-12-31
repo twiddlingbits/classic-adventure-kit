@@ -10,7 +10,7 @@ Classic Adventure Kit is an open-source toolkit for writing, testing and playing
 
 ## Short description
 
-Classic Adventure Kit gives you two ways to write text adventures. You can define the rules in JSON or program the game using the kit’s TypeScript framework. Both formats share a game engine that handles common tasks such as processing actions, moving between rooms, tracking inventory and counting turns. The program that runs your game can use the kit’s command parser or supply its own.
+Classic Adventure Kit gives you two ways to write text adventures. You can define the rules in JSON or program the game using the kit’s TypeScript framework. Both formats share a game engine that handles common tasks such as processing actions, moving between locations, tracking inventory and counting turns. The program that runs your game can use the kit’s command parser or supply its own.
 
 ## Long description
 
@@ -18,7 +18,7 @@ Classic Adventure Kit is a free, open-source toolkit for writing, testing and pl
 
 Many adventures work equally well in JSON or TypeScript. Choose whichever you prefer. In **JSON**, you list conditions and outcomes. With **TypeScript**, you write functions and have the flexibility of a full programming language. You can work on your own or ask an AI coding assistant to help you build and test the game.
 
-Both formats share a game engine that processes actions, moves the player between rooms, tracks inventory and counts turns. You can play as you write, right in the terminal, and turn a winning sequence of moves into a test you can run after each change.
+Both formats share a game engine that processes actions, moves the player between locations, tracks inventory and counts turns. You can play as you write, right in the terminal, and turn a winning sequence of moves into a test you can run after each change.
 
 The **host** handles the user interface. It can use the kit’s command parser or supply its own to turn the player’s words into actions. Keeping the host separate from the engine lets you embed the same adventure in your own app or website without rewriting it.
 
@@ -42,7 +42,7 @@ In Classic, your rules decide what happens, even when AI interprets a command. I
 
 The **game engine** applies your rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the interface without rewriting the adventure.
 
-The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one action.
+The host decides how to turn typed commands into actions. You can use the kit’s built-in parser, write your own in code or use an AI model as a sophisticated natural-language parser. You can also combine the two approaches. If the built-in parser doesn’t recognize a command, the host can ask the AI to suggest one or more actions.
 
 Suppose a player types “Go back to the lair.” Take a Lantern’s optional AI parser uses the player’s recent moves to plan the route and turn it into a sequence of actions. The same game engine processes one action at a time, just as it would if the player typed each command separately. It stops if the way is blocked or the game asks for a decision.
 
@@ -52,15 +52,15 @@ The kit includes two **terminal hosts** for playing JSON and TypeScript adventur
 
 The **plain text host** shows commands and replies as scrolling text. You can also pipe a file of commands into it.
 
-The **ANSI host** gives your game the look of a classic computer adventure, right in the terminal. You can open with a custom title screen drawn in colorful ANSI characters. A live panel above the scrolling story shows the room, exits and inventory. Pick up a lantern and it moves from *You see* to *Carrying*.
+The **ANSI host** gives your game the look of a classic computer adventure, right in the terminal. You can open with a custom title screen drawn in colorful ANSI characters. A live panel above the scrolling story shows the location, exits and inventory. Pick up a lantern and it moves from *You see* to *Carrying*.
 
 You can test either format with **automated walkthroughs**. List the moves and specify which replies or changes to the game state you want to check. After an edit, run the walkthroughs again. The kit reports the first step in each walkthrough that fails one of your checks.
 
 ### Embed the game in your own app or website
 
-A website can give the same adventure a richer user interface. The Classic player on *Take a Lantern* shows the room, exits and inventory alongside the story. Players can type commands, click an exit to travel or click an object to examine it.
+A website can give the same adventure a richer user interface. The Classic player on *Take a Lantern* shows the location, exits and inventory alongside the story. Players can type commands, click an exit to travel or click an object to examine it.
 
-Both JSON and TypeScript adventures use the same **application programming interface (API)** for embedding games in your own app or website. For example, you can use the same code for either format to start a game, submit a command or get the current room and inventory. You can run the engine in a browser or as a Node.js app.
+Both JSON and TypeScript adventures use the same **application programming interface (API)** for embedding games in your own app or website. For example, you can use the same code for either format to start a game, execute an action or get the current location and inventory. You can run the engine in a browser or as a Node.js app.
 
 The host can store a compact snapshot of the game state in a shared database. For example, it can save where the player is, what they’re carrying and which doors they’ve unlocked. Any server running the same edition of the adventure can restore the snapshot and handle the next move. This lets you spread the work across multiple copies of your app as more people play.
 

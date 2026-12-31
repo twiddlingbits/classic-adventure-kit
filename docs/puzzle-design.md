@@ -38,7 +38,7 @@ Use literal input for a combination such as `0015`. Leading zeroes can matter. A
 
 ## Let players use what they can reach
 
-After reaching Mrs Finch, try GIVE KEY TO MRS FINCH with the key in hand. Then replay the scene and drop it at her feet first. The game should accept a reachable key in either case. Require a separate TAKE only when carrying the item matters to the puzzle. Leave the key in the orchard and check that the same request cannot fetch it from another room.
+After reaching Mrs Finch, try GIVE KEY TO MRS FINCH with the key in hand. Then replay the scene and drop it at her feet first. The game should accept a reachable key in either case. Require a separate TAKE only when carrying the item matters to the puzzle. Leave the key in the orchard and check that the same request cannot fetch it from another location.
 
 ## Give mistakes consequences the player can understand
 

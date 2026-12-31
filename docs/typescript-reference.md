@@ -10,8 +10,8 @@ Use the shared [ID and state rules](world.md#define-stable-ids-and-state). Read 
 
 | Field | What to supply |
 | --- | --- |
-| `id`, `title`, `start` | Stable game ID, title and starting room ID. Optional `opening` is text. Optional `help` is [public guidance for the player](terminal.md#play-and-save). Optional `titleArt` is terminal art. |
-| `rooms` | Each room has `id`, `name` and `description`. Optional `exits` list entries have `id` and destination `to`. Add `name`, `aliases` or `hidden` if needed. |
+| `id`, `title`, `start` | Stable game ID, title and starting location ID. Optional `opening` is text. Optional `help` is [public guidance for the player](terminal.md#play-and-save). Optional `titleArt` is terminal art. |
+| `locations` | Each location has `id`, `name` and `description`. Optional `exits` list entries have `id` and `destinationId`. Add a `label` for display, `aliases` for the parser or `hidden` to conceal an exit. |
 | `objects` | Each object has `id`, `name` and `at`. Add `aliases`, `description`, `portable`, `hidden` or `distant` as needed. Fixed by default. |
 | `initial` | Declare the game's integer or boolean variables here, even if the object is empty. Read and write them through `g.state`. |
 | `containers` | Map object IDs to [container options](typescript-actions.md#containers). See [limits and deposit-only containers](world.md#containers). |
@@ -54,7 +54,7 @@ TypeScript starts with no verbs. Use `g.standard()` for all applicable verbs or 
 - Container games also get PUT. When a lid is defined they get OPEN and CLOSE. PUT requires a carried item and IN or INTO.
 - In a custom handler, return `g.take(noun)`, `g.drop(noun)`, `g.examine(noun)` or `g.go(action)` to reuse that operation. The enclosing verb sets the timing.
 
-The standard LOOK with an object delegates to EXAMINE. Enable both for that shorthand. Standard TAKE checks that the named object is in scope, within reach, portable and not already held. On success it places the object at `carried` and names it in the reply, such as “I got the brass key.” A trailing status in parentheses stays in the inventory label. DROP requires direct possession and returns the object to the room. See [restricting TAKE](typescript-actions.md#choose-your-verbs). EXAMINE uses the object's description or a generic reply. INVENTORY lists directly carried and accessible packed items separately. WAIT advances the clock.
+With standard LOOK and EXAMINE enabled, the parser turns `LOOK KEY` into an EXAMINE action. For an explicit LOOK, the engine sends a location reply to the story. Standard TAKE checks that the named object is in scope, within reach, portable and not already held. On success it places the object at `carried` and names it in the reply, such as “I got the brass key.” A trailing status in parentheses stays in the inventory label. DROP requires direct possession and returns the object to the location. See [restricting TAKE](typescript-actions.md#choose-your-verbs). EXAMINE uses the object's description or a generic reply. INVENTORY lists directly carried and accessible packed items separately. WAIT advances the clock.
 
 ## Return a result
 
@@ -75,18 +75,18 @@ Hooks registered with `g.on` run in registration order. Use `g.status` in `turnE
 
 | Operation | Meaning |
 | --- | --- |
-| `g.room`, `g.location`, `g.rooms[id]` | Current room ID, current room and a room by ID. Update `g.location.description` to change what LOOK prints. |
-| `g.exits`, `g.exit(id, room?)` | Visible exits here, or a declared exit by ID, including a hidden one. The room defaults to the current room. Use `g.exit('east').hidden = false` to reveal it. An unknown exit throws. |
-| `g.move(roomId, action?)` | Scripted travel without an exit. Pass the current action to preserve its verb for hooks. Otherwise the event receives `{verb:"go"}`. Block it in `leave`. The player has already moved by `enter`. Check the boolean result before applying follow-up effects. Supply your own arrival text. |
-| `g.objects[id]`, `g.place(id, at)` | Read an object or move it to a room ID, `'carried'`, `'nowhere'` or `'in:chest'`. |
+| `g.locationId`, `g.location`, `g.locations[id]` | The player’s location ID, its record and any location by ID. Update `g.location.description` to change what LOOK prints. |
+| `g.exits`, `g.exit(id, locationId?)` | Visible exits here, or a declared exit by ID, including a hidden one. Omit the second argument to use the current location. Use `g.exit('east').hidden = false` to reveal it. An unknown exit throws. |
+| `g.move(locationId, action?)` | Scripted travel without an exit. Pass the current action to preserve its verb for hooks. Otherwise the event receives `{verb:"go"}`. Block it in `leave`. The player has already moved by `enter`. Check the boolean result before applying follow-up effects. Supply your own arrival text. |
+| `g.objects[id]`, `g.place(id, at)` | Read an object or move it to a location ID, `'carried'`, `'nowhere'` or `'in:chest'`. |
 | `g.held(id)`, `g.here(id)`, `g.inScope(id)` | Check [possession, presence or scope](world.md#placement-visibility-and-reach). Only the last is a visibility check. |
 | `g.distant(id)` | Truthy if this object or its container is out of reach. |
-| `g.inventory`, `g.visible`, `g.packed` | Visible items carried directly, in this room or accessible in carried containers. |
+| `g.inventory`, `g.visibleObjects`, `g.carriedContents` | Visible items carried directly, at this location or accessible in carried containers. |
 | `g.inside(id, box)`, `g.contents(box)` | Check placement or read all contents, even when hidden. |
-| `g.describe()` | Build the standard room text with visible objects and exits. |
+| `g.showLocation('reply')` | Add the current description, visible objects and exits to the reply. Standard LOOK already does this. |
 | `g.turn`, `g.random(n)` | Completed turns and an integer from 0 through `n - 1`. Pass an integer from 1 through 4,294,967,296. Saves and Undo preserve the random sequence. |
 | `g.data.score`, `g.data.objective` | Set an integer score or text objective. Both appear in the player view. Shells show the score at the ending. Include essential goals in the prose. |
 
-For custom host work, `g.view()`, `g.vocabulary()` and `g.briefing()` build the values exposed by the session. Use [session calls](hosting.md#the-host-interface) at the host boundary. Leave event dispatch, rule registration tables, result bookkeeping and pending questions to the engine.
+For a custom host, read the public scene with `session.getPlayerView()`. [Parse input and display replies](hosting.md#the-host-interface) in the host. The game handles actions and events.
 
 See [testing](testing.md) for walkthroughs, [the host interface](hosting.md) for sessions and [TypeScript actions and events](typescript-actions.md) for worked examples.

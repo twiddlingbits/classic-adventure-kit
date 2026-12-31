@@ -1,4 +1,4 @@
-# Rooms, objects and time
+# Locations, objects and time
 
 In *The Orchard*, the player can see a ribbon sticking out beneath a fallen hive roof. Lifting the roof reveals the key tied to it. Decide where the key belongs before discovery, what the player can see and what changes when the roof moves.
 
@@ -8,27 +8,27 @@ Give things separate IDs when they can move independently. In the courtyard, `GE
 
 Sketch the courtyard, orchard and south path. Draw an east exit from the courtyard and a west exit back. From the orchard, south leads to the shed. Mrs Finch waits there until the shed opens, then moves to the red hive. Walk the return route on paper before you add a locked door.
 
-A **room** describes one place. An **exit** leads to another room. An **object** can stay in one place, like the gate, or travel with the player, like the key. The **state** records changing facts. The gate and the east exit both depend on `gateOpen`. The key starts at `nowhere`. Once discovered, its placement tells you whether the player has taken it or left it somewhere else.
+A **location** describes one place. An **exit** leads to another location. An **object** can stay in one place, like the gate, or travel with the player, like the key. The **state** records changing facts. The gate and the east exit both depend on `gateOpen`. The key starts at `nowhere`. Once discovered, its placement tells you whether the player has taken it or left it somewhere else.
 
 ## Define stable IDs and state
 
-Use distinct IDs for the adventure, rooms and objects. Choose ASCII letters, digits, underscores and hyphens, beginning with a letter or digit. Exit IDs are local to a room. Give the reverse trip its own exit. Reserve `carried` and `nowhere` for placements. Choose names and aliases for players independently of the IDs.
+Use distinct IDs for the adventure, locations and objects. Choose ASCII letters, digits, underscores and hyphens, beginning with a letter or digit. Each exit ID is unique within its location. For example, the exit `east` can display the label “East through the gate” and lead to the location `orchard`. Give the reverse trip its own exit. Reserve `carried` and `nowhere` for placements. Choose names and aliases for players independently of the IDs.
 
-Declare mutable variables in `initial` as safe integers or booleans. Keep their names and types fixed. Use the kit's room, placement and inventory operations for the rest of the world. Test creating and starting a session as well as loading a file. Registration can uncover conflicts such as two verbs sharing an alias.
+Declare mutable variables in `initial` as safe integers or booleans. Keep their names and types fixed. Use the kit's location, placement and inventory operations for the rest of the world. Test creating and starting a session as well as loading a file. Registration can uncover conflicts such as two verbs sharing an alias.
 
 ## What the player can use
 
-For GIVE and UNLOCK, usually accept an item within reach whether it is in the room or in inventory. Requiring an extra TAKE can spend a turn and change what IT refers to. Require possession when it matters to the puzzle. The game must enforce any special barriers, such as a visible key behind bars.
+For GIVE and UNLOCK, usually accept an item within reach whether it is at the location or in inventory. Requiring an extra TAKE can spend a turn and change what IT refers to. Require possession when it matters to the puzzle. The game must enforce any special barriers, such as a visible key behind bars.
 
 ### Placement, visibility and reach
 
-The game can know that a key is in a room even when the player cannot see it. Choose the check that matches the puzzle.
+The game can know that a key is at a location even when the player cannot see it. Choose the check that matches the puzzle.
 
 | Question | TypeScript | JSON condition |
 | --- | --- | --- |
 | Where exactly is it, even if hidden? | `g.objects.key.at` | `{"placed":{"key":"in:box"}}` |
 | Is it carried directly, even if hidden? | `g.held('key')` | `{"carrying":"key"}` |
-| Is it here, directly or in an accessible room container? | `g.here('key')` | `{"here":"key"}` |
+| Is it here, either directly or in an accessible container? | `g.here('key')` | `{"here":"key"}` |
 | Can the player name it? | `g.inScope('key')` | `{"visible":"key"}` |
 
 A hidden object can still be here. Scope includes visible inventory and accessible contents of a carried container. An item marked `distant`, or in a distant container, is in scope if visible. The engine allows EXAMINE but refuses other object interactions before the handler runs. This also applies to the target. A cost declared on the verb can charge for that refusal.

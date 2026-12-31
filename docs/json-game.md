@@ -24,11 +24,11 @@ Save this as `orchard-start/adventure.json`. Start by finding the gate, the roof
   "opening": "Find Mrs Finch’s shed key. A red ribbon is tied to it.",
   "start": "courtyard",
   "initial": {"gateOpen":false},
-  "rooms": [
+  "locations": [
     {"id":"courtyard","name":"Courtyard","description":"An iron gate bars the way east.",
-     "exits":[{"id":"east","to":"orchard","hidden":true}]},
+     "exits":[{"id":"east","destinationId":"orchard","hidden":true}]},
     {"id":"orchard","name":"Orchard","description":"A roof lies beside a red hive. The gate is west.",
-     "exits":[{"id":"west","to":"courtyard"}]}
+     "exits":[{"id":"west","destinationId":"courtyard"}]}
   ],
   "objects": [
     {"id":"gate","name":"Iron gate","at":"courtyard","aliases":["latch","brass latch"],
@@ -50,8 +50,8 @@ Save this as `orchard-start/adventure.json`. Start by finding the gate, the roof
         {"if":{"noun":"gate"},"text":"The latch lifts. The gate swings open.",
          "effects":[
            {"set":{"gateOpen":true}},
-           {"room":"courtyard","exit":"east","hidden":false},
-           {"room":"courtyard","description":"The gate stands open to the east."},
+           {"location":"courtyard","exit":"east","hidden":false},
+           {"location":"courtyard","description":"The gate stands open to the east."},
            {"object":"gate","description":"The latch is up."}
          ]},
         {"if":{"noun":"roof"},"text":"You lift the roof and uncover a brass key.",
@@ -83,7 +83,7 @@ Use the full commands here. The complete game also accepts abbreviations such as
 
 - **One action handles several commands.** The latch belongs to the gate. The parser turns `LIFT LATCH` into `open` with the noun `gate`. The same action handles `RAISE LID` with the noun `roof`.
 - **The gate controls movement.** The first rule sets `gateOpen`, reveals the east exit and updates the courtyard and gate descriptions. The kit handles travel through the exit.
-- **A clue becomes an object.** The `moveObject` effect brings the key into the orchard. The player can now take it. Checking that the key is still at `nowhere` prevents a second search from moving it out of the player’s hand or another room.
+- **A clue becomes an object.** The `moveObject` effect brings the key into the orchard. The player can now take it. Checking that the key is still at `nowhere` prevents a second search from moving it out of the player’s hand or another location.
 - **Finding and carrying are different.** The `after` event checks `carrying` after a successful action. Lifting the roof alone won’t win.
 
 ## Test the refusal and the win

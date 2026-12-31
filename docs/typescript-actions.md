@@ -6,7 +6,7 @@ Open `game.ts` from [your first edit](typescript.md). Inside `register(g)`, each
 
 1. Find the east exit in the courtyard. It starts with `hidden: true`. Try EAST before and after opening the gate.
 2. Find the action beginning `open|pull|push`. OPEN, LIFT, UNLATCH and UNLOCK all reach this function. The [three-letter parser](commands.md#traditional-input-limits) can accept `UNL` because the handler uses the noun to decide which object to open.
-3. Read the gate branch. It refuses an extra tool or an already open gate. Otherwise it sets `g.state.gateOpen`, reveals the exit with `g.exit('east').hidden = false`, updates the room and gate, then returns `g.ok(…)`.
+3. Read the gate branch. It refuses an extra tool or an already open gate. Otherwise it sets `g.state.gateOpen`, reveals the exit with `g.exit('east').hidden = false`, updates the location and gate, then returns `g.ok(…)`.
 
 ## Reuse a function
 
@@ -30,7 +30,7 @@ Node's built-in TypeScript support runs erasable syntax in your local files. Use
 | --- | --- |
 | A permanent fixture | Leave `portable` false. It can still have a description and actions. |
 | A distant object | Use `distant: true` for something visible but beyond reach. Use `hidden` or `at: 'nowhere'` for something absent. |
-| Starting equipment | Use `at: 'carried'`. Call `g.place(id, roomId)` to move it. |
+| Starting equipment | Use `at: 'carried'`. Call `g.place(id, locationId)` to move it. |
 | A fixed object | Give TAKE a specific reply for a hive, then let `g.take(noun)` handle portable items. |
 | A special action | Register one handler for the verb and all its aliases with `g.action('ring\|chime', handler)`. |
 | A warning | Return `g.attention(text)` to finish this action and discard the rest of the line. |
@@ -39,9 +39,9 @@ Node's built-in TypeScript support runs erasable syntax in your local files. Use
 | A new ending | Set `g.data.score` if needed. Return `g.win(text)`, `g.lose(text)` or `g.quit(text)`. |
 | A repeatable random event | Use `g.random(6)` for 0 through 5. The sequence survives saving and undo. |
 
-Declare integer and boolean variables in `initial`. Keep changing facts there or in the kit's rooms and objects. Use `g.state`, `g.objects` and `g.rooms` inside each handler so you read the restored world. Use a fresh `id` for a different game. Increase `saveVersion` when a new build cannot continue an older save safely.
+Declare integer and boolean variables in `initial`. Keep changing facts there or in the kit's locations and objects. Use `g.state`, `g.objects` and `g.locations` inside each handler so you read the restored world. Use a fresh `id` for a different game. Increase `saveVersion` when a new build cannot continue an older save safely.
 
-The kit saves changes relative to the original rooms and objects. Change `g.location.description` or call `g.place('pear', 'courtyard')` inside a handler. Treat the exported definition and imported setting data as read-only. If you change the starting map, an old save will inherit your new defaults wherever it had no changes. See [compact saves](sessions.md#compact-saves).
+The kit saves changes relative to the original locations and objects. Change `g.location.description` or call `g.place('pear', 'courtyard')` inside a handler. Treat the exported definition and imported setting data as read-only. If you change the starting map, an old save will inherit your new defaults wherever it had no changes. See [compact saves](sessions.md#compact-saves).
 
 ### Choose your verbs
 
@@ -75,11 +75,11 @@ Try EXAMINE HIVE in the orchard. The parser asks which hive. RED selects the obj
 
 ### Decide what has to be carried
 
-For GIVE or UNLOCK, accept an item within reach, whether it is in the room or in inventory. The player can use a key on the rack in one action. Avoid inserting an automatic TAKE, which could spend an extra turn or change pronoun focus. Require `g.held(id)` or `inventoryOnly: true` only when carrying the item matters to the puzzle. Keep barriers and special restrictions in the game. If the key is behind bars, being visible alone should never make it usable.
+For GIVE or UNLOCK, accept an item within reach, whether it is at the location or in inventory. The player can use a key on the rack in one action. Avoid inserting an automatic TAKE, which could spend an extra turn or change pronoun focus. Require `g.held(id)` or `inventoryOnly: true` only when carrying the item matters to the puzzle. Keep barriers and special restrictions in the game. If the key is behind bars, being visible alone should never make it usable.
 
 ### Containers
 
-For a hinged box, declare a portable object with `at: 'in:chest'`, the chest itself in a room, and the following two fields on the definition.
+For a hinged box, declare a portable object with `at: 'in:chest'`, the chest itself at a location, and the following two fields on the definition.
 
 ```ts
 initial: { lidOpen: false },

@@ -2,7 +2,7 @@
 
 Use Classic Adventure Kit to embed a text adventure in a browser or a Node.js app. The **game engine** applies the author’s rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the user interface without rewriting the adventure.
 
-Both JSON and TypeScript adventures use the same programming interface. Your host can use the kit’s built-in command parser, supply its own or pass in actions directly. The engine processes one action at a time.
+Both JSON and TypeScript adventures use the same API. A host that accepts text calls a parser. A host that already knows the action, such as a map with clickable exits, can call the engine directly. Both get the same structured replies and player view.
 
 ## The host interface
 
@@ -13,17 +13,28 @@ In your [Orchard project](authoring.md#install-the-kit), save the following as `
 Import `GameSession` from `classic-adventure-kit`. The interface and the public data types live together in `src/host-interface.ts` in the source repository. A host that accepts `GameSession<Save>` can store the value returned by `snapshot()` and send it back to `restore()` without knowing any of its fields.
 
 ```ts
-import { createSession, type GameSession } from 'classic-adventure-kit'
+import { createParser, createSession, type GameSession } from 'classic-adventure-kit'
 import game from './game.ts'
 
 function play<Save>(session: GameSession<Save>, commands: string[]) {
+  const parser = createParser()
   const transcript = [session.start().text]
   for (const line of commands) {
-    const result = session.submit(line)
+    const parsed = parser.parse(line, session.getParserContext())
+    if (parsed.kind === 'clarification') {
+      session.rememberClarification(parsed.question)
+      transcript.push(parsed.question.prompt)
+      continue
+    }
+    if (parsed.kind === 'unrecognized') {
+      transcript.push(parsed.message)
+      continue
+    }
+    const result = session.executeLine(parsed.actions)
     transcript.push(result.text)
     if (result.outcome) break
   }
-  return transcript.join('\n')
+  return transcript.join('\n\n')
 }
 
 console.log(play(createSession(game), [
@@ -34,19 +45,26 @@ console.log(play(createSession(game), [
 
 The caller chooses the game. To use JSON in the example, import `loadRules` and pass `createSession(loadRules(parsedDocument))` to `play`. A browser can get the document from a fetch response. A Node.js host can read a local file and parse it with `JSON.parse`. Both shells and the walkthrough runner select the loader by file extension. Only import TypeScript and JavaScript modules you trust.
 
-| Call | What the host gets |
+Parsing does not change the session. For example, `EXAMINE HIVE` in the orchard matches two hives. The parser asks “Which hive?” The host saves the complete `parsed.question`, including the unfinished action, and shows only the public prompt and choices. When the player types `WHITE`, the parser uses the updated context and returns `{ kind: 'actions', actions: [{ verb: 'examine', noun: 'white' }] }`. The host passes the action list to `executeLine` unchanged. Asking costs no time.
+
+For a scrolling terminal, `runCommand(session, line)` handles the whole exchange in one call, including any custom reply to an unknown verb. If you already have a parse result, `runParsed(session, parsed)` handles all three cases without parsing again. Import either helper from `classic-adventure-kit`.
+
+| Session member | How to use it |
 | --- | --- |
 | `format`, `gameId` | Scope storage by game format, game ID and player. The two formats are `typescript` and `json-rules`. |
-| `getPlayerView()` | A detached public view, including the title, location, exits, visible and carried items, accessible contents, turn, prompt, choices and any ending. Reading it costs no turn. |
-| `start()` | Opening text and the initial room. Every host starts the same way. |
-| `submit(line)` | One command with its reply, status and turns spent. |
-| `execute(action)` | One structured action. `executeLine(actions)` groups several under one undo point. |
-| `verbs()`, `getBriefing()` | Vocabulary and current parser context. Keep the briefing separate from the player display. |
-| `submitWithParser(line, interpreter)` | An asynchronous line. The local parser gets first try. Await completion before reading the view or snapshot. |
-| `snapshot()`, `restore(save)` | A detached, JSON-serializable save and a way to resume it. Restore validates compatibility before replacing the session and clears its local undo history. |
+| `start()` | Get the opening text and initial location. |
+| `getPlayerView()` | Read the public scene, inventory, any question and any ending without spending a turn. |
+| `unknown(verb)` | Get the game’s reply to an unknown verb without spending a turn. |
+| `verbs()` | List registered verbs and their aliases. |
+| `getParserContext()` | Get the vocabulary, scene and local parser memory for this input. Keep the full context private. |
+| `rememberClarification(question)` | Save a parser question so the next input can answer it. |
+| `execute(action)`, `executeLine(actions)` | Run one action or group several actions under one undo point. |
+| `snapshot()`, `restore(save)` | Save a detached JSON value or resume a compatible save. Restoring clears local undo history. |
 | `undo()`, `reset()` | Undo one game-changing input or start a fresh playthrough. |
 
-The [terminal](terminal.md#play-and-save) intercepts HELP, SAVE, LOAD, RESTORE, RESTART, UNDO, QUIT and `/note` before calling the game. These are host controls. The optional `session.help` text comes from the game. HELP can show that public text without exposing the private parser briefing. A graphical host can offer buttons instead. Render text as text. The ANSI terminal permits title colors and strips unsafe sequences.
+The [terminal](terminal.md#play-and-save) handles HELP, SAVE, LOAD, RESTORE, RESTART, UNDO, QUIT and `/note` before parsing a game command. A graphical host can offer buttons for the same controls. The host asks for any confirmation before acting. On a successful Undo or Restore the engine returns `ok` without a message. The host can acknowledge the operation and refresh the view.
+
+HELP can show the author’s optional public `session.help` text. Keep the parser briefing private. Render game text as text. The ANSI terminal permits title colors and strips unsafe sequences.
 
 ### Start and refresh a session
 
@@ -57,8 +75,17 @@ Read `getPlayerView()` to render the latest state. After Restore or Undo, the op
 | Screen | What to display |
 | --- | --- |
 | `title` | Show only `title` and optional `titleArt`. Other fields can contain initial values from before the startup hooks. Send only title data to a remote title screen. |
-| `play` | Show the `location` ID, name and description as needed. Lists of `{id, name}` choices give visible room `objects`, directly carried `inventory` and available `exits`. Accessible items in carried containers appear under `packed` with an extra `inside` container ID. Show `turn` and optional `score` and `objective`. Pair `prompt` with `choices` when the player needs to disambiguate. |
+| `play` | Show the scene and inventory described below. Include `turn` and any `score` or `objective`. |
 | `end` | Show `outcome` (`victory`, `defeat` or `quit`), the final reply and any score. Offer Undo and Restart if supported. |
+
+| View field | Contents |
+| --- | --- |
+| `location` | Current `id`, `name` and `description`. |
+| `exits` | Display each route’s `label` and use its `id` for GO. The private `destinationId` stays in the game. |
+| `visibleObjects` | Items in sight at this location, each with an `id` and `name`. |
+| `inventory` | Items carried directly, each with an `id` and `name`. |
+| `carriedContents` | Accessible items inside carried containers. Each adds `containerId` to its `id` and `name`. |
+| `question` | When the parser needs a choice, show its `prompt` and `choices`. The host supplies the ordinary input prompt. |
 
 Call `start()` once on a new playthrough. `reset()` creates and starts a new world itself, reruns registration, clears undo history and reuses the seed chosen when the session was created. Calling `start()` again returns a refusal. To continue a saved game, use `restore()`.
 
@@ -67,29 +94,41 @@ Call `start()` once on a new playthrough. `reset()` creates and starts a new wor
 An `Action` has a required `verb` and optional `noun`, `preposition`, `target` and `literal`. Supply nonempty strings. A literal replaces the noun. Omit unused fields. For structured input, use registered verb and object IDs, or a visible exit ID for GO. The engine checks availability even with exact IDs.
 
 - `execute()` returns `unknown` for a malformed action during play. `executeLine()` checks the shape of the whole array first. A malformed entry throws before the first action runs. A valid but unsuccessful action follows the normal [line rules](architecture.md#from-one-line-to-one-action).
-- A `Result` contains an ordered `messages` array, formatted `text`, [status](testing.md#action-results), actual `turnsSpent` and, when applicable, choices or outcome. Display `text` as returned. The kit leaves a blank line between messages, including event warnings and room descriptions. It also separates the room description, visible objects and exits. Line breaks within a message stay as the author wrote them.
-- Use `result.parts` to lay out a reply. Each part has `kind` and `text`. A `story` part is a reply or event, including a requested LOOK. A `room` part is an automatic description. A `prompt` asks for clarification. A `confirmation` acknowledges undo or restore. The optional host helper `panelEntry(result, view.location)` keeps the full `text` and supplies `besideScene.text` when the panel shows the current room. Each form also provides `withoutPrompt` when the question can appear beside the input. An empty string is a valid reply when the panel shows everything.
-- Call `getPlayerView()` for the current room, exits, visible items, inventory, container contents and pending choices. A scrolling terminal can print the full reply. A host with a scene panel can show the current room there, keep earlier stops in the transcript and place a pending question beside the input. Neither host needs to recognize words in the story.
-- A `LineResult` adds `results` for attempted actions and `skipped` when the runner discarded one or more remaining actions. Its `text` separates replies with a blank line. The status comes from the last result and the turn count includes all attempted actions.
-- Input operations add `createsUndoPoint`. Changes only to pronoun focus or a pending question are still saved but do not create an undo point. A single undo reverses all completed actions on one game-changing line. If the stack is empty, Undo returns `blocked`.
+- A `Result` gives the [status](testing.md#action-results), `turnsSpent`, any `outcome` and the reply in reading order. A plain terminal can print `text` directly. It joins the formatted `messages` with blank lines.
+- A `LineResult` adds `results` for attempted actions and `skipped` for any remaining actions. The status comes from the last result. The turn count includes all attempted actions.
+- Input operations add `createsUndoPoint`. A change to pronoun focus or a pending question alone is worth saving but does not use an undo slot. One undo reverses all completed actions on a game-changing line. An empty history returns `blocked`.
+
+### Show the scene and the story
+
+`getPlayerView()` describes what the player can see **now**. Each entry in `result.parts` describes what happened **at that point in the reply**.
+
+| Part | What to show |
+| --- | --- |
+| `{ type: 'text', text }` | Keep the words in the story, including any authored event or warning. |
+| `{ type: 'location', source: 'automatic', location }` | Show the opening or arrival in the story or in a separate scene panel. |
+| `{ type: 'location', source: 'reply', location }` | Keep a requested description in the story, even with the panel visible. |
+
+A location part captures `id`, `name`, `description`, `visibleObjects` and `exits` together. In *The Orchard*, open the gate and type `GO EAST`. The panel shows the orchard. Now type `LOOK`. The description appears in the story too. A game can charge a turn for LOOK, so an event may change the scene after that reply. Always refresh the panel from `getPlayerView()`.
+
+The optional `panelEntry(result, view.location)` helper keeps the full `text` for history. When a panel already displays the final automatic location, use `besideScene.text` if present. It can be empty. Use `withoutPrompt` when the question appears beside the input. Earlier stops and explicit replies stay in the transcript. The host never needs to compare words, even if an author writes a line identical to the description.
 
 ### Use an optional interpreter
 
-Call `await session.submitWithParser(line, interpret)`. The local parser runs first. Only an unrecognized single command reaches `interpret`. A recognized verb with an unavailable object, a clarification or a failed puzzle check does not trigger a second interpretation.
+When the parser returns `kind: 'unrecognized'`, the host can try its own interpreter before displaying a message. The offline helper uses the game’s unknown-verb reply when `fallback` is true. Otherwise it returns the supplied `message` and `status`. A clarification already has a question to show. Once an action runs, its result stands, including a refusal.
 
-The callback receives one command and a fresh `Briefing`. Return a promise for one action or `null`. The briefing contains the current location and exits, vocabulary with aliases, meanings and argument flags, objects with aliases and possession or container information, and any pending question. The Classic parser’s last noun can be stale or ambiguous, so the briefing omits it. Ask for clarification when a reference is unclear. A magic verb may be listed. Keep the briefing separate from visible help and never offer magic words as hints. Return literal answers in the player's own wording.
+Send the original input and `publicBriefing(context)` to the model. This helper selects the vocabulary, visible objects, location, exits and any public question. Keep the full `session.getParserContext()`, including local pronoun memory, on the host. Exclude private game state, credentials, tests and solutions. A magic verb may appear in the vocabulary. Never offer it as a hint.
 
-If the callback rejects or declines, the command is unknown and costs no turn. Await the whole operation before issuing another command, saving or rendering. Keep interpreter credentials, tests and solutions outside the briefing.
+For a single proposed action, call `permitsAction(text, action, context)`. It checks the verb, arguments, visible references and whether the player supplied any magic word or literal answer. Keep the spelling and leading zeros of an answer. If the model declines or fails, ask the player to rephrase without spending a turn.
 
 ### Plan several actions in the host
 
-When `submit` or `submitWithParser` returns `compound: true`, the entire input is unresolved. No action has run. Without AI, display the rephrase prompt. With AI, send the original input and starting briefing once. Check the complete proposal before calling `executeLine`. Never execute part of a request to discover what the next part means. A game refusal after dispatch is final.
+When the built-in parser flags a compound input with `compound: true`, no action has run. Without AI, display the rephrase message. With AI, send the entire input once. Check the complete proposal against public observations before calling `executeLine`. Never run part of the request to find out what the rest means.
 
-An AI parser can interpret a request such as “Go back to the lair.” Take a Lantern’s web host supplies a short history of rooms, exits and actions the player has seen. Its AI parser uses those observations to suggest a route. Keep the history with the player’s session and update it on Undo, restart and restore. Keep raw transcripts, private game state and puzzle answers out of model requests.
+An AI parser can interpret a request such as “Go back to the lair.” Take a Lantern’s web host supplies a short history of locations, exits and actions the player has seen. Its AI parser uses those observations to suggest a route. Keep the history with the player’s session and update it on Undo, restart and restore. Keep raw transcripts, private game state and puzzle answers out of model requests.
 
 The player can also request a sequence by describing when to act. For example, “Cross as the bell rings” can mean WAIT then GO if the public scene describes a recurring bell and identifies the crossing. “Cross” alone supplies no timing instruction. Never invent a wait to help the player win. If the condition cannot be expressed safely, ask for a simpler command and leave the player in place.
 
-The callback above returns only one action. For a route, the host validates the proposed sequence separately and calls `executeLine(actions)` after the current input has finished. Never pass unchecked model output to this method. Check exit and object IDs against public observations and exclude magic verbs and literal answers. Never retry a move that the game already refused.
+For a route, check exit and object IDs against public observations and exclude magic verbs and literal answers. Never retry a move that the game already refused.
 
 The same engine checks each action in order. It stops at the first result other than `ok`. If a gate blocks the second move, the first move still counts. One Undo reverses the completed moves together.
 
@@ -98,5 +137,25 @@ The same engine checks each action in order. It stops at the first result other 
 Recording is an opt-in host feature. See [Record a playtest](playtesting.md#record-a-playtest) for human and AI sessions. Both shells share the recorder in `cli/playtest.ts`. The host intercepts [`/note`](playtesting.md#add-a-player-note) before parsing a game command. Only the recorder handles the comment, so it cannot replace a pending answer, increment the submission number or create an Undo point. The recorder uses the submitted text, returned results and public player view. It never reads a private save. A log failure after a move cannot undo the move or resubmit the input.
 
 For a custom host, `createSession(game, { traceActions: true })` includes an optional `action` field on each resolved result. For lines, inspect `results` in order. An unrecognized word, unresolved object or pending question has no resolved action. The option only adds information to returned results. File handling stays in the host, and the default session omits this trace.
+
+## Upgrade an existing game or host
+
+Update the game definition and its host together. Keep the IDs of locations, exits and objects stable.
+
+| In 0.5 | Use now |
+| --- | --- |
+| `Room`, `rooms` | `Location`, `locations` in TypeScript and `locations` in JSON. |
+| Exit `name`, `to` | `label`, `destinationId`. Keep `to` on JSON movement conditions and `moveObject` effects. |
+| JSON effect `room`, lighting `darkRooms` | `location`, `darkLocations`. |
+| `g.room`, `g.rooms` | `g.locationId`, `g.locations`. The current record is still `g.location`. |
+| `g.visible`, `g.packed` | `g.visibleObjects`, `g.carriedContents`. |
+| `g.describe()` | Use `g.showLocation('reply')` to add a structured description to a reply. |
+| `session.submit(text)` | `runCommand(session, text)` or [parse and execute](#the-host-interface) separately. |
+| `session.submitWithParser(...)`, `session.getBriefing()` | Call your interpreter from the host with `publicBriefing(session.getParserContext())`. |
+| `view.objects`, `view.packed`, `inside` | `view.visibleObjects`, `view.carriedContents`, `containerId`. Walkthroughs still use `expect.objects`. |
+| `view.prompt`, `view.choices` | `view.question?.prompt`, `view.question?.choices`. |
+| `part.kind` | [`part.type` and `part.source` for locations](#show-the-scene-and-the-story). The host supplies confirmation text. |
+
+Pass compatible older snapshots straight to `restore()`. The engine [converts the saved fields](sessions.md#compact-saves). Then run the game’s [walkthroughs](testing.md) and test a saved choice, an arrival, `LOOK` and Undo in each host.
 
 Next, [save and restore sessions](sessions.md) or explore [how the engine executes an action](architecture.md#from-one-line-to-one-action).

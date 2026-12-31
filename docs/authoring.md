@@ -4,6 +4,8 @@ Classic Adventure Kit lets you write a text adventure in JSON or TypeScript. You
 
 Your first game is *The Orchard*. A storm is coming. Mrs Finch needs her tools to fix a damaged hive, but she’s lost the key to the shed. You’ll play the opening, change a clue and check that the puzzle still works. You can do this yourself or ask a coding assistant to help.
 
+Updating an existing project? See [the changes since 0.5](hosting.md#upgrade-an-existing-game-or-host).
+
 ## Choose JSON or TypeScript
 
 The gate in *The Orchard* opens the same way in both editions. In **JSON**, you can read the puzzle as a list of conditions and outcomes. In **TypeScript**, you can follow a function from the first check to the final reply.
@@ -62,7 +64,7 @@ Run `npx cak --help` to see the commands or `npx cak guide` to find this guide i
 
 ## Play the opening
 
-Try these commands one at a time. Watch the room and inventory as you play.
+Try these commands one at a time. Watch the location and inventory as you play.
 
 | Type | What to look for |
 | --- | --- |
@@ -97,7 +99,7 @@ After an edit, check that the game loads and runs its opening. Then [replay the 
 | I want to… | Read |
 | --- | --- |
 | Start a game from scratch | [Write your own adventure in JSON](json-game.md) · [Write your own adventure in TypeScript](typescript-game.md) |
-| Design a new puzzle | [Rooms, objects and time](world.md) · [Player commands](commands.md) · [Fair puzzles](puzzle-design.md) |
+| Design a new puzzle | [Locations, objects and time](world.md) · [Player commands](commands.md) · [Fair puzzles](puzzle-design.md) |
 | Look up a field or function | [JSON reference](json-reference.md) · [TypeScript reference](typescript-reference.md) |
 | Find out where players get stuck | [Automated walkthroughs](testing.md) · [Playtesting](playtesting.md) |
 | Build a different interface | [Embed a game](hosting.md) · [Sessions and saves](sessions.md) · [Engine architecture](architecture.md) |

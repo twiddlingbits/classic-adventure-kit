@@ -23,8 +23,9 @@ The [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-cat
 ## Boundaries
 
 - Follow the [parser requirements](REQUIREMENTS.md#the-host-owns-parsing) when adding command support. Keep the host contract, movement, visibility, timing, save format and line runner common. Put story rules and wording in the game. Keep Node APIs and terminal details in the host.
-- Use the [single-action lifecycle](docs/architecture.md#from-one-line-to-one-action). Keep one handler per verb. The parser resolves words to IDs. Game rules should normally accept objects in reach whether carried or nearby. Get the owner's agreement before changing the behavior that the requirements specify. Record approved changes and the tests that verify them.
-- The optional AI parser receives public vocabulary, action meanings and visible references. Keep puzzle answers, conditions, saves and tests out of requests. A magic verb can be listed, but the player must supply it.
+- Use the [single-action lifecycle](docs/architecture.md#from-one-line-to-one-action). Keep one handler per verb. The host resolves words to IDs with a parser. Keep execution independent of player text and parser callbacks. Game rules should normally accept objects in reach whether carried or nearby. Get the owner's agreement before changing the behavior that the requirements specify. Record approved changes and the tests that verify them.
+- Follow [the host interface](docs/hosting.md#the-host-interface). Every host gets the same view and ordered reply parts. Mark automatic locations and explicit replies at their source. Keep host controls, confirmation text and display choices in the host. Test that LOOK and authored lines stay in the story when a scene panel is visible.
+- The optional AI parser receives public vocabulary, action meanings and visible references. Use `publicBriefing` to exclude private parser memory. Keep puzzle answers, conditions, saves and tests out of requests. A magic verb can be listed, but the player must supply it.
 - Treat TypeScript games as trusted code. Keep JSON declarative. Keep local builds, saves, private drafts, raw transcripts, credentials and scratch work out of Git. Use ignored project-local scratch space. Avoid creating work folders at the root of a drive.
 
 ## Verify the work

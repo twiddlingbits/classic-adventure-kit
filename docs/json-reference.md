@@ -4,13 +4,13 @@ Use this guide to look up fields in `adventure.json`. Start with [your first edi
 
 ## Load and validate a game
 
-Every `adventure.json` needs five fields. Give the game an `id` and a `title`, put at least one room in `rooms`, set `start` to a room ID and supply `initial` for changing values. Use `{}` if the game has no variables yet.
+Every `adventure.json` needs five fields. Give the game an `id` and a `title`, put at least one location in `locations`, set `start` to a location ID and supply `initial` for changing values. Use `{}` if the game has no variables yet.
 
 From the folder containing `adventure.json`, run `npx cak check --json` to load the game and run its opening. Try it with `npx cak play --json` and type `QUIT` to return to the terminal. Once you’ve added a [walkthrough in a neighboring tests folder](json-game.md#test-the-refusal-and-the-win), run `npx cak test --json` to check how the game plays.
 
 Keep `actions`, `events`, `details`, `lighting` and `limits` at the top level alongside the world fields.
 
-The loader rejects unknown fields, invalid references and incompatible placements. Use nonempty strings, safe integers and distinct object and room IDs. Avoid IDs inherited from `Object.prototype`, such as `constructor`. See [stable IDs](world.md#define-stable-ids-and-state). Session creation checks the registered vocabulary, including missing rules for new verbs, conflicting aliases and unsupported fallbacks. A [walkthrough](testing.md#run-the-full-regression-suite-for-a-game) exercises both stages and then tests actual play.
+The loader rejects unknown fields, invalid references and incompatible placements. Use nonempty strings, safe integers and distinct object and location IDs. Avoid IDs inherited from `Object.prototype`, such as `constructor`. See [stable IDs](world.md#define-stable-ids-and-state). Session creation checks the registered vocabulary, including missing rules for new verbs, conflicting aliases and unsupported fallbacks. A [walkthrough](testing.md#run-the-full-regression-suite-for-a-game) exercises both stages and then tests actual play.
 
 ## The world
 
@@ -18,8 +18,8 @@ Optional fields include `opening`, [public `help` text](terminal.md#play-and-sav
 
 [Compact saves](sessions.md#compact-saves) record the game ID, format and `saveVersion` (default 1). Increase it when a change makes earlier saves incompatible. Each format has its own saves, even when both editions share an ID.
 
-- A room needs `id`, `name` and `description`. Each optional exit in `exits` needs `id` and `to` (a room ID). Add `name`, `aliases` or `hidden` when useful. Define the return route separately.
-- Each item in `objects` needs `id`, `name` and `at`. Give it a room ID, `carried`, `nowhere` or `in:box`. Optional fields are `description`, `aliases`, `portable`, `hidden` and `distant`. An item is fixed unless marked portable. A successful standard TAKE names the item, for example `I got the brass key.` Distant items can be examined.
+- A location needs `id`, `name` and `description`. Each exit in the optional `exits` list needs `id` and `destinationId`. For example, `{"id":"east","label":"East through the gate","destinationId":"orchard"}` displays a label and sends the player to the orchard. The label defaults to the exit ID. Add `aliases` for the parser or `hidden` to conceal the exit. Define the return route separately.
+- Each item in `objects` needs `id`, `name` and `at`. Give it a location ID, `carried`, `nowhere` or `in:box`. Optional fields are `description`, `aliases`, `portable`, `hidden` and `distant`. An item is fixed unless marked portable. A successful standard TAKE names the item, for example `I got the brass key.` Distant items can be examined.
 - Map container IDs to settings in `containers`. Use `open` for the name of a boolean state variable controlling a lid, `capacity` for an item limit, `accepts` for permitted item IDs, `depositOnly` for inaccessible contents and `onPut` for a custom reply. A capacity must be positive. A deposit-only box cannot have a lid. See [container restrictions](world.md#containers).
 - Declare each changing variable as an integer or boolean in `initial`. For counters, `"limits":{"oil":{"min":0,"max":20}}` clamps additions and restricts initial values and assignments. The game cannot execute expressions stored in JSON.
 
@@ -27,7 +27,7 @@ Optional fields include `opening`, [public `help` text](terminal.md#play-and-sav
 
 Start by [listing likely player commands](commands.md#support-the-words-players-will-try). For example, the gate in *The Orchard* accepts LIFT LATCH and RAISE LATCH because `lift` and `raise` are aliases of `actions.open`.
 
-Standards include LOOK, INVENTORY, EXAMINE, TAKE, DROP, WAIT and GO. Containers supply PUT and, for lids, OPEN and CLOSE. LOOK, INVENTORY and EXAMINE start free. A host reading the room or inventory panel costs no time.
+Standards include LOOK, INVENTORY, EXAMINE, TAKE, DROP, WAIT and GO. Containers supply PUT and, for lids, OPEN and CLOSE. LOOK, INVENTORY and EXAMINE start free. A host reading the location or inventory panel costs no time.
 
 Each key in `actions` is a lowercase verb ID. Supply `aliases`, a short public `meaning`, or flags as needed. [Use the meaning to explain the action to an AI parser](commands.md#help-the-ai-parser-understand-your-game). Keep solutions in the rules.
 
@@ -63,7 +63,7 @@ Replacing LOOK also removes the standard shortcut that sends `LOOK KEY` to EXAMI
 
 Match `noun` and `target` against object IDs. In *The Orchard*, UNLOCK SHED WITH KEY can resolve to `{"verb":"open","noun":"shed","preposition":"with","target":"brass-key"}`. UNLOCK is an alias of OPEN. The [parser resolves names, adjectives and IT](commands.md#how-the-parser-turns-words-into-ids). Test `preposition` only when it changes the meaning, such as putting something IN a box or ON it.
 
-For GIVE, allow an item within reach in the room or in inventory. Put `"inventoryOnly": true` on a verb when the story requires carrying the item. A choice between two snacks remains a question until the player picks one.
+For GIVE, allow an item within reach at the location or in inventory. Put `"inventoryOnly": true` on a verb when the story requires carrying the item. A choice between two snacks remains a question until the player picks one.
 
 A blocker needs `if` and `text`. It can apply effects or end the game. Otherwise it returns `blocked`. No matching action row also means a refusal. Refusals normally cost zero and success, attention and endings cost one. Set a cost on the verb for all resolved attempts or override it on one row. For example, `{"if":{"state":{"wet":true}},"text":"The seam peels.","turns":1}` in `blockers` charges for a failed attempt. An unrecognized object name or a clarification costs nothing. Omitting the noun entirely can reach the handler and spend time. Handle that case explicitly when it matters.
 
@@ -77,10 +77,10 @@ An `if` needs at least one test. All fields in it must hold. Use `not` for one n
 
 | Test | Meaning |
 | --- | --- |
-| `at`, `verb`, `noun`, `target`, `preposition` | Match the current room or resolved action field against a string or any value in a list. A movement noun is an exit ID. |
+| `at`, `verb`, `noun`, `target`, `preposition` | Match the current location or resolved action field against a string or any value in a list. A movement noun is an exit ID. |
 | `literal`, `words` | Match an exact literal, or compare with case and spacing normalized. Each accepts a string or list. |
 | `noun`, `target`, `preposition`, `literal` as booleans | Require the field to be present or absent. |
-| `to` | Match the destination room of this GO. On arrival it is the room just entered, even if it also has an exit with the same name. |
+| `to` | Match the destination location of this GO. On arrival it is the location just entered, even if that location has an exit with the same ID. |
 | `state` | Match named variables by value. For numbers, `lt` and `gt` are strict, `min` and `max` are inclusive. |
 | `carrying`, `here`, `visible` | Check [possession, presence or scope](world.md#placement-visibility-and-reach). Only `visible` requires the object to be in scope. It includes accessible carried contents and distant objects. |
 | `placed` | Match exact placements, such as `{"placed":{"coin":"in:box"}}`. |
@@ -94,25 +94,25 @@ Give a row at least one of `effects`, `text` or `result`. A matching row applies
 | One effect | Purpose |
 | --- | --- |
 | `{"set":{"open":true}}` or `{"add":{"oil":-1}}` | Assign a declared variable or adjust a counter. |
-| `{"moveObject":"coin","to":"$here"}` | Place an object in the current room. Other destinations use the same notation as `at`. |
-| `{"movePlayer":"courtyard"}` | Change rooms, firing departure and arrival events. |
+| `{"moveObject":"coin","to":"$here"}` | Place an object at the current location. Other destinations use the same notation as `at`. |
+| `{"movePlayer":"courtyard"}` | Change locations, firing departure and arrival events. |
 | `{"object":"coin","hidden":false}` | Change the list of `aliases`, `hidden`, `distant`, `name` or `description`. |
-| `{"room":"courtyard","exit":"east","hidden":false}` | Reveal or hide an existing exit. |
-| `{"room":"courtyard","description":"The gate stands open to the east."}` | Replace a room description. |
+| `{"location":"courtyard","exit":"east","hidden":false}` | Reveal or hide an existing exit. |
+| `{"location":"courtyard","description":"The gate stands open to the east."}` | Replace a location description. |
 | `{"score":10}` or `{"objective":"Return home."}` | Set a score or current goal in the public view. Include essential goals in prose for the shells. |
 | `{"choose":["A tap.","A knock."]}` | Emit one reply using the session's seeded generator. |
 
 In rule replies, details and text effects, `{oil}` inserts a declared variable. `{oil:2}` pads to two characters with leading zeros. Use a single digit for the width. Effects can change the value before the reply is formatted. Opening text, base descriptions, lighting text and container replies are static.
 
-Use `details` to append conditional text to a room or object. For each ID supply a list of `if` and `text` pairs. The interpreter recomputes the description from its base and all matching details at events and after free refusals. The loader rejects a description effect for any ID that also has `details`.
+Use `details` to append conditional text to a location or object. For each ID supply a list of `if` and `text` pairs. The interpreter recomputes the description from its base and all matching details at events and after free refusals. The loader rejects a description effect for any ID that also has `details`.
 
 ## Events and lighting
 
-The `events` object maps event names to lists of rules. Matching rows run in order until play ends. Use `start` for initialization, `leave` and `enter` for movement, `after` once after a successful action, `turnEnd` after each clock tick and `end` for final effects. Block travel in `leave` to prevent the move and skip later effects and text in that row. A refusal in `enter` leaves the player in the destination and later effects can still run. Standard GO describes the new room automatically. Supply arrival text for `movePlayer`. Movement hooks cannot recursively move the player. Events cannot assign `turns`. A clock warning stops a longer wait. See the [action lifecycle](architecture.md#from-one-line-to-one-action).
+The `events` object maps event names to lists of rules. Matching rows run in order until play ends. Use `start` for initialization, `leave` and `enter` for movement, `after` once after a successful action, `turnEnd` after each clock tick and `end` for final effects. Block travel in `leave` to prevent the move and skip later effects and text in that row. A refusal in `enter` leaves the player in the destination and later effects can still run. Standard GO describes the new location automatically. Supply arrival text for `movePlayer`. Movement hooks cannot recursively move the player. Events cannot assign `turns`. A clock warning stops a longer wait. See the [action lifecycle](architecture.md#from-one-line-to-one-action).
 
-An optional `lighting` object lists `darkRooms`, a darkness `description` and `sources` such as `[{"object":"lamp","active":"lit"}]`. The source must be active and either carried directly or placed directly in the room. A lit lamp in a bag does not illuminate the room.
+An optional `lighting` object lists `darkLocations`, a darkness `description` and `sources` such as `[{"object":"lamp","active":"lit"}]`. The source must be active and either carried directly or placed directly at the location. A lit lamp in a bag does not illuminate the location.
 
-In darkness the room description changes and room objects are obscured. List exceptions in `visibleInDark`. For example, `"visibleInDark":["rail"],"touch":{"rail":"A cold iron rail."}` lets a player find and examine a rail in the room. The `touch` map alone cannot reveal it. Accessible carried objects stay in scope. Exits stay available unless you restrict movement explicitly.
+In darkness the location description changes and objects here are obscured. List exceptions in `visibleInDark`. For example, `"visibleInDark":["rail"],"touch":{"rail":"A cold iron rail."}` lets a player find and examine a rail at the location. The `touch` map alone cannot reveal it. Accessible carried objects stay in scope. Exits stay available unless you restrict movement explicitly.
 
 
 ## Loading JSON in a custom host

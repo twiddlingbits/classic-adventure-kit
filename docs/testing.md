@@ -102,7 +102,7 @@ A walkthrough contains a nonempty `name`, an optional `seed` and a nonempty `ste
 | --- | --- |
 | `action` | Use for most moves. Check the result of one verb and its objects. |
 | `actions` | Group moves on one line to test interruption or Undo. The runner attempts the next move only after `ok`. |
-| `command` | Send text to `session.submit()`. This bypasses terminal controls such as HELP and /note. |
+| `command` | Use `runCommand(session, text)` with the built-in parser. This bypasses terminal controls such as HELP and /note. |
 | `control` | Use `save`, `restore` or `undo`. The runner has one in-memory save slot. Save before restoring. Test named files and terminal input in the shell separately. |
 
 ### Check the expected result
@@ -115,15 +115,15 @@ The runner compares only the fields you include in `expect`. For example, `"expe
 | `skipped` | Number of remaining actions the runner discarded after stopping. Zero when none were skipped. The shell displays the count separately from the engine reply. |
 | `outcome`, `score` | Ending or current score. Use `null` for an absent value. |
 | `turn`, `turnsSpent` | Completed turns since the start and turns used by this line. |
-| `location` | Current room ID. |
-| `description`, `objective` | Exact current room description or objective. Use `null` for no objective. |
-| `inventory`, `objects`, `exits` | Complete lists of visible directly carried items, visible room items and available exits respectively. Use IDs. Order is ignored. |
+| `location` | Current location ID. |
+| `description`, `objective` | Exact current location description or objective. Use `null` for no objective. |
+| `inventory`, `objects`, `exits` | Complete lists of visible directly carried items, visible items at the location and available exits respectively. Use IDs. Order is ignored. |
 | `placements` | Check named items only. Use `"carried"`, `"nowhere"`, `"in:chest"` or `{"location":"courtyard"}`. |
 | `state` | Check only the named author variables. Booleans and integers are distinct. |
 | `text` | Exact combined engine reply, including line breaks. Terminal styling, victory banners and end controls are excluded. |
 | `textContains`, `textExcludes` | One phrase or a nonempty list. Every phrase must pass the case-sensitive substring check. |
 
-Items in an accessible room container count in `objects`. Items in a carried container are absent from both `objects` and `inventory`. Test an exact placement with `"placements":{"ruby":"in:chest"}`. To check what the player can see inside a carried container, inspect `session.getPlayerView().packed` in a TypeScript test.
+Items in an accessible container here count in `objects`. Items in a carried container are absent from both `objects` and `inventory`. Test an exact placement with `"placements":{"ruby":"in:chest"}`. To check what the player can see inside a carried container, inspect `session.getPlayerView().carriedContents` in a TypeScript test.
 
 ### Action results
 
@@ -133,8 +133,8 @@ Use `status` to check how the game handled the last attempted action. On a line 
 | --- | --- | --- |
 | `ok` | The action completed normally. | The player takes the key. |
 | `blocked` | An object could not be reached or a rule refused the attempt. | The gate is locked. |
-| `unknown` | The parser or action engine could not interpret the input. | An unrecognized verb. |
-| `clarify` | Resolving a reference produced several choices. The game saves the question. | “Which hive?” |
+| `unknown` | The parser could not identify the command or the engine rejected an invalid action. | An unrecognized verb. |
+| `clarify` | The parser found several matches. The host saves the question in the session. | “Which hive?” |
 | `attention` | An authored rule or handler requests a new decision after the action. | The player jumps from a ledge. The game pauses in midair. |
 | `ended` | The game finished. Check `outcome` for the ending. | The player escapes. |
 
@@ -146,16 +146,18 @@ Assert `turnsSpent` for the current input and `turn` for the total. A refusal ca
 
 ## Choose which paths to test
 
-Use the winning route as a starting point. For each puzzle, add a short test for the most likely mistake and a way to recover. From the same starting state, try [different wordings of a key move](commands.md#support-the-words-players-will-try) with `command` steps. Check that each produces the intended reply, state change and turn cost. Try a wrong object too, to catch a phrase pattern that accepts too much.
+Use the winning route as a starting point. For each puzzle, add a short test for the most likely mistake and a way to recover. From the same starting state, try [different wordings of a key move](commands.md#support-the-words-players-will-try) with `command` steps. Check that each produces the intended reply, state change and turn cost. Try a wrong object too, to catch a rule that accepts too much.
 
-1. Test every intended solution. Check what disappears from the room as well as what enters inventory.
-2. Try the right verb too early, from the wrong room, with the wrong object and after the puzzle is solved. Check that a compound input spends no turn. Use an `actions` list to test a host plan that stops partway through.
+1. Test every intended solution. Check what disappears from the location as well as what enters inventory.
+2. Try the right verb too early, from the wrong location, with the wrong object and after the puzzle is solved. Check that a compound input spends no turn. Use an `actions` list to test a host plan that stops partway through.
 3. Save during a question. Answer it, take a random action, restore and repeat. Compare the choices, next reply and resulting state. See [the TypeScript example](../examples/orchard/game.test.ts).
-4. Try a deadline, loss and undo. Check the turn count on each side of the deadline. Verify that looking at a panel has no cost.
+4. Try a deadline, loss and undo. Check the turn count on each side of the deadline. Check that reading the panel costs nothing. Test LOOK separately since an author can charge for that command.
 5. Run a short winning route with ordinary words in both shells. A transcript with the right outcome can still contain a misleading clue or an awkward command.
 6. [Play blind](playtesting.md#run-a-blind-playtest) before calling a puzzle discoverable. For example, if a walkthrough lifts the roof, try TAKE ROOF instead. Does the game discover the key and leave the roof in the orchard? Add a command test for the player's wording and keep the structured test for the rule.
 
 ## Test saves and other session behavior in TypeScript
+
+For a host, check [structured replies](hosting.md#show-the-scene-and-the-story) directly. A standard arrival and a LOOK can describe the same location. Check that their `source` values are `automatic` and `reply` respectively. Compare the captured objects and exits with the player view. Check that the story keeps the author’s words even when they match a description.
 
 Use a TypeScript test when you need to compare two sessions or check how a save restores a question or a random event. Run the [Orchard example](../examples/orchard/game.test.ts) separately with `node --test game.test.ts`. Some of its tests compare the two editions and need both game files. For static type checks, see [Check your types](typescript-actions.md#check-your-types).
 
@@ -192,6 +194,6 @@ These commands run from the kit source checkout after `npm ci` and `npm run buil
 
 A test can execute a line without displaying every reply it can produce. Run `npm run test:messages -- --missing` in the kit checkout to list the authored messages that never appeared during the walkthroughs.
 
-The report lists distinct strings per game from JSON openings, descriptions, objectives, rule replies, container messages, random choices and touch descriptions. It checks both editions of paired games, including The Orchard. A JSON-only game gets its own count. A TypeScript-only game has no JSON strings to measure. After the opening and each step, it searches the reply, current room description and objective. Variable placeholders match numbers or booleans.
+The report lists distinct strings per game from JSON openings, descriptions, objectives, rule replies, container messages, random choices and touch descriptions. It checks both editions of paired games, including The Orchard. A JSON-only game gets its own count. A TypeScript-only game has no JSON strings to measure. After the opening and each step, it searches the reply, current location description and objective. Variable placeholders match numbers or booleans.
 
 Identical wording counts once per game, including matches inside longer replies. The report excludes labels, generic engine replies and additional TypeScript-only text. Use `textContains`, `textExcludes`, `description` or `objective` to check that a clue appears at the right step.

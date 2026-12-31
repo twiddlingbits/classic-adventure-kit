@@ -26,11 +26,11 @@ export default defineGame({
   opening: 'Find Mrs Finch’s shed key. A red ribbon is tied to it.',
   start: 'courtyard',
   initial: { gateOpen: false },
-  rooms: [
+  locations: [
     { id: 'courtyard', name: 'Courtyard', description: 'An iron gate bars the way east.',
-      exits: [{ id: 'east', to: 'orchard', hidden: true }] },
+      exits: [{ id: 'east', destinationId: 'orchard', hidden: true }] },
     { id: 'orchard', name: 'Orchard', description: 'A roof lies beside a red hive. The gate is west.',
-      exits: [{ id: 'west', to: 'courtyard' }] }
+      exits: [{ id: 'west', destinationId: 'courtyard' }] }
   ],
   objects: [
     { id: 'gate', name: 'Iron gate', at: 'courtyard', aliases: ['latch', 'brass latch'],
@@ -79,7 +79,7 @@ Use the full commands here. The complete game also accepts abbreviations such as
 
 - **One action handles several commands.** The latch belongs to the gate. The parser turns `LIFT LATCH` into `open` with the noun `gate`. The same function handles `RAISE LID` with the noun `roof`.
 - **The gate controls movement.** The handler sets `g.state.gateOpen`, reveals the east exit and updates the courtyard and gate descriptions. The kit handles travel through the exit.
-- **A clue becomes an object.** `g.place` brings the key into the orchard. The player can now take it. Checking that the key is still at `nowhere` prevents a second search from moving it out of the player’s hand or another room.
+- **A clue becomes an object.** `g.place` brings the key into the orchard. The player can now take it. Checking that the key is still at `nowhere` prevents a second search from moving it out of the player’s hand or another location.
 - **Finding and carrying are different.** The `after` handler calls `g.held` to check that the player has the key. Lifting the roof alone won’t win.
 
 ## Test the refusal and the win
@@ -114,6 +114,6 @@ See the [TypeScript reference](typescript-reference.md) for the operations you c
 
 ## Give your assistant a brief
 
-> Write a small Classic Adventure Kit game in TypeScript. Start with two rooms and one puzzle. Tell me what the player can see, which clues suggest the solution, and what happens on a plausible wrong attempt. List the different commands players might use for each move. Show me the plan before coding. Keep the solution out of public hints, aliases and parser meanings. After approval, implement the game and those commands. Test a win and a recovery, then ask a fresh player to try it without the answers.
+> Write a small Classic Adventure Kit game in TypeScript. Start with two locations and one puzzle. Tell me what the player can see, which clues suggest the solution, and what happens on a plausible wrong attempt. List the different commands players might use for each move. Show me the plan before coding. Keep the solution out of public hints, aliases and parser meanings. After approval, implement the game and those commands. Test a win and a recovery, then ask a fresh player to try it without the answers.
 
 A human author can use the same brief as a checklist. See [player wording](commands.md#support-the-words-players-will-try), [fair puzzles](puzzle-design.md) and [playtesting](playtesting.md).

@@ -1,6 +1,6 @@
 # Classic Adventure Kit
 
-Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. The kit helps you build it reliably with tested code for common tasks like moving between rooms, managing inventory and counting turns.
+Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. The kit helps you build it reliably with tested code for common tasks like moving between locations, managing inventory and counting turns.
 
 The kit gives you two ways to write your game — JSON rules or TypeScript functions. Many adventures work equally well in either format. Choose the way you prefer to write.
 
@@ -65,7 +65,7 @@ Run these commands inside the folder you created. The kit uses `game.ts` if pres
 | Command | What it does |
 | --- | --- |
 | `npx cak play` | Play in a scrolling terminal or pipe in commands. |
-| `npx cak play --ansi` | Keep the room, exits and inventory above the story. |
+| `npx cak play --ansi` | Keep the location, exits and inventory above the story. |
 | `npx cak play --log` | Record a private transcript. Add [notes](docs/playtesting.md#add-a-player-note) with `/note`. |
 | `npx cak check` | Load the game and run the opening. For a separate TypeScript check, see [Check your types](docs/typescript-actions.md#check-your-types). |
 | `npx cak test` | Run the JSON [walkthroughs](docs/testing.md) in `tests/`. |
@@ -90,7 +90,7 @@ In [either terminal](docs/terminal.md), enter one command per line. Use `UNDO` t
 | JSON | [Write in JSON](docs/json-rules.md) | [Actions and events](docs/json-actions.md) | [Build the Orchard opening](docs/json-game.md) | [JSON reference](docs/json-reference.md) |
 | TypeScript | [Write in TypeScript](docs/typescript.md) | [Actions and events](docs/typescript-actions.md) | [Build the Orchard opening](docs/typescript-game.md) | [TypeScript reference](docs/typescript-reference.md) |
 
-- Design [rooms, objects and time](docs/world.md), [player commands](docs/commands.md) and [fair puzzles](docs/puzzle-design.md).
+- Design [locations, objects and time](docs/world.md), [player commands](docs/commands.md) and [fair puzzles](docs/puzzle-design.md).
 - [Play in a terminal](docs/terminal.md), [test the adventure](docs/testing.md) and [review playtests](docs/playtesting.md).
 - [Build a host](docs/hosting.md), [save sessions](docs/sessions.md) or [explore the engine](docs/architecture.md).
 
@@ -99,6 +99,8 @@ Only load games whose code you trust. A TypeScript game has the permissions of t
 ## Share your adventure
 
 To publish on [Take a Lantern](https://www.takealantern.com/), follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md). Open one pull request with a [game folder](docs/authoring.md#share-your-game-on-take-a-lantern) containing `listing.json`, `cover.webp` and your JSON or TypeScript game files. You can include walkthroughs in `tests/`. Leave the npm project files, `AGENTS.md` and `game.test.ts` in your workspace.
+
+Updating an existing game or host? [See what changed since 0.5](docs/hosting.md#upgrade-an-existing-game-or-host).
 
 ## Test the kit
 

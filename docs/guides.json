@@ -3,7 +3,7 @@
     ["authoring", "First text adventure"]
   ] },
   { "title": "Design", "pages": [
-    ["world", "Rooms, objects and time"],
+    ["world", "Locations, objects and time"],
     ["commands", "Player commands"],
     ["puzzle-design", "Design puzzles"]
   ] },
