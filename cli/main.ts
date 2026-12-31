@@ -111,6 +111,9 @@ async function main() {
       session,terminal)
   const game = host(session,saves ?? join(home,'saves'),record,terminal)
   if (terminal==='ansi') await playAnsi(game)
-  else await playPlain(game)
+  else {
+    console.log('Written with Classic Adventure Kit\n')
+    await playPlain(game)
+  }
 }
 main().catch(error=>{ console.error(plain(String(error))); process.exitCode=1 })

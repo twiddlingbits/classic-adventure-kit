@@ -62,6 +62,16 @@ test('play and test accept a current folder, another folder or an explicit game 
   assert.equal(both.match(/1\/1 walkthroughs passed/g)?.length,2)
 })
 
+test('plain play credits the kit once above the title, even after a restart',()=>{
+  const credit = 'Written with Classic Adventure Kit'
+  for (const format of ['--typescript','--json']) {
+    const output = run(orchard,['play',format,'--plain'],0,'restart\nlook\nquit\n')
+    assert.ok(output.startsWith(credit+'\n\nThe Orchard\n'))
+    assert.equal(output.split(credit).length,2)
+    assert.equal(output.match(/Thunder rolls over the orchard/g)?.length,2)
+  }
+})
+
 test('plain Orchard shows the whole room on changes, including free events, but skips list-only changes',()=>{
   const input = 'examine fountain\nopen gate\neast\ntake pear\ndrop pear\nlook\nwest\ninventory\nquit\n'
   for (const format of ['--typescript','--json']) {
