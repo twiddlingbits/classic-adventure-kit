@@ -62,19 +62,38 @@ test('play and test accept a current folder, another folder or an explicit game 
   assert.equal(both.match(/1\/1 walkthroughs passed/g)?.length,2)
 })
 
-test('plain Orchard prints changed rooms, including free events, without repeating lists',()=>{
-  const input = 'examine fountain\nopen gate\neast\ntake pear\ndrop pear\nlook\nwest\nquit\n'
+test('plain Orchard shows the whole room on changes, including free events, but skips list-only changes',()=>{
+  const input = 'examine fountain\nopen gate\neast\ntake pear\ndrop pear\nlook\nwest\ninventory\nquit\n'
   for (const format of ['--typescript','--json']) {
     const output = run(orchard,['play',format,'--plain'],0,input)
-    const [,bird,gate,east,take,drop,look,west] = output.split('> ')
-    assert.match(bird,/flies toward the hives[\s\S]*\n\n.*iron gate.*east/i)
-    assert.match(gate,/gate swings open\.\n\n.*stands open.*east/i)
-    assert.doesNotMatch(bird+gate,/You see|Exits:/)
-    assert.equal((east.match(/Under a pear tree/g) ?? []).length,1)
+    const [opening,bird,gate,east,take,drop,look,west] = output.split('> ')
+    const courtyard = '** The courtyard **\n\n'
+    assert.ok(opening.includes('before it rains?”\n\n'+courtyard+'Water trickles'))
+    assert.ok(bird.includes('from its beak.\n\n'+courtyard))
+    assert.match(bird,/You see Iron gate, Stone fountain, Ripples\./)
+    assert.doesNotMatch(opening+bird,/Exits:/)
+    assert.equal(gate,'The latch lifts. The gate swings open.\n\n'+west)
+    assert.ok(east.startsWith('** The orchard **\n\nUnder a pear tree'))
+    assert.equal(east.split('** The orchard **').length,2)
+    assert.match(east,/Exits: West through the gate, South to the shed/)
     assert.equal(look,east)
-    assert.doesNotMatch(take+drop,/pear tree|You see|Exits:/)
+    assert.doesNotMatch(take+drop,/\*\*|pear tree|You see|Exits:/)
     assert.equal((west.match(/stands open/g) ?? []).length,1)
-    assert.match(west,/You see[\s\S]*Exits: East/)
+    assert.match(west,/You see Iron gate \(open\), Stone fountain, Ripples\.\n\nExits: East through the gate/)
+  }
+})
+
+test('after the key handoff the plain shell shows the open shed and the north exit once',()=>{
+  const input = 'open gate\ne\nopen lid\nfallen\nget key\ns\ngive key\nlook\nn\nfix roof\nquit\n'
+  for (const format of ['--typescript','--json']) {
+    const replies = run(orchard,['play',format,'--plain'],0,input).split('> ')
+    assert.equal(replies[3].trim(),'Which lid?')
+    assert.match(replies[6],/You see Mrs Finch, Tool shed\.\n\nExits: North to the hives\n$/)
+    const path = '** The south path **\n\nThe tool shed stands open. The path leads north to the hives.'+
+      '\n\nYou see Tool shed (open).\n\nExits: North to the hives\n'
+    assert.ok(replies[7].endsWith('red hive!”\n\n'+path))
+    assert.equal(replies[8],path)
+    assert.match(replies[10],/VICTORY/)
   }
 })
 

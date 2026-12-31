@@ -126,14 +126,16 @@ The optional `panelEntry(result, view.location)` helper keeps full `text` for hi
 
 | Change | Plain terminal (TTY) | ANSI with a full panel and Take a Lantern |
 | --- | --- | --- |
-| Enter a room | Print the full arrival, including visible objects and exits. | Refresh the panel. Show the destination name if the move has no other reply. |
-| The current room’s description changes | Print the new description once, after the reply. | Refresh the panel. Keep earlier replies as they were. |
+| Start or enter a room | Print the full room after any introductory text. | Refresh the panel. Show the destination name if the move has no other reply. |
+| The current room’s description changes | Print the full updated room once, after the reply. | Refresh the panel. Keep earlier replies as they were. |
 | Pick up or drop an object | Print the game’s reply. | Print the reply and refresh the panel. |
 | Only inventory, visible objects or exits change | No additional output. | Refresh the panel. |
 | Ask to `LOOK` | Print the game’s actual reply. | Keep the game’s actual reply in the story. |
 | The game emits text | Print it in order. | Print it in order. |
 
-For a scrolling terminal, compare `location.id` and `location.description` before and after the input. If the ID is unchanged and the description differs, append the new description unless a structured location part already supplied it. Check even when the command costs no time. Leave object and exit lists alone. If the tide carries a boat away, the author can describe that event in a reply.
+For each structured location, the plain terminal prints the room name as a heading such as `** The courtyard **`, followed by the description, visible objects and exits. It separates these sections with blank lines and omits empty lists. The heading belongs to the terminal. Other hosts can use the same location name in a panel.
+
+Compare `location.id` and `location.description` before and after each input, even a free action. When the ID stays the same and the description changes, use the latest `view.location`, `view.visibleObjects` and `view.exits` to print the full room. Skip that refresh if a structured location part already describes the updated room. There is no need to compare lists or search the game’s prose.
 
 The standard `LOOK` describes the room. Authors can customize its reply or charge a turn for it. If `LOOK` shows “Low tide.” and a timed event changes the room to “High tide.”, the plain terminal prints both in order. A panel shows high tide while the story keeps the original reply. Never issue a second `LOOK` to refresh the scene.
 

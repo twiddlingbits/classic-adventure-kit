@@ -61,7 +61,9 @@ During a recorded playtest, `/note <comment>` adds a timestamped player note to 
 
 #### Plain text shell
 
-Print the game’s reply, including any custom response to LOOK. If the player stays in the same room and its description changes, append the full new description once unless a location part already supplied it. Check after every input, including free actions. Changes to object lists, inventory or exits alone need no extra output. The host must never issue an extra LOOK or spend a turn to refresh the display.
+Print the game’s reply in order, including the introduction before the first room and any custom response to LOOK. For each structured location, print its name as a heading such as `** The courtyard **`, then its description, visible objects and exits. Leave a blank line between sections. Omit empty lists.
+
+If the player stays in the same room and its description changes, append the full updated room once unless a location part already supplied it. Check after every input, including free actions. Changes to object lists, inventory or exits alone need no extra output. The host must never issue an extra LOOK or spend a turn to refresh the display.
 
 Run a game with Node.js. Send player input one line at a time through standard input. Print the title, opening, replies and prompts to standard output in order. Use no escape sequences, cursor positioning or screen clearing. Accept piped input without requiring a keypress, send diagnostics to standard error and exit cleanly at end of input. A script must be able to play a complete game. In an interactive terminal, wrap prose at word boundaries with a readable line length. Leave a pipe’s line breaks intact.
 
@@ -75,19 +77,19 @@ The [brass key walkthrough](#json-walkthrough-tests) brings the player to this s
 The orchard                                      Turns 2
 
 Under a pear tree stand two hives, one white and one
-red. A wooden roof lies upside down in the grass.
+red. A wooden roof lies in the grass.
 A path winds south to the shed. The gate leads west.
 
 You see     White hive, Red hive, Fallen roof,
             Ribbon end, Old tree, Windfall pear
-Exits       West, South
+Exits       West through the gate, South to the shed
 Carrying    Nothing
 ────────────────────────────────────────────────────────
 > examine hive
 Which hive?
 
 > white
-Two leather straps hold the white lid snug.
+Two leather straps hold its wooden lid firmly in place.
 A steady humming comes from inside.
 
 > _

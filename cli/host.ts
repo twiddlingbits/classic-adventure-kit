@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 export { plain } from './text.ts'
-import type { GameSession, LineResult, PlayerView, Result } from '../src/host-interface.ts'
+import type { GameSession, LineResult, LocationView, PlayerView, ReplyPart, Result } from '../src/host-interface.ts'
 import { runCommand } from '../src/commands.ts'
 import { reply } from '../src/engine.ts'
 import { formatReply } from '../src/format.ts'
@@ -9,12 +9,29 @@ import { panelEntry, type PanelEntry } from '../src/presentation.ts'
 import type { PlaytestRecorder } from './playtest.ts'
 import type { TerminalMode } from './terminal.ts'
 
+function room({location,visibleObjects,exits}: PlayerView): ReplyPart {
+  return {type:'location',source:'automatic',location:{...location,visibleObjects,exits}}
+}
+
 export function host<Save>(session: GameSession<Save>, saves: string, record?: PlaytestRecorder, mode: TerminalMode = 'ansi') {
   const title = session.getPlayerView().title
   function acknowledge(result: Result, text: string) {
     if (result.status==='blocked') return reply('blocked','Nothing to undo.')
-    const {location,visibleObjects,exits} = session.getPlayerView()
-    return reply('ok',text,{type:'location',source:'automatic',location:{...location,visibleObjects,exits}})
+    return reply('ok',text,room(session.getPlayerView()))
+  }
+  function display(result: Result, view: PlayerView, before?: LocationView): PanelEntry {
+    if (mode!=='plain') return panelEntry(result,view.location)
+    const parts = [...result.parts]
+    // A timed LOOK can describe the room before an event changes it.
+    const {id,description} = view.location
+    if (before && 'results' in result && before.id===id && before.description!==description &&
+        !parts.some(p=>p.type==='location' && p.location.id===id && p.location.description===description)) {
+      parts.push(room(view))
+    }
+    const headed = parts.flatMap<ReplyPart>(part=>part.type==='location'
+      ? [{type:'text',text:'** '+part.location.name+' **'},part]
+      : [part])
+    return {text:formatReply(headed)}
   }
   function run(command: string): Result | LineResult | string | null {
     if (/^quit$/i.test(command)) return null
@@ -72,13 +89,7 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
         record?.({line,text,view})
         return text===null ? null : {text}
       }
-      const entry = panelEntry(result,view.location)
-      // A timed LOOK can describe the room before an event changes it.
-      const {id,description} = view.location
-      if (before && 'results' in result && before.id===id && before.description!==description &&
-          !result.parts.some(p=>p.type==='location' && p.location.id===id && p.location.description===description)) {
-        entry.text = formatReply([...result.parts,{type:'text',text:description}])
-      }
+      const entry = display(result,view,before)
       if (view.question && result.status==='ok' && /^(undo|restore|load)\b/i.test(command)) {
         entry.withoutPrompt = entry.text
         entry.text += '\n\n'+view.question.prompt
@@ -100,7 +111,7 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
   function start(): PanelEntry {
     const result = session.start()
     const view = session.getPlayerView()
-    const entry = panelEntry(result,view.location)
+    const entry = display(result,view)
     addEnding(entry,view)
     record?.({text:entry.text, result, view})
     return entry

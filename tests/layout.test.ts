@@ -331,10 +331,10 @@ test('an arrival captures scripted changes and plain play prints later changes o
   for (const fresh of [()=>createSession(ts),()=>createSession(json)]) {
     const tty=host(fresh(),'.local',undefined,'plain')
     tty.start()
-    assert.equal(tty.input('east')!.text,'Rising tide.\n\nYou see Boat.')
-    assert.equal(tty.input('wait')!.text,'Time passes.\n\nHigh tide.')
+    assert.equal(tty.input('east')!.text,'** Pier **\n\nRising tide.\n\nYou see Boat.')
+    assert.equal(tty.input('wait')!.text,'Time passes.\n\n** Pier **\n\nHigh tide.')
     assert.equal(tty.input('wait')!.text,'Time passes.')
-    assert.equal(tty.input('look')!.text,'High tide.')
+    assert.equal(tty.input('look')!.text,'** Pier **\n\nHigh tide.')
     const shell=host(fresh(),'.local')
     shell.start()
     const arrival=shell.input('east')!
@@ -353,7 +353,7 @@ test('an arrival captures scripted changes and plain play prints later changes o
   }
 })
 
-test('plain play keeps a timed LOOK, adds the new description, and never repeats undo or restore',t=>{
+test('plain play keeps a timed LOOK, adds the updated room, and never repeats undo or restore',t=>{
   const data = {
     id:'tide',title:'Tide',initial:{},start:'pier',
     locations:[{id:'pier',name:'Pier',description:'Low tide.'}]
@@ -368,14 +368,16 @@ test('plain play keeps a timed LOOK, adds the new description, and never repeats
   t.after(()=>rmSync(directory,{recursive:true,force:true}))
   for (const session of [createSession(ts),createSession(json)]) {
     const tty=host(session,directory,undefined,'plain')
-    tty.start()
+    const low = '** Pier **\n\nLow tide.'
+    const high = '** Pier **\n\nHigh tide.'
+    assert.equal(tty.start().text,low)
     tty.input('save')
-    assert.equal(tty.input('look')!.text,'Low tide.\n\nHigh tide.')
+    assert.equal(tty.input('look')!.text,low+'\n\n'+high)
     assert.equal(tty.view().turn,1)
-    assert.equal(tty.input('undo')!.text,'Undone.\n\nLow tide.')
+    assert.equal(tty.input('undo')!.text,'Undone.\n\n'+low)
     tty.input('look')
-    assert.equal(tty.input('look')!.text,'High tide.')
-    assert.equal(tty.input('restore')!.text,'Restored.\n\nLow tide.')
+    assert.equal(tty.input('look')!.text,high)
+    assert.equal(tty.input('restore')!.text,'Restored.\n\n'+low)
   }
 })
 
