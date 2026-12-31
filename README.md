@@ -30,7 +30,7 @@ Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adven
 
 ## Write an adventure
 
-Follow the [authoring guide](docs/authoring.md) to change a clue in *The Orchard* and start your own game in JSON or TypeScript.
+Follow the [authoring guide](docs/authoring.md) to change a clue in *The Orchard* or write your own game in JSON or TypeScript.
 
 **Or ask your AI assistant** “Use `npx -y classic-adventure-kit create castaway` to start a new game. Follow `AGENTS.md` in the new folder. Write a text adventure where I’m a castaway stranded on an island. Pirates buried their treasure here years ago. Give me a trail of clues to follow, then launch the game in ANSI terminal mode.”
 
