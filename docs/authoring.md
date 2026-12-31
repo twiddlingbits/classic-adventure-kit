@@ -108,6 +108,7 @@ After an edit, check that the game loads and runs its opening. Then [replay the 
 | Design a new puzzle | [Locations, objects and time](world.md) · [Player commands](commands.md) · [Fair puzzles](puzzle-design.md) |
 | Look up a field or function | [JSON reference](json-reference.md) · [TypeScript reference](typescript-reference.md) |
 | Find out where players get stuck | [Automated walkthroughs](testing.md) · [Playtesting](playtesting.md) |
+| Let players start a game with `npx` | [Publish a terminal game on npm](terminal.md#publish-a-terminal-game-on-npm) |
 | Build a different interface | [Embed a game](hosting.md) · [Sessions and saves](sessions.md) · [Engine architecture](architecture.md) |
 
 ## Share your game on Take a Lantern

@@ -36,6 +36,10 @@
       "types": "./dist/src/runtime.d.ts",
       "import": "./dist/src/runtime.js"
     },
+    "./player/terminal": {
+      "types": "./dist/cli/play.d.ts",
+      "import": "./dist/cli/play.js"
+    },
     "./package.json": "./package.json"
   },
   "bin": {

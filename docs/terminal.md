@@ -104,3 +104,52 @@ printf 'open gate\neast\nlift roof\nget key\nsouth\ngive key\nnorth\nfix roof\n'
 In PowerShell use `"open gate", "east", "lift roof", "get key", "south", "give key", "north", "fix roof" | npx cak p --typescript`.
 
 An invalid launch or thrown command error in plain mode writes a diagnostic to standard error and sets a failing exit status. Ordinary refusals, unknown words and defeat are game results. For assertions on the outcome, use [walkthrough tests](testing.md#run-the-full-regression-suite-for-a-game).
+
+## Publish a terminal game on npm
+
+Players with Node.js 24 or newer can start your published game from a modern shell with one command. For example, a game published as `@your-name/the-orchard` would start with `npx @your-name/the-orchard`. The game opens in ANSI mode when the terminal supports it. Add `--plain` for scrolling text. Redirected output automatically uses plain text.
+
+### Make the game package
+
+Use a fresh folder for distribution. For the JSON edition of *The Orchard*, copy in just `adventure.json` from your [Orchard project](authoring.md#install-the-kit). Keep the original project private. Anyone can read the files you publish, including puzzle solutions.
+
+Save this as `package.json`. Replace `your-name` with your npm username or organization and choose your own game name.
+
+```json
+{
+  "name": "@your-name/the-orchard",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": { "the-orchard": "play.mjs" },
+  "files": ["play.mjs", "adventure.json"]
+}
+```
+
+Create `play.mjs` beside it. This is the executable npm starts. Passing its URL lets the kit find the game even if the player runs it from another folder.
+
+```js
+#!/usr/bin/env node
+import { play } from 'classic-adventure-kit/player/terminal'
+await play(import.meta.url)
+```
+
+Run `npm install --save-exact classic-adventure-kit` in that folder. This adds the kit as a dependency. npm installs it for your players. Run `node play.mjs` to try the game.
+
+### Package a TypeScript game
+
+For the TypeScript edition, copy in `game.ts` and any local modules it imports. Compile them before packing. [Node.js restricts running TypeScript in installed dependencies](https://nodejs.org/api/typescript.html#type-stripping-in-dependencies).
+
+```sh
+npm install --save-dev typescript @types/node
+npx tsc --ignoreConfig game.ts --target es2023 --module nodenext --rewriteRelativeImportExtensions --outDir dist
+```
+
+Replace `adventure.json` in `files` with `dist/`. Change the last line of `play.mjs` to `await play(import.meta.url, './dist/game.js')`. Run the compiler again after each edit. Both editions use the same terminal player.
+
+### Test and publish
+
+1. Run `npm pack --dry-run`. Check every file. Leave out credentials, logs, saves, tests and private notes. Include a player README and any required licenses.
+2. Run `npm pack`. In a separate empty folder, run `npm install /path/to/your-game.tgz` with the archive's actual path. Run `npx --offline the-orchard` and `npx --offline the-orchard --plain`. Use the command name from `bin`.
+3. Try `SAVE`, quit and relaunch, then try `RESTORE`. Saves live under `~/.classic-adventure-kit/games/@your-name/the-orchard/saves/`. Add `--log` to record a private transcript under the sibling `playtests/` folder. The tilde stands for the player's home directory.
+4. When ready, sign in with `npm login` and publish the reviewed archive with `npm publish /path/to/your-game.tgz --access public`. Share the full scoped `npx` command. For an update, bump the package version, repack and retest. Keep the package name and game ID stable and check [save compatibility](sessions.md) before release.

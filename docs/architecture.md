@@ -56,6 +56,8 @@ Each system file below has a corresponding guide. Use [the three package entry p
 | --- | --- |
 | `create.ts` | [Project creation, game ID and local kit installation](authoring.md#install-the-kit). |
 | `main.ts` | [Edition selection and installed guide](authoring.md#choose-an-edition-to-play), [game loading and shell options](terminal.md#choose-a-shell), [opening checks and walkthroughs](testing.md#run-the-full-regression-suite-for-a-game). |
+| `play.ts` | [Launch a packaged game](terminal.md#publish-a-terminal-game-on-npm) and select its private data directory. |
+| `runner.ts` | [Load a game and run the chosen terminal](terminal.md#choose-a-shell) for either the CLI or an installed game. |
 | `host.ts` | [Controls, slots and terminal replies](terminal.md#play-and-save). |
 | `terminal.ts` | [Shared terminal interface and display selection](terminal.md#choose-a-shell). |
 | `ansi.ts` | [Title, keyboard controls, panels and compact mode](terminal.md#ansi-controls-and-title-art). |

@@ -157,7 +157,7 @@ try {
     assert.ok(title && title===guide.match(/^# (.+)$/m)?.[1],page+' needs a title matching its heading')
     assert.ok(description && !descriptions.has(description),page+' needs a unique guide description')
     descriptions.add(description)
-    for (const [,lang,body] of guide.matchAll(/^```(ts|json)\n([\s\S]*?)^```$/gm)) {
+    for (const [,lang,body] of guide.matchAll(/^```(ts|json|js)\n([\s\S]*?)^```$/gm)) {
       const key=page+'.'+lang
       if (!snippets.has(key)) snippets.set(key,[])
       snippets.get(key).push(body)
@@ -171,6 +171,50 @@ try {
     return block
   }
   const checked=new Set()
+  // Exercise the printed launcher from its own installed package, outside the author's folder.
+  const playerHome=join(parent,'player home')
+  mkdirSync(playerHome)
+  for (const compiled of [false,true]) {
+    const source=join(parent,compiled?'compiled':'rules')
+    const player=source+' player'
+    mkdirSync(source)
+    mkdirSync(player)
+    const game=JSON.parse(example('terminal','json'))
+    let launcher=example('terminal','js')
+    if (compiled) {
+      game.name='@second-author/the-orchard'
+      game.files=['play.mjs','dist/']
+      launcher=launcher.replace('play(import.meta.url)',"play(import.meta.url, './dist/game.js')")
+    }
+    writeFileSync(join(source,'package.json'),JSON.stringify(game))
+    writeFileSync(join(source,'play.mjs'),launcher)
+    writeFileSync(join(source,'.env'),'NOT_FOR_PUBLICATION=1')
+    writeFileSync(join(source,'private.log'),'private')
+    npm(['install','--save-exact','--no-audit','--no-fund',sourceKit.name],source)
+    const file=compiled?'game.ts':'adventure.json'
+    cpSync(join(cwd,file),join(source,file))
+    if (compiled) execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--ignoreConfig',file,
+      '--target','es2023','--module','nodenext','--rewriteRelativeImportExtensions','--outDir','dist'],
+      {cwd:source,env,windowsHide:true,stdio:'inherit'})
+    const [packed]=JSON.parse(npm(['pack','--json','--ignore-scripts'],source))
+    assert.deepEqual(packed.files.map(f=>f.path).sort(),
+      [compiled?'dist/game.js':'adventure.json','package.json','play.mjs'].sort())
+    writeFileSync(join(player,'package.json'),'{"private":true}')
+    npm(['install','--ignore-scripts','--no-audit','--no-fund',join(source,packed.filename)],player)
+    const before=readdirSync(player,{recursive:true})
+    const play=(input,...args)=>execFileSync(process.execPath,[process.env.npm_execpath,
+      'exec','--offline','--','the-orchard',...args],{cwd:player,input,encoding:'utf8',windowsHide:true,
+      env:{...env,HOME:playerHome,USERPROFILE:playerHome},timeout:30000,stdio:'pipe'})
+    const output=play('open gate\neast\nsave\nquit\n','--log')
+    assert.match(output,/The Orchard[^]*under a pear tree[^]*Saved\./i)
+    assert.doesNotMatch(output,/\x1b/)
+    assert.match(play('restore\nquit\n','--plain'),/Restored\.[^]*pear tree/)
+    assert.throws(()=>play('','--plain','--ansi'),/Choose either/)
+    const data=join(playerHome,'.classic-adventure-kit','games',game.name)
+    assert.equal(readdirSync(join(data,'playtests')).length,1)
+    assert.ok(readdirSync(join(data,'saves'),{recursive:true}).some(p=>p.endsWith('slot-default.json')))
+    assert.deepEqual(readdirSync(player,{recursive:true}),before)
+  }
   // Apply the two object edits exactly as printed in each first tutorial.
   const jsonFile=join(cwd,'adventure.json')
   const tsFile=join(cwd,'game.ts')

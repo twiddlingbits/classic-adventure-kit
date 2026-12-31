@@ -6,6 +6,7 @@ Classic Adventure Kit is a free, open-source toolkit for writing, testing and pl
 
 - **Plain text (TTY)** — Play at a traditional `>` prompt in your shell, or [pipe in commands and capture the transcript](docs/terminal.md#pipe-commands-into-a-game).
 - **ANSI terminal** — Play in a [full-screen terminal](docs/terminal.md) with a title screen and a live room panel above the scrolling story.
+- **Publish on npm** — [Share a lightweight ANSI terminal game](docs/terminal.md#publish-a-terminal-game-on-npm) that players can launch from a modern shell with a single `npx` command.
 - **Desktop app** — [Build your own player](docs/hosting.md) with Electron and ship it with your game.
 - **Your own website** — [Embed the game](docs/hosting.md) so visitors can play in a browser.
 - **Take a Lantern** — [Submit your adventure](docs/authoring.md#share-your-game-on-take-a-lantern) for review and publication.

@@ -1,16 +1,10 @@
 #!/usr/bin/env node
-import { readFileSync, statSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
-import { homedir } from 'node:os'
+import { statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { loadRules } from '../src/index.ts'
+import { load, runTerminal } from './runner.ts'
 import { aboutEngine, createSession } from '../src/runtime.ts'
 import { createProject, root } from './create.ts'
-import { host, plain } from './host.ts'
-import { playPlain } from './plain.ts'
-import { supportsAnsi } from './terminal.ts'
-import { playAnsi } from './ansi.ts'
-import { openPlaytestLog } from './playtest.ts'
+import { plain } from './host.ts'
 import { runTests } from './walkthrough.ts'
 
 const usage = `Classic Adventure Kit
@@ -46,12 +40,6 @@ function gameFiles(path: string, format?: string) {
   const selected = format==='--both' ? [ts,json] : [format==='--json' ? json : ts]
   for (const name of selected) if (!file(name)) throw Error('Missing game file '+name)
   return selected
-}
-
-async function load(entry:string) {
-  if (entry.endsWith('.json')) return loadRules(JSON.parse(readFileSync(entry,'utf8')))
-  if (!/\.(m?[jt]s)$/.test(entry)) throw Error('Choose a JSON file or a trusted TypeScript or JavaScript module.')
-  return (await import(pathToFileURL(entry).href)).default
 }
 
 function options(operation: string, args: string[]) {
@@ -103,18 +91,6 @@ async function main() {
     }
     return
   }
-  const adventure = await load(entries[0])
-  const terminal = mode==='--ansi' && supportsAnsi() ? 'ansi' : 'plain'
-  const home = join(homedir(),'.classic-adventure-kit')
-  const session = createSession(adventure,{traceActions:log!==undefined})
-  const record = log===undefined ? undefined :
-    openPlaytestLog(log || join(home,'playtests',session.gameId+'-'+Date.now()+'-'+process.pid+'.log'),
-      session,terminal)
-  const game = host(session,saves ?? join(home,'saves'),record,terminal)
-  if (terminal==='ansi') await playAnsi(game)
-  else {
-    console.log(game.titleCredit+'\n')
-    await playPlain(game)
-  }
+  await runTerminal(entries[0],{mode,saves,log})
 }
 main().catch(error=>{ console.error(plain(String(error))); process.exitCode=1 })
