@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: twiddlingbits/take-a-lantern-catalog
-          ref: 512ed1507ec4fab6ef8d13c6f2d0227d9a0ee118
+          ref: 65768203a0763852b115e6fd0615e133f8d0d3b6
           path: .local/reviewed-catalog
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
