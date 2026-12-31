@@ -10,9 +10,9 @@ export function accessible<S extends Variables>(game:Definition<S>, data:WorldDa
 export function inScope<S extends Variables>(game:Definition<S>, data:WorldData<S>, id:string) {
   const item = data.objects[id]
   if (!Object.hasOwn(data.objects,id) || item.hidden) return false
-  if (!item.at.startsWith('in:')) return item.at===data.room || item.at==='carried'
+  if (!item.at.startsWith('in:')) return item.at===data.locationId || item.at==='carried'
   const box = item.at.slice(3)
-  return accessible(game,data,box) && [data.room,'carried'].includes(data.objects[box].at)
+  return accessible(game,data,box) && [data.locationId,'carried'].includes(data.objects[box].at)
 }
 
 export function checkContainers<S extends Variables>(game:Definition<S>, data:WorldData<S>) {

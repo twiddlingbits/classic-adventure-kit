@@ -19,7 +19,7 @@ export function createProject(dir: string) {
     throw error
   }
 
-  // The game ID separates saves. Preserve the orchard room ID and all references to it.
+  // The game ID separates saves. Preserve the orchard location ID and all references to it.
   for (const file of ['game.ts', 'adventure.json']) {
     const text = readFileSync(join(starter, file), 'utf8')
     const marker = file === 'game.ts' ? "id: 'orchard'" : '"id": "orchard"'

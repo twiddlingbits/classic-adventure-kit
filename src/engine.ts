@@ -1,5 +1,6 @@
 import { RuleInterpreter } from './json-rules/interpreter.ts'
 import type { RulesGame } from './json-rules/schema.ts'
+import { formatPart } from './presentation.ts'
 import { paragraphs, World } from './world.ts'
 import { acceptsArguments, validAction } from './action.ts'
 import type { ResolvedAction, Adventure, ReplyPart, Result, Status, Variables } from './types.ts'
@@ -7,13 +8,13 @@ import type { ResolvedAction, Adventure, ReplyPart, Result, Status, Variables } 
 export type Game<S extends Variables> = Adventure<S> | RulesGame<S>
 
 export function output(parts: ReplyPart[]) {
-  const messages = parts.map(part=>part.text)
+  const messages = parts.map(formatPart)
   return {parts,messages,text:paragraphs(messages)}
 }
 
 export function reply(status: Status, ...parts: (string | ReplyPart)[]): Result {
   return {status,turnsSpent:0,...output(parts.map(part =>
-    typeof part === 'string' ? {kind:'story',text:part} : part))}
+    typeof part === 'string' ? {type:'text',text:part} : part))}
 }
 
 export class Engine<S extends Variables> {
@@ -41,7 +42,7 @@ export class Engine<S extends Variables> {
     g.beginAction()
     g.say(g.game.opening ?? '')
     g.emit('start',{verb:'start'})
-    if (!g.data.outcome) g.sayRoom()
+    if (!g.data.outcome) g.showLocation('automatic')
     return this.finish({verb:'start'},0)
   }
   unknown(word: string) {
@@ -73,7 +74,6 @@ export class Engine<S extends Variables> {
     if (!acceptsArguments(v,action))
       return reply('blocked','Try a simpler command.')
     // IDs are untrusted even when the host skips text parsing entirely.
-    delete g.data.pending
     if (action.verb==='go' && action.noun && !g.exits.some(e=>e.id===action.noun))
       return reply('blocked','You can’t go that way.')
     if ((action.verb!=='go' && action.noun && (!g.inScope(action.noun) ||

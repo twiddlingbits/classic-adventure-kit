@@ -1,3 +1,5 @@
+import { interpretInput } from './interpret.ts'
+import { runCommand, publicBriefing } from '../src/index.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSession, defineGame, type World } from '../src/index.ts'
@@ -6,7 +8,7 @@ import orchard from '../examples/orchard/game.ts'
 function fixture(register:(g:World<{ticks:number}>)=>void, parser={}) {
   const s=createSession(defineGame({
     id:'trial',title:'Trial',start:'hall',initial:{ticks:0},parser,
-    rooms:[{id:'hall',name:'Hall',description:'A door.',exits:[{id:'north',to:'court'}]},
+    locations:[{id:'hall',name:'Hall',description:'A door.',exits:[{id:'north',destinationId:'court'}]},
       {id:'court',name:'Court',description:'Garden.'}],
     objects:[
       {id:'lamp',name:'red lamp',at:'hall',portable:true},
@@ -24,7 +26,7 @@ test('ordered hooks, one counted turn per action and no events on an initial sta
   const events:string[]=[]
   const s=fixture(g=>{
     for (const e of ['start','leave','enter','after','turnEnd'] as const)
-      g.on(e,()=>{ events.push(e+'/'+g.turn+'/'+g.room) })
+      g.on(e,()=>{ events.push(e+'/'+g.turn+'/'+g.locationId) })
   })
   assert.equal(s.execute({verb:'take',noun:'bow'}).status,'blocked')
   assert.equal(s.execute({verb:'go',noun:'north'}).status,'ok')
@@ -58,7 +60,7 @@ test('a vanished object can’t be taken, a timed refusal ticks and attention ha
     g.action('climb',()=>g.fail('No grip.',{turns:1}))
     g.on('turnEnd',()=>{ if (++g.state.ticks===4) return g.attention('A bell sounds.') })
   })
-  assert.equal(s.submit('vanish').turnsSpent,1)
+  assert.equal(runCommand(s, 'vanish').turnsSpent,1)
   assert.equal(s.execute({verb:'take',noun:'lamp'}).status,'blocked')
   assert.equal(s.snapshot().objects.lamp.at,'nowhere')
   assert.equal(s.execute({verb:'inventory'}).turnsSpent,0)
@@ -72,12 +74,13 @@ test('same checks for text, direct selection and host interpreter',async()=>{
     const s=createSession(orchard)
     s.start()
     const action={verb:'take',noun}
-    const get=()=>s.submitWithParser('could you please fetch this',async()=>action)
+    const get=()=>interpretInput(s, 'could you please fetch this',async()=>action)
     assert.equal(s.execute(action).status,'blocked')
-    assert.equal(s.submit('take '+noun).status,'blocked')
-    assert.equal((await get()).status,'blocked')
+    assert.equal(runCommand(s, 'take '+noun).status,'blocked')
+    // An interpreter must not propose an object the player cannot see.
+    assert.equal((await get()).status,noun==='brass-key'?'unknown':'blocked')
     s.execute({verb:'open',noun:'gate'})
-    if (noun==='brass-key') { s.submit('east'); s.submit('lift roof') }
+    if (noun==='brass-key') { runCommand(s, 'east'); runCommand(s, 'lift roof') }
     assert.equal((await get()).status,noun==='fountain'?'blocked':'ok')
   }
 })
@@ -88,13 +91,13 @@ test('look, stale selections, pending view reads and independent games',()=>{
   a.start()
   b.start()
   const first=b.snapshot()
-  for (const command of ['open gate','east','exa hive']) a.submit(command)
+  for (const command of ['open gate','east','exa hive']) runCommand(a, command)
   const saved=a.snapshot()
   for(let i=0;i<10;i++) {
     const view=a.getPlayerView()
     view.location.id='fake'
-    view.choices.pop()
-    assert.equal(a.getPlayerView().choices.length,2)
+    view.question!.choices.pop()
+    assert.equal((a.getPlayerView().question?.choices ?? []).length,2)
   }
   assert.deepEqual(a.snapshot(),saved)
   assert.equal(a.execute({verb:'take',noun:'brass-key'}).turnsSpent,0)
@@ -107,24 +110,24 @@ test('parser resolves adjectives, pronouns, prepositions and quoted literals',()
     g.action('put',a=>g.ok(a.noun+' '+a.preposition+' '+a.target))
     g.action('say',a=>g.ok(a.literal!),{literal:true})
   })
-  assert.equal(s.submit('take red lamp and gloves').turnsSpent,0)
-  assert.equal(s.submit('get gloves').turnsSpent,1)
-  assert.equal(s.submit('drop them').turnsSpent,1)
-  assert.equal(s.submit('take red lamp').text,'I got the red lamp.')
-  assert.equal(s.submit('put it on the green lamp').text,'lamp on light')
+  assert.equal(runCommand(s, 'take red lamp and gloves').turnsSpent,0)
+  assert.equal(runCommand(s, 'get gloves').turnsSpent,1)
+  assert.equal(runCommand(s, 'drop them').turnsSpent,1)
+  assert.equal(runCommand(s, 'take red lamp').text,'I got the red lamp.')
+  assert.equal(runCommand(s, 'put it on the green lamp').text,'lamp on light')
   assert.equal(s.execute({verb:'put',noun:'light',target:'lamp',preposition:'in'}).text,'light in lamp')
-  assert.equal(s.submit('say "Wait THEN run, now."').text,'Wait THEN run, now.')
-  assert.equal(s.submit('take sign').status,'blocked')
-  assert.equal(s.submit('look sign').text,'Walk.')
+  assert.equal(runCommand(s, 'say "Wait THEN run, now."').text,'Wait THEN run, now.')
+  assert.equal(runCommand(s, 'take sign').status,'blocked')
+  assert.equal(runCommand(s, 'look sign').text,'Walk.')
 })
 
 test('retro vocabulary conflicts and clarifications',()=>{
   const s=fixture(g=>g.action('enter',a=>g.ok(a.literal!),{literal:true}),{threeLetters:true,twoWords:true})
-  assert.equal(s.submit('get red lamp').status,'unknown')
-  assert.equal(s.submit('GET LAM').status,'clarify')
-  assert.equal(s.submit('gre').status,'ok')
-  assert.equal(s.submit('dro it').status,'ok')
-  assert.equal(s.submit('ENT 0015').text,'0015')
+  assert.equal(runCommand(s, 'get red lamp').status,'unknown')
+  assert.equal(runCommand(s, 'GET LAM').status,'clarify')
+  assert.equal(runCommand(s, 'gre').status,'ok')
+  assert.equal(runCommand(s, 'dro it').status,'ok')
+  assert.equal(runCommand(s, 'ENT 0015').text,'0015')
   assert.throws(()=>fixture(g=>g.action('taken',()=>g.ok()),{threeLetters:true}),/conflicting/)
 })
 
@@ -135,17 +138,17 @@ test('local recognition, private vocabulary, explicit spells and untrusted propo
   })
   let called=0
   const suggest=async()=>{called++;return {verb:'plugh'}}
-  for(const command of ['take sign','get lamp','plugh','say XYZZY']) await s.submitWithParser(command,suggest)
+  for(const command of ['take sign','get lamp','plugh','say XYZZY']) await interpretInput(s, command,suggest)
   assert.equal(called,0)
   assert.equal(s.snapshot().state.ticks,2)
   assert.doesNotMatch(JSON.stringify(s.getPlayerView()),/plugh|xyzzy|bow/i)
-  const info=JSON.stringify(s.getBriefing())
+  const info=JSON.stringify(publicBriefing(s.getParserContext()))
   assert.match(info,/xyzzy/)
   assert.doesNotMatch(info,/hidden bow|ticks|Garden/)
   for (const text of ['plugh?','pluhg','What does plugh mean?', 'don’t say plugh','say the magic word'])
-    assert.equal((await s.submitWithParser(text,suggest)).turnsSpent,0)
+    assert.equal((await interpretInput(s, text,suggest)).turnsSpent,0)
   for (const a of [{verb:'enter',literal:'0015'}, {verb:'take',noun:'bow'}, {verb:'save'}, {verb:'wait',extra:true}])
-    assert.equal((await s.submitWithParser('try 15',async()=>a)).turnsSpent,0)
+    assert.equal((await interpretInput(s, 'try 15',async()=>a)).turnsSpent,0)
   assert.equal(s.snapshot().state.ticks,2)
 })
 
@@ -153,7 +156,7 @@ test('a single-action interpreter cannot run part of a compound or repeat a prev
   const s=fixture(()=>{})
   const before=s.snapshot()
   let calls=0
-  const line=await s.submitWithParser('north then please pause then unknown then wait',async()=>{
+  const line=await interpretInput(s, 'north then please pause then unknown then wait',async()=>{
     calls++
     return {verb:'wait'}
   })
@@ -161,8 +164,8 @@ test('a single-action interpreter cannot run part of a compound or repeat a prev
   assert.equal(line.compound,true)
   assert.equal(line.status,'unknown')
   assert.deepEqual(s.snapshot(),before)
-  s.submit('north')
-  const result=await s.submitWithParser('please pause',async (_,info)=>{
+  runCommand(s, 'north')
+  const result=await interpretInput(s, 'please pause',async (_,info)=>{
     assert.equal(info.location.id,'court')
     calls++
     throw Error('offline')
@@ -176,13 +179,13 @@ test('a single-action interpreter cannot run part of a compound or repeat a prev
 
 test('restore and rollback preserve placements, author data and deterministic random sequence',()=>{
   const s=fixture(g=>{
-    g.action('discover',()=>{g.place('bow',g.room);g.state.ticks++;return g.ok(String(g.random(1000)))})
+    g.action('discover',()=>{g.place('bow',g.locationId);g.state.ticks++;return g.ok(String(g.random(1000)))})
     g.action('bad',()=>{g.state.ticks=0.5;return g.ok()})
     g.unknown=w=>'No '+w
   })
   s.execute({verb:'take',noun:'lamp'})
   const save=s.snapshot()
-  assert.equal(s.submit('typo').text,'No typo')
+  assert.equal(runCommand(s, 'typo').text,'No typo')
   const expected=s.execute({verb:'discover'})
   s.execute({verb:'drop',noun:'lamp'})
   s.restore(JSON.parse(JSON.stringify(save)))
@@ -190,7 +193,7 @@ test('restore and rollback preserve placements, author data and deterministic ra
   assert.deepEqual(s.execute({verb:'discover'}),expected)
   const before=s.snapshot()
   assert.throws(()=>s.execute({verb:'bad'}))
-  for (const bad of [{version:3},{game:'other'},{state:{ticks:false}},{state:{typo:1}},{turn:-1}])
+  for (const bad of [{version:4},{game:'other'},{state:{ticks:false}},{state:{typo:1}},{turn:-1}])
     assert.throws(()=>s.restore({...save,...bad} as typeof save))
   assert.deepEqual(s.snapshot(),before)
 })
@@ -198,7 +201,7 @@ test('restore and rollback preserve placements, author data and deterministic ra
 test('empty, duplicate and invalid worlds fail before play',()=>{
   const base={id:'test',title:'T',start:'r',initial:{},register(){}}
   const r={id:'r',name:'Room',description:'A room.'}
-  for(const rooms of [[],[r,r],[{...r,exits:[{id:'south',to:'missing'}]}]])
-    assert.throws(()=>createSession({...base,rooms}))
-  assert.throws(()=>createSession({...base,rooms:[r],objects:[{id:'lamp',name:'Lamp',at:'void'}]}))
+  for(const locations of [[],[r,r],[{...r,exits:[{id:'south',destinationId:'missing'}]}]])
+    assert.throws(()=>createSession({...base,locations}))
+  assert.throws(()=>createSession({...base,locations:[r],objects:[{id:'lamp',name:'Lamp',at:'void'}]}))
 })

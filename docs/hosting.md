@@ -13,7 +13,7 @@ In your [Orchard project](authoring.md#install-the-kit), save the following as `
 Import `GameSession` from `classic-adventure-kit`. The interface and the public data types live together in `src/host-interface.ts` in the source repository. A host that accepts `GameSession<Save>` can store the value returned by `snapshot()` and send it back to `restore()` without knowing any of its fields.
 
 ```ts
-import { createParser, createSession, type GameSession } from 'classic-adventure-kit'
+import { createParser, createSession, runParsed, type GameSession } from 'classic-adventure-kit'
 import game from './game.ts'
 
 function play<Save>(session: GameSession<Save>, commands: string[]) {
@@ -27,7 +27,7 @@ function play<Save>(session: GameSession<Save>, commands: string[]) {
       continue
     }
     if (parsed.kind === 'unrecognized') {
-      transcript.push(parsed.message)
+      transcript.push(runParsed(session, parsed).text)
       continue
     }
     const result = session.executeLine(parsed.actions)
@@ -57,7 +57,7 @@ For a scrolling terminal, `runCommand(session, line)` handles the whole exchange
 | `unknown(verb)` | Get the game’s reply to an unknown verb without spending a turn. |
 | `verbs()` | List registered verbs and their aliases. |
 | `getParserContext()` | Get the vocabulary, scene and local parser memory for this input. Keep the full context private. |
-| `rememberClarification(question)` | Save a parser question so the next input can answer it. |
+| `rememberClarification(question)` | Save a parser question so the next input can answer it. Pass `undefined` to clear it. |
 | `execute(action)`, `executeLine(actions)` | Run one action or group several actions under one undo point. |
 | `snapshot()`, `restore(save)` | Save a detached JSON value or resume a compatible save. Restoring clears local undo history. |
 | `undo()`, `reset()` | Undo one game-changing input or start a fresh playthrough. |
@@ -154,7 +154,7 @@ Update the game definition and its host together. Keep the IDs of locations, exi
 | `session.submitWithParser(...)`, `session.getBriefing()` | Call your interpreter from the host with `publicBriefing(session.getParserContext())`. |
 | `view.objects`, `view.packed`, `inside` | `view.visibleObjects`, `view.carriedContents`, `containerId`. Walkthroughs still use `expect.objects`. |
 | `view.prompt`, `view.choices` | `view.question?.prompt`, `view.question?.choices`. |
-| `part.kind` | [`part.type` and `part.source` for locations](#show-the-scene-and-the-story). The host supplies confirmation text. |
+| Plain `text` and `messages` | Still available alongside structured [`part.type` and `part.source` for locations](#show-the-scene-and-the-story). The host supplies confirmation text. |
 
 Pass compatible older snapshots straight to `restore()`. The engine [converts the saved fields](sessions.md#compact-saves). Then run the game’s [walkthroughs](testing.md) and test a saved choice, an arrival, `LOOK` and Undo in each host.
 

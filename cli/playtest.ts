@@ -1,6 +1,6 @@
 import { closeSync, mkdirSync, openSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { Choice, GameSession, LineResult, PlayerView, Result } from '../src/host-interface.ts'
+import type { ExitView, Choice, GameSession, LineResult, PlayerView, Result } from '../src/host-interface.ts'
 import { plain } from './text.ts'
 
 type Entry = {
@@ -13,16 +13,16 @@ type Entry = {
 export type PlaytestRecorder = (entry: Entry | {note:string}) => boolean
 
 const single = (value:string) => plain(value).replace(/[\n\u2028\u2029]/g,' ')
-const list = (items:Choice[]) => items.map(o=>o.name+' ['+o.id+']').join(', ') || 'none'
+const list = (items:(Choice | ExitView)[]) => items.map(o=>('name' in o ? o.name : o.label)+' ['+o.id+']').join(', ') || 'none'
 
 // Keep one readable account of the public scene, including changes after Undo.
 function context(view:PlayerView) {
   return {
-    Room: view.location.description,
-    Here: list(view.objects),
+    Description: view.location.description,
+    Here: list(view.visibleObjects),
     Exits: list(view.exits),
     Carrying: list(view.inventory),
-    Inside: view.packed.map(o=>o.name+' in '+o.inside).join(', ') || 'none',
+    Inside: view.carriedContents.map(o=>o.name+' in '+o.containerId).join(', ') || 'none',
     Objective: view.objective,
     Score: view.score,
     Outcome: view.outcome
@@ -57,7 +57,7 @@ export function playtestRecorder(write:(text:string)=>void): PlaytestRecorder {
         }
       }
       if (text) rows.push(...plain(text).split(/[\n\u2028\u2029]/).map(s=>'  | '+s))
-      if (view.choices.length) rows.push('  Choices: '+single(list(view.choices)))
+      if (view.question) rows.push('  Choices: '+single(list(view.question.choices)))
       const next = context(view)
       for (const key of Object.keys(next) as (keyof typeof next)[]) {
         if (next[key]!==previous?.[key])

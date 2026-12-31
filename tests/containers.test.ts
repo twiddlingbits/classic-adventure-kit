@@ -1,10 +1,11 @@
+import { runCommand } from '../src/index.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSession, defineGame, loadRules, type Variables } from '../src/index.ts'
 
 const game=defineGame({
   id:'jewels', title:'Jewels', start:'vault', initial:{open:true},
-  rooms:[{id:'vault',name:'Vault',description:'A vault.'}],
+  locations:[{id:'vault',name:'Vault',description:'A vault.'}],
   objects:[
     {id:'round',name:'Round gem',portable:true,at:'carried'},
     {id:'square',name:'Square gem',portable:true,at:'carried'},
@@ -18,7 +19,7 @@ const game=defineGame({
 test('a container can start closed with an item already inside in both formats',()=>{
   const vault = {
     id:'vault', title:'Vault', start:'vault', initial:{open:false},
-    rooms:game.rooms,
+    locations:game.locations,
     objects:[{id:'box',name:'Gold box',at:'vault'}, {id:'gem',name:'Gem',at:'in:box',portable:true}],
     containers:{box:{open:'open'}}
   }
@@ -26,33 +27,33 @@ test('a container can start closed with an item already inside in both formats',
   for (const s of [createSession(loadRules(vault)), createSession(ts)]) {
     s.start()
     const save = s.snapshot()
-    assert.deepEqual(s.getPlayerView().objects.map(o=>o.id),['box'])
+    assert.deepEqual(s.getPlayerView().visibleObjects.map(o=>o.id),['box'])
     assert.equal(s.execute({verb:'take',noun:'gem'}).status,'blocked')
-    assert.equal(s.submit('open box and take gem').status,'unknown')
+    assert.equal(runCommand(s, 'open box and take gem').status,'unknown')
     assert.deepEqual(s.snapshot(),save)
-    assert.equal(s.submit('open box').status,'ok')
-    assert.equal(s.submit('take gem').status,'ok')
+    assert.equal(runCommand(s, 'open box').status,'ok')
+    assert.equal(runCommand(s, 'take gem').status,'ok')
     assert.deepEqual(s.getPlayerView().inventory.map(o=>o.id),['gem'])
     s.restore(save)
     assert.equal(s.inspectWorld().objects.gem.at,'in:box')
-    assert.deepEqual(s.getPlayerView().objects.map(o=>o.id),['box'])
+    assert.deepEqual(s.getPlayerView().visibleObjects.map(o=>o.id),['box'])
   }
 })
 
 test('both choices require explicit answers across resume, with one charge and one undo',()=>{
   const s=createSession(game)
   s.start()
-  assert.equal(s.submit('put gem in box').text,'Which gem?')
+  assert.equal(runCommand(s, 'put gem in box').text,'Which gem?')
   s.restore(s.snapshot())
-  assert.equal(s.submit('round').text,'Which box?')
+  assert.equal(runCommand(s, 'round').text,'Which box?')
   assert.equal(s.getPlayerView().turn,0)
   s.restore(s.snapshot())
-  assert.equal(s.submit('gold').status,'ok')
-  assert.equal(s.getPlayerView().packed[0].id,'round')
+  assert.equal(runCommand(s, 'gold').status,'ok')
+  assert.equal(s.getPlayerView().carriedContents[0].id,'round')
   assert.equal(s.getPlayerView().turn,1)
   assert.equal(s.undo().status,'ok')
-  assert.equal(s.getPlayerView().prompt,'Which box?')
-  assert.equal(s.submit('silver').status,'blocked')
+  assert.equal(s.getPlayerView().question?.prompt,'Which box?')
+  assert.equal(runCommand(s, 'silver').status,'blocked')
 })
 test('capacity, deposit-only and closed containers constrain every access path',()=>{
   const s=createSession(game)
@@ -61,12 +62,12 @@ test('capacity, deposit-only and closed containers constrain every access path',
   s.execute({...put,noun:'round'})
   assert.equal(s.execute({...put,noun:'square'}).status,'blocked')
   s.execute({verb:'close',noun:'box'})
-  assert.deepEqual(s.getPlayerView().packed,[])
+  assert.deepEqual(s.getPlayerView().carriedContents,[])
   assert.equal(s.execute({verb:'take',noun:'round'}).status,'blocked')
   s.execute({verb:'open',noun:'box'})
   assert.equal(s.execute({verb:'take',noun:'round'}).status,'ok')
   assert.equal(s.execute({...put,noun:'square',target:'silver'}).status,'ok')
-  assert.equal(s.submit('take square').status,'blocked')
+  assert.equal(runCommand(s, 'take square').status,'blocked')
   const save=s.snapshot()
   assert.throws(()=>s.restore({...save,saveVersion:99}))
   const invalid=s.snapshot()

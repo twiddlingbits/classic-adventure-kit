@@ -139,9 +139,9 @@ test('the ANSI pending question appears once and stays visible in scrollback', (
   const session = createSession(kite)
   session.start()
   const prompt = 'Which hive?'
-  const view = { ...session.getPlayerView(), prompt, choices: [
+  const view = { ...session.getPlayerView(), question:{ prompt, choices: [
     { id: 'red', name: 'red hive' }, { id: 'white', name: 'white hive' }
-  ] }
+  ] } }
   const log = [...Array(30).fill('Older replies'), '> examine hive', {text:prompt,withoutPrompt:''}, '']
   for (const offset of [0, 15]) {
     const frame = render(view, log, { draft: 'whte', cursor: 2, offset }, 40, 12)

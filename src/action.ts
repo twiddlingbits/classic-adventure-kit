@@ -10,7 +10,7 @@ export function validAction(value: unknown): value is Action {
 
 // Check shape before asking the player to disambiguate, and again at the
 // engine boundary when the host submits IDs without parsing any text.
-export function acceptsArguments(v: Verb, action: Action) {
+export function acceptsArguments(v: Pick<Verb, "literal" | "args">, action: Action) {
   return !((action.literal && !v.literal) || (v.literal && action.noun) ||
     (v.args && (action.target || action.preposition)) || (v.args==='none' && (action.noun || action.literal)))
 }

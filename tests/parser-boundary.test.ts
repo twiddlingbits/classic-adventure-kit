@@ -1,3 +1,5 @@
+import { interpretInput } from './interpret.ts'
+import { createParser, permitsAction, publicBriefing, runCommand, runParsed } from '../src/index.ts'
 import {Parser} from '../src/parser.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -5,7 +7,7 @@ import {createSession, defineGame, loadRules, type Game} from '../src/index.ts'
 
 const scene = {
   id:'delivery',title:'Delivery',start:'porch',initial:{},
-  rooms:[{id:'porch',name:'Porch',description:'Outside.',exits:[{id:'east',to:'hall'}]},
+  locations:[{id:'porch',name:'Porch',description:'Outside.',exits:[{id:'east',destinationId:'hall'}]},
     {id:'hall',name:'Hall',description:'Inside.'}],
   objects:[{id:'parcel',name:'Parcel',at:'hall',portable:true}]
 }
@@ -22,8 +24,8 @@ test('direct actions, Classic commands and a simulated host plan have identical 
     typed.start()
     direct.start()
     planned.start()
-    const move=typed.submit('east')
-    const pickup=typed.submit('pick parcel up')
+    const move=runCommand(typed, 'east')
+    const pickup=runCommand(typed, 'pick parcel up')
     const classic=planned.executeLine(collect)
     assert.deepEqual(classic.results,[...move.results,...pickup.results])
     assert.deepEqual(planned.snapshot(),typed.snapshot())
@@ -44,28 +46,28 @@ test('IT stays local, survives restore, and needs an available object',async()=>
   for (const game of games) {
     const s=createSession(game,{traceActions:true})
     s.start()
-    assert.equal(s.submit('pick it up').text,'Which object do you mean?')
-    s.submit('east')
-    s.submit('examine parcel')
+    assert.equal(runCommand(s, 'pick it up').text,'Which object do you mean?')
+    runCommand(s, 'east')
+    runCommand(s, 'examine parcel')
     const here=s.snapshot()
     let received=false
-    await s.submitWithParser('please help',async (_,info)=>{
+    await interpretInput(s, 'please help',async (_,info)=>{
       received=true
       assert.ok(!Object.hasOwn(info,'focus'))
       return null
     })
     assert.ok(received)
     for (const noun of ['it','them']) {
-      const guess=await s.submitWithParser('please fetch it',async()=>({verb:'take',noun}))
+      const guess=await interpretInput(s, 'please fetch it',async()=>({verb:'take',noun}))
       assert.equal(guess.turnsSpent,0)
       assert.deepEqual(s.snapshot(),here)
     }
-    assert.deepEqual(s.submit('pick IT up').action,{verb:'take',noun:'parcel'})
-    assert.equal(s.submit('put it down').status,'ok')
+    assert.deepEqual(runCommand(s, 'pick IT up').action,{verb:'take',noun:'parcel'})
+    assert.equal(runCommand(s, 'put it down').status,'ok')
     s.restore(here)
-    assert.equal(s.submit('pick it up').status,'ok')
+    assert.equal(runCommand(s, 'pick it up').status,'ok')
     s.reset()
-    assert.equal(s.submit('pick it up').text,'Which object do you mean?')
+    assert.equal(runCommand(s, 'pick it up').text,'Which object do you mean?')
   }
 })
 
@@ -76,8 +78,8 @@ test('game definitions cannot supply parser callbacks or sequence tables',()=>{
   }})
   const s=createSession(game)
   s.start()
-  assert.equal(s.submit('east when the bell rings').turnsSpent,0)
-  assert.equal(s.submit('east, time with bell').turnsSpent,0)
+  assert.equal(runCommand(s, 'east when the bell rings').turnsSpent,0)
+  assert.equal(runCommand(s, 'east, time with bell').turnsSpent,0)
   assert.equal(s.getPlayerView().location.id,'porch')
   assert.throws(()=>loadRules({...scene,phrases:[{input:'collect',action:collect}]}),/phrases/)
   assert.throws(()=>loadRules({...scene,phraseEndings:{}}),/phraseEndings/)
@@ -95,7 +97,7 @@ test('compound requests never dispatch a prefix, even before a second verb or a 
       'look and xyzzy','look, say xyzzy','go east and then west','go east; get parcel',
       'get and open the parcel. go east.', 'open the chest then get the ruby','wait twice',
       'east. get parcel.', 'wait then look','take parcel and wait']) {
-      const result=s.submit(line)
+      const result=runCommand(s, line)
       assert.equal(result.compound,true,line)
       assert.equal(result.status,'unknown',line)
       assert.match(result.text,/Please rephrase/)
@@ -105,8 +107,8 @@ test('compound requests never dispatch a prefix, even before a second verb or a 
       assert.deepEqual(s.snapshot(),before)
     }
     assert.equal(s.undo().status,'blocked')
-    assert.equal(s.submit('east.').status,'ok')
-    if (s.verbs().some(v=>v.magic)) assert.equal(s.submit('say xyzzy').outcome,'victory')
+    assert.equal(runCommand(s, 'east.').status,'ok')
+    if (s.verbs().some(v=>v.magic)) assert.equal(runCommand(s, 'say xyzzy').outcome,'victory')
   }
 })
 
@@ -115,11 +117,11 @@ test('two object commands keep their target, and extra instructions are never dr
     {id:'bat',name:'Bat',at:'porch'},{id:'ball',name:'Ball',at:'porch'}
   ],register(g){g.action('swing',()=>g.ok())}}),{traceActions:true})
   s.start()
-  const extra=s.submit('swing the bat at the ball with gusto')
+  const extra=runCommand(s, 'swing the bat at the ball with gusto')
   assert.match(extra.text,/simpler sentence structure/)
   assert.equal(extra.action,undefined)
   assert.equal(extra.turnsSpent,0)
-  assert.deepEqual(s.submit('swing the bat at the ball').action,
+  assert.deepEqual(runCommand(s, 'swing the bat at the ball').action,
     {verb:'swing',noun:'bat',preposition:'at',target:'ball'})
 })
 
@@ -135,11 +137,66 @@ test('generic grammar uses registered verbs and preserves named tools',()=>{
     g.action('switch-on|switch on',()=>g.ok())
   }}),{traceActions:true})
   s.start()
-  assert.deepEqual(s.submit('switch the panel on').action,{verb:'switch-on',noun:'panel'})
-  assert.deepEqual(s.submit('use brush to scrub the panel').action,
+  assert.deepEqual(runCommand(s, 'switch the panel on').action,{verb:'switch-on',noun:'panel'})
+  assert.deepEqual(runCommand(s, 'use brush to scrub the panel').action,
     {verb:'scrub',noun:'panel',preposition:'with',target:'brush'})
-  assert.equal(s.submit('use a missing tool to scrub the panel').turnsSpent,0)
-  assert.deepEqual(s.submit('give the panel a push').action,{verb:'push',noun:'panel'})
-  assert.deepEqual(s.submit('try jumping again').action,{verb:'jump'})
-  assert.equal(s.submit('give the panel a twist').turnsSpent,0)
+  assert.equal(runCommand(s, 'use a missing tool to scrub the panel').turnsSpent,0)
+  assert.deepEqual(runCommand(s, 'give the panel a push').action,{verb:'push',noun:'panel'})
+  assert.deepEqual(runCommand(s, 'try jumping again').action,{verb:'jump'})
+  assert.equal(runCommand(s, 'give the panel a twist').turnsSpent,0)
+})
+
+test('parsing is read-only and hosts can execute the same resolved IDs',()=>{
+  const parser = createParser()
+  for (const game of games) {
+    const s = createSession(game)
+    s.start()
+    const before = s.snapshot()
+    const context = s.getParserContext()
+    const parsed = parser.parse('go east',context)
+    assert.deepEqual(parsed,{kind:'actions',actions:[collect[0]]})
+    assert.deepEqual(s.snapshot(),before)
+    assert.deepEqual(s.getParserContext(),context)
+    if (parsed.kind!=='actions') assert.fail()
+    const arrival = s.executeLine(parsed.actions)
+    const look = parser.parse('look',s.getParserContext())
+    if (look.kind!=='actions') assert.fail()
+    const reply = s.execute(look.actions[0])
+    assert.equal(reply.text,arrival.text)
+    const snapshot = {id:'hall',name:'Hall',description:'Inside.',
+      exits:[],visibleObjects:[{id:'parcel',name:'Parcel'}]}
+    assert.deepEqual(arrival.parts,[{type:'location',source:'automatic',location:snapshot}])
+    assert.deepEqual(reply.parts,[{type:'location',source:'reply',location:snapshot}])
+    assert.equal(s.getPlayerView().turn,1)
+
+    const here = s.getParserContext()
+    assert.equal(publicBriefing(here).verbs.find(v=>v.name==='look')?.args,'none')
+    const invalid = {verb:'look',noun:'parcel'}
+    assert.equal(permitsAction('look parcel',invalid,here),false)
+    assert.equal(s.execute(invalid).status,'blocked')
+    assert.equal(s.getPlayerView().turn,1)
+    assert.deepEqual(parser.parse('look parcel',here),{kind:'actions',actions:[{verb:'examine',noun:'parcel'}]})
+    const take = parser.parse('pick parcel up',here)
+    assert.deepEqual(take,{kind:'actions',actions:[collect[1]]})
+    assert.equal(runParsed(s,take).turnsSpent,1)
+    assert.deepEqual(s.getPlayerView().visibleObjects,[])
+    assert.deepEqual(reply.parts[0],{type:'location',source:'reply',location:snapshot})
+    assert.equal(s.execute({verb:'drop',noun:'it'}).turnsSpent,0)
+    assert.equal(s.execute({verb:'drop',noun:'parcel'}).turnsSpent,1)
+    assert.equal(parser.parse('undo',s.getParserContext()).kind,'unrecognized')
+    assert.equal(parser.parse('restore',s.getParserContext()).kind,'unrecognized')
+  }
+})
+
+test('blank quoted literals never produce invalid actions or consume a turn',()=>{
+  const s = createSession(defineGame({...scene,register(g){
+    g.action('say',a=>g.ok(a.literal!),{literal:true})
+  }}))
+  s.start()
+  const before = s.snapshot()
+  for (const command of ['say ""','say "  "','say "" with thing']) {
+    assert.equal(createParser().parse(command,s.getParserContext()).kind,'unrecognized')
+    assert.equal(runCommand(s,command).turnsSpent,0)
+  }
+  assert.deepEqual(s.snapshot(),before)
 })

@@ -1,5 +1,8 @@
-import { normalize, type World } from './world.ts'
-import type { Action, ResolvedAction, Question, Thing, Variables, Verb } from './types.ts'
+import { normalize } from './world.ts'
+import type { Definition, Variables, Action, ResolvedAction, Question, Briefing, ParserContext, ParseResult } from './types.ts'
+import { acceptsArguments, validAction } from './action.ts'
+type Verb = Briefing['verbs'][number]
+type Thing = Briefing['objects'][number]
 
 export const rephrase = "I don't understand. Please rephrase. Try simpler sentence structure."
 
@@ -35,51 +38,64 @@ function missing(name:string, options:Thing[], carried:boolean, twoWords=false) 
   return problem+' Try '+(suggestions.length ? suggestions.join(', ')+' or ' : '')+last+'.'
 }
 
-export class Parser<S extends Variables> {
-  readonly world: World<S>
-  private names = new Map<string, Verb>()
-  private longest = 1
-  constructor(world: World<S>) {
-    this.world = world
-    for (const verb of world.verbs.values()) {
-      for (const name of [verb.name,...verb.aliases]) {
-        const key = this.key(name)
-        if (controls.has(name) || (this.names.has(key) && this.names.get(key) !== verb))
-          throw new Error('Reserved or conflicting verb ' + name)
-        this.names.set(key,verb)
-        this.longest = Math.max(this.longest,words(name).length)
+function keyFor(name:string, abbreviate = false) {
+  return abbreviate ? words(normalize(name)).map(w=>w.slice(0,3)).join(' ') : normalize(name)
+}
+
+/** Reject conflicting vocabulary when registering a game, before the first turn. */
+export function validateVocabulary(verbs: Verb[], game: Definition<Variables>) {
+  const short = game.parser?.threeLetters
+  const names = new Map<string,string>()
+  for (const verb of verbs) {
+    for (const name of [verb.name,...verb.aliases]) {
+      const key = keyFor(name,short)
+      if (controls.has(name) || names.has(key) && names.get(key)!==verb.name)
+        throw Error('Reserved or conflicting verb ' + name)
+      names.set(key,verb.name)
+    }
+  }
+  if (!short) return
+  for (const location of game.locations) {
+    const seen = new Map<string,string>()
+    for (const e of location.exits??[]) {
+      for (const name of [e.id,...e.aliases??[]]) {
+        const key = keyFor(name,true)
+        if (seen.has(key) && seen.get(key)!==e.id) throw Error('Conflicting exit '+name+' in '+location.id)
+        seen.set(key,e.id)
       }
     }
-    if (world.game.parser?.threeLetters) {
-      for (const room of world.game.rooms) {
-        const seen = new Map<string,string>()
-        for (const e of room.exits??[]) {
-          for (const name of [e.id,...e.aliases??[]]) {
-            const key = this.key(name)
-            if (seen.has(key) && seen.get(key)!==e.id) throw Error('Conflicting exit '+name+' in '+room.id)
-            seen.set(key,e.id)
-          }
-        }
+  }
+}
+
+export class Parser {
+  private context: ParserContext
+  private names = new Map<string, Verb>()
+  private longest = 1
+  constructor(context: ParserContext) {
+    this.context = context
+    for (const verb of context.verbs) {
+      for (const name of [verb.name,...verb.aliases]) {
+        this.names.set(this.key(name),verb)
+        this.longest = Math.max(this.longest,words(name).length)
       }
     }
   }
 
   private key(name: string) {
-    return this.world.game.parser?.threeLetters
-      ? words(normalize(name)).map(w => w.slice(0,3)).join(' ') : normalize(name)
+    return keyFor(name,this.context.options?.threeLetters)
   }
   verb(name: string) { return this.names.get(this.key(name)) }
 
   route(word: string) {
     const value = rawDirection(clean(word))
-    const direct = this.world.exits.find(e => [e.id,...e.aliases ?? []].some(s => rawDirection(clean(s))===value))
+    const direct = this.context.exits.find(e => [e.id,...e.aliases ?? []].some(s => rawDirection(clean(s))===value))
     if (direct) return direct
-    return this.world.exits.find(e => [e.id,e.name,...e.aliases ?? []].some(
+    return this.context.exits.find(e => [e.id,e.label,...e.aliases ?? []].some(
       s => s && this.key(rawDirection(clean(s))) === this.key(value)))
   }
 
   private direction(input:string) {
-    const go = this.world.verbs.get('go')
+    const go = this.verb('go')
     return go && !go.magic && (this.route(input) || compass.includes(rawDirection(normalize(input))))
   }
 
@@ -126,15 +142,15 @@ export class Parser<S extends Variables> {
   }
   // Prefer an authored name such as 'My Diary'. Otherwise MY refers to a carried item.
   private mine(o: Thing, name: string) {
-    return o.at==='carried' && this.matches(o,name.slice(3))
+    return o.carried && this.matches(o,name.slice(3))
   }
   answer(input: string): Parsed | undefined {
-    const q = this.world.data.pending
+    const q = this.context.pending
     if (!q) return
     const name = clean(input)
-    let matches = q.choices.filter((c,i)=>String(i+1)===input || this.matches(this.world.objects[c.id],name))
+    let matches = q.choices.filter((c,i)=>String(i+1)===input || this.matches(this.context.objects.find(o=>o.id===c.id)!,name))
     if (!matches.length && name.startsWith('my '))
-      matches = q.choices.filter(c=>this.mine(this.world.objects[c.id],name))
+      matches = q.choices.filter(c=>this.mine(this.context.objects.find(o=>o.id===c.id)!,name))
     if (matches.length === 1) {
       const action = {...q.action,[q.field]:matches[0].id}
       return {action, refs:{target:q.targetSource}}
@@ -142,9 +158,8 @@ export class Parser<S extends Variables> {
   }
 
   parse(input: string): Parsed | string | undefined {
-    const {game} = this.world
     if (controls.has(normalize(input).split(' ')[0])) return 'Use host controls on a line of their own.'
-    if (game.parser?.twoWords && input.split(/\s+/).length > 2) return 'Use a verb and one word.'
+    if (this.context.options?.twoWords && input.split(/\s+/).length > 2) return 'Use a verb and one word.'
     if (/^say (?:the )?magic word$/i.test(input)) return 'Which word?'
     const magic = this.verb(unquote(input.replace(speech,'')))
     if (magic?.magic && this.explicit(input,magic)) return {action:{verb:magic.name},refs:{}}
@@ -153,7 +168,7 @@ export class Parser<S extends Variables> {
     // Preserve an exact multiword exit and any literal or other verb.
     const route = action?.verb==='go' ? action.noun : !action && !this.prefix(input) ? input : undefined
     const first = route && normalize(route).split(' ')[0]
-    if (route && first && compass.includes(rawDirection(first)) && this.world.verbs.has('go') &&
+    if (route && first && compass.includes(rawDirection(first)) && this.verb('go') &&
         /\s/.test(route) && !this.route(route) && this.route(first))
       return rephrase
     if (action) return {action,refs:{noun:'input',target:'input'}}
@@ -199,8 +214,8 @@ export class Parser<S extends Variables> {
     let pair = rest.match(/^("[^"]*"|[^"]+?)\s+(on|in|into|with|using|at|to|from|under|through|over|behind|up to|against|by|down|toward|across)\s+(.+)$/i)
     if (pair && !verb.literal) {
       // Prefer a complete visible name such as "the key by the door".
-      const w = this.world
-      const exact = [...w.visible,...w.inventory,...w.packed].some(o =>
+      const w = this.context
+      const exact = w.objects.some(o =>
         [o.name,o.id,...o.aliases??[]].some(name=>clean(name)===clean(rest)))
       if (exact) pair = null
     }
@@ -208,8 +223,8 @@ export class Parser<S extends Variables> {
     // Never strip it if the verb takes no target or the noun names one item.
     if (!pair && !verb.literal && !verb.args) {
       const suffix = rest.match(/^(.+?)\s+(north|east|south|west)$/i)
-      if (suffix && this.world.visible.some(o=>this.matches(o,suffix[2])) &&
-          ![...this.world.visible,...this.world.inventory].some(o=>this.matches(o,rest)))
+      if (suffix && this.context.objects.some(o=>!o.carried && !o.containerId && this.matches(o,suffix[2])) &&
+          !this.context.objects.some(o=>!o.containerId && this.matches(o,rest)))
         return {...a,noun:clean(suffix[1]),preposition:'toward',target:normalize(suffix[2])}
     }
     const main = pair?.[1] ?? rest
@@ -232,7 +247,7 @@ export class Parser<S extends Variables> {
   }
 
   resolve(request: Action, refs: References = {}): ResolvedAction | Question | string {
-    const w = this.world
+    const w = this.context
     const a = {...request}
     if (a.preposition) a.preposition = normalize(a.preposition)
     for (const field of ['noun','target'] as const) {
@@ -248,9 +263,9 @@ export class Parser<S extends Variables> {
         continue
       }
       const carried = field==='noun' && !!this.verb(a.verb)?.inventoryOnly
-      const options = carried ? w.inventory : [...w.visible,...w.inventory,...w.packed]
-      const focus = w.data.focus
-      const byId = direct && Object.hasOwn(w.objects,word)
+      const options = carried ? w.objects.filter(o=>o.carried) : w.objects
+      const focus = w.focus
+      const byId = direct && w.objects.some(o=>o.id===word)
       if (!byId && ['it','them'].includes(name)) {
         if (!focus || !options.some(o=>o.id===focus)) return 'Which object do you mean?'
         a[field] = focus
@@ -266,7 +281,7 @@ export class Parser<S extends Variables> {
       if (!matches.length && refs[field]==='input' && field==='target' && /\s(?:with|using|at|on|in|to|from)\s/i.test(name))
         return rephrase
       if (!matches.length) return refs[field]==='input'
-        ? missing(name,options,carried,w.game.parser?.twoWords) : 'You can’t see that here.'
+        ? missing(name,options,carried,w.options?.twoWords) : 'You can’t see that here.'
       if (matches.length > 1) return {
         field, action:a,
         ...(field==='noun' && a.target && refs.target ? {targetSource:refs.target} : {}),
@@ -277,4 +292,52 @@ export class Parser<S extends Variables> {
     }
     return Object.freeze(a)
   }
+}
+
+/** Interpret words against a detached public view. Parsing never advances the game. */
+export function createParser() {
+  return { parse(input: string, context: ParserContext): ParseResult {
+    if (typeof input !== 'string') throw TypeError('Expected a command string')
+    const parser = new Parser(context)
+    const single = parser.single(input)
+    const command = single.command ?? input.trim()
+    const reject = (message: string, status: 'unknown'|'blocked' = 'unknown', fallback = false): ParseResult =>
+      ({ kind:'unrecognized', message, status, command, fallback, ...(single.compound && {compound:true}) })
+    if (single.compound) return reject(rephrase)
+    if (single.error) return reject(single.error)
+    if (!command) return reject('Try a command.')
+    const answer = parser.answer(command)
+    const local = answer ?? parser.parse(command)
+    if (typeof local === 'string') return reject(local)
+    if (!local || (!answer && !parser.permits(command,local.action)))
+      return reject("I don’t understand '"+command.split(/\s/)[0]+"'",'unknown',!local)
+    const action = local.action
+    if (!validAction(action)) return reject('Try a simpler command.','blocked')
+    if (context.standardLook && action.verb==='look' && action.noun) {
+      const examine = context.verbs.find(v=>v.name==='examine')
+      if (!examine || examine.magic) return reject('Try a simpler command.','blocked')
+      action.verb = 'examine'
+    }
+    const verb = context.verbs.find(v=>v.name===action.verb)
+    if (!verb || !acceptsArguments(verb,action)) return reject('Try a simpler command.','blocked')
+    const resolved = parser.resolve(action,local.refs)
+    if (typeof resolved==='string') return reject(resolved,'blocked')
+    if ('choices' in resolved) return {kind:'clarification',question:resolved}
+    return {kind:'actions',actions:[resolved]}
+  }}
+}
+
+/** Check a proposed single action against the public references offered to a parser. */
+export function permitsAction(text: string, action: Action, context: ParserContext) {
+  if (!validAction(action)) return false
+  const verb = context.verbs.find(v=>v.name===action.verb)
+  return !!verb && acceptsArguments(verb,action) &&
+    (!action.target || context.objects.some(o=>o.id===action.target)) &&
+    (!action.noun || (action.verb==='go' ? context.exits : context.objects).some(o=>o.id===action.noun)) &&
+    new Parser(context).permits(text,action)
+}
+
+/** Only send the public vocabulary to an outside interpreter. */
+export function publicBriefing({verbs, location, exits, objects, question}: ParserContext): Briefing {
+  return structuredClone({verbs,location,exits,objects,question})
 }

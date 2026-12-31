@@ -1,6 +1,6 @@
 {
   "name": "classic-adventure-kit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Write and test classic text adventures in TypeScript or JSON with an interactive fiction engine, a command parser and two terminal players. Runs in browsers and Node.js.",
   "keywords": [
     "text-adventure", "interactive-fiction", "text-adventure-engine", "interactive-fiction-engine",

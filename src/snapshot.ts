@@ -1,6 +1,6 @@
 import { validAction } from './action.ts'
 import { inScope, checkContainers } from './containers.ts'
-import type { Definition, Changes, Room, Snapshot, Thing, Variables, WorldData } from './types.ts'
+import type { Definition, Changes, Location, Snapshot, Thing, Variables, WorldData } from './types.ts'
 
 const validId = (id: unknown) => typeof id === 'string' && /^[a-z0-9][a-z0-9_-]*$/i.test(id)
 const assert: (condition: unknown, message: string) => asserts condition = (condition, message) => {
@@ -15,8 +15,8 @@ function byId<T extends { id: string }>(items: T[]) {
 export function initial<S extends Variables>(game: Definition<S>, seed: number): WorldData<S> {
   assert(validId(game.id) && game.title.trim(), 'Invalid game ID or title')
   const data: WorldData<S> = {
-    version: 1, ...('rules' in game ? {format:'json-rules' as const} : {}), saveVersion: game.saveVersion ?? 1, game: game.id, started: false, room: game.start, turn: 0, random: seed,
-    rooms: byId(game.rooms), objects: byId(game.objects ?? []), state: structuredClone(game.initial)
+    version: 1, ...('rules' in game ? {format:'json-rules' as const} : {}), saveVersion: game.saveVersion ?? 1, game: game.id, started: false, locationId: game.start, turn: 0, random: seed,
+    locations: byId(game.locations), objects: byId(game.objects ?? []), state: structuredClone(game.initial)
   }
   validate(game, data)
   return data
@@ -36,25 +36,25 @@ export function validate<S extends Variables>(game: Definition<S>, data: WorldDa
     assert(Object.hasOwn(data.state, key) && typeof actual === typeof value &&
       (typeof actual === 'boolean' || Number.isSafeInteger(actual)), 'Invalid variable ' + key)
   }
-  const rooms = new Set(game.rooms.map(r => r.id))
+  const locations = new Set(game.locations.map(r => r.id))
   const objects = new Set(game.objects?.map(o => o.id))
-  assert(rooms.has(data.room) && rooms.size === Object.keys(data.rooms).length, 'Unknown room ' + data.room)
+  assert(locations.has(data.locationId) && locations.size === Object.keys(data.locations).length, 'Unknown location ' + data.locationId)
   assert(objects.size === Object.keys(data.objects).length, 'Invalid object count')
   const aliases = (v?: string[]) => v === undefined || (Array.isArray(v) && v.every(a => typeof a === 'string'))
-  for (const id of rooms) {
-    const r = data.rooms[id]
+  for (const id of locations) {
+    const r = data.locations[id]
     assert(validId(id) && !['carried','nowhere'].includes(id) && r?.id === id &&
-      typeof r.name === 'string' && typeof r.description === 'string', 'Invalid room ' + id)
+      typeof r.name === 'string' && typeof r.description === 'string', 'Invalid location ' + id)
     assert(r.exits === undefined || Array.isArray(r.exits), 'Invalid exits')
     if ('rules' in game) {
-      const original=game.rooms.find(room=>room.id===id)!.exits??[]
+      const original=game.locations.find(location=>location.id===id)!.exits??[]
       assert(original.length===(r.exits?.length??0) &&
-        original.every((e,i)=>e.id===r.exits![i].id && e.to===r.exits![i].to),'Changed exit layout in '+id)
+        original.every((e,i)=>e.id===r.exits![i].id && e.destinationId===r.exits![i].destinationId),'Changed exit layout in '+id)
     }
     const ids = new Set()
     for (const e of r.exits ?? []) {
-      assert(validId(e.id) && !ids.has(e.id) && aliases(e.aliases) && rooms.has(e.to) &&
-        (e.name === undefined || typeof e.name === 'string') &&
+      assert(validId(e.id) && !ids.has(e.id) && aliases(e.aliases) && locations.has(e.destinationId) &&
+        (e.label === undefined || typeof e.label === 'string') &&
         (e.hidden === undefined || typeof e.hidden === 'boolean'), 'Invalid exit ' + e.id + ' in ' + id)
       ids.add(e.id)
     }
@@ -64,7 +64,7 @@ export function validate<S extends Variables>(game: Definition<S>, data: WorldDa
     assert(validId(id) && o?.id === id && typeof o.name === 'string' && aliases(o.aliases) &&
       (o.description === undefined || typeof o.description === 'string') &&
       [o.hidden, o.distant, o.portable].every(x => x === undefined || typeof x === 'boolean') &&
-      (rooms.has(o.at) || (o.at.startsWith('in:') && objects.has(o.at.slice(3)) &&
+      (locations.has(o.at) || (o.at.startsWith('in:') && objects.has(o.at.slice(3)) &&
         !data.objects[o.at.slice(3)].at.startsWith('in:')) || o.at === 'carried' || o.at === 'nowhere'), 'Invalid object or placement ' + id)
   }
   checkContainers(game,data)
@@ -79,7 +79,7 @@ export function validate<S extends Variables>(game: Definition<S>, data: WorldDa
   }
 }
 
-const roomFields = ['name','description','exits'] as const
+const locationFields = ['name','description','exits'] as const
 const objectFields = ['name','at','description','aliases','portable','hidden','distant'] as const
 
 // Exit and alias lists are small. Treat each list as one field, ignoring object key order.
@@ -109,10 +109,10 @@ function differences<T extends {id:string}>(definitions: T[], live: Record<strin
 
 /** Each save stands on its own against the same version of the adventure. */
 export function writeSave<S extends Variables>(game: Definition<S>, data: WorldData<S>): Snapshot<S> {
-  const {rooms, objects, ...rest} = data
+  const {locations, objects, ...rest} = data
   return structuredClone({
-    ...rest, version: 2,
-    rooms: differences<Room>(game.rooms,rooms,roomFields),
+    ...rest, version: 3,
+    locations: differences<Location>(game.locations,locations,locationFields),
     objects: differences<Thing>(game.objects ?? [],objects,objectFields)
   })
 }
@@ -133,10 +133,30 @@ function applyChanges<T extends {id:string}>(definitions: T[], changes: Record<s
   return items
 }
 
+/** Old field names are accepted at the storage boundary only. Never rewrite author state. */
+function upgradeSnapshot<S extends Variables>(data: Snapshot<S> | WorldData<S>) {
+  const saved = data as unknown as Record<string,unknown>
+  if ((saved.version === 1 || saved.version === 2) && Object.hasOwn(saved,'rooms')) {
+    const {room, rooms} = saved
+    assert(rooms && typeof rooms==='object' && !Array.isArray(rooms), 'Invalid saved locations')
+    for (const entry of Object.values(rooms)) {
+      if (!Array.isArray(entry?.exits)) continue
+      entry.exits = entry.exits.map(({to,name,...exit}: {to:string;name?:string}) =>
+        ({...exit,destinationId:to,...(name!==undefined && {label:name})}))
+    }
+    saved.locationId = room
+    saved.locations = rooms
+    delete saved.room
+    delete saved.rooms
+    if (saved.version === 2) saved.version = 3
+  }
+  return data
+}
+
 /** Rebuild in declaration order so a database reordering keys cannot change numbered choices. */
 export function readSave<S extends Variables>(game: Definition<S>, data: Snapshot<S> | WorldData<S>): WorldData<S> {
   assert(data?.game === game.id && data.saveVersion === (game.saveVersion ?? 1), 'Incompatible save')
-  const saved = structuredClone(data)
+  const saved = upgradeSnapshot(structuredClone(data))
   // Earlier saves used the same flag for player words and authored substitutions.
   // Preserve word matching, but only echo targets known to have come from the player.
   const q = saved.pending
@@ -148,14 +168,14 @@ export function readSave<S extends Variables>(game: Definition<S>, data: Snapsho
   if (saved.version === 1) {
     validate(game,saved)
     saved.objects = Object.fromEntries((game.objects ?? []).map(({id}) => [id,saved.objects[id]]))
-    saved.rooms = Object.fromEntries(game.rooms.map(({id}) => [id,saved.rooms[id]]))
+    saved.locations = Object.fromEntries(game.locations.map(({id}) => [id,saved.locations[id]]))
     saved.state = {...game.initial,...saved.state}
     return saved
   }
-  assert(saved.version === 2, 'Incompatible save')
+  assert(saved.version === 3, 'Incompatible save')
   const next: WorldData<S> = {
     ...saved, version: 1,
-    rooms: applyChanges<Room>(game.rooms,saved.rooms,roomFields),
+    locations: applyChanges<Location>(game.locations,saved.locations,locationFields),
     objects: applyChanges<Thing>(game.objects ?? [],saved.objects,objectFields)
   }
   // A compatible update may rename a choice while the player is answering.

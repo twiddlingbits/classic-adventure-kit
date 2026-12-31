@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os'
+import { runCommand } from '../src/index.ts'
 import { join } from 'node:path'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { test } from 'node:test'
@@ -27,7 +29,7 @@ test('normal prose wraps on word boundaries in both panels and the text shell',(
 test('LOOK prints the whole room in the stream even with the same scene above it',()=>{
   const data = {
     id:'attic',title:'Attic',initial:{},start:'top',opening:'The door shuts.',
-    rooms:[{id:'top',name:'Attic',description:'Bright rafters.',exits:[{id:'down',to:'top'}]}],
+    locations:[{id:'top',name:'Attic',description:'Bright rafters.',exits:[{id:'down',destinationId:'top'}]}],
     objects:[{id:'lamp',name:'Brass lamp',at:'top'}]
   }
   for (const shell of [host(createSession(defineGame({...data,register(g){g.standard()}})),'.local'),
@@ -47,21 +49,24 @@ test('LOOK prints the whole room in the stream even with the same scene above it
 test('restoring a pending question prints it once with or without the ANSI scene panel',()=>{
   const data = {
     id:'gate',title:'Gate',start:'yard',initial:{},
-    rooms:[{id:'yard',name:'Yard',description:'Two gates.'}],
+    locations:[{id:'yard',name:'Yard',description:'Two gates.'}],
     objects:[{id:'red',name:'Red gate',at:'yard'},{id:'blue',name:'Blue gate',at:'yard'}]
   }
   for (const session of [createSession(defineGame({...data,register(g){g.standard()}})),createSession(loadRules(data))]) {
     session.start()
-    const ask = session.submit('examine gate')
+    const ask = runCommand(session, 'examine gate')
     assert.equal(ask.status,'clarify')
-    const restored = session.restore(session.snapshot())
+    const directory = mkdtempSync(join(tmpdir(),'pending-'))
+    const shell = host(session,directory)
+    shell.input('save')
+    const entry = shell.input('restore')!
+    rmSync(directory,{recursive:true,force:true})
     const view = session.getPlayerView()
-    const entry = panelEntry(restored,view.location)
     assert.equal(entry.besideScene?.withoutPrompt,'Restored.')
     assert.ok(entry.withoutPrompt?.includes('Two gates.'))
     for (const height of [9,10,11,40]) {
       const frame = strip(render(view,[entry],{draft:'',cursor:0,offset:0},80,height))
-      assert.equal(frame.split(view.prompt).length,2)
+      assert.equal(frame.split(view.question!.prompt).length,2)
       assert.equal(frame.split('Two gates.').length,2)
     }
   }
@@ -70,9 +75,9 @@ test('restoring a pending question prints it once with or without the ANSI scene
 test('the terminal and web panel keep earlier stops and literal words after a JSON round trip',()=>{
   const game = defineGame({
     id:'route',title:'A walk',start:'a',initial:{},opening:'Which gate?',
-    rooms:[
-      {id:'a',name:'A',description:'First.',exits:[{id:'east',to:'b'}]},
-      {id:'b',name:'B',description:'Middle.',exits:[{id:'east',to:'c'}]},
+    locations:[
+      {id:'a',name:'A',description:'First.',exits:[{id:'east',destinationId:'b'}]},
+      {id:'b',name:'B',description:'Middle.',exits:[{id:'east',destinationId:'c'}]},
       {id:'c',name:'C',description:'Home.'}
     ],
     register(g){ g.standard(); g.on('enter',()=>g.ok('Home.')) }
@@ -90,9 +95,9 @@ test('the terminal and web panel keep earlier stops and literal words after a JS
   assert.match(draw(40),/Middle\./)
   assert.equal(draw(40).match(/Home\./g)?.length,3)
   assert.match(draw(8),/Home\./)
-  const look = s.submit('look')
+  const look = runCommand(s, 'look')
   assert.equal(panelEntry(look,view.location).besideScene,undefined)
-  const question = {...view,choices:[{id:'gate',name:'Gate'}],prompt:'Which gate?'}
+  const question = {...view,question:{choices:[{id:'gate',name:'Gate'}],prompt:'Which gate?'}}
   const words = strip(render(question,['Which gate?',{text:'Which gate?',withoutPrompt:''}],
     {draft:'',cursor:0,offset:0},80,40))
   assert.equal(words.match(/Which gate\?/g)?.length,2)
@@ -161,7 +166,7 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
   assert.match(r.stdout,/VICTORY/)
   const log=readFileSync(join(saves,'ansi.log'),'utf8')
   assert.match(log,/typescript \| ansi/)
-  assert.match(log,/Room: An iron gate/)
+  assert.match(log,/Description: An iron gate/)
   assert.match(log,/Player note \| #7 .*More detail here\./)
   assert.match(log,/Player note \| #13 .*Liked the ending\./)
   assert.match(log,/> white\n  \[ok \+0\].*"noun":"white"/)

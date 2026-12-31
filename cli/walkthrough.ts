@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { createSession, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
+import { createSession, runCommand, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
 import { reply } from '../src/engine.ts'
 import { validAction } from '../src/action.ts'
 
@@ -22,13 +22,13 @@ export function walkthrough<S extends Variables>(game: Game<S>, data: unknown, o
     const fail = (message:string):never => {throw Error('Step '+(index+1)+' '+JSON.stringify(step)+'\n'+message)}
     if (!record(step) || Object.keys(step).filter(k=>k!=='expect').length!==1) fail('Choose a single input.')
     let result: Result
-    if (typeof step.command==='string' && step.command.trim()) result = session.submit(step.command)
+    if (typeof step.command==='string' && step.command.trim()) result = runCommand(session,step.command)
     else if (validAction(step.action)) result = session.execute(step.action)
     else if (Array.isArray(step.actions) && step.actions.length && step.actions.every(validAction)) result = session.executeLine(step.actions)
     else if (step.control==='undo') result = session.undo()
     else if (step.control==='save') {
       save = session.snapshot()
-      result = reply('ok',{kind:'confirmation',text:'Saved.'})
+      result = reply('ok','Saved.')
     } else if (step.control==='restore' && save) result = session.restore(save)
     else return fail('Invalid input or missing save')
     observe?.(result,session.getPlayerView())
@@ -40,7 +40,7 @@ export function walkthrough<S extends Variables>(game: Game<S>, data: unknown, o
       status:result.status, text:result.text, turn:view.turn, turnsSpent:result.turnsSpent,
       skipped:'skipped' in result ? result.skipped : 0,
       description:view.location.description, objective:view.objective ?? null, location:view.location.id, outcome:view.outcome ?? null, score:view.score ?? null,
-      inventory:view.inventory.map(o=>o.id).sort(), objects:view.objects.map(o=>o.id).sort(),
+      inventory:view.inventory.map(o=>o.id).sort(), objects:view.visibleObjects.map(o=>o.id).sort(),
       exits:view.exits.map(e=>e.id).sort()
     }
     function compare(key:string, expected: unknown, got: unknown) {

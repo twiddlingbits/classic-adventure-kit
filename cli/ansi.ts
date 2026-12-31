@@ -30,10 +30,10 @@ export function titleScreen(view: PlayerView, width:number, height:number) {
 }
 
 export function scene(view:PlayerView) {
-  const list = (choices:PlayerView['objects']) => choices.map(o=>o.name).join(', ')
-  return [view.location.description,'',...(view.objects.length ? ['You see     '+list(view.objects)] : []),
-    'Exits       '+(list(view.exits)||'none known'),'Carrying    '+(list(view.inventory)||'nothing'),
-    ...(view.packed.length ? ['Inside      '+list(view.packed)] : [])]
+  const list = (choices:PlayerView['visibleObjects']) => choices.map(o=>o.name).join(', ')
+  return [view.location.description,'',...(view.visibleObjects.length ? ['You see     '+list(view.visibleObjects)] : []),
+    'Exits       '+(view.exits.map(e=>e.label).join(', ')||'none known'),'Carrying    '+(list(view.inventory)||'nothing'),
+    ...(view.carriedContents.length ? ['Inside      '+list(view.carriedContents)] : [])]
 }
 
 export type Editor = {draft:string; cursor:number; offset:number}
@@ -42,13 +42,13 @@ type Log = (string | PanelEntry)[]
 // Keep complete entries for scrollback and small terminals. Only the latest
 // automatic scene and the pending question can already be on the screen.
 function transcript(log:Log, view:PlayerView, showScene:boolean) {
-  const room = showScene ? log.findLastIndex(line=>typeof line!=='string' && line.besideScene) : -1
-  const question = view.choices.length ? log.findLastIndex(line=>typeof line!=='string' && line.withoutPrompt!==undefined) : -1
+  const latestLocation = showScene ? log.findLastIndex(line=>typeof line!=='string' && line.besideScene) : -1
+  const question = view.question ? log.findLastIndex(line=>typeof line!=='string' && line.withoutPrompt!==undefined) : -1
   return log.map((line,index) => {
     if (typeof line==='string') return line
     if (view.screen!=='play') return line.text
     const beside = line.besideScene
-    const body = index===room && beside && isDeepStrictEqual(beside.location,view.location) ? beside : line
+    const body = index===latestLocation && beside && isDeepStrictEqual(beside.location,view.location) ? beside : line
     return index===question ? body.withoutPrompt ?? body.text : body.text
   })
 }
@@ -61,7 +61,7 @@ export function render(view:PlayerView, log:Log, editor:Editor, columns:number, 
   const head=widthOf(name)+count.length+1<=width ?
     accent+name+reset+' '.repeat(width-widthOf(name)-count.length)+faint+count+reset :
     accent+wrap(name,width)[0]+reset
-  const question=view.choices.length ? wrap(view.prompt,width) : []
+  const question=view.question ? wrap(view.question.prompt,width) : []
   const details=scene(view).flatMap((s,i)=>{
     if (i<2 || width<28) return wrap(s,width)
     const words=wrap(s.slice(12),width-12)
@@ -71,12 +71,12 @@ export function render(view:PlayerView, log:Log, editor:Editor, columns:number, 
   const top=compact ? [head,...(width>=23 && height>=9 ? [faint+'F2 for full scene'+reset] : [])] :
     [...(height>=20?['']:[]),head,'',...details,'']
   const divider=faint+'─'.repeat(width)+reset
-  const room=Math.max(1,height-top.length-2-question.length)
+  const space=Math.max(1,height-top.length-2-question.length)
   const rows=transcript(log,view,!compact).flatMap(s=>wrap(s,width).map(row=>row.startsWith('> ') ? label+row+reset : row))
-  editor.offset=Math.max(0,Math.min(editor.offset,rows.length-room))
+  editor.offset=Math.max(0,Math.min(editor.offset,rows.length-space))
   const end=rows.length-editor.offset
-  const visible=rows.slice(Math.max(0,end-room),end)
-  const pad=visible.at(-1)==='' ? [] : Array(Math.min(1,Math.max(0,room-visible.length))).fill('')
+  const visible=rows.slice(Math.max(0,end-space),end)
+  const pad=visible.at(-1)==='' ? [] : Array(Math.min(1,Math.max(0,space-visible.length))).fill('')
   const chars=Array.from(editor.draft)
   let start=0
   let left=widthOf(chars.slice(0,editor.cursor).join(''))

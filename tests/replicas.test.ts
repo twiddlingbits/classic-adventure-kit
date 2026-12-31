@@ -1,3 +1,5 @@
+import { interpretInput } from './interpret.ts'
+import { runCommand } from '../src/index.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -32,7 +34,7 @@ function store<Save>(open: () => GameSession<Save>) {
     session.restore(JSON.parse(before))
     evaluations++
     const undo = input === 'undo'
-    const move = undo ? undefined : session.submit(input)
+    const move = undo ? undefined : runCommand(session, input)
     const previous = history.at(-1)
     const result = move ?? (previous ? session.restore(JSON.parse(previous)) : session.undo())
     const response = JSON.stringify({revision: expected+1, text:result.text, status:result.status, view:session.getPlayerView()})
@@ -62,7 +64,7 @@ test('fresh replicas retain a question, pronoun, clock, random sequence and line
   run('open gate')
   run('east')
   assert.equal(run('lift roof').view.turn,3)
-  assert.equal(run('examine hive').view.choices.length,2)
+  assert.equal(run('examine hive').view.question.choices.length,2)
   assert.match(run('white').text,/steady humming/)
   assert.match(run('examine it').text,/steady humming/)
   const sound = run('wait')
@@ -104,7 +106,7 @@ test('a structured or interpreted input signals a checkpoint even with local his
   assert.equal(s.execute({verb:'take',noun:'brass-key'}).createsUndoPoint,false)
   assert.equal(s.executeLine([{verb:'open',noun:'gate'}, {verb:'go',noun:'east'}]).createsUndoPoint,true)
   assert.equal(s.execute({verb:'look'}).createsUndoPoint,false)
-  const reply = await s.submitWithParser('linger',async()=>({verb:'wait'}))
+  const reply = await interpretInput(s, 'linger',async()=>({verb:'wait'}))
   assert.equal(reply.createsUndoPoint,true)
   assert.equal(s.undo().status,'blocked')
 })
@@ -133,8 +135,8 @@ test('untyped requests cannot switch between command and structured action APIs'
   s.start()
   const before = s.snapshot()
   const actions = JSON.parse('[{"verb":"wait"}]')
-  assert.throws(() => s.submit(actions), /command string/)
-  await assert.rejects(s.submitWithParser(actions,async()=>null), /command string/)
+  assert.throws(() => runCommand(s, actions), /command string/)
+  await assert.rejects(interpretInput(s, actions,async()=>null), /command string/)
   assert.throws(() => s.executeLine(JSON.parse('"wait"')), /array of actions/)
   assert.throws(() => s.executeLine(JSON.parse('[{"verb":"wait"},"wait"]')), /structured action/)
   assert.deepEqual(s.snapshot(),before)
@@ -143,16 +145,16 @@ test('untyped requests cannot switch between command and structured action APIs'
 test('a database reordering JSON keys cannot change the meaning of a numbered choice', () => {
   const live = replica()
   live.start()
-  live.submit('open gate')
-  live.submit('east')
+  runCommand(live, 'open gate')
+  runCommand(live, 'east')
   const saved = live.snapshot()
   saved.objects = {red:{description:'Soft buzzing.'},white:{description:'A steady humming in the hive.'}}
-  saved.rooms.orchard = {name:'Bee garden'}
+  saved.locations.orchard = {name:'Bee garden'}
   live.restore(saved)
-  saved.rooms = Object.fromEntries(Object.entries(saved.rooms).reverse())
+  saved.locations = Object.fromEntries(Object.entries(saved.locations).reverse())
   const resumed = replica()
   resumed.restore(saved)
   assert.deepEqual(resumed.getPlayerView(),live.getPlayerView())
-  assert.deepEqual(resumed.submit('examine hive'),live.submit('examine hive'))
-  assert.match(resumed.submit('1').text,/steady humming/)
+  assert.deepEqual(runCommand(resumed, 'examine hive'),runCommand(live, 'examine hive'))
+  assert.match(runCommand(resumed, '1').text,/steady humming/)
 })

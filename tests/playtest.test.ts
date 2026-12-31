@@ -1,3 +1,4 @@
+import { runCommand } from '../src/index.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
@@ -83,7 +84,7 @@ test('the recorder writes immediately, strips terminal controls and cannot inter
   let text=''
   const original=createSession(aviary)
   original.start()
-  assert.equal(original.submit('look').results[0].action,undefined)
+  assert.equal(runCommand(original, 'look').results[0].action,undefined)
   const s=createSession(aviary,{traceActions:true})
   const warn=t.mock.method(console,'error',()=>{})
   const shell=host(s,'.local',playtestRecorder(chunk=>{
@@ -91,7 +92,7 @@ test('the recorder writes immediately, strips terminal controls and cannot inter
     text+=chunk
   }))
   shell.start()
-  assert.match(text,/Room: Moonlight/)
+  assert.match(text,/Description: Moonlight/)
   shell.input('x grille')
   assert.match(text,/Brass filings/)
   shell.input('oops\x1b[31m')
@@ -106,7 +107,7 @@ test('the recorder writes immediately, strips terminal controls and cannot inter
 })
 
 test('missing names only suggest public, eligible objects in both formats',()=>{
-  const base={ id:'locks',title:'Locks',rooms:[{id:'hall',name:'Hall',description:'A hall.'}],
+  const base={ id:'locks',title:'Locks',locations:[{id:'hall',name:'Hall',description:'A hall.'}],
     start:'hall',initial:{},objects:[
       {id:'hidden',name:'Ruby key',at:'hall',hidden:true},
       {id:'unseen',name:'Old key',at:'nowhere'},
@@ -120,21 +121,21 @@ test('missing names only suggest public, eligible objects in both formats',()=>{
   const json=loadRules({...base,actions:{use:{inventoryOnly:true,rules:[{text:'OK'}]}}})
   for(const s of [createSession(ts),createSession(json)]) {
     s.start()
-    const reply=s.submit('x green key')
+    const reply=runCommand(s, 'x green key')
     assert.match(reply.text,/green key.*brass key.*silver key/)
     assert.doesNotMatch(reply.text,/ruby|old/i)
     assert.equal(reply.results.length,1)
     assert.equal(reply.turnsSpent,0)
-    assert.equal(s.submit('x brasskey').text,"You can’t see 'brasskey' here. Try 'brass key'.")
-    assert.equal(s.submit('use gold key').text,"You aren’t carrying 'gold key'. Try 'silver key'.")
-    assert.equal(s.submit('exaine silver key').text,"I don’t understand 'exaine'")
+    assert.equal(runCommand(s, 'x brasskey').text,"You can’t see 'brasskey' here. Try 'brass key'.")
+    assert.equal(runCommand(s, 'use gold key').text,"You aren’t carrying 'gold key'. Try 'silver key'.")
+    assert.equal(runCommand(s, 'exaine silver key').text,"I don’t understand 'exaine'")
     assert.equal(s.getPlayerView().turn,0)
   }
 })
 
 test('direct actions and old saves keep private references out of replies and logs in both formats',()=>{
   const base={ id:'latch',title:'Latch',start:'hall',initial:{},
-    rooms:[{id:'hall',name:'Hall',description:'A hall.'}],
+    locations:[{id:'hall',name:'Hall',description:'A hall.'}],
     objects:[{id:'gold',name:'Gold lock',at:'hall'}, {id:'iron',name:'Iron lock',at:'hall'},
       {id:'secret-key',name:'Secret key',at:'nowhere'}]}
   const hidden={verb:'take',noun:'secret-key'}
@@ -149,7 +150,9 @@ test('direct actions and old saves keep private references out of replies and lo
     const h=host(s,'.local',playtestRecorder(chunk=>{ log+=chunk }))
     h.start()
     assert.equal(s.execute(hidden).text,'You can’t see that here.')
-    assert.match(s.execute(ambiguous).text,/Which/)
+    assert.equal(s.execute(ambiguous).text,'You can’t see that here.')
+    // Set up an unfinished request outside this playtest's transcript.
+    assert.match(runCommand(s, 'turn lock with secret-key').text,/Which/)
     const current=s.snapshot()
     current.pending!.targetSource="phrase"
     s.restore(current)
@@ -162,6 +165,12 @@ test('direct actions and old saves keep private references out of replies and lo
     assert.match(h.input('turn lock with red key')!.text,/Which lock/)
     s.restore(s.snapshot())
     assert.match(h.input('iron')!.text,/red key/)
+    assert.equal(h.view().question,undefined)
+    assert.equal(s.snapshot().pending,undefined)
+    h.input('turn lock')
+    assert.ok(h.view().question)
+    h.input('take pencil')
+    assert.equal(h.view().question,undefined)
     assert.equal(h.view().turn,0)
   }
 })
@@ -169,8 +178,8 @@ test('direct actions and old saves keep private references out of replies and lo
 test('two-word mode never suggests an unplayable multiword name',()=>{
   const s=createSession({...aviary,parser:{twoWords:true}})
   s.start()
-  assert.equal(s.submit('x brasskey').text,"You can’t see 'brasskey' here.")
-  assert.match(s.submit('x brass').text,/Nothing special/)
+  assert.equal(runCommand(s, 'x brasskey').text,"You can’t see 'brasskey' here.")
+  assert.match(runCommand(s, 'x brass').text,/Nothing special/)
 })
 
 test('literal action traces cannot insert terminal controls or fake log rows',()=>{

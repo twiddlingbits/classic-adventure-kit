@@ -9,17 +9,22 @@ export type Action = {
   literal?: string
 }
 export type Choice = { id: string; name: string }
+export type ExitView = { id: string; label: string }
+export type LocationView = { id: string; name: string; description: string }
+export type LocationSnapshot = LocationView & { visibleObjects: Choice[]; exits: ExitView[] }
+export type Clarification = { prompt: string; choices: Choice[] }
 export type PlayerView = {
   screen: 'title' | 'play' | 'end'; title: string; titleArt?: string
-  location: { id: string; name: string; description: string }
-  packed: (Choice & {inside:string})[]
-  objects: Choice[]; inventory: Choice[]; exits: Choice[]
+  location: LocationView
+  carriedContents: (Choice & {containerId:string})[]
+  visibleObjects: Choice[]; inventory: Choice[]; exits: ExitView[]
   turn: number; score?: number; objective?: string; outcome?: Outcome
-  prompt: string; choices: Choice[]
+  question?: Clarification
 }
-/** Each part is labeled where it is produced. Only automatic descriptions use
- * "room". An explicit LOOK is an ordinary reply to the player's command. */
-export type ReplyPart = { kind: 'story' | 'room' | 'prompt' | 'confirmation'; text: string }
+/** Capture public details when the description is produced. Later actions may change the view. */
+export type ReplyPart =
+  | { type: 'text'; text: string }
+  | { type: 'location'; source: 'automatic' | 'reply'; location: LocationSnapshot }
 export type Result = {
   parts: ReplyPart[]
   messages: string[]; text: string; status: Status; turnsSpent: number
@@ -33,11 +38,25 @@ export type Briefing = {
     name: string; aliases: string[]; meaning?: string
     args?: 'none' | 'noun'; literal?: boolean; magic?: boolean; inventoryOnly?: boolean
   }[]
-  location: PlayerView['location']; exits: (Choice & {aliases?:string[]})[]
-  objects: (Choice & { aliases: string[]; carried: boolean; inside?:string })[]
-  question?: { prompt: string; choices: Choice[] }
+  location: PlayerView['location']; exits: (ExitView & {aliases?:string[]})[]
+  objects: (Choice & { aliases: string[]; carried: boolean; containerId?:string })[]
+  question?: Clarification
 }
-export type Interpreter = (command: string, briefing: Briefing) => Promise<Action | null>
+export type Question = Clarification & {
+  action: Action; field: 'noun' | 'target'
+  targetSource?: 'input' | 'phrase'
+}
+/** For the local parser only. Use publicBriefing() for an external service. */
+export type ParserContext = Briefing & {
+  options?: { twoWords?: boolean; threeLetters?: boolean }
+  standardLook: boolean
+  pending?: Question
+  focus?: string
+}
+export type ParseResult =
+  | { kind: 'actions'; actions: Action[] }
+  | { kind: 'clarification'; question: Question }
+  | { kind: 'unrecognized'; status: 'unknown' | 'blocked'; message: string; command: string; fallback: boolean; compound?: boolean }
 
 /** Keep the pre-input save for undo when true. Always persist the new save,
  * including after a free clarification or a change of pronoun focus. */
@@ -51,13 +70,13 @@ export interface GameSession<Save> {
   readonly format: 'typescript' | 'json-rules'
   start(): Result
   getPlayerView(): PlayerView
-  getBriefing(): Briefing
+  getParserContext(): ParserContext
+  rememberClarification(question: Question | undefined): void
+  unknown(verb: string): Result
   verbs(): Briefing['verbs']
 
   execute(action: Action): InputResult
   executeLine(actions: Action[]): InputResult<LineResult>
-  submit(text: string): InputResult<LineResult>
-  submitWithParser(text: string, interpret: Interpreter): Promise<InputResult<LineResult>>
 
   snapshot(): Save
   /** Validate before replacing the current playthrough. Clears local undo history. */

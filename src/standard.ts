@@ -7,14 +7,14 @@ export type StandardVerb = 'go' | 'take' | 'drop' | 'look' | 'examine' | 'invent
 export function registerStandard<S extends Variables>(g: World<S>, names: StandardVerb[] | undefined, timing: Timing) {
   function add(name: StandardVerb, aliases:string, run:Handler, turns?:number) {
     if (names && !names.includes(name)) return
-    const args = name==='put' ? undefined : name==='wait' || name==='inventory' ? 'none' : 'noun'
+    const args = name==='put' ? undefined : name==='look' || name==='wait' || name==='inventory' ? 'none' : 'noun'
     g.action(name+aliases,run,{args,turns:timing.turns ?? turns})
     g.verbs.get(name)!.standard = true
   }
-  add('look','|l|look around', () => g.ok(g.describe()), 0)
+  add('look','|l|look around', () => { g.showLocation('reply'); return g.ok() }, 0)
   add('inventory','|i|inv|check inventory|check my inventory', () => g.ok('Carrying: ' +
     (g.inventory.map(o => o.name).join(', ') || 'nothing') +
-    (g.packed.length ? '\nInside: '+g.packed.map(o=>o.name).join(', ') : '')), 0)
+    (g.carriedContents.length ? '\nInside: '+g.carriedContents.map(o=>o.name).join(', ') : '')), 0)
   add('examine','|x|look at|read', a => g.examine(a.noun), 0)
   add('take','|get|pick up', a => g.take(a.noun))
   add('drop','|put down', a => g.drop(a.noun))

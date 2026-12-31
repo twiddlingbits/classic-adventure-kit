@@ -1,8 +1,10 @@
 import type { GameSession, InputResult } from './host-interface.ts'
-import type { Action, Interpreter, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
+import type { Action, Question, LineResult, Result, Snapshot, Variables, WorldData } from './types.ts'
 import { Engine, output, reply, type Game } from './engine.ts'
-import { Parser, rephrase, type References } from './parser.ts'
-import { acceptsArguments, validAction } from './action.ts'
+import { validateVocabulary } from './parser.ts'
+export { createParser, permitsAction, publicBriefing } from './parser.ts'
+export { runCommand, runParsed } from './commands.ts'
+import { validAction } from './action.ts'
 import { readSave, validate, writeSave } from './snapshot.ts'
 export * from './types.ts'
 export { panelEntry, type PanelEntry } from './presentation.ts'
@@ -28,7 +30,7 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
   const seed = options.seed ?? Math.floor(Math.random()*0x100000000)
   const history: Snapshot<S>[] = []
   let engine = new Engine(game,seed,options.traceActions)
-  let parser = new Parser(engine.world)
+  validateVocabulary(engine.world.vocabulary(),game)
   let currentSave = writeSave(game,engine.world.data)
   let busy = false
   function available() { if (busy) throw Error('A command is already in progress') }
@@ -39,12 +41,6 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     engine.world.data = {...next,state:current}
   }
   const snapshot = () => structuredClone(currentSave)
-  function restored(confirmation:string): Result {
-    const pending = engine.world.data.pending
-    return reply('ok',{kind:'confirmation',text:confirmation},
-      {kind:'room',text:engine.world.describe()},
-      ...(pending ? [{kind:'prompt' as const,text:pending.prompt}] : []))
-  }
   function commit<T extends Result>(before: Snapshot<S>, result: T, remember = true): InputResult<T> {
     validate(game,engine.world.data)
     const after = writeSave(game,engine.world.data)
@@ -68,39 +64,14 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     } finally { busy = false }
   }
 
-  function textInput(text: string) {
-    if (typeof text !== 'string') throw TypeError('Expected a command string')
-    return text
-  }
-  function hasIds(a: Action) {
+  function dispatch(action: Action): Result {
     const w = engine.world
-    return (!a.target || Object.hasOwn(w.objects,a.target)) &&
-      (!a.noun || (a.verb==='go' ? w.exits.some(e=>e.id===a.noun) : Object.hasOwn(w.objects,a.noun)))
-  }
-  // A host can supply IDs directly. Only words and aliases need interpretation.
-  function dispatch(action: Action, refs?: References): Result {
     const unavailable = engine.unavailable()
     if (unavailable) return unavailable
-    if (!validAction(action)) return engine.unknown('')
-    const w = engine.world
-    let v = w.verbs.get(action.verb) ?? parser.verb(action.verb)
-    if (v?.standard && v.name==='look' && action.noun) {
-      v = w.verbs.get('examine')
-      if (!v || v.magic) return reply('blocked','Try a simpler command.')
-    }
-    if (!v) return engine.unknown(action.verb)
-    if (!acceptsArguments(v,action)) return reply('blocked','Try a simpler command.')
-    const request = {...action,verb:v.name}
-    if (action.preposition) request.preposition = action.preposition.trim().toLowerCase()
-    const resolved = !refs && hasIds(request) ? request : parser.resolve(request,refs)
     delete w.data.pending
-    if (typeof resolved==='string') return reply('blocked',resolved)
-    if ('choices' in resolved) {
-      w.data.pending = resolved
-      return {...reply('clarify',{kind:'prompt',text:resolved.prompt}),choices:structuredClone(resolved.choices)}
-    }
-    const result = engine.execute(resolved)
-    if (resolved.noun && resolved.verb!=='go' && result.status!=='blocked') w.data.focus = resolved.noun
+    const result = engine.execute(action)
+    if (action?.noun && action.verb!=='go' && result.status!=='blocked' && result.status!=='unknown'
+        && Object.hasOwn(w.objects,action.noun)) w.data.focus = action.noun
     return result
   }
   function line(actions: Action[]) {
@@ -116,50 +87,23 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
     if (actions.length > results.length) result.skipped = actions.length - results.length
     return result
   }
-  function read(input: string) {
-    const unavailable = engine.unavailable()
-    if (unavailable) return summary([unavailable])
-    const single = parser.single(input)
-    if (single.compound) return {
-      ...summary([reply('unknown',rephrase)]), compound:true as const
-    }
-    if (single.error) return summary([reply('unknown',single.error)])
-    const command = single.command
-    if (!command) return summary([])
-    const answer = parser.answer(command)
-    const local = answer ?? parser.parse(command)
-    if (typeof local==='string') return summary([reply('unknown',local)])
-    if (!local) return command
-    return summary([answer || parser.permits(command,local.action)
-      ? dispatch(local.action,local.refs) : engine.unknown(command.split(/\s/)[0])])
-  }
-  function proposal(command: string, action: Action | null) {
-    // Never resolve a model's guess against the player's local pronoun memory.
-    const known = validAction(action) && engine.world.verbs.has(action.verb) && hasIds(action)
-    return summary([known && parser.permits(command,action)
-      ? dispatch(action) : engine.unknown(command.split(/\s/)[0])])
-  }
-  async function submitWithParser(text: string, interpret: Interpreter) {
-    available()
-    const before = currentSave
-    busy = true
-    try {
-      const parsed = read(textInput(text))
-      if (typeof parsed!=='string') return commit(before,parsed)
-      let action: Action | null = null
-      try { action = await interpret(parsed, engine.world.briefing()) }
-      catch { /* Keep the original unknown command reply. */ }
-      return commit(before,proposal(parsed,action))
-    } catch (error) {
-      replace(readSave(game,before))
-      throw error
-    } finally { busy = false }
-  }
   return {
     gameId: game.id, help: game.help, format:'rules' in game ? 'json-rules' : 'typescript',
     start: () => transaction(()=>engine.start(),false),
     getPlayerView: () => engine.world.view(),
-    getBriefing: () => engine.world.briefing(),
+    getParserContext: () => engine.world.parserContext(),
+    rememberClarification(question: Question | undefined) {
+      transaction(()=>{
+        if (!question) {
+          delete engine.world.data.pending
+          return reply('ok')
+        }
+        if (question.choices.some(c=>!engine.world.inScope(c.id))) throw Error('Hidden pending choice')
+        engine.world.data.pending = structuredClone(question)
+        return reply('clarify')
+      },false)
+    },
+    unknown: verb => transaction(()=>engine.unknown(verb),false),
     verbs: () => engine.world.vocabulary(),
     execute: (a: Action) => transaction(()=>dispatch(a)),
     executeLine(actions) {
@@ -169,20 +113,16 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
       }
       return transaction(()=>line(actions))
     },
-    submit: text => transaction(()=>{
-      const parsed = read(textInput(text))
-      return typeof parsed==='string' ? proposal(parsed,null) : parsed
-    }),
-    submitWithParser, snapshot,
+    snapshot,
     inspectWorld: () => structuredClone(engine.world.data),
     undo() {
       available()
       const prev = history.at(-1)
-      if (!prev) return reply('blocked','Nothing to undo.')
+      if (!prev) return reply('blocked')
       replace(readSave(game,prev))
       history.pop()
       currentSave = prev
-      return restored('Undone.')
+      return reply('ok')
     },
     restore(data: Snapshot<S> | WorldData<S>) {
       available()
@@ -204,17 +144,16 @@ export function createSession<S extends Variables>(game: Game<S>, options: {seed
         throw error
       }
       history.length = 0
-      return restored('Restored.')
+      return reply('ok')
     },
     reset() {
       available()
       const fresh = new Engine(game,seed,options.traceActions)
-      const freshParser = new Parser(fresh.world)
+      validateVocabulary(fresh.world.vocabulary(),game)
       const result = fresh.start()
       validate(game,fresh.world.data)
       currentSave = writeSave(game,fresh.world.data)
       engine = fresh
-      parser = freshParser
       history.length = 0
       return result
     }

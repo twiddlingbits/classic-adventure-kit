@@ -1,9 +1,9 @@
-import type { Action, Choice, Outcome } from './host-interface.ts'
+import type { Question, Action, Choice, Outcome } from './host-interface.ts'
 export type * from './host-interface.ts'
 
 export type Variables = Record<string, number | boolean>
-export type Exit = { id: string; to: string; name?: string; aliases?: string[]; hidden?: boolean }
-export type Room = { id: string; name: string; description: string; exits?: Exit[] }
+export type Exit = { id: string; destinationId: string; label?: string; aliases?: string[]; hidden?: boolean }
+export type Location = { id: string; name: string; description: string; exits?: Exit[] }
 export type Thing = {
   id: string; name: string; at: string; description?: string; aliases?: string[]
   portable?: boolean; hidden?: boolean; distant?: boolean
@@ -16,7 +16,7 @@ export type Definition<S extends Variables> = {
   saveVersion?: number
   opening?: string
   start: string
-  rooms: Room[]
+  locations: Location[]
   objects?: Thing[]
   initial: S
   containers?: Record<string, {
@@ -25,22 +25,18 @@ export type Definition<S extends Variables> = {
   parser?: { twoWords?: boolean; threeLetters?: boolean }
 }
 export type { Adventure } from './typescript/game.ts'
-export type Question = {
-  prompt: string; choices: Choice[]; action: Action; field: 'noun' | 'target'
-  targetSource?: 'input' | 'phrase'
-}
 /** Full in-memory world, also the version 1 save format. */
 export type WorldData<S extends Variables> = {
-  version: 1; format?: 'json-rules'; saveVersion: number; game: string; state: S; room: string; turn: number; random: number
-  rooms: Record<string, Room>; objects: Record<string, Thing>
+  version: 1; format?: 'json-rules'; saveVersion: number; game: string; state: S; locationId: string; turn: number; random: number
+  locations: Record<string, Location>; objects: Record<string, Thing>
   started: boolean; score?: number; objective?: string; outcome?: Outcome
   focus?: string; pending?: Question
 }
 /** Missing fields inherit their definition. Null clears an optional field. */
 export type Changes<T> = Partial<{ [K in Exclude<keyof T, 'id'>]: T[K] | null }>
-export type Snapshot<S extends Variables> = Omit<WorldData<S>, 'version' | 'rooms' | 'objects'> & {
-  version: 2
-  rooms: Record<string, Changes<Room>>
+export type Snapshot<S extends Variables> = Omit<WorldData<S>, 'version' | 'locations' | 'objects'> & {
+  version: 3
+  locations: Record<string, Changes<Location>>
   objects: Record<string, Changes<Thing>>
 }
 export type EventName = 'start' | 'leave' | 'enter' | 'after' | 'turnEnd' | 'end'

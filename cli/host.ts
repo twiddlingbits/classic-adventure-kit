@@ -2,11 +2,18 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 export { plain } from './text.ts'
 import type { GameSession, LineResult, Result } from '../src/host-interface.ts'
+import { runCommand } from '../src/commands.ts'
+import { reply } from '../src/engine.ts'
 import { panelEntry, type PanelEntry } from '../src/presentation.ts'
 import type { PlaytestRecorder } from './playtest.ts'
 
 export function host<Save>(session: GameSession<Save>, saves: string, record?: PlaytestRecorder) {
   const title = session.getPlayerView().title
+  function acknowledge(result: Result, text: string) {
+    if (result.status==='blocked') return reply('blocked','Nothing to undo.')
+    const {location,visibleObjects,exits} = session.getPlayerView()
+    return reply('ok',text,{type:'location',source:'automatic',location:{...location,visibleObjects,exits}})
+  }
   function run(command: string): Result | LineResult | string | null {
     if (/^quit$/i.test(command)) return null
     if (/^help$/i.test(command)) {
@@ -16,7 +23,7 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
         'SAVE [slot], RESTORE [slot], LOAD [slot], UNDO, RESTART, QUIT.',
         record ? '/note <comment> adds a player note to the playtest log.' : ''].filter(Boolean).join('\n')
     }
-    if (/^undo$/i.test(command)) return session.undo()
+    if (/^undo$/i.test(command)) return acknowledge(session.undo(), 'Undone.')
     if (/^restart$/i.test(command)) return session.reset()
     const control = /^(save|restore|load)(?:\s+(.+))?$/i.exec(command)
     if (control) {
@@ -31,9 +38,9 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
         renameSync(temporary,file)
         return 'Saved.'
       }
-      return session.restore(JSON.parse(readFileSync(file,'utf8')))
+      return acknowledge(session.restore(JSON.parse(readFileSync(file,'utf8'))), 'Restored.')
     }
-    return session.submit(command)
+    return runCommand(session,command)
   }
   function display(text:string) {
     if (session.getPlayerView().outcome) {
@@ -59,6 +66,17 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
       const text = typeof reply==='string' || reply===null ? reply :
         /^undo$/i.test(command) ? reply.text : display(reply.text)
       const view = session.getPlayerView()
+      if (view.question && result?.status==='ok' && /^(undo|restore|load)\b/i.test(command)) {
+        const entry = panelEntry(result,view.location)
+        entry.withoutPrompt = entry.text
+        entry.text += '\n\n'+view.question.prompt
+        if (entry.besideScene) {
+          entry.besideScene.withoutPrompt = entry.besideScene.text
+          entry.besideScene.text += '\n\n'+view.question.prompt
+        }
+        record?.({line,text:entry.text,result,view})
+        return entry
+      }
       record?.({line, text, result, view})
       if (text===null) return null
       return result && view.screen==='play' ? panelEntry(result,view.location) : {text}

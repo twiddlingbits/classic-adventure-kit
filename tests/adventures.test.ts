@@ -1,3 +1,4 @@
+import { runCommand } from '../src/index.ts'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -26,12 +27,12 @@ for (const [id,dir] of ports) for(const file of ['game.ts','adventure.json']) {
     session.start()
     let seed=147
     for (const known of [null,solutions[id].split('|')[0]]) {
-      if (known) session.submit(known)
+      if (known) runCommand(session, known)
       const before=session.snapshot()
       for (let i=0;i<12;i++) {
         seed=(Math.imul(seed,1664525)+1013904223)>>>0
         const command='qzx'+seed.toString(36)+' '+['moon','123!?','@', 'wrong door'][i%4]+(i%2?' then wait':'')
-        const reply=session.submit(command)
+        const reply=runCommand(session, command)
         assert.equal(reply.status,'unknown',command)
         assert.equal(reply.results.length,1)
         assert.equal(reply.turnsSpent,0)
@@ -58,8 +59,8 @@ function testRoute(dir:string, file:string, label:string, solution:string, requi
       const replica=createSession(game,{seed:99,undoLimit:0})
       replica.restore(JSON.parse(stored))
       assert.deepEqual(replica.inspectWorld(),local.inspectWorld(),command)
-      const result=replica.submit(command)
-      assert.deepEqual(result,local.submit(command),command)
+      const result=runCommand(replica, command)
+      assert.deepEqual(result,runCommand(local, command),command)
       replies.push(result.text)
       assert.deepEqual(replica.getPlayerView(),local.getPlayerView(),command)
       stored=JSON.stringify(replica.snapshot())
