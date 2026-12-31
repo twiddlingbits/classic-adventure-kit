@@ -7,7 +7,7 @@ function action({ verb, targetId, parameters }) {
     case 'play': case 'perform': return { verb, literal: parameters.beats.join(' ') };
     case 'strike': return { verb, noun: parameters.aim === 'eye' ? 'eye' : 'dragon' };
     case 'pay':
-      return { verb: 'give', noun: parameters?.item ?? 'snack', preposition: 'to', target: targetId };
+      return { verb: 'give', noun: parameters.item, preposition: 'to', target: targetId };
     case 'put': return { verb, noun: parameters.item, preposition: 'in', target: targetId };
     case 'throw': return { verb, noun: parameters.item, preposition: 'at', target: targetId };
     case 'insert-fare': return { verb, noun: parameters.item, preposition: 'in', target: targetId };

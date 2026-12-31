@@ -2,7 +2,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { hollow, hollowId, loadGame, ports } from '../../games.ts';
-import { createSession } from '../../../src/index.ts';
+import { createSession, runCommand } from '../../../src/index.ts';
 import { actions } from './actions.mjs';
 
 const fixtures = new URL('./reference/', import.meta.url);
@@ -35,7 +35,7 @@ function perform(session, step) {
   }
   if (commands) {
     const text = step.text ?? step.mechanics;
-    const result = session.submit(text);
+    const result = runCommand(session, text);
     if (!result.compound) return result;
     // The historical transcripts include multi-action lines. Verify the free
     // refusal, then replay their explicit equivalents as individual inputs.
@@ -45,13 +45,15 @@ function perform(session, step) {
     if (!inputs) throw Error('Unmapped historical command: ' + text);
     let answer;
     for (const command of inputs) {
-      answer = session.submit(command);
+      answer = runCommand(session, command);
       if (answer.status !== 'ok') break;
     }
     return answer;
   }
-  // The ferry's numbered reply answers an actual question in the session.
-  if (step.text === '1') return session.submit(step.text);
+  // The ferry passenger hasn't chosen an item yet. Let the host ask which
+  // snack they mean and resolve the numbered answer to an object ID.
+  if (step.text === '1' || step.proposals.some(p => p.verb === 'pay' && !p.parameters?.item))
+    return runCommand(session, step.text);
   const line = actions(step);
   if (!line.length) throw Error('Unmapped input ' + step.text);
   return line.length === 1 ? session.execute(line[0]) : session.executeLine(line);
@@ -71,7 +73,7 @@ function inspect(session, expected, step, result) {
     .filter(([, item]) => item.at.startsWith('in:'))
     .map(([id, item]) => [id, item.at.slice(3)]));
   check('inside', expected.inside, inside);
-  check('objects', expected.objects, ids(view.objects));
+  check('objects', expected.objects, ids(view.visibleObjects));
   check('exits', expected.exits, ids(view.exits));
   check('outcome', expected.outcome, view.outcome ?? null);
   if (expected.score !== null) check('score', expected.score, view.score);

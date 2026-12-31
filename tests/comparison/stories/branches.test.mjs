@@ -3,7 +3,7 @@ import { hollow, loadGame, ports } from '../../games.ts';
 // Keep the action sequence and expectations independent of the TypeScript rules.
 import assert from 'node:assert/strict';
 import test, {describe} from 'node:test';
-import { createSession } from '../../../src/index.ts';
+import { createSession, runCommand } from '../../../src/index.ts';
 
 for (const format of ['typescript','json-rules']) describe(format,()=>{
   async function open(folder) {
@@ -21,10 +21,12 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
 
   test('the ferry accepts an explicitly chosen snack even if the other is carried', async () => {
     const s = await open('night-ferry');
-    assert.equal(s.submit('offer snack').status, 'clarify');
+    assert.equal(runCommand(s, 'offer snack').status, 'clarify');
+    assert.deepEqual(s.getPlayerView().question.choices.map(c => c.id), ['pear', 'bun']);
     act(s, 'take', 'pear');
-    assert.equal(s.submit('offer snack to ferryman').status, 'clarify');
-    assert.equal(s.submit('pear').status, 'ok');
+    assert.equal(s.getPlayerView().question, undefined);
+    assert.equal(runCommand(s, 'offer snack to ferryman').status, 'clarify');
+    assert.equal(runCommand(s, 'pear').status, 'ok');
     assert.equal(s.inspectWorld().objects.pear.at, 'nowhere');
     assert.equal(s.inspectWorld().objects.bun.at, 'landing');
   });
@@ -97,7 +99,7 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
     s.restore(save);
     assert.equal(s.getPlayerView().location.id, 'deck');
     assert.equal(s.inspectWorld().objects.reed.at, 'in:chamber');
-    assert.ok(!s.getPlayerView().objects.some(o => o.id === 'reed'));
+    assert.ok(!s.getPlayerView().visibleObjects.some(o => o.id === 'reed'));
     act(s, 'take', 'reed', 'blocked');
     act(s, 'open', 'chamber');
     act(s, 'take', 'reed');
@@ -126,14 +128,14 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
     act(s, 'go', 'sit');
     const view = s.getPlayerView();
     assert.deepEqual(view.exits.map(e => e.id).sort(), ['east', 'stand']);
-    assert.deepEqual(view.objects.map(o => o.id).sort(), ['bench', 'notice', 'token']);
+    assert.deepEqual(view.visibleObjects.map(o => o.id).sort(), ['bench', 'notice', 'token']);
     act(s, 'take', 'token');
     act(s, 'drop', 'token');
     act(s, 'go', 'stand');
     act(s, 'take', 'token');
     act(s, 'go', 'sit');
     act(s, 'go', 'east');
-    assert.equal(s.snapshot().room, 'platform');
+    assert.equal(s.snapshot().locationId, 'platform');
     assert.equal(s.inspectWorld().objects.token.at, 'carried');
   });
 
@@ -189,21 +191,21 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
       act(s, 'go', 'jump', 'attention');
       act(s, verb, noun, 'ended');
       assert.equal(s.snapshot().outcome, 'defeat');
-      assert.equal(s.snapshot().room, 'lair');
+      assert.equal(s.snapshot().locationId, 'lair');
       assert.equal(s.snapshot().state.caught, true);
     }
     s.restore(ledge);
     act(s, 'go', 'jump', 'attention');
     act(s, 'strike', 'dragon', 'ended');
     assert.equal(s.snapshot().outcome, 'defeat');
-    assert.equal(s.snapshot().room, 'lair');
+    assert.equal(s.snapshot().locationId, 'lair');
     assert.equal(s.snapshot().state.exposed, true);
   });
 
   test('a deliberately aimed attack from the ground hits armor', async () => {
     const s = await open('one-heartbeat');
     act(s, 'take', 'sword');
-    assert.equal(s.submit('stab the dragon in the eye').outcome, 'defeat');
+    assert.equal(runCommand(s, 'stab the dragon in the eye').outcome, 'defeat');
     assert.equal(s.snapshot().state.exposed, true);
   });
 
@@ -219,14 +221,14 @@ for (const format of ['typescript','json-rules']) describe(format,()=>{
     act(s, 'go', 'west');
     act(s, 'extinguish', 'lamp');
     act(s, 'go', 'east', 'attention');
-    assert.equal(s.snapshot().room, 'roost');
-    assert.deepEqual(s.getPlayerView().objects.map(o => o.id), ['pool-mouth']);
+    assert.equal(s.snapshot().locationId, 'roost');
+    assert.deepEqual(s.getPlayerView().visibleObjects.map(o => o.id), ['pool-mouth']);
     act(s, 'wait');
     act(s, 'go', 'east', 'blocked');
-    assert.equal(s.snapshot().room, 'roost');
+    assert.equal(s.snapshot().locationId, 'roost');
     act(s, 'go', 'west');
     act(s, 'go', 'west');
-    assert.equal(s.snapshot().room, 'hut');
+    assert.equal(s.snapshot().locationId, 'hut');
   });
 
   test('the emergency flask adds six units once, and a repeat attempt spends oil', async () => {
