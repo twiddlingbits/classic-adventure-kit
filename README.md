@@ -9,14 +9,14 @@ Classic Adventure Kit is a free, open-source toolkit for writing, testing and pl
 - **Publish on npm** — [Share a lightweight ANSI terminal game](docs/terminal.md#publish-a-terminal-game-on-npm) that players can launch from a modern shell with a single `npx` command.
 - **Desktop app** — [Build your own player](docs/hosting.md) with Electron and ship it with your game.
 - **Your own website** — [Embed the game](docs/hosting.md) so visitors can play in a browser.
-- **Take a Lantern** — [Submit your adventure](docs/authoring.md#share-your-game-on-take-a-lantern) for review and publication.
+- **Online game library** — [Submit your game](docs/authoring.md#share-your-game-on-take-a-lantern) for review and publication on [Take a Lantern](https://www.takealantern.com/), a website where people play text adventures in their browsers.
 
 Many adventures work equally well in JSON or TypeScript. Choose the way you prefer to write.
 
 - With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
 - With the **[TypeScript framework](docs/typescript.md)**, write functions to handle actions. You have the power and flexibility of a full programming language for calculations, branching and reusable puzzle logic.
 
-Play Classic adventures built with this toolkit on [Take a Lantern](https://www.takealantern.com/#classic-shelf). See how we wrote *The Hollow That Answers* in [JSON](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/adventure.json) and [TypeScript](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/game.ts).
+Play *The Hollow That Answers* on [Take a Lantern](https://www.takealantern.com/#classic-shelf) and compare the [JSON](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/adventure.json) and [TypeScript](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/game.ts) versions.
 
 Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure.
 
@@ -28,9 +28,7 @@ Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adven
 
 ## Play a game
 
-Classic Adventure Kit includes one adventure, *The Orchard*, in both JSON and TypeScript. Both editions use the same walkthroughs. You can play it, change the rules and test your changes as you follow the guides.
-
-A storm is coming. Find the key to Mrs Finch’s tool shed and help her mend the damaged hive. Take your time. Try [three-letter commands](docs/commands.md#traditional-input-limits) like `EXA FOU` or write in full.
+Classic Adventure Kit includes one simple adventure, *The Orchard*, in both JSON and TypeScript. Both editions use the same walkthroughs. You can play it, change the rules and test your changes as you follow the guides.
 
 With Node.js 24 or newer, open a terminal where you want to keep your adventures. If `orchard` already exists, replace it with a new folder name in both of the first two commands.
 
