@@ -547,7 +547,7 @@ test('ANSI edits, command recall and a pending turn repaint only the command row
     let open=false, pictures=0, reply
     const finished=playAnsi({
       title:'Crossing',
-      titleCredit:'Made with a test host',
+      titleCredit:'Made with a test host', openingMessage:'Getting ready…',
       view:()=>open? {title:'Crossing',screen:'play',location:{name:'Pier',description:'Still water.'}} :
                       {title:'Crossing',screen:'title'},
       async start(){ await tick(); open=true; return {text:'Ready.'} },
@@ -558,7 +558,7 @@ test('ANSI edits, command recall and a pending turn repaint only the command row
       picture(width,height){ pictures++; return Array(height).fill('WATER') }
     })
     input.write('\r')
-    assert.equal(strip(writes.at(-1)),'\r\n'.repeat(19)+' '.repeat(56)+'Working…')
+    assert.equal(strip(writes.at(-1)),'\r\n'.repeat(19)+' '.repeat(53)+'Getting ready…')
     await tick()
     assert.match(writes.at(-1),/WATER[\s\S]*Still water\./)
     const row=()=>writes.at(-1).match(/\x1b\[(\d+);\d+H$/)[1]
@@ -592,8 +592,8 @@ test('ANSI edits, command recall and a pending turn repaint only the command row
     edit('\x7f',6)
     assert.equal(strip(writes.at(-1)),'> wai')
     edit('t',7)
-    edit('\r',30)
-    assert.equal(strip(writes.at(-1)),' '.repeat(21)+'Working…')
+    edit('\r',9)
+    assert.equal(strip(writes.at(-1)),'Working…')
     reply({text:'A minute passes.'})
     await tick()
     assert.equal(pictures,count+1)

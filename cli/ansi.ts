@@ -12,8 +12,12 @@ function center(text:string, columns:number) {
   return ' '.repeat(Math.max(0,Math.floor((columns-widthOf(text))/2)))+text
 }
 
-function working(columns:number) {
-  return center(accent+'Working…'.slice(0,Math.max(1,columns-1))+reset,columns)
+function openingStatus(message:string|undefined,columns:number,rows:number) {
+  const width=Math.max(1,columns-1)
+  const label=plain(message ?? 'Working…').replaceAll('\n',' ')
+  const lines=wrap(label,width).slice(0,Math.max(1,rows))
+  const top=Math.max(0,Math.floor((rows-lines.length)/2))
+  return clear+'\r\n'.repeat(top)+lines.map(line=>center(accent+line+reset,columns)).join('\r\n')
 }
 
 type Screen = {text: string; protocol?: 'kitty' | 'iterm' | 'sixel'}
@@ -127,11 +131,11 @@ function dimensions(columns:number) {
 }
 
 function commandLine(editor:Editor, columns:number, waiting:boolean) {
+  const {inset,width}=dimensions(columns)
   if (waiting) {
-    const text=working(columns)
+    const text=inset+accent+'Working…'.slice(0,Math.max(1,columns-1-inset.length))+reset
     return {text,column:widthOf(text)+1}
   }
-  const {inset,width}=dimensions(columns)
   const chars=Array.from(editor.draft)
   let start=0
   let left=widthOf(chars.slice(0,editor.cursor).join(''))
@@ -214,7 +218,7 @@ export function playAnsi(game:TerminalHost):Promise<void> {
         prompt={columns,rows,row:next.row}
         paint(next)
       } else if (waiting) {
-        paint({text:clear+'\r\n'.repeat(Math.max(0,Math.floor((rows-1)/2)))+working(columns)})
+        paint({text:openingStatus(game.openingMessage,columns,rows)})
       } else paint(titlePage(view,columns,rows,game.picture,game.titleCredit))
     } catch (error) { stop(error) }
   }

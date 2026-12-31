@@ -38,6 +38,8 @@ export type TerminalPicture = string[] | TerminalBitmap
 export interface TerminalHost {
   title: string
   titleCredit?: string
+  /** Shown while an asynchronous opening is being prepared. */
+  openingMessage?: string
   view(): TerminalView
   start(): Awaitable<PanelEntry>
   input(line: string): Awaitable<PanelEntry | null>
