@@ -120,7 +120,9 @@ A location part captures `id`, `name`, `description`, `visibleObjects` and `exit
 
 The shared display types also allow an optional `illustration` on a location or object and an illustration part with a `text` alternative. Classic games currently produce text and location parts. A text host needs no image or video support.
 
-The optional `panelEntry(result, view.location)` helper keeps the full `text` for history. When a panel already displays the final automatic location, use `besideScene.text` if present. This can be empty. After a move with no other reply, the ANSI host shows the destination name there. Use `withoutPrompt` when the question appears beside the input. Earlier stops and explicit replies stay in the transcript. The host never needs to compare words, even if an author writes a line identical to the description.
+The optional `panelEntry(result, view.location)` helper keeps full `text` for history, logs and displays without a room panel. With a full panel, use `entry.besideScene ?? entry` for each entry, including earlier moves. After a quiet move, show the saved destination name if the short reply is empty. Keep the opening separate from player commands. Use `withoutPrompt` while the question appears beside the input. Intermediate stops, authored words and requested descriptions stay in the transcript.
+
+Refresh the panel from `getPlayerView()` after each command. An arrival captures the room after the move’s timed changes. A later change to the description, objects or exits updates the panel without rewriting the arrival. For example, if the tide carries a boat away, say so in an event reply. Updating the object list alone gives a plain terminal nothing to print about the boat until the next `LOOK` or arrival.
 
 ### Use an optional interpreter
 

@@ -279,37 +279,109 @@ test('async ANSI play waits, sanitizes errors, draws once per turn and restores 
   assert.ok(r.stdout.endsWith('\x1b[?1049l'))
 })
 
-test('a quiet arrival leaves a destination below the command when the ANSI panel shows the details',()=>{
+test('quiet arrivals keep their own destination in ANSI history, even after moving back',()=>{
   const game = {
     id:'route',title:'Trail',initial:{},start:'a',
     locations:[{id:'a',name:'A',description:'Outside.',exits:[{id:'east',destinationId:'b'}]},
-               {id:'b',name:'B',description:'Inside.'}]
+               {id:'b',name:'B',description:'Inside.',exits:[{id:'west',destinationId:'a'}]}]
   }
   for (const session of [createSession(defineGame({...game,register(g){ g.standard() }})),createSession(loadRules(game))]) {
     const shell=host(session,'.local')
     assert.equal(shell.start().besideScene?.text,'')
     const entry=shell.input('e')!
-    assert.equal(entry.text,'Inside.')
+    assert.equal(entry.text,'Inside.\n\nExits: west')
     assert.equal(entry.besideScene?.text,'B')
-    const draw=(height:number)=>strip(render(shell.view(),['> e',entry],{draft:'',cursor:0,offset:0},80,height))
+    const log=['> e',entry]
+    const draw=(height:number)=>strip(render(shell.view(),log,{draft:'',cursor:0,offset:0},80,height))
     assert.match(draw(30),/> e\s+B\s+>/)
-    assert.match(draw(8),/> e\s+Inside\.\s+>/)
-    assert.equal(shell.input('look')!.text,'Inside.')
+    assert.match(draw(8),/> e\s+Inside\.\s+Exits: west\s+>/)
+    log.push('> look',shell.input('look')!,'> w',shell.input('w')!)
+    const history = draw(30)
+    assert.match(history,/> e\s+B\s+> look\s+Inside\.\s+Exits: west\s+> w\s+A\s+> $/)
+    assert.match(draw(8),/> w\s+Outside\./)
+    assert.equal(draw(30),history)
   }
 })
 
-test('renewing an image reference keeps the same automatic location in the ANSI panel',()=>{
+test('an arrival captures scripted changes and later changes affect only the live panel',()=>{
+  const data = {
+    id:'dock',title:'Tides',start:'road',initial:{},
+    locations:[{id:'road',name:'Road',description:'Dry.',exits:[{id:'east',destinationId:'pier'}]},
+      {id:'pier',name:'Pier',description:'Low tide.'}],
+    objects:[{id:'boat',name:'Boat',at:'nowhere'}]
+  }
+  const ts=defineGame({...data,register(g){
+    g.standard()
+    g.on('enter',()=>{g.location.description='Rising tide.'})
+    g.on('turnEnd',({verb})=>{
+      if (verb==='go') g.place('boat','pier')
+      if (verb==='wait') {
+        g.location.description='High tide.'
+        g.place('boat','nowhere')
+      }
+    })
+  }})
+  const json=loadRules({...data,events:{
+    enter:[{effects:[{location:'pier',description:'Rising tide.'}]}],
+    turnEnd:[
+      {if:{verb:'go'},effects:[{moveObject:'boat',to:'pier'}]},
+      {if:{verb:'wait'},effects:[{location:'pier',description:'High tide.'},{moveObject:'boat',to:'nowhere'}]}
+    ]
+  }})
+  for (const session of [createSession(ts),createSession(json)]) {
+    const shell=host(session,'.local')
+    shell.start()
+    const arrival=shell.input('east')!
+    const log=['> east',arrival]
+    const draw=()=>strip(render(shell.view(),log,{draft:'',cursor:0,offset:0},80,30))
+    assert.equal(arrival.text,'Rising tide.\n\nYou see Boat.')
+    assert.match(draw(),/Rising tide\.[\s\S]*Boat/)
+    const wait=shell.input('wait')!
+    assert.equal(wait.text,'Time passes.')
+    log.push('> wait',wait)
+    const frame=draw()
+    assert.match(frame,/High tide\.[\s\S]*> east\s+Pier\s+> wait\s+Time passes\./)
+    assert.doesNotMatch(frame,/Rising tide|Boat/)
+    assert.equal(arrival.text,'Rising tide.\n\nYou see Boat.')
+    assert.equal(shell.input('look')!.text,'High tide.')
+  }
+})
+
+test('an ending on arrival keeps its words and score beside the panel and after undo',()=>{
+  const game=defineGame({
+    id:'path',title:'Path',initial:{},start:'a',
+    locations:[{id:'a',name:'A',description:'Outside.',exits:[{id:'east',destinationId:'b'}]},
+               {id:'b',name:'B',description:'Inside.'}],
+    register(g) {
+      g.standard()
+      g.on('after',()=>{g.data.score=3; return g.win('You made it.')})
+    }
+  })
+  const shell=host(createSession(game),'.local')
+  shell.start()
+  const last=shell.input('e')!
+  const log=['> e',last]
+  const draw=()=>strip(render(shell.view(),log,{draft:'',cursor:0,offset:0},80,30))
+  assert.match(last.text,/Inside\.\s+You made it\.\s+VICTORY\s+Score 3/)
+  assert.equal(draw().match(/Inside\./g)?.length,1)
+  log.push('> undo',shell.input('undo')!)
+  assert.match(draw(),/> e\s+You made it\.\s+VICTORY\s+Score 3[\s\S]*> undo\s+Undone\./)
+  assert.doesNotMatch(draw(),/Inside\./)
+})
+
+test('a new description, image, or ending never expands an older automatic description',()=>{
   const saved = {id:'hut',name:'Hut',description:'The hut is dark.',illustration:{kind:'image',ref:'old'}}
   const entry = {text:saved.description,besideScene:{text:'',location:saved}}
   const question = {prompt:'Which door?'}
-  const draw=(id:string,description:string)=>{
+  const draw=(id:string,description:string,screen:'play'|'end'='play')=>{
     const location = {...saved,id,description,illustration:{kind:'image',ref:'new'}}
-    return strip(render({title:'Home',screen:'play',location,question},
+    return strip(render({title:'Home',screen,location,question:screen==='play' ? question : undefined},
       [entry,'> open door',{text:question.prompt,withoutPrompt:''}],{draft:'',cursor:0,offset:0},80,30))
   }
   const frame=draw('hut',saved.description)
   assert.equal(frame.split(saved.description).length,2)
   assert.equal(frame.split(question.prompt).length,2)
-  assert.equal(draw('other-hut',saved.description).split(saved.description).length,3)
-  assert.match(draw('hut','Daylight.'),/Daylight\.[\s\S]*The hut is dark\./)
+  assert.equal(draw('other-hut',saved.description).split(saved.description).length,2)
+  assert.doesNotMatch(draw('hut','Daylight.'),/The hut is dark\./)
+  assert.doesNotMatch(draw('hut','Daylight.','end'),/The hut is dark\./)
 })

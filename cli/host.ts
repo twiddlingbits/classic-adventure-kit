@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 export { plain } from './text.ts'
-import type { GameSession, LineResult, Result } from '../src/host-interface.ts'
+import type { GameSession, LineResult, PlayerView, Result } from '../src/host-interface.ts'
 import { runCommand } from '../src/commands.ts'
 import { reply } from '../src/engine.ts'
 import { panelEntry, type PanelEntry } from '../src/presentation.ts'
@@ -42,13 +42,13 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     }
     return runCommand(session,command)
   }
-  function display(text:string) {
-    if (session.getPlayerView().outcome) {
-      const {outcome,score} = session.getPlayerView()
-      return [text,outcome?.toUpperCase(),score===undefined ? '' : 'Score '+score,
-        'UNDO, RESTORE, RESTART or QUIT.'].filter(Boolean).join('\n')
+  function addEnding(entry: PanelEntry, {outcome,score}: PlayerView) {
+    if (!outcome) return
+    const ending = [outcome.toUpperCase(),score===undefined ? '' : 'Score '+score,
+      'UNDO, RESTORE, RESTART or QUIT.'].filter(Boolean).join('\n')
+    for (const body of [entry,entry.besideScene]) {
+      if (body) body.text = [body.text,ending].filter(Boolean).join('\n')
     }
-    return text
   }
   function input(line: string): PanelEntry | null {
     const command = line.trim()
@@ -79,10 +79,10 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
         }
       }
       // When a scene panel shows all of a command’s reply, leave its destination in the story.
-      if ('results' in result && entry.besideScene?.text==='') entry.besideScene.text = view.location.name
-      if (view.screen!=='play' && !/^undo$/i.test(command)) entry.text = display(entry.text)
+      if (entry.besideScene?.text==='') entry.besideScene.text = entry.besideScene.location.name
+      if (!/^undo$/i.test(command)) addEnding(entry,view)
       record?.({line,text:entry.text,result,view})
-      return view.screen==='play' ? entry : {text:entry.text}
+      return entry
     } catch (error) {
       record?.({line, text:'Command failed.', error:true, view:session.getPlayerView()})
       throw error
@@ -92,9 +92,9 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     const result = session.start()
     const view = session.getPlayerView()
     const entry = panelEntry(result,view.location)
-    const text = display(entry.text)
-    record?.({text, result, view})
-    return view.screen==='play' ? entry : {text}
+    addEnding(entry,view)
+    record?.({text:entry.text, result, view})
+    return entry
   }
   return { title, input, view:() => session.getPlayerView(), start }
 }

@@ -83,7 +83,9 @@ Authors can include a multiline `titleArt` string with ANSI SGR styling, such as
 
 Put essential goals in the opening or replies. Both terminals show the score at the ending when available. The ANSI panel also includes the current goal when the game supplies one.
 
-Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints it in full. The ANSI terminal shows the current location in a panel and keeps authored events in the story. If a move has no other reply, the story shows the destination name under the command. Type `LOOK` to print the location, visible objects and exits in the story as well. Earlier locations stay in the scrollback. When the full panel cannot fit, the story includes the automatic descriptions.
+Both terminals receive the same [structured reply](hosting.md#show-the-scene-and-the-story). The plain terminal prints it in full. The ANSI panel shows the current room. If a move has no other reply, the story shows the destination name under the command. Go east into the orchard and then west. The earlier move still says “The orchard.” Type `LOOK` to put the full location, visible objects and exits in the story. When the panel cannot fit, the terminal shows the full replies, including automatic descriptions.
+
+Changing a room or moving an object updates the panel. The plain terminal prints the next description on arrival or `LOOK`. When something important changes in place, tell the player what happened in the action or event reply so everyone sees it.
 
 ## Pipe commands into a game
 
