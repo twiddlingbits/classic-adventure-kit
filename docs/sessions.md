@@ -1,3 +1,8 @@
+---
+title: Sessions and saves
+description: Save and restore a player’s progress in Classic Adventure Kit. Manage separate sessions and check whether a save still fits your game.
+---
+
 # Sessions and saves
 
 A session holds one player’s progress. After you [connect a game to your interface](hosting.md), decide how to keep that progress between commands. A terminal can hold the session in memory and save on request. A web app may need to restore it on a different server for every move.

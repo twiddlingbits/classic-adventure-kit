@@ -1,3 +1,8 @@
+---
+title: Playtest an adventure
+description: Watch a new player try your text adventure. Find missing clues, unexpected commands and solutions your scripted walkthrough missed.
+---
+
 # Playtest an adventure
 
 A [walkthrough](testing.md) tells you whether the commands you expect still work. A fresh player can tell you whether your clues suggest those commands. Record one attempt, find the first moment the player’s idea and the game’s reply diverge, then turn that observation into a test.

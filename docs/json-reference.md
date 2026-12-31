@@ -1,3 +1,8 @@
+---
+title: JSON reference
+description: Look up the adventure.json fields for places, objects, vocabulary, actions and events when writing a game with Classic Adventure Kit.
+---
+
 # JSON reference
 
 Use this guide to look up fields in `adventure.json`. Start with [your first edit](json-rules.md) or [trace an action](json-actions.md) if you’d like a worked example. To build the gate and key puzzle from scratch, follow [the opening of The Orchard](json-game.md).

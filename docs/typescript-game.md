@@ -1,3 +1,8 @@
+---
+title: Write your own adventure in TypeScript
+description: Build a text adventure in TypeScript from scratch. Guide the player through an iron gate, find the missing key and test the puzzle.
+---
+
 # Write your own adventure in TypeScript
 
 Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/game.ts), you go on to help Mrs Finch repair the hive.

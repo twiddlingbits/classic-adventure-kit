@@ -1,3 +1,8 @@
+---
+title: JSON actions and events
+description: Follow a command through a JSON game rule. Learn how actions, events and changes to the game world let players solve a puzzle.
+---
+
 # JSON actions and events
 
 You’ve changed what the player reads in [The Orchard](json-rules.md). Now open `adventure.json` and trace what changes in the world. An **action** responds to the player’s command. An **event** can respond to what happened, however the player made it happen.

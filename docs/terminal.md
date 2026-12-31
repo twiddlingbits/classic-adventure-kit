@@ -1,3 +1,8 @@
+---
+title: Play in a terminal
+description: Run a Classic text adventure in your terminal. Choose a way to play, type commands and try the game as a player would.
+---
+
 # Play in a terminal
 
 Classic Adventure Kit includes two ways to play a text adventure in a terminal. The game engine applies your rules. The **terminal host** reads commands and displays the results. Both hosts run JSON and TypeScript adventures with the kit’s built-in command parser, so you can play without an internet connection or an AI service.

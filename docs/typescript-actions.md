@@ -1,3 +1,8 @@
+---
+title: TypeScript actions and events
+description: Write TypeScript action handlers for a text adventure. Respond to commands, update the game world and trigger events as the story unfolds.
+---
+
 # TypeScript actions and events
 
 Open `game.ts` from [your first edit](typescript.md). Inside `register(g)`, each **handler** is a function that answers a command. An **event** lets you respond to what happened, however the player made it happen.

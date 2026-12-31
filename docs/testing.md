@@ -1,3 +1,8 @@
+---
+title: Test an adventure
+description: Turn a winning sequence of text adventure commands into an automated walkthrough. Check responses, timing and saved progress after an edit.
+---
+
 # Test an adventure
 
 Use an **automated walkthrough** to check that a winning path still works after you change the game. A walkthrough is a JSON file listing moves and the replies or changes in game state you want to check. Classic Adventure Kit’s `cak test` command replays each walkthrough from a fresh start and reports its first failing step. The same walkthrough can test both JSON and TypeScript editions of an adventure.

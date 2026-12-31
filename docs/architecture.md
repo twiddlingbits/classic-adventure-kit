@@ -1,3 +1,8 @@
+---
+title: Engine architecture
+description: Trace a command through Classic Adventure Kit, from parsing the player’s words to running an action, advancing time and reporting the result.
+---
+
 # Engine architecture
 
 This guide follows a player’s command through the engine and maps the implementation to the public API. If you’re integrating a game, start with [the host interface](hosting.md) and [sessions and saves](sessions.md). If you’re writing a puzzle, see [the authoring guide](authoring.md).

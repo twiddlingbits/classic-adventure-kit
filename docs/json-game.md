@@ -1,3 +1,8 @@
+---
+title: Write your own adventure in JSON
+description: Build the opening of The Orchard in JSON, play through the missing key puzzle and test both a blocked move and the winning sequence.
+---
+
 # Write your own adventure in JSON
 
 Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/adventure.json), you go on to help Mrs Finch repair the hive.

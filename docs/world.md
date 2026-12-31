@@ -1,3 +1,8 @@
+---
+title: Locations, objects and time
+description: Map the places in a text adventure, connect exits and decide which objects a player can see, reach or carry and when a move costs time.
+---
+
 # Locations, objects and time
 
 In *The Orchard*, the player can see a ribbon sticking out beneath a fallen hive roof. Lifting the roof reveals the key tied to it. Decide where the key belongs before discovery, what the player can see and what changes when the roof moves.

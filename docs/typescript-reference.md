@@ -1,3 +1,8 @@
+---
+title: TypeScript game reference
+description: Look up Classic Adventure Kit’s TypeScript API for game definitions, action handlers, game state and the results of player commands.
+---
+
 # TypeScript game reference
 
 Use this page to look up an operation while writing `game.ts`. For a complete game see [The Orchard](../examples/orchard/game.ts). For a step-by-step introduction see [Write a Classic adventure in TypeScript](typescript.md).

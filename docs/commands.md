@@ -1,3 +1,8 @@
+---
+title: Understand player commands
+description: Learn how a text adventure parser matches verbs, nouns and aliases. Help players use the words they discover in your game.
+---
+
 # Understand player commands
 
 When a player types `LIFT THE LATCH` in *The Orchard*, the parser recognizes LIFT as another word for OPEN and LATCH as another name for the gate. The game gets one action. It can now decide whether the gate opens or is already open.

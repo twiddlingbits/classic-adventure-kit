@@ -119,8 +119,16 @@ try {
   execFileSync(process.execPath,['--test','game.test.ts'],{cwd,windowsHide:true})
   // Every printed TS or JSON block must have a consumer below, including small fragments.
   const snippets=new Map()
+  const descriptions=new Set()
   for (const [page] of sections.flatMap(section=>section.pages)) {
     const guide=readFileSync(join(kit,'docs',page+'.md'),'utf8').replaceAll('\r','')
+    assert.equal(guide,readFileSync(join('docs',page+'.md'),'utf8').replaceAll('\r',''),page)
+    const header=guide.match(/^---\n([\s\S]*?)\n---\n/)?.[1]
+    const title=header?.match(/^title: (.+)$/m)?.[1]?.trim()
+    const description=header?.match(/^description: (.+)$/m)?.[1]?.trim()
+    assert.ok(title && title===guide.match(/^# (.+)$/m)?.[1],page+' needs a title matching its heading')
+    assert.ok(description && !descriptions.has(description),page+' needs a unique guide description')
+    descriptions.add(description)
     for (const [,lang,body] of guide.matchAll(/^```(ts|json)\n([\s\S]*?)^```$/gm)) {
       const key=page+'.'+lang
       if (!snippets.has(key)) snippets.set(key,[])

@@ -1,3 +1,8 @@
+---
+title: Write a host for an adventure
+description: Embed a Classic text adventure in a browser or Node.js app. Connect the player interface to a game session and handle commands.
+---
+
 # Write a host for an adventure
 
 Use Classic Adventure Kit to embed a text adventure in a browser or a Node.js app. The **game engine** applies the author’s rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the user interface without rewriting the adventure.

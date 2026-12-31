@@ -1,3 +1,8 @@
+---
+title: Write a Classic adventure
+description: Create a text adventure with Classic Adventure Kit. Try The Orchard, choose JSON or TypeScript and make your first change to a working game.
+---
+
 # Write a Classic adventure
 
 Classic Adventure Kit lets you write a text adventure in JSON or TypeScript. You design the world, write the clues and decide what happens. Many games work equally well in either format, so choose the way you prefer to write. TypeScript gives you the flexibility of a full programming language.

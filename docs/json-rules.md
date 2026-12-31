@@ -1,3 +1,8 @@
+---
+title: Write in JSON
+description: Edit a working text adventure in JSON. Change what players see in The Orchard, add vocabulary and test your changes as you play.
+---
+
 # Write in JSON
 
 A JSON game is a list of places, objects and rules. Start by changing what a player can read and say. Then find the rule that keeps the gate closed.

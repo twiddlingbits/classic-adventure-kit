@@ -1,3 +1,8 @@
+---
+title: Design a fair puzzle
+description: Design a text adventure puzzle with a clear goal, clues players can follow and useful responses when they try the wrong thing.
+---
+
 # Design a fair puzzle
 
 A fair puzzle gives the player a reason to act, a clue they can follow and a useful response to a mistake. In *The Orchard*, the white hive shows how the roof should be fastened. The red hive has torn straps. If the player tries to put the roof back by hand, the reply explains why Mrs Finch needs her tools.

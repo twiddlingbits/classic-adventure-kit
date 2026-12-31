@@ -1,3 +1,8 @@
+---
+title: Write in TypeScript
+description: Start with a playable TypeScript text adventure. Edit The Orchard and learn how functions decide what happens when a player acts.
+---
+
 # Write in TypeScript
 
 A TypeScript game uses ordinary functions to decide what happens when a player tries something. Start with the world at the top of the file. Then follow one command into the function that handles it.
