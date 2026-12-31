@@ -118,7 +118,7 @@ test('only the Classic terminal adds its credit to the ANSI title, when space pe
     const shell=host(createSession(await loadGame('examples/orchard',file)),'.local')
     const credit='Made with Classic Adventure Kit'
     const view=shell.view()
-    const title=(w:number,h:number)=>strip(titleScreen(view,w,h,shell.picture))
+    const title=(w:number,h:number)=>strip(titleScreen(view,w,h,undefined,shell.titleCredit))
     for (const [w,h] of [[80,24],[40,16]]) {
       const page=title(w,h)
       assert.match(page,/The Orchard[\s\S]+Made with Classic Adventure Kit\s+Press Enter to begin\./)
@@ -130,7 +130,7 @@ test('only the Classic terminal adds its credit to the ANSI title, when space pe
     }
     assert.ok(!JSON.stringify(view).includes(credit))
     assert.ok(!shell.start().text.includes(credit))
-    assert.deepEqual(shell.picture(80,24),[])
+    assert.equal(shell.titleCredit,credit)
   }
 })
 if (hollow) test('both Hollow editions show the same ANSI title once or fall back to text',async()=>{
@@ -487,4 +487,109 @@ test('a new description, image, or ending never expands an older automatic descr
   assert.equal(draw('other-hut',saved.description).split(saved.description).length,2)
   assert.doesNotMatch(draw('hut','Daylight.'),/The hut is dark\./)
   assert.doesNotMatch(draw('hut','Daylight.','end'),/The hut is dark\./)
+})
+
+test('ANSI titles reserve a row before Enter and size pictures around the host credit',()=>{
+  const view = {screen:'title' as const,title:'The Ferry'}
+  const picture = (_width:number,height:number)=>Array(height).fill('WATER')
+  for (const credit of [undefined,'Made with a test host']) {
+    const rows = strip(titleScreen(view,80,24,picture,credit)).split('\r\n')
+    assert.equal(rows.length,24)
+    assert.equal(rows.at(-1)?.trim(),'Press Enter to begin.')
+    assert.equal(rows.at(-2),'')
+    assert.equal(rows.at(-3)?.trim(),credit ?? 'WATER')
+    assert.ok(rows.some(line=>line.trim()==='WATER'))
+    assert.equal(rows.filter(line=>line.includes('Made with')).length,credit ? 1 : 0)
+  }
+  for (const width of [12,24,45]) for (const height of [1,2,3,4,5,6,8]) {
+    const small={...view,title:'In which a long title has to share a small window with the start prompt'}
+    const rows=strip(titleScreen(small,width,height,picture,'Made with a test host')).split('\r\n')
+    assert.ok(rows.length<=height)
+    assert.ok(rows.every(line=>widthOf(line)<width))
+    assert.match(rows.at(-1)!,/Enter/)
+    if (height>=3) assert.equal(rows.at(-2),'')
+  }
+})
+
+test('ANSI edits, command recall and a pending turn repaint only the command row after a resize',()=>{
+  const code=String.raw`
+    import {PassThrough} from 'node:stream'
+    import {stripVTControlCharacters as strip} from 'node:util'
+    import {setImmediate as tick} from 'node:timers/promises'
+    import assert from 'node:assert/strict'
+    import {playAnsi} from './cli/ansi.ts'
+    const input=new PassThrough()
+    input.isRaw=false
+    input.setRawMode=raw=>{input.isRaw=raw}
+    Object.defineProperty(process,'stdin',{value:input})
+    const output=process.stdout
+    const writes=[]
+    Object.assign(output,{columns:120,rows:40,write(text){writes.push(text);return true}})
+    let open=false, pictures=0, reply
+    const finished=playAnsi({
+      title:'Crossing',
+      titleCredit:'Made with a test host',
+      view:()=>open? {title:'Crossing',screen:'play',location:{name:'Pier',description:'Still water.'}} :
+                      {title:'Crossing',screen:'title'},
+      async start(){ await tick(); open=true; return {text:'Ready.'} },
+      input(line){
+        assert.equal(line,'wait')
+        return new Promise(resolve=>{reply=resolve})
+      },
+      picture(width,height){ pictures++; return Array(height).fill('WATER') }
+    })
+    input.write('\r')
+    assert.equal(strip(writes.at(-1)),'\r\n'.repeat(19)+' '.repeat(56)+'Working…')
+    await tick()
+    assert.match(writes.at(-1),/WATER[\s\S]*Still water\./)
+    const row=()=>writes.at(-1).match(/\x1b\[(\d+);\d+H$/)[1]
+    const first=row()
+    let count=pictures
+    function edit(key,column) {
+      const before=writes.length
+      input.write(key)
+      assert.equal(writes.length,before+1)
+      const patch=writes.at(-1)
+      assert.doesNotMatch(patch,/WATER|\x1b\[2J|Still water|[\r\n]/)
+      assert.ok(patch.startsWith('\x1b['+current+';1H\x1b[2K'))
+      assert.ok(patch.endsWith('\x1b['+current+';'+column+'H'))
+      assert.equal(pictures,count)
+    }
+    let current=first
+    edit('w',6)
+    edit('a',7)
+    edit('t',8)
+    edit('\x1b[D',7)
+    Object.assign(output,{columns:50,rows:20})
+    output.emit('resize')
+    assert.equal(pictures,count+1)
+    assert.match(strip(writes.at(-1)),/WATER[\s\S]*> wat$/)
+    current=row()
+    assert.notEqual(first,current)
+    count=pictures
+    edit('i',6)
+    assert.equal(strip(writes.at(-1)),'> wait')
+    edit('\x1b[F',7)
+    edit('\x7f',6)
+    assert.equal(strip(writes.at(-1)),'> wai')
+    edit('t',7)
+    edit('\r',30)
+    assert.equal(strip(writes.at(-1)),' '.repeat(21)+'Working…')
+    reply({text:'A minute passes.'})
+    await tick()
+    assert.equal(pictures,count+1)
+    assert.match(strip(writes.at(-1)),/WATER[\s\S]*> wait[\s\S]*A minute passes\./)
+    current=row()
+    count=pictures
+    edit('\x1b[A',7)
+    assert.equal(strip(writes.at(-1)),'> wait')
+    edit('\x1b[B',3)
+    assert.equal(strip(writes.at(-1)),'> ')
+    input.write('\x03')
+    await finished
+  `
+  const result=spawnSync(process.execPath,['--input-type=module','-e',code],{
+    encoding:'utf8',windowsHide:true,timeout:10000
+  })
+  assert.equal(result.status,0,result.stderr)
 })

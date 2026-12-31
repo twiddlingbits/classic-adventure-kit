@@ -7,23 +7,43 @@ const accent = '\x1b[1;33m'
 const label = '\x1b[36m'
 const faint = '\x1b[2m'
 const clear = '\x1b[H\x1b[2J'
-export function titleScreen(view: TerminalView, width:number, height:number, picture?: TerminalHost['picture']) {
+
+function center(text:string, columns:number) {
+  return ' '.repeat(Math.max(0,Math.floor((columns-widthOf(text))/2)))+text
+}
+
+function working(columns:number) {
+  return center(accent+'Working…'.slice(0,Math.max(1,columns-1))+reset,columns)
+}
+
+export function titleScreen(view: TerminalView, width:number, height:number, picture?: TerminalHost['picture'], titleCredit?:string) {
+  const available=Math.max(1,width-1)
+  const prompt=['Press Enter to begin.','Press Enter','Enter'].find(s=>s.length<=available) ?? '↵'
+  if (height<=1) return clear+center(prompt,width)
   const art = styled(view.titleArt ?? '')
   const rows = art.split('\n')
-  const center=(s:string)=>' '.repeat(Math.max(0,Math.floor((width-widthOf(s))/2)))+s
-  const rule=faint+'─'.repeat(Math.max(2,Math.min(width-2,widthOf(view.title)+12)))+reset
+  const rule=faint+'─'.repeat(Math.max(1,Math.min(width-2,widthOf(view.title)+12)))+reset
   const artWidth = Math.max(...rows.map(widthOf))
   const inset=' '.repeat(Math.max(0,Math.floor((width-artWidth)/2)))
-  const title=[center(rule), ...wrap(view.title,width-1).map(t=>center(accent+t+reset)), center(rule)]
+  const names=wrap(view.title,available).map(t=>center(accent+t+reset,width))
+  const gap=height>=3 ? [''] : []
+  const title=names.length+2+gap.length+1<=height ? [center(rule,width),...names,center(rule,width)] : names
+  const credit=plain(titleCredit ?? '').trim()
+  const showCredit=credit && !credit.includes('\n') && widthOf(credit)<=available && title.length+4<=height
+  const footer=[...(showCredit ? ['',center(credit,width)] : []),...gap,center(prompt,width)]
+  const space=height-footer.length
   // Letterspaced titles in the picture only need to be shown once.
   const letters=(s:string)=>plain(s).replace(/[^\p{L}\p{N}]/gu,'').toUpperCase()
   const includesTitle=letters(view.title)!=='' && letters(art)===letters(view.title)
-  const fits=art && artWidth<width && rows.length+2+(includesTitle ? 0 : title.length+1)<=height
+  const fits=art && artWidth<=available && rows.length+(includesTitle ? 0 : title.length+1)<=space
   const lines=[
-    ...(fits ? rows.map(r=>inset+r+reset).concat('') : []),
-    ...(fits && includesTitle ? [] : [...title,''])]
-  lines.push(...pictureRows(picture,width-1,height-lines.length-1).map(center),center('Press Enter to begin.'))
-  return clear+'\r\n'.repeat(Math.max(0,Math.floor((height-lines.length)/2)))+lines.join('\r\n')
+    ...(fits ? rows.map(r=>inset+r+reset) : []),
+    ...(fits && !includesTitle ? [''] : []),
+    ...(fits && includesTitle ? [] : title.slice(0,space))]
+  const image=pictureRows(picture,available,space-lines.length-1)
+  if (image.length) lines.push('',...image.map(s=>center(s,width)))
+  lines.push(...footer)
+  return clear+'\r\n'.repeat(Math.floor((height-lines.length)/2))+lines.join('\r\n')
 }
 
 export function scene(view:TerminalView) {
@@ -48,9 +68,31 @@ function transcript(log:Log, view:TerminalView, showScene:boolean) {
   })
 }
 
-export function render(view:TerminalView, log:Log, editor:Editor, columns:number, height:number, picture?: TerminalHost['picture'], waiting=false) {
+function dimensions(columns:number) {
   const inset=columns>=60?'  ':''
-  const width=Math.max(4,Math.min(columns-1-inset.length*2,90))
+  return { inset, width:Math.max(4,Math.min(columns-1-inset.length*2,90)) }
+}
+
+function commandLine(editor:Editor, columns:number, waiting:boolean) {
+  if (waiting) {
+    const text=working(columns)
+    return {text,column:widthOf(text)+1}
+  }
+  const {inset,width}=dimensions(columns)
+  const chars=Array.from(editor.draft)
+  let start=0
+  let left=widthOf(chars.slice(0,editor.cursor).join(''))
+  while (left>width-3) left-=widthOf(chars[start++])
+  const column=3+inset.length+left
+  let endOfDraft=editor.cursor
+  while (endOfDraft<chars.length && widthOf(chars.slice(start,endOfDraft+1).join(''))<=width-2) endOfDraft++
+  return {text:inset+accent+'> '+reset+chars.slice(start,endOfDraft).join(''),column}
+}
+
+const cursorAt=(row:number,column:number)=>'\x1b['+row+';'+column+'H'
+
+function frame(view:TerminalView, log:Log, editor:Editor, columns:number, height:number, picture?: TerminalHost['picture'], waiting=false) {
+  const {inset,width}=dimensions(columns)
   const count=view.turn===undefined ? '' : 'Turns '+view.turn
   const name=plain(view.location?.name ?? view.title)
   const head=widthOf(name)+count.length+1<=width ?
@@ -73,16 +115,16 @@ export function render(view:TerminalView, log:Log, editor:Editor, columns:number
   const end=rows.length-editor.offset
   const visible=rows.slice(Math.max(0,end-space),end)
   const pad=visible.at(-1)==='' ? [] : Array(Math.min(1,Math.max(0,space-visible.length))).fill('')
-  const chars=Array.from(editor.draft)
-  let start=0
-  let left=widthOf(chars.slice(0,editor.cursor).join(''))
-  while (left>width-3) left-=widthOf(chars[start++])
-  const column=3+inset.length+widthOf(chars.slice(start,editor.cursor).join(''))
-  let endOfDraft=editor.cursor
-  while (endOfDraft<chars.length && widthOf(chars.slice(start,endOfDraft+1).join(''))<=width-2) endOfDraft++
-  const prompt=waiting ? accent+'Working…'+reset : accent+'> '+reset+chars.slice(start,endOfDraft).join('')
-  const screen=[...top,divider,...visible,...pad,...question,prompt].slice(-height)
-  return clear+screen.map(row=>inset+row).join('\r\n')+'\x1b['+screen.length+';'+column+'H'
+
+  const prompt=commandLine(editor,columns,waiting)
+  const screen=[...top,divider,...visible,...pad,...question].map(row=>inset+row)
+  screen.push(prompt.text)
+  const row=Math.min(height,screen.length)
+  return {row,text:clear+screen.slice(-row).join('\r\n')+cursorAt(row,prompt.column)}
+}
+
+export function render(...args:Parameters<typeof frame>) {
+  return frame(...args).text
 }
 
 export function playAnsi(game:TerminalHost):Promise<void> {
@@ -95,15 +137,28 @@ export function playAnsi(game:TerminalHost):Promise<void> {
   let index=0, saved='', started=false, closed=false
   const raw=input.isRaw
   let view:TerminalView
+
+  let prompt: {columns:number;rows:number;row:number} | undefined
   const draw=()=> {
     if (closed) return
     try {
       const {columns, rows}=output
       if (!waiting) view=game.view()
-      if (started) output.write(render(view, log, editor, columns, rows, game.picture, waiting))
-      else if (waiting) output.write(clear+accent+'Working…'+reset)
-      else output.write(titleScreen(view, columns, rows, game.picture))
+      if (started) {
+        const next=frame(view,log,editor,columns,rows,game.picture,waiting)
+        prompt={columns,rows,row:next.row}
+        output.write(next.text)
+      } else if (waiting) {
+        output.write(clear+'\r\n'.repeat(Math.max(0,Math.floor((rows-1)/2)))+working(columns))
+      } else output.write(titleScreen(view,columns,rows,game.picture,game.titleCredit))
     } catch (error) { stop(error) }
+  }
+  // Only the command row changes during editing. A resize invalidates its position.
+  function drawPrompt() {
+    if (!prompt || output.rows!==prompt.rows || output.columns!==prompt.columns) return draw()
+    const {row,columns}=prompt
+    const line=commandLine(editor,columns,waiting)
+    output.write(cursorAt(row,1)+'\x1b[2K'+line.text+cursorAt(row,line.column))
   }
   function set(text:string) {
     editor.draft=text
@@ -156,6 +211,7 @@ export function playAnsi(game:TerminalHost):Promise<void> {
         if (index===history.length) saved=editor.draft
         index=Math.min(history.length,Math.max(0,index+(k.name==='up'?-1:1)))
         set(history[index]??saved)
+        return drawPrompt()
       } else if (k.name==='return'||k.name==='enter') {
         const line=editor.draft
         if (line.trim()) {
@@ -168,7 +224,7 @@ export function playAnsi(game:TerminalHost):Promise<void> {
         let reply:PanelEntry|null
         if (pending instanceof Promise) {
           waiting=true
-          draw()
+          drawPrompt()
           reply=await pending
           if (closed) return
           waiting=false
@@ -195,6 +251,7 @@ export function playAnsi(game:TerminalHost):Promise<void> {
             }
         }
         editor.draft=chars.join('')
+        return drawPrompt()
       }
       draw()
       if (present && !closed) game.onPresented?.('ansi')

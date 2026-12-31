@@ -15,12 +15,7 @@ function room({location,visibleObjects,exits}: PlayerView): ReplyPart {
 
 export function host<Save>(session: GameSession<Save>, saves: string, record?: PlaytestRecorder, mode: TerminalMode = 'ansi') {
   const title = session.getPlayerView().title
-  const credit = 'Made with Classic Adventure Kit'
-  // The ANSI title has space below the art. Keep the credit out of story replies.
-  let titleRows = [credit,'']
-  function picture(_width: number, height: number) {
-    return titleRows.slice(0,height)
-  }
+  const titleCredit = 'Made with Classic Adventure Kit'
   function acknowledge(result: Result, text: string) {
     if (result.status==='blocked') return reply('blocked','Nothing to undo.')
     return reply('ok',text,room(session.getPlayerView()))
@@ -120,7 +115,6 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     }
   }
   function start(): PanelEntry {
-    titleRows = []
     const result = session.start()
     const view = session.getPlayerView()
     const entry = display(result,view)
@@ -128,6 +122,6 @@ export function host<Save>(session: GameSession<Save>, saves: string, record?: P
     record?.({text:entry.text, result, view})
     return entry
   }
-  return { title, credit, picture, input, view:() => session.getPlayerView(), start }
+  return { title, titleCredit, input, view:() => session.getPlayerView(), start }
 }
 export type Host = ReturnType<typeof host>

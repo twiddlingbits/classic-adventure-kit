@@ -28,6 +28,7 @@ export type TerminalMode = 'plain' | 'ansi'
 
 export interface TerminalHost {
   title: string
+  titleCredit?: string
   view(): TerminalView
   start(): Awaitable<PanelEntry>
   input(line: string): Awaitable<PanelEntry | null>

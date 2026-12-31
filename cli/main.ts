@@ -113,7 +113,7 @@ async function main() {
   const game = host(session,saves ?? join(home,'saves'),record,terminal)
   if (terminal==='ansi') await playAnsi(game)
   else {
-    console.log(game.credit+'\n')
+    console.log(game.titleCredit+'\n')
     await playPlain(game)
   }
 }
