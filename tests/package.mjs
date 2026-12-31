@@ -65,6 +65,34 @@ try {
     assert.ok(readFileSync(join(kit,'docs',page+'.md'),'utf8').includes('commands.md#help-the-ai-parser-understand-your-game'))
   assert.ok(commandsGuide.includes('### Help the AI parser understand your game'))
   const manifest=JSON.parse(readFileSync(join(kit,'package.json'),'utf8'))
+  const entries=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',`
+    import * as authoring from 'classic-adventure-kit'
+    import * as engine from 'classic-adventure-kit/engine'
+    import * as helpers from 'classic-adventure-kit/helpers'
+    console.log(JSON.stringify([authoring,engine,helpers].map(api=>Object.keys(api).sort())))
+  `],{cwd,encoding:'utf8',windowsHide:true}))
+  assert.deepEqual(entries,[
+    ['defineGame','loadRules'],
+    ['aboutEngine','createSession'],
+    ['createParser','formatPart','formatReply','panelEntry','permitsAction','publicBriefing','runCommand','runParsed']
+  ])
+  writeFileSync(join(cwd,'imports.ts'),`
+    import type { Game, Variables } from 'classic-adventure-kit'
+    import { createSession, type Session, type Snapshot, type PlayerView } from 'classic-adventure-kit/engine'
+    import { panelEntry, type PanelEntry } from 'classic-adventure-kit/helpers'
+    // @ts-expect-error Session APIs belong to /engine.
+    import { createSession as oldSession } from 'classic-adventure-kit'
+    // @ts-expect-error Display helpers belong to /helpers.
+    import { formatReply as oldFormatter } from 'classic-adventure-kit/engine'
+    function play<S extends Variables>(game: Game<S>) {
+      const session: Session<S> = createSession(game)
+      const opening = session.start()
+      const view: PlayerView = session.getPlayerView()
+      const entry: PanelEntry = panelEntry(opening, view.location)
+      const save: Snapshot<S> = session.snapshot()
+      return { entry, save }
+    }
+  `)
   const failed=spawnSync(process.execPath,[join(kit,manifest.bin.cak),'create','incomplete'],{
     cwd:parent,env:{...env,npm_config_package_lock_only:'true'},encoding:'utf8',windowsHide:true,timeout:60000
   })
@@ -212,7 +240,9 @@ try {
     "const saved = createSession(game)", "saved.start()", "console.log(applyLine(saved, saved.snapshot(), 'open gate').response.text)"].join('\n'))
   // Supply the surrounding world for the three documented TypeScript fragments.
   writeFileSync(join(cwd,'fragments.ts'),`
-    import { aboutEngine, formatReply, defineGame, createSession, runCommand } from 'classic-adventure-kit'
+    import { defineGame } from 'classic-adventure-kit'
+    import { aboutEngine, createSession } from 'classic-adventure-kit/engine'
+    import { formatReply, runCommand } from 'classic-adventure-kit/helpers'
     if (aboutEngine().type !== 'classic' || aboutEngine().version !== '${manifest.version}') throw Error('Unexpected engine version')
     const location = { id:'yard', name:'Yard', description:'An empty yard.' }
     const world = { id:'trial', title:'Trial', start:'yard', locations:[location] }
@@ -260,7 +290,7 @@ try {
   assert.match(output,/latch lifts/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
-    'host.ts','fragments.ts','orchard-start/game.ts','game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
+    'imports.ts','host.ts','fragments.ts','orchard-start/game.ts','game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
   for (const [key,blocks] of snippets)
     for (const index of blocks.keys()) assert.ok(checked.has(key+'#'+index),'Untested guide example in '+key+' #'+index)
   if (process.argv.includes('--keep-archive')) {

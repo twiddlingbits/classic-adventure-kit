@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { formatReply, createSession, loadRules, runCommand } from 'classic-adventure-kit'
+import { loadRules } from 'classic-adventure-kit'
+import { createSession } from 'classic-adventure-kit/engine'
+import { formatReply, runCommand } from 'classic-adventure-kit/helpers'
 import game from './game.ts'
 
 test('both the question and the next random text reply survive a save', () => {

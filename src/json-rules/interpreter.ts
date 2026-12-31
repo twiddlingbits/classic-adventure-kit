@@ -1,5 +1,6 @@
 import type { ResolvedAction, ActionResult, EventName, Variables } from '../types.ts'
-import { normalize, type World } from '../world.ts'
+import { normalize } from '../vocabulary.ts'
+import type { World } from '../world.ts'
 import type { Effect, Rule, Rules, RulesGame, Test } from './schema.ts'
 
 /** First matching action wins. Events run matching rules in document order. */

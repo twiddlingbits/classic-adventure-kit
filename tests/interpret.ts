@@ -1,5 +1,5 @@
-import { createParser, permitsAction, publicBriefing, runParsed } from '../src/index.ts'
-import type { Action, Briefing, GameSession } from '../src/index.ts'
+import { createParser, permitsAction, publicBriefing, runParsed } from '../src/helpers.ts'
+import type { Action, Briefing, GameSession } from '../src/runtime.ts'
 
 // Simulate a host which consults a single-action interpreter on unknown inputs.
 export async function interpretInput<S>(session: GameSession<S>, text: string,

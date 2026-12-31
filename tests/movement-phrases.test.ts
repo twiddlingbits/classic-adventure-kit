@@ -1,7 +1,8 @@
-import { formatReply, runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createSession, defineGame } from '../src/index.ts'
+import { defineGame } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 import { hollow, loadGame } from './games.ts'
 
 test('movement prepositions resolve visible exit aliases without guessing', () => {

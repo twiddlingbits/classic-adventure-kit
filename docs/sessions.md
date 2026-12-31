@@ -44,7 +44,7 @@ For UNDO, restore the most recent prior save and remove that history entry in th
 Add this function below [the host example](hosting.md#the-host-interface) so it can use the same `GameSession` and `formatReply` imports. It illustrates the engine work between the database read and conditional commit. No database connection belongs in the game.
 
 ```ts
-import { runCommand } from 'classic-adventure-kit'
+import { runCommand } from 'classic-adventure-kit/helpers'
 
 function applyLine<Save>(session: GameSession<Save>, before: Save, line: string) {
   session.restore(before)

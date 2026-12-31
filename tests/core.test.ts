@@ -1,8 +1,9 @@
 import { interpretInput } from './interpret.ts'
-import { formatReply, runCommand, publicBriefing } from '../src/index.ts'
+import { formatReply, runCommand, publicBriefing } from '../src/helpers.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createSession, defineGame, type World } from '../src/index.ts'
+import { defineGame, type World } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 import orchard from '../examples/orchard/game.ts'
 
 function fixture(register:(g:World<{ticks:number}>)=>void, parser={}) {

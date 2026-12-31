@@ -1,4 +1,4 @@
-import { formatReply } from '../src/index.ts'
+import { formatReply } from '../src/helpers.ts'
 // A message is a distinct authored string, independent of its source location.
 // Only replies and visible panel text count. Never search private world data.
 import { readFileSync, readdirSync } from 'node:fs'

@@ -1,7 +1,8 @@
-import { runCommand } from '../src/index.ts'
+import { runCommand } from '../src/helpers.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSession, defineGame } from '../src/index.ts'
+import { defineGame } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 import orchard from '../examples/orchard/game.ts'
 
 const game = defineGame({

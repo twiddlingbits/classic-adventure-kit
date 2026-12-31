@@ -20,7 +20,9 @@
     "paths": {
       "classic-adventure-kit": [
         "./src/index.ts"
-      ]
+      ],
+      "classic-adventure-kit/engine": ["./src/runtime.ts"],
+      "classic-adventure-kit/helpers": ["./src/helpers.ts"]
     }
   },
   "include": [

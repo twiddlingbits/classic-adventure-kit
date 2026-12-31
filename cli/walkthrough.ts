@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { createSession, formatReply, runCommand, type Game, type PlayerView, type Result, type Snapshot, type Variables } from '../src/index.ts'
-import { reply } from '../src/engine.ts'
+import { type Game, type Variables } from '../src/index.ts'
+import { createSession, type PlayerView, type Result, type Snapshot } from '../src/runtime.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
+import { reply } from '../src/reply.ts'
 import { validAction } from '../src/action.ts'
 
 function record(value: unknown): value is Record<string,unknown> {

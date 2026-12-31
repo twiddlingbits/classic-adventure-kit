@@ -25,11 +25,15 @@ The shared engine creates a world for each session. A TypeScript author register
 
 ### Source map
 
-Each system file below has a corresponding guide. Import author and host APIs from `classic-adventure-kit`. The files themselves, internal registration tables, event dispatch, terminal drawing and save comparisons are implementation details. The package exposes types for callers who want to annotate definitions, actions and results explicitly.
+Each system file below has a corresponding guide. Use [the three package entry points](hosting.md#the-host-interface) for authoring, engine sessions and host helpers. The files themselves, internal registration tables, event dispatch, terminal drawing and save comparisons are implementation details. The package exposes types for callers who want to annotate definitions, actions and results explicitly.
 
 | Source under `src/` | Behavior to look up |
 | --- | --- |
-| `index.ts` | [Session creation, reset, Undo and inputs](hosting.md#start-and-refresh-a-session). Exports `Game`, `Session`, `World`, `StandardVerb` and the public entry points. |
+| `index.ts` | [Game definitions](hosting.md#the-host-interface) at the package root, including `defineGame`, `loadRules` and game types. |
+| `runtime.ts` | [Session creation, reset, Undo and inputs](hosting.md#start-and-refresh-a-session) from `classic-adventure-kit/engine`. |
+| `helpers.ts` | [Parser and display helpers](hosting.md#the-host-interface) from `classic-adventure-kit/helpers`. |
+| `reply.ts` | [Structured replies](hosting.md#show-the-scene-and-the-story) for actions and parser feedback. |
+| `vocabulary.ts` | [Names, abbreviations and vocabulary validation](commands.md#how-the-parser-turns-words-into-ids). |
 | `version.ts` | [Engine identity](hosting.md#the-host-interface) for `aboutEngine()`. The build derives the version from the package manifest. |
 | `host-interface.ts` | [GameSession and PlayerView](hosting.md#the-host-interface), [Action, Result, LineResult and InputResult](hosting.md#supply-actions-and-read-results), [Parser context and public briefing](hosting.md#use-an-optional-interpreter). |
 | `commands.ts` | [Host helpers for parsing and running a line](hosting.md#the-host-interface), `runCommand` and `runParsed`. |

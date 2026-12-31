@@ -1,8 +1,9 @@
 import { interpretInput } from './interpret.ts'
-import { formatReply, runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createSession, defineGame, type World } from '../src/index.ts'
+import { defineGame, type World } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 
 function play(register: (g: World<{ count: number }>) => void = () => {}) {
   const game = defineGame({

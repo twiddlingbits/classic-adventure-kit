@@ -1,6 +1,6 @@
 import type { GameSession, InputResult, LineResult, ParseResult, Result } from './host-interface.ts'
 import { createParser } from './parser.ts'
-import { reply } from './engine.ts'
+import { reply } from './reply.ts'
 
 function noTurn(result: Result): InputResult<LineResult> {
   return {...result, results:[result], createsUndoPoint:false}

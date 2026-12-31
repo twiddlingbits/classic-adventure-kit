@@ -1,11 +1,11 @@
 import { interpretInput } from './interpret.ts'
-import { formatReply, runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSession, type GameSession } from '../src/index.ts'
+import { createSession, type GameSession } from '../src/runtime.ts'
 import orchard from '../examples/orchard/game.ts'
 import { host } from '../cli/host.ts'
 

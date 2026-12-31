@@ -17,10 +17,19 @@ The same **game** definition can serve multiple players. Give each player a sepa
 
 In your [Orchard project](authoring.md#install-the-kit), save the following as `host.ts` beside `game.ts`. Run it with `node host.ts` to see the winning moves.
 
-Import `GameSession` from `classic-adventure-kit`. The interface and the public data types live together in `src/host-interface.ts` in the source repository. A host that accepts `GameSession<Save>` can store the value returned by `snapshot()` and send it back to `restore()` without knowing any of its fields.
+Choose the import that matches the job.
+
+| Import from | Use it to |
+| --- | --- |
+| `classic-adventure-kit` | Define a TypeScript game with `defineGame` or load JSON with `loadRules`. Import game types such as `Game`, `Variables` and `World` here. |
+| `classic-adventure-kit/engine` | Identify the engine, create sessions and import the host contract, including `GameSession`, `Action`, `PlayerView`, `Result` and `Snapshot`. |
+| `classic-adventure-kit/helpers` | Parse commands and format replies. A client can use these helpers without loading the engine. |
+
+A host that accepts `GameSession<Save>` can store the value returned by `snapshot()` and send it back to `restore()` without knowing any of its fields.
 
 ```ts
-import { createParser, createSession, formatReply, runParsed, type GameSession } from 'classic-adventure-kit'
+import { createSession, type GameSession } from 'classic-adventure-kit/engine'
+import { createParser, formatReply, runParsed } from 'classic-adventure-kit/helpers'
 import game from './game.ts'
 
 function play<Save>(session: GameSession<Save>, commands: string[]) {
@@ -54,7 +63,7 @@ The caller chooses the game. To use JSON in the example, import `loadRules` and 
 
 Parsing does not change the session. For example, `EXAMINE HIVE` in the orchard matches two hives. The parser asks “Which hive?” The host saves the complete `parsed.question`, including the unfinished action, and shows only the public prompt and choices. When the player types `WHITE`, the parser uses the updated context and returns `{ kind: 'actions', actions: [{ verb: 'examine', noun: 'white' }] }`. The host passes the action list to `executeLine` unchanged. Asking costs no time.
 
-For a scrolling terminal, `runCommand(session, line)` handles the whole exchange in one call, including any custom reply to an unknown verb. If you already have a parse result, `runParsed(session, parsed)` handles all three cases without parsing again. Import either helper from `classic-adventure-kit`.
+For a scrolling terminal, `runCommand(session, line)` handles the whole exchange in one call, including any custom reply to an unknown verb. If you already have a parse result, `runParsed(session, parsed)` handles all three cases without parsing again. Import either helper from `classic-adventure-kit/helpers`.
 
 | Session member | How to use it |
 | --- | --- |
@@ -175,11 +184,12 @@ Update the game definition and its host together. Keep the IDs of locations, exi
 | `g.room`, `g.rooms` | `g.locationId`, `g.locations`. The current record is still `g.location`. |
 | `g.visible`, `g.packed` | `g.visibleObjects`, `g.carriedContents`. |
 | `g.describe()` | Use `g.showLocation('reply')` to add a structured description to a reply. |
+| Imports from the package root | Keep game definitions here. Move session code and host types to `classic-adventure-kit/engine` and parser and display helpers to `classic-adventure-kit/helpers`. |
 | `session.submit(text)` | `runCommand(session, text)` or [parse and execute](#the-host-interface) separately. |
 | `session.submitWithParser(...)`, `session.getBriefing()` | Call your interpreter from the host with `publicBriefing(session.getParserContext())`. |
 | `view.objects`, `view.packed`, `inside` | `view.visibleObjects`, `view.carriedContents`, `containerId`. Walkthroughs still use `expect.objects`. |
 | `view.prompt`, `view.choices` | `view.question?.prompt`, `view.question?.choices`. |
-| Plain `text` and `messages` | Still available alongside structured [`part.type` and `part.source` for locations](#show-the-scene-and-the-story). The host supplies confirmation text. |
+| Plain `text` and `messages` | Use `formatReply(result.parts)` and `result.parts.map(formatPart)` for [structured replies](#show-the-scene-and-the-story). The host supplies confirmation text. |
 
 Pass compatible older snapshots straight to `restore()`. The engine [converts the saved fields](sessions.md#compact-saves). Then run the game’s [walkthroughs](testing.md) and test a saved choice, an arrival, `LOOK` and Undo in each host.
 
