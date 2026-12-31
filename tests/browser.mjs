@@ -6,12 +6,17 @@ import assert from 'node:assert/strict'
 const browser=await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
 try {
   const page=await browser.newPage()
+  const manifest=JSON.parse(readFileSync('package.json','utf8'))
+  const imports=Object.fromEntries(['.','./engine','./helpers'].map(key=>
+    [manifest.name+key.slice(1),manifest.exports[key].import.slice('./dist'.length)]))
+  const requested=new Set()
   await page.route('**/*',route=>{
     const url=new URL(route.request().url())
     if (url.origin!=='http://localhost') return route.abort()
     if (url.pathname==='/') return route.fulfill({contentType:'text/html',
-      body:'<script type="importmap">{"imports":{"classic-adventure-kit":"/src/index.js"}}</script>'})
+      body:'<script type="importmap">'+JSON.stringify({imports})+'</script>'})
     const file=url.pathname.slice(1)
+    requested.add(file)
     if (file==='adventure.json') return route.fulfill({contentType:'application/json',
       body:readFileSync('examples/orchard/adventure.json')})
     if (file==='orchard.js') return route.fulfill({contentType:'text/javascript',
@@ -20,9 +25,19 @@ try {
     return route.fulfill({contentType:'text/javascript',body:readFileSync('dist/'+file)})
   })
   await page.goto('http://localhost/')
+  // A presentation-only page can load the helpers without fetching the game engine.
+  const preview=await page.evaluate(async()=>{
+    const {formatReply}=await import('classic-adventure-kit/helpers')
+    return formatReply([{type:'text',text:'Ready.'}])
+  })
+  assert.equal(preview,'Ready.')
+  for(const file of requested) if(file.endsWith('.js'))
+    assert.match(file,/^src\/(helpers|commands|parser|action|vocabulary|reply|format|presentation)\.js$/)
   for(const json of [true,false]) {
     const result=await page.evaluate(async(json)=>{
-      const {aboutEngine,createParser,createSession,loadRules,formatReply,panelEntry,runCommand}=await import('classic-adventure-kit')
+      const {loadRules}=await import('classic-adventure-kit')
+      const {aboutEngine,createSession}=await import('classic-adventure-kit/engine')
+      const {createParser,formatReply,panelEntry,runCommand}=await import('classic-adventure-kit/helpers')
       const game=json? loadRules(await (await fetch('/adventure.json')).json()) : (await import('/orchard.js')).default
       const s=createSession(game)
       const opening=s.start()

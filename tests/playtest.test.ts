@@ -1,4 +1,4 @@
-import { formatReply, runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
@@ -6,7 +6,8 @@ import { join, resolve } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { host } from '../cli/host.ts'
 import { playtestRecorder } from '../cli/playtest.ts'
-import { createSession, defineGame, loadRules } from '../src/index.ts'
+import { defineGame, loadRules } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 import aviary from '../examples/aviary/game.ts'
 
 function scratch(t:TestContext) {

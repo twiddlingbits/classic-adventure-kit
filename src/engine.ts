@@ -1,15 +1,11 @@
 import { RuleInterpreter } from './json-rules/interpreter.ts'
 import type { RulesGame } from './json-rules/schema.ts'
+import { reply } from './reply.ts'
 import { World } from './world.ts'
 import { acceptsArguments, validAction } from './action.ts'
-import type { ResolvedAction, Adventure, ReplyPart, Result, Status, Variables } from './types.ts'
+import type { ResolvedAction, Adventure, Result, Variables } from './types.ts'
 
 export type Game<S extends Variables> = Adventure<S> | RulesGame<S>
-
-export function reply(status: Status, ...parts: (string | ReplyPart)[]): Result {
-  return {status,turnsSpent:0,parts:parts.map(part =>
-    typeof part === 'string' ? {type:'text',text:part} : part)}
-}
 
 export class Engine<S extends Variables> {
   readonly world: World<S>

@@ -1,8 +1,9 @@
 import { interpretInput } from './interpret.ts'
-import { formatReply, formatPart, runCommand } from '../src/index.ts'
+import { formatReply, formatPart, runCommand } from '../src/helpers.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createSession, defineGame, loadRules, type Action, type ActionResult, type Session, type Variables } from '../src/index.ts'
+import { defineGame, loadRules, type ActionResult, type Variables } from '../src/index.ts'
+import { createSession, type Action, type Session } from '../src/runtime.ts'
 import { host } from '../cli/host.ts'
 
 const home = {id:'inside', name:'Hall', description:'Home.', visibleObjects:[], exits:[]}
@@ -413,7 +414,7 @@ test('LOOK AROUND describes the location and MY can name carried objects without
 })
 
 test('optional illustration references leave useful text in plain replies',()=>{
-  const part: import('../src/index.ts').ReplyPart = {
+  const part: import('../src/runtime.ts').ReplyPart = {
     type:'illustration', illustration:{kind:'image',ref:'sign'}, text:'The sign says NORTH.'
   }
   assert.equal(formatReply([part]),'The sign says NORTH.')

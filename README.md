@@ -100,7 +100,7 @@ In [either terminal](docs/terminal.md), enter one command per line. Use `UNDO` t
 
 - Design [locations, objects and time](docs/world.md), [player commands](docs/commands.md) and [fair puzzles](docs/puzzle-design.md).
 - [Play in a terminal](docs/terminal.md), [test the adventure](docs/testing.md) and [review playtests](docs/playtesting.md).
-- [Build a host](docs/hosting.md), [save sessions](docs/sessions.md) or [explore the engine](docs/architecture.md).
+- [Build a host](docs/hosting.md), [save sessions](docs/sessions.md) or [explore the engine](docs/architecture.md). Import game definitions from `classic-adventure-kit`, sessions and host types from `classic-adventure-kit/engine`, and parser and display helpers from `classic-adventure-kit/helpers`.
 
 Only load games whose code you trust. A TypeScript game has the permissions of the process running it.
 

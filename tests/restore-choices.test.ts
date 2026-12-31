@@ -1,7 +1,8 @@
-import { formatReply, runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {createSession,defineGame,loadRules} from '../src/index.ts'
+import { defineGame, loadRules } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 
 for (const format of ['typescript','json-rules']) {
   test(format+' restores a question after a choice is renamed and rejects unavailable choices',()=>{

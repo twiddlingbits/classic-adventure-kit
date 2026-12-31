@@ -8,7 +8,7 @@ import { stripVTControlCharacters } from 'node:util'
 import { render } from '../cli/ansi.ts'
 import { host } from '../cli/host.ts'
 import kite from '../games/kite-line/game.ts'
-import { createSession } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const game = join(root, 'games/kite-line/game.ts')

@@ -1,7 +1,8 @@
-import { formatReply, runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSession, defineGame, loadRules, type Variables } from '../src/index.ts'
+import { defineGame, loadRules, type Variables } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 
 const game=defineGame({
   id:'jewels', title:'Jewels', start:'vault', initial:{open:true},

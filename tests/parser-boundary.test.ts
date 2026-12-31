@@ -1,9 +1,10 @@
 import { interpretInput } from './interpret.ts'
-import { formatReply, createParser, permitsAction, publicBriefing, runCommand, runParsed } from '../src/index.ts'
+import { formatReply, createParser, permitsAction, publicBriefing, runCommand, runParsed } from '../src/helpers.ts'
 import {Parser} from '../src/parser.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createSession, defineGame, loadRules, type Game} from '../src/index.ts'
+import { defineGame, loadRules, type Game } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 
 const scene = {
   id:'delivery',title:'Delivery',start:'porch',initial:{},

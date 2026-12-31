@@ -1,5 +1,5 @@
-import { normalize } from './world.ts'
-import type { Definition, Variables, Action, ResolvedAction, Question, Briefing, ParserContext, ParseResult } from './types.ts'
+import { controls, keyFor, normalize } from './vocabulary.ts'
+import type { Action, ResolvedAction, Question, Briefing, ParserContext, ParseResult } from './types.ts'
 import { acceptsArguments, validAction } from './action.ts'
 type Verb = Briefing['verbs'][number]
 type Thing = Briefing['objects'][number]
@@ -10,7 +10,6 @@ const directions: Record<string,string> = {
   n:'north', ne:'northeast', e:'east', se:'southeast', s:'south', sw:'southwest',
   w:'west', nw:'northwest', u:'up', d:'down'
 }
-const controls = new Set(['save','load','restore','undo','restart','help','quit'])
 const articles = /^(?:a|an|the|that)\s+/i
 const speech = /^(?:say|speak)\s+/i
 const unquote = (value: string) => value.replace(/^"([^"]*)"$/, '$1')
@@ -36,35 +35,6 @@ function missing(name:string, options:Thing[], carried:boolean, twoWords=false) 
   const suggestions = related.map(n=>"'"+n+"'")
   const last = suggestions.pop()
   return problem+' Try '+(suggestions.length ? suggestions.join(', ')+' or ' : '')+last+'.'
-}
-
-function keyFor(name:string, abbreviate = false) {
-  return abbreviate ? words(normalize(name)).map(w=>w.slice(0,3)).join(' ') : normalize(name)
-}
-
-/** Reject conflicting vocabulary when registering a game, before the first turn. */
-export function validateVocabulary(verbs: Verb[], game: Definition<Variables>) {
-  const short = game.parser?.threeLetters
-  const names = new Map<string,string>()
-  for (const verb of verbs) {
-    for (const name of [verb.name,...verb.aliases]) {
-      const key = keyFor(name,short)
-      if (controls.has(name) || names.has(key) && names.get(key)!==verb.name)
-        throw Error('Reserved or conflicting verb ' + name)
-      names.set(key,verb.name)
-    }
-  }
-  if (!short) return
-  for (const location of game.locations) {
-    const seen = new Map<string,string>()
-    for (const e of location.exits??[]) {
-      for (const name of [e.id,...e.aliases??[]]) {
-        const key = keyFor(name,true)
-        if (seen.has(key) && seen.get(key)!==e.id) throw Error('Conflicting exit '+name+' in '+location.id)
-        seen.set(key,e.id)
-      }
-    }
-  }
 }
 
 export class Parser {

@@ -1,9 +1,9 @@
-import { formatReply, runCommand } from '../src/index.ts'
+import { formatReply, runCommand } from '../src/helpers.ts'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadGame, ports } from './games.ts'
-import { createSession } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 
 // A typed solution is an integration check. Keep puzzle branches in the JSON files.
 const solutions:Record<string,string> = {

@@ -1,11 +1,12 @@
 import { interpretInput } from './interpret.ts'
-import { formatReply, formatPart, runCommand, publicBriefing } from '../src/index.ts'
+import { formatReply, formatPart, runCommand, publicBriefing } from '../src/helpers.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { createSession, defineGame, loadRules } from '../src/index.ts'
+import { defineGame, loadRules } from '../src/index.ts'
+import { createSession } from '../src/runtime.ts'
 import { host } from '../cli/host.ts'
 
 const base = {

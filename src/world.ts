@@ -5,9 +5,9 @@ import type {
   ResolvedAction, Definition, ParserContext, Briefing, Choice, ActionResult, EventName, Handler, Hook, Timing, PlayerView,
   WorldData, ReplyPart, Status, Thing, Variables, Verb, VerbOptions
 } from './types.ts'
+import { normalize } from './vocabulary.ts'
 import { initial } from './snapshot.ts'
 
-export const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
 const choice = ({id, name}: Choice): Choice => ({id, name})
 
 /** One world per session. Handlers read current data through the world even after restore. */

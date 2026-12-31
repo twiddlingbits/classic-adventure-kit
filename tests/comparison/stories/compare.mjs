@@ -2,7 +2,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { hollow, hollowId, loadGame, ports } from '../../games.ts';
-import { formatReply, createSession, runCommand } from '../../../src/index.ts';
+import { createSession } from '../../../src/runtime.ts';
+import { formatReply, runCommand } from '../../../src/helpers.ts';
 import { actions } from './actions.mjs';
 
 const fixtures = new URL('./reference/', import.meta.url);
