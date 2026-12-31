@@ -38,15 +38,11 @@ cd orchard
 npx cak play --ansi
 ```
 
-Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell.
+Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell.\
+For JSON, run `npx cak play --json --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
 
-To play the JSON edition, run `npx cak play --json --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
-
-If you prefer, give a coding assistant this prompt instead of running the setup commands yourself.
-
-```text
-Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.
-```
+**Or give this prompt to a coding assistant**\
+“Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.”
 
 ## Write an adventure
 
@@ -58,15 +54,11 @@ Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new fol
 | TypeScript | [Edit `game.ts`](docs/typescript.md) | [Build the opening](docs/typescript-game.md) | [TypeScript API](docs/typescript-reference.md) |
 
 Run these commands inside `orchard`. Add `--json` or `--typescript` to choose an edition.
+- `npx cak check` checks the opening.
+- `npx cak test` runs the walkthroughs in `tests/`.
+- `npx cak play --log` records a [private playtest](docs/playtesting.md).
 
-| Command | What it does |
-| --- | --- |
-| `npx cak check` | Load the game and check the opening. |
-| `npx cak test` | Run the walkthroughs in `tests/`. |
-| `npx cak play --log` | Record a [private playtest](docs/playtesting.md). |
-
-Use `npx cak --help` for all commands or `npx cak guide` to find the installed [authoring guide](docs/authoring.md#explore-the-kit).
-
+Use `npx cak --help` for all commands or `npx cak guide` to find the installed [authoring guide](docs/authoring.md#explore-the-kit).\
 Only run TypeScript games you trust. They run with your permissions.
 
 <a id="test-the-kit"></a>
