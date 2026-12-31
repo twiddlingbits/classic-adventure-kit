@@ -1,12 +1,12 @@
 # Classic Adventure Kit
 
-Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. You design the adventure. Classic Adventure Kit gives you two ways to write your game — JSON rules or TypeScript functions. A clean interface separates the game engine from the host, so the same adventure can run in a terminal, a desktop app or a browser.
+Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. Classic Adventure Kit gives you two ways to write your game — JSON rules or TypeScript functions. A clean interface separates the game engine from the host, so the same adventure can run in a terminal, a desktop app or a browser. You can also publish your game on npm so players can launch it from a shell with a single command, such as `npx my-fun-adventure`.
 
 **Choose how you want to run or distribute your game.**
 
 - **Plain text (TTY)** — Play in your shell, or [pipe in commands and capture the transcript](docs/terminal.md#pipe-commands-into-a-game).
 - **ANSI terminal** — Play in a [full-screen terminal](docs/terminal.md) with a location panel above the scrolling story.
-- **Publish on npm** — [Share a lightweight ANSI terminal game](docs/terminal.md#publish-a-terminal-game-on-npm) that players can launch from a modern shell with a single `npx` command.
+- **Publish on npm** — [Package your adventure as a lightweight ANSI terminal game](docs/terminal.md#publish-a-terminal-game-on-npm).
 - **Desktop app** — [Build your own player](docs/hosting.md) with Electron and ship it with your game.
 - **Your own website** — [Embed the game](docs/hosting.md) so visitors can play in a browser.
 - **Online game library** — [Submit your game](docs/authoring.md#share-your-game-on-take-a-lantern) for review and publication on [Take a Lantern](https://www.takealantern.com/), a website where people play text adventures in their browsers.
@@ -28,9 +28,7 @@ Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adven
 
 ## Play a game
 
-Classic Adventure Kit includes one simple adventure, *The Orchard*, in both JSON and TypeScript. Both editions use the same walkthroughs. You can play it, change the rules and test your changes as you follow the guides.
-
-With Node.js 24 or newer, open a terminal where you want to keep your adventures. If `orchard` already exists, replace it with a new folder name in both of the first two commands.
+Classic Adventure Kit includes one simple adventure, *The Orchard*, in both JSON and TypeScript. With [Node.js 24 or newer](https://nodejs.org/) installed, run these commands to create a new `orchard` folder and play the TypeScript edition.
 
 ```sh
 npx -y classic-adventure-kit create orchard
@@ -38,89 +36,39 @@ cd orchard
 npx cak play --ansi
 ```
 
-Press **Enter** to begin. Try `EXAMINE GATE` for a clue. Type `HELP` for more commands or `QUIT` to return to the shell. Omit `--ansi` for a plain scrolling terminal.
+Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell.
 
-The new `orchard` folder contains both editions, the tests and a local installation of Classic Adventure Kit. You can [edit the game](docs/authoring.md#install-the-kit) right there. TypeScript is the default. Use `npx cak play --json --ansi` for JSON or `npx cak play --typescript --ansi` for TypeScript.
+To play the JSON edition, run `npx cak play --json --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
 
-If you’d like a coding assistant to set up the game, give it this prompt in the parent folder instead of running the commands yourself.
+If you prefer, give a coding assistant this prompt instead of running the setup commands yourself.
 
 ```text
 Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.
 ```
 
-### From the source repository
+## Write an adventure
 
-If you cloned the [repository](https://github.com/twiddlingbits/classic-adventure-kit), run these commands from its root to play the TypeScript edition.
+[Start with The Orchard](docs/authoring.md). Change a clue or teach the game another name for the key. Both editions share the same [walkthroughs](docs/testing.md), so you can check that the puzzles still work after each edit.
 
-```sh
-npm ci
-npm run build
-npm run play -- examples/orchard/game.ts --ansi
-```
+| Format | First edit | Write your own game | Reference |
+| --- | --- | --- | --- |
+| JSON | [Edit `adventure.json`](docs/json-rules.md) | [Build the opening](docs/json-game.md) | [JSON rules](docs/json-reference.md) |
+| TypeScript | [Edit `game.ts`](docs/typescript.md) | [Build the opening](docs/typescript-game.md) | [TypeScript API](docs/typescript-reference.md) |
 
-To test both editions and play the JSON edition in the plain terminal, run these commands after quitting the game.
-
-```sh
-npm run walk -- examples/orchard --both
-npm run play -- examples/orchard/adventure.json
-```
-
-## Command reference
-
-Run these commands inside the folder you created. Classic Adventure Kit uses `game.ts` if present, otherwise `adventure.json`. Add `--json` or `--typescript` to `play`, `check` or `test` to choose an edition.
+Run these commands inside `orchard`. Add `--json` or `--typescript` to choose an edition.
 
 | Command | What it does |
 | --- | --- |
-| `npx cak play` | Play in a scrolling terminal or pipe in commands. |
-| `npx cak play --ansi` | Keep the location, exits and inventory above the story. |
-| `npx cak play --log` | Record a private transcript. Add [notes](docs/playtesting.md#add-a-player-note) with `/note`. |
-| `npx cak check` | Load the game and run the opening. For a separate TypeScript check, see [Check your types](docs/typescript-actions.md#check-your-types). |
-| `npx cak test` | Run the JSON [walkthroughs](docs/testing.md) in `tests/`. |
-| `npx cak test game.ts tests/brass-key.json` | Run one walkthrough against the TypeScript edition. |
-| `npx cak check --both`, `npx cak test --both` | Check both openings or run the walkthroughs against both editions. |
-| `npx cak guide` | Print the path to the installed authoring guide. |
-| `npx cak --help` | List commands and options. |
-| `npx cak --version` | Show the installed version of Classic Adventure Kit. |
+| `npx cak check` | Load the game and check the opening. |
+| `npx cak test` | Run the walkthroughs in `tests/`. |
+| `npx cak play --log` | Record a [private playtest](docs/playtesting.md). |
 
-Use `p` for `play` and `t` for `test`. Explicit paths work too, for example `npx cak p adventure.json` or `npx cak t game.ts`.
+Use `npx cak --help` for all commands or `npx cak guide` to find the installed [authoring guide](docs/authoring.md#explore-the-kit).
 
-The generated project also provides `npm start`, `npm run check` and `npm test` as shortcuts for `npx cak play`, `npx cak check` and `npx cak test` with their default settings.
-
-In [either terminal](docs/terminal.md), enter one command per line. Use `UNDO` to reverse the last change. Save with `SAVE morning` and resume with `LOAD morning`.
-
-## Write an adventure
-
-[Start with The Orchard](docs/authoring.md). Change a clue, teach the game a new name for the key and check that you can still win. Work on your own or ask a coding assistant to help.
-
-| Choose one format | First edit | Follow an action | Write your own adventure | Look up details |
-| --- | --- | --- | --- | --- |
-| JSON | [Write in JSON](docs/json-rules.md) | [Actions and events](docs/json-actions.md) | [Build the Orchard opening](docs/json-game.md) | [JSON reference](docs/json-reference.md) |
-| TypeScript | [Write in TypeScript](docs/typescript.md) | [Actions and events](docs/typescript-actions.md) | [Build the Orchard opening](docs/typescript-game.md) | [TypeScript reference](docs/typescript-reference.md) |
-
-- Design [locations, objects and time](docs/world.md), [player commands](docs/commands.md) and [fair puzzles](docs/puzzle-design.md).
-- [Play in a terminal](docs/terminal.md), [test the adventure](docs/testing.md) and [review playtests](docs/playtesting.md).
-- [Build a host](docs/hosting.md), [save sessions](docs/sessions.md) or [explore the engine](docs/architecture.md). Import game definitions from `classic-adventure-kit`, sessions and host types from `classic-adventure-kit/engine`, and parser and display helpers from `classic-adventure-kit/helpers`.
-
-Only load games whose code you trust. A TypeScript game has the permissions of the process running it.
-
-## Share your adventure
-
-To publish on [Take a Lantern](https://www.takealantern.com/), follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md). Open one pull request with a [game folder](docs/authoring.md#share-your-game-on-take-a-lantern) containing `listing.json`, `cover.webp` and your JSON or TypeScript game files. You can include walkthroughs in `tests/`. Leave the npm project files, `AGENTS.md` and `game.test.ts` in your workspace.
-
-Updating an existing game or host? [See what changed since 0.5](docs/hosting.md#upgrade-an-existing-game-or-host).
+Only run TypeScript games you trust. They run with your permissions.
 
 <a id="test-the-kit"></a>
 
 ## Test Classic Adventure Kit
 
-See [what each game tests](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/docs/ports.md) to find a walkthrough for a particular feature. Run these commands from the repository root.
-
-| Command | What it checks |
-| --- | --- |
-| `npm test` | Classic Adventure Kit, its examples, local games and their historical comparisons |
-| `npm run test:catalog` | Every listed Classic game in the reviewed catalog, in each available format |
-| `npm run test:all` | Both sets of games, all historical comparisons, coverage and message reports |
-| `npm run test:package` | Installation and examples from the packed package |
-| `npm run test:browser` | Browser play in a local copy of Chrome |
-
-For catalog checks, put a reviewed [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) checkout at `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. These checks execute the catalog’s TypeScript games with the local build of Classic Adventure Kit. The tutorials and `npm test` require only Classic Adventure Kit.
+If you cloned the [source repository](https://github.com/twiddlingbits/classic-adventure-kit), run `npm ci` and `npm test` from its root. See [what each game tests](https://github.com/twiddlingbits/classic-adventure-kit/blob/main/docs/ports.md) and [how to run the catalog tests](docs/testing.md#run-all-games-from-the-source-checkout).
