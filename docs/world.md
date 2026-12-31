@@ -9,6 +9,8 @@ In *The Orchard*, the player can see a ribbon sticking out beneath a fallen hive
 
 Give things separate IDs when they can move independently. In the courtyard, `GET FOUNTAIN` refers to the stone basin. `GET RIBBON` refers to the loose scrap. When the sparrow flies away, the scrap goes with it. Return carrying the key and `EXA RIBBON` now describes the ribbon on its ring.
 
+Put what a player can see now in the location description. Use the action reply for what just happened. In *The Orchard*, the sparrow snatches the ribbon and flies toward the hives once. A later `LOOK` shows ripples in the basin. Try leaving and coming back to check that the description still makes sense.
+
 ## Map the route
 
 Sketch the courtyard, orchard and south path. Draw an east exit from the courtyard and a west exit back. From the orchard, south leads to the shed. Mrs Finch waits there until the shed opens, then moves to the red hive. Walk the return route on paper before you add a locked door.

@@ -41,6 +41,64 @@ function pairedSessions() {
   return sessions
 }
 
+test('the courtyard keeps the gate and fountain independent in either order', () => {
+  for (const gateFirst of [false,true]) {
+    const sessions = pairedSessions()
+    for (const s of sessions) {
+      const room = () => s.getPlayerView().location.description
+      const initial = room()
+      assert.match(initial,/sparrow.*red ribbon.*bars the way/)
+      if (gateFirst) {
+        runCommand(s,'open gate')
+        assert.match(room(),/sparrow.*red ribbon.*stands open/)
+      }
+      const before = room()
+      const flight = runCommand(s,'examine fountain').parts
+      assert.equal(flight.length,2)
+      assert.ok(flight[0].type==='text' && flight[1].type==='text')
+      assert.doesNotMatch(flight[0].text,/ribbon/)
+      assert.match(flight[1].text,/snatches.*red ribbon.*hives.*frayed/)
+      assert.match(room(),gateFirst ? /Ripples.*stands open/ : /Ripples.*bars the way/)
+      assert.doesNotMatch(room(),/sparrow|ribbon/)
+      s.undo()
+      assert.equal(room(),before)
+      runCommand(s,'examine fountain')
+      if (!gateFirst) runCommand(s,'open gate')
+      assert.match(room(),/Ripples.*stands open/)
+      const after = room()
+      runCommand(s,'e')
+      for (const line of ['w','look']) {
+        const {parts} = runCommand(s,line)
+        assert.equal(parts.length,1)
+        assert.ok(parts[0].type==='location')
+        assert.equal(parts[0].source,line==='w' ? 'automatic' : 'reply')
+        assert.equal(parts[0].location.description,after)
+        assert.equal(room(),after)
+      }
+    }
+    assert.deepEqual(sessions[0].getPlayerView(),sessions[1].getPlayerView())
+  }
+})
+
+test('Mrs Finch calls once and the work still to do stays in the orchard', () => {
+  for (const s of pairedSessions()) {
+    for (const line of ['open gate','east','lift roof','get key','south']) runCommand(s,line)
+    const call = runCommand(s,'give key').parts.at(-1)
+    assert.ok(call?.type==='text')
+    assert.match(call.text,/hammer.*Quickly/)
+    assert.doesNotMatch(s.getPlayerView().location.description,/Finch|padlocked/)
+    for (const line of ['north','look','south','north']) {
+      const {parts} = runCommand(s,line)
+      assert.equal(parts.length,1)
+      assert.ok(parts[0].type==='location')
+      const {description} = parts[0].location
+      assert.doesNotMatch(description,/Quickly|hands you a hammer/)
+      if (line !== 'south') assert.match(description,/holds the roof.*nail in each corner/)
+    }
+    assert.equal(runCommand(s,'fix roof').outcome,'victory')
+  }
+})
+
 test('taking the roof lifts it without carrying it, in either edition', () => {
   for (const s of pairedSessions()) {
     const setup = () => { for (const command of ['open gate','east','examine roof']) runCommand(s, command) }

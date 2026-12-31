@@ -166,7 +166,7 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
   assert.match(r.stdout,/VICTORY/)
   const log=readFileSync(join(saves,'ansi.log'),'utf8')
   assert.match(log,/typescript \| ansi/)
-  assert.match(log,/Description: An iron gate/)
+  assert.match(log,/Description: Water trickles into a stone fountain/)
   assert.match(log,/Player note \| #7 .*More detail here\./)
   assert.match(log,/Player note \| #13 .*Liked the ending\./)
   assert.match(log,/> white\n  \[ok \+0\].*"noun":"white"/)

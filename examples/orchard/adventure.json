@@ -12,7 +12,7 @@
     {
       "id": "courtyard",
       "name": "The courtyard",
-      "description": "An iron gate bars the way east into the orchard. A sparrow splashes in a stone fountain.",
+      "description": "Water trickles into a stone fountain.",
       "exits": [
         {
           "id": "east",
@@ -29,7 +29,7 @@
     {
       "id": "orchard",
       "name": "The orchard",
-      "description": "Under a pear tree stand two hives, one white and one red. A wooden roof lies upside down in the grass. A path winds south to the shed. The gate leads west.",
+      "description": "Under a pear tree stand two hives, one white and one red. A wooden roof lies in the grass. A path winds south to the shed. The gate leads west.",
       "exits": [
         {
           "id": "west",
@@ -55,7 +55,7 @@
     {
       "id": "path",
       "name": "The south path",
-      "description": "Mrs Finch tries the padlock on her tool shed. She glances at the darkening sky. The path leads north to the hives.",
+      "description": "Mrs Finch stands beside her padlocked tool shed. Dark clouds gather over the hives to the north.",
       "exits": [
         {
           "id": "north",
@@ -89,21 +89,21 @@
       "name": "Stone fountain",
       "at": "courtyard",
       "aliases": ["basin", "water"],
-      "description": "A scrap of red ribbon floats in the shallow basin."
+      "description": "The water is barely an inch deep."
     },
     {
       "id": "ripples",
       "name": "Ripples",
       "at": "nowhere",
       "aliases": ["red thread", "thread", "red", "scrap", "red ribbon", "ribbon"],
-      "description": "The sparrow flew off with the scrap. Only ripples remain."
+      "description": "The scrap of ribbon is gone. Little waves lap against the stone rim."
     },
     {
       "id": "scrap",
       "name": "Red ribbon scrap",
       "at": "courtyard",
       "aliases": ["thread", "red thread", "scrap of ribbon", "red ribbon scrap"],
-      "description": "A frayed scrap floats just beyond the sparrow’s beak."
+      "description": "A loose thread catches on the rim of the basin."
     },
     {
       "id": "sparrow",
@@ -203,6 +203,15 @@
     }
   ],
 
+  "details": {
+    "courtyard": [
+      { "if": { "placed": { "sparrow": "courtyard" } }, "text": "A sparrow splashes beside a floating scrap of red ribbon." },
+      { "if": { "placed": { "ripples": "courtyard" } }, "text": "Ripples spread across the basin." },
+      { "if": { "state": { "gateOpen": false } }, "text": "An iron gate bars the way east into the orchard." },
+      { "if": { "state": { "gateOpen": true } }, "text": "The gate to the orchard stands open to the east." }
+    ]
+  },
+
   "actions": {
     "go": {
       "aliases": ["enter", "cross"],
@@ -237,11 +246,11 @@
       "blockers": [
         {
           "if": { "noun": "ripples" },
-          "text": "The sparrow flew off with the scrap. Only ripples remain."
+          "text": "Too late. The sparrow flew off with the scrap."
         },
         {
           "if": { "noun": "nails" },
-          "text": "Mrs Finch has already started each nail. She holds the roof steady against the wind."
+          "text": "The nails are already set in the wood."
         },
         {
           "if": { "noun": "roof", "state": { "shedOpen": true } },
@@ -357,10 +366,6 @@
             { "set": { "gateOpen": true } },
             { "location": "courtyard", "exit": "east", "hidden": false },
             {
-              "location": "courtyard",
-              "description": "The gate stands open to the east. Water trickles into the stone fountain."
-            },
-            {
               "object": "gate",
               "name": "Iron gate (open)",
               "description": "The latch is up. The way east is clear."
@@ -421,7 +426,7 @@
         },
         {
           "if": { "noun": "fountain", "placed": { "sparrow": "nowhere" } },
-          "text": "Only ripples remain. The sparrow took the whole scrap of ribbon."
+          "text": "Nothing but ripples."
         },
         {
           "text": "You trail a finger through the water.",
@@ -606,7 +611,7 @@
           "result": "blocked"
         },
         {
-          "text": "Mrs Finch braces the roof on the red hive."
+          "text": "Mrs Finch moves her fingers out of the way."
         }
       ]
     },
@@ -695,7 +700,7 @@
           "result": "blocked"
         },
         {
-          "text": "Mrs Finch braces the roof on the red hive."
+          "text": "Mrs Finch moves her fingers out of the way."
         }
       ]
     },
@@ -736,7 +741,7 @@
         },
         {
           "if": { "noun": "fountain" },
-          "text": "The sparrow flew off with the scrap. Only ripples remain.",
+          "text": "Too late. The sparrow flew off with the scrap.",
           "result": "blocked"
         },
         {
@@ -809,42 +814,15 @@
         "if": {
           "verb": ["examine", "search"],
           "noun": ["sparrow", "fountain", "scrap"],
-          "here": "sparrow",
-          "state": { "gateOpen": false }
+          "here": "sparrow"
         },
         "effects": [
           { "moveObject": "sparrow", "to": "nowhere" },
           { "moveObject": "scrap", "to": "nowhere" },
-          {
-            "object": "fountain",
-            "description": "Only ripples remain. The sparrow took the whole scrap of ribbon."
-          },
-          {
-            "location": "courtyard",
-            "description": "An iron gate bars the way east into the orchard. Water trickles into a stone fountain."
-          },
+          { "object": "fountain", "description": "Nothing but ripples." },
           { "moveObject": "ripples", "to": "courtyard" }
         ],
-        "text": "The sparrow snatches a scrap of red ribbon and flies toward the hives. One end is frayed where it tore from a longer strip."
-      },
-
-      {
-        "if": {
-          "verb": ["examine", "search"],
-          "noun": ["sparrow", "fountain", "scrap"],
-          "here": "sparrow",
-          "state": { "gateOpen": true }
-        },
-        "effects": [
-          { "moveObject": "sparrow", "to": "nowhere" },
-          { "moveObject": "scrap", "to": "nowhere" },
-          {
-            "object": "fountain",
-            "description": "Only ripples remain. The sparrow took the whole scrap of ribbon."
-          },
-          { "moveObject": "ripples", "to": "courtyard" }
-        ],
-        "text": "The sparrow snatches a scrap of red ribbon and flies toward the hives. One end is frayed where it tore from a longer strip."
+        "text": "The sparrow snatches the red ribbon and flies toward the hives, a frayed end trailing from its beak."
       },
 
       {
@@ -876,11 +854,11 @@
           { "object": "shed", "name": "Tool shed (open)", "description": "The door stands open." },
           {
             "location": "path",
-            "description": "The shed door stands open. Mrs Finch has gone north to the hives."
+            "description": "The tool shed stands open. The path leads north to the hives."
           },
           {
             "location": "orchard",
-            "description": "Mrs Finch has fitted the roof back onto the red hive and started a nail in each corner. She grips the edges as another gust rattles the pear tree.\n\n“Quickly, before we lose it again!”\n\nThe white hive hums nearby. The gate is west and the shed is south."
+            "description": "Mrs Finch holds the roof steady on the red hive. She’s started a nail in each corner. The white hive hums nearby. The gate is west and the shed is south."
           },
           {
             "object": "roof",
@@ -889,7 +867,7 @@
           },
           { "object": "red", "description": "Mrs Finch has the roof squarely in place." }
         ],
-        "text": "Mrs Finch hands you a hammer, pockets a handful of nails and hurries north. “Meet me at the red hive!”"
+        "text": "Mrs Finch hands you a hammer and hurries north with a handful of nails. “Quickly! Meet me at the red hive!”"
       },
 
       {

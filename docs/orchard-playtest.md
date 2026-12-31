@@ -16,8 +16,14 @@ The pear, the climb and the changing sounds under the tree reward exploration. T
 
 ## Repeatable checks
 
-- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 189 steps in total. They check refusal and recovery, hidden exits, placement, two ways into the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
+- Run `node cli/main.ts test examples/orchard --both`. Each edition has four walkthroughs with 200 steps in total. They check refusal and recovery, hidden exits, placement, two ways into the shed, the wrong hive, a missing hammer and the final repair. After the handoff, both editions explain who holds the roof and reject attempts to put an object on itself.
 - Run `node --test examples/orchard/game.test.ts`. Check all four parser setting combinations, undo of a single command, restoring a pending hive question, seeded WAIT and matching public replies and views. A direct assertion checks the repaired hive description. Play has ended by then, so it does not appear in the walkthrough transcript.
 - Run `npm test`, `npm run test:browser` and `npm run test:package`. These cover original game comparisons, both formats in Chrome, the plain and ANSI shells and the installed guide examples.
 
 In a separate local replay of the human route, both editions produced matching replies and views through the handoff. Nine repair phrasings then led to victory, including `FIX ROOF`, `DRIVE IN THE NAILS` and `USE HAMMER ON THE RED HIVE`. These were scripted checks. A later independent player won the JSON edition in 11 turns without outside hints. They enjoyed the sparrow, the climb and the honey. They tried `TAKE ROOF` to look underneath, but the reply sent them looking for tools. `PULL RIBBON` helped them recover. Both editions now accept `TAKE ROOF` and `GET ROOF` as lifts. Repair attempts still explain the need for tools. The walkthroughs check the first discovery, undo, repeated attempts and Mrs Finch holding the roof.
+
+## Room descriptions and the transcript
+
+Start a fresh game. Open the gate before examining the fountain, then try the opposite order. The bird stays in the courtyard until it takes the ribbon. The room then shows ripples, even after a trip east and back. Mrs Finch calls to you once at the shed. Returning to the hives shows her holding the roof and the nails ready for the hammer.
+
+Scripted runs in the plain terminal, ANSI terminal and a local Take a Lantern browser test reached victory in both editions. The plain terminal printed the room on arrival. With a separate room panel, the latest quiet move showed the destination name. Earlier entries expanded to their full descriptions when the panel changed rooms. An independent review also checked both gate orders, undo and the return to the shed. Older saves can retain earlier descriptions.

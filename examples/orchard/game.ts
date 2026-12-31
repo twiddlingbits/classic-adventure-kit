@@ -1,5 +1,15 @@
 import { defineGame } from 'classic-adventure-kit'
 
+function courtyard(gateOpen: boolean, birdHere: boolean) {
+  const basin = birdHere
+    ? 'A sparrow splashes beside a floating scrap of red ribbon.'
+    : 'Ripples spread across the basin.'
+  const gate = gateOpen
+    ? 'The gate to the orchard stands open to the east.'
+    : 'An iron gate bars the way east into the orchard.'
+  return `Water trickles into a stone fountain. ${basin} ${gate}`
+}
+
 export default defineGame({
   id: 'orchard',
   title: 'The Orchard',
@@ -19,8 +29,7 @@ export default defineGame({
     {
       id: 'courtyard',
       name: 'The courtyard',
-      description:
-        'An iron gate bars the way east into the orchard. A sparrow splashes in a stone fountain.',
+      description: courtyard(false, true),
       exits: [
         {
           id: 'east',
@@ -39,7 +48,7 @@ export default defineGame({
       name: 'The orchard',
       description:
         'Under a pear tree stand two hives, one white and one red. ' +
-        'A wooden roof lies upside down in the grass. A path winds south to the shed. ' +
+        'A wooden roof lies in the grass. A path winds south to the shed. ' +
         'The gate leads west.',
       exits: [
         {
@@ -67,8 +76,8 @@ export default defineGame({
       id: 'path',
       name: 'The south path',
       description:
-        'Mrs Finch tries the padlock on her tool shed. She glances at the darkening sky. ' +
-        'The path leads north to the hives.',
+        'Mrs Finch stands beside her padlocked tool shed. ' +
+        'Dark clouds gather over the hives to the north.',
       exits: [
         {
           id: 'north',
@@ -97,21 +106,21 @@ export default defineGame({
       name: 'Stone fountain',
       at: 'courtyard',
       aliases: ['basin', 'water'],
-      description: 'A scrap of red ribbon floats in the shallow basin.'
+      description: 'The water is barely an inch deep.'
     },
     {
       id: 'ripples',
       name: 'Ripples',
       at: 'nowhere',
       aliases: ['red thread', 'thread', 'red', 'scrap', 'red ribbon', 'ribbon'],
-      description: 'The sparrow flew off with the scrap. Only ripples remain.'
+      description: 'The scrap of ribbon is gone. Little waves lap against the stone rim.'
     },
     {
       id: 'scrap',
       name: 'Red ribbon scrap',
       at: 'courtyard',
       aliases: ['thread', 'red thread', 'scrap of ribbon', 'red ribbon scrap'],
-      description: 'A frayed scrap floats just beyond the sparrow’s beak.'
+      description: 'A loose thread catches on the rim of the basin.'
     },
     {
       id: 'sparrow',
@@ -235,9 +244,7 @@ export default defineGame({
       ({ noun }) => {
         // g.fail blocks the action and explains why.
         if (noun === 'nails') {
-          return g.fail(
-            'Mrs Finch has already started each nail. She holds the roof steady against the wind.'
-          )
+          return g.fail('The nails are already set in the wood.')
         }
         if (noun === 'roof') return liftRoof()
         if (noun === 'strand') {
@@ -249,7 +256,7 @@ export default defineGame({
           )
         }
         if (noun === 'ripples') {
-          return g.fail('The sparrow flew off with the scrap. Only ripples remain.')
+          return g.fail('Too late. The sparrow flew off with the scrap.')
         }
         if (noun === 'scrap') {
           return g.fail(
@@ -289,7 +296,7 @@ export default defineGame({
         return g.fail(
           g.here('sparrow')
             ? 'You reach into the water. The sparrow guards its scrap of ribbon with a sharp little beak.'
-            : 'The sparrow flew off with the scrap. Only ripples remain.'
+            : 'Too late. The sparrow flew off with the scrap.'
         )
       },
       { args: 'noun' }
@@ -326,7 +333,7 @@ export default defineGame({
           return g.ok(
             g.here('sparrow')
               ? 'You trail a finger through the water.'
-              : 'Only ripples remain. The sparrow took the whole scrap of ribbon.'
+              : 'Nothing but ripples.'
           )
         }
         if (noun === 'shed' && g.state.shedOpen) return g.ok(insideShed, { turns: 0 })
@@ -382,8 +389,7 @@ export default defineGame({
           g.exit('east').hidden = false
 
           // g.location is the current location. Update the view as well as the route.
-          g.location.description =
-            'The gate stands open to the east. Water trickles into the stone fountain.'
+          g.location.description = courtyard(true, g.here('sparrow'))
           g.objects.gate.name = 'Iron gate (open)'
           g.objects.gate.description = 'The latch is up. The way east is clear.'
           return g.ok('The latch lifts. The gate swings open.')
@@ -474,7 +480,7 @@ export default defineGame({
       g.location.description = 'Rain drums on both hive roofs. The bees are safe.'
 
       // g.say adds text to this turn's reply without ending the action.
-      g.say('Mrs Finch braces the roof on the red hive.')
+      g.say('Mrs Finch moves her fingers out of the way.')
 
       // g.win ends the game in victory and gives the player the closing text.
       return g.win(
@@ -551,15 +557,11 @@ export default defineGame({
         g.place('sparrow', 'nowhere')
         g.place('scrap', 'nowhere')
         g.place('ripples', 'courtyard')
-        g.objects.fountain.description =
-          'Only ripples remain. The sparrow took the whole scrap of ribbon.'
-        if (!g.state.gateOpen) {
-          g.location.description =
-            'An iron gate bars the way east into the orchard. Water trickles into a stone fountain.'
-        }
+        g.objects.fountain.description = 'Nothing but ripples.'
+        g.location.description = courtyard(g.state.gateOpen, false)
         g.say(
-          'The sparrow snatches a scrap of red ribbon and flies toward the hives. ' +
-            'One end is frayed where it tore from a longer strip.'
+          'The sparrow snatches the red ribbon and flies toward the hives, ' +
+            'a frayed end trailing from its beak.'
         )
       }
 
@@ -582,20 +584,19 @@ export default defineGame({
         g.place('keeper', 'orchard')
         g.objects.shed.name = 'Tool shed (open)'
         g.objects.shed.description = 'The door stands open.'
-        g.location.description = 'The shed door stands open. Mrs Finch has gone north to the hives.'
+        g.location.description = 'The tool shed stands open. The path leads north to the hives.'
 
         // g.locations lets us update another location before the player arrives.
         g.locations.orchard.description =
-          'Mrs Finch has fitted the roof back onto the red hive and started a nail in each corner. ' +
-          'She grips the edges as another gust rattles the pear tree.\n\n“Quickly, ' +
-          'before we lose it again!”\n\nThe white hive hums nearby. ' +
+          'Mrs Finch holds the roof steady on the red hive. ' +
+          'She’s started a nail in each corner. The white hive hums nearby. ' +
           'The gate is west and the shed is south.'
         g.objects.roof.name = 'Wooden roof'
         g.objects.roof.description = 'Four nails stand ready in the corners.'
         g.objects.red.description = 'Mrs Finch has the roof squarely in place.'
         g.say(
-          'Mrs Finch hands you a hammer, pockets a handful of nails and hurries north. ' +
-            '“Meet me at the red hive!”'
+          'Mrs Finch hands you a hammer and hurries north with a handful of nails. ' +
+            '“Quickly! Meet me at the red hive!”'
         )
       }
     })

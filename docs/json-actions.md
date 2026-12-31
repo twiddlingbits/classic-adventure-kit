@@ -13,7 +13,9 @@ Find `gateOpen` under `initial`. It starts as `false`. Now read `actions.open` f
 
 1. The alias `lift` selects OPEN. The gate’s alias `latch` identifies the object. The [three-letter parser](commands.md#traditional-input-limits) also maps UNLATCH and UNLOCK to OPEN.
 2. The engine tries the `blockers` in order. Try `LIFT LATCH WITH FOUNTAIN`. The gate needs no tool. A separate check protects the padlock when a player tries the wrong key.
-3. The first matching rule runs. For the gate it sets `gateOpen` to `true`, changes the gate label and updates the courtyard description. For the roof it removes the pinned ribbon, which marks the spot as searched.
+3. The first matching rule runs. For the gate it sets `gateOpen` to `true` and changes the gate label. For the roof it removes the pinned ribbon, which marks the spot as searched.
+
+Read `details.courtyard`. It adds a sentence about the fountain based on which objects are there and another about the gate based on `gateOpen`. Open the gate before examining the fountain, then try the reverse order. The same two rules describe the open gate and the ripples either way.
 
 Find the east exit in the courtyard. It starts with `"hidden":true`. Opening the gate reveals the exit so standard GO can use it. Try EAST before and after lifting the latch.
 
