@@ -2,7 +2,7 @@
 
 Classic Adventure Kit is a free, open-source toolkit for writing, testing and playing classic text adventures. Classic Adventure Kit gives you two ways to write your game — JSON rules or TypeScript functions. A clean interface separates the game engine from the host, so the same adventure can run in a terminal, a desktop app or a browser.
 
-You can also publish your game to [takealantern.com](https://www.takealantern.com/) or even publish it on npm. With npm, players can launch your game from a shell with a single command, such as `npx my-fun-adventure`. On supported terminals, the game opens in retro ANSI mode.
+You can publish your game to [takealantern.com](https://www.takealantern.com/) or even publish it on npm. With npm, players can launch your game from a shell with a single command, such as `npx my-fun-adventure`. On most terminals, the game opens in retro ANSI mode.
 
 **Choose how you want to run or distribute your game.**
 
@@ -24,7 +24,7 @@ Both formats use the same engine. It applies your rules one action at a time and
 
 The host uses a **command parser** to turn the player’s words into actions the engine can run. For example, the parser recognizes “Pick up the brass key” as the action `TAKE` and identifies the brass key as the object. Both terminal hosts use the built-in parser from Classic Adventure Kit and work without an internet connection.
 
-In your own host, you can use an AI model as a **sophisticated natural-language parser**. If the player types “Go back to the lair,” the AI can use recent moves to [work out a route](docs/hosting.md#plan-several-actions-in-the-host). The same engine processes each move as if the player had typed it separately.
+In your own host, you can use an AI model as a **sophisticated natural-language parser**. If the player types “Go back to the lair,” the AI can use recent moves to [work out a route](docs/hosting.md#plan-several-actions-in-the-host). The same engine processes each move as if the player had typed it separately. This is how [takealantern.com](https://www.takealantern.com/) uses AI in Classic games.
 
 Our sister project, [AI Adventure Kit](https://github.com/twiddlingbits/ai-adventure-kit), lets you build games with the **Thinking engine**, where an AI Game Master uses your plain-English adventure module to decide what happens.
 
