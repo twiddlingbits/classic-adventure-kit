@@ -119,7 +119,7 @@ export class Parser {
     const literal = first?.verb.literal
     // Dots and dashes may be a literal signal. AND may be part of a
     // spoken phrase. Quotes protect all punctuation and command words.
-    if (literal && /^[.-]+$/.test(first.rest)) return {command:line.trim()}
+    if (literal && /^[.-]+(?:\s+[.-]+)*$/.test(first.rest)) return {command:line.trim()}
     const text = masked.replace(/\.+$/, '').trimEnd()
     const body = literal ? first.rest.replace(/^[.-]+(?=\s|$)/,'').replace(/\.+$/, '') : text
     if (/[.,;]|\bthen\b/i.test(body) || (!literal && /\s+twice$/i.test(text)))

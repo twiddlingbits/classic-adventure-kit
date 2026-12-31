@@ -98,6 +98,8 @@ The built-in parser handles **one command per line**. Enter `LIFT LATCH`, read t
 
 One command can name two objects. For example, `PUT THE LAMP ON THE CHEST` describes one action. A final period is fine. Double quotes preserve the exact text of an answer such as `SAY "Wait THEN run, now."`
 
+For a verb that takes a literal answer, a line of dots and dashes can include spaces. For example, `SIGNAL - . -` passes `- . -` to the game. The game decides which signals it recognizes.
+
 A host using an AI parser can send the whole request for interpretation before any action runs. If the parser cannot reliably interpret the entire line, ask the player to rephrase. A failed interpretation costs no turn.
 
 - The parser recognizes ON, IN, INTO, WITH, USING, AT, TO, FROM, UNDER, THROUGH, OVER, BEHIND, UP TO, AGAINST, BY, DOWN and TOWARD between objects. A complete visible name like POSTER BEHIND DOOR takes precedence over splitting it into two objects. Quote a literal answer to preserve punctuation.
