@@ -12,6 +12,31 @@ const plan = (...actions)=>JSON.stringify({actions,unresolved:null})
 const route = ['','open gate','east','lift roof','get key','south','give key','north','fix roof']
 const travel = 'open the gate and then head east'
 
+test('item commands require a name or alias that parses to that exact item',async()=>{
+  const rules = JSON.parse(await orchard.read(orchard.entry))
+  const gate = rules.objects.find(o=>o.id==='gate')
+  gate.name = 'Iron gate (brass, shut)'
+  // The comma looks like a compound. The first alias also names another object.
+  gate.aliases = ['stone fountain','grille']
+  const open = async()=>{
+    const session = await json.createSession({...orchard,read:()=>Buffer.from(JSON.stringify(rules))})
+    session.start()
+    session.submit(line(''))
+    return session
+  }
+  const session = await open()
+  const before = session.snapshot()
+  const item = session.getPlayerView().visibleObjects.find(o=>o.id==='gate')
+  assert.deepEqual(session.snapshot(),before)
+  assert.equal(item.name,gate.name)
+  assert.equal(item.command,'examine grille')
+  assert.equal('aliases' in item,false)
+  assert.match(formatReply(session.submit(line(item.command)).parts),/brass latch/i)
+  gate.aliases = ['stone fountain']
+  const ambiguous = await open()
+  assert.equal(ambiguous.getPlayerView().visibleObjects.find(o=>o.id==='gate').command,undefined)
+})
+
 test('trusted export pins one module and rejects other entries and JSON checkpoints',async()=>{
   assert.throws(()=>ts.createSession({...trusted,entry:'untrusted.ts'}))
   const s = await json.createSession(orchard)

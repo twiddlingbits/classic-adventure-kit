@@ -83,14 +83,23 @@ function player<S extends Variables>(game:Game<S>, {entry,listing}:Source, id:st
     const input = screen==='end' ? {...none} : {...line,prompt:question?.prompt}
     // Advertise only typed equivalents that resolve to this exact public ID.
     const context = session.getParserContext()
-    function command(verb:string, name:string, id:string) {
+    const aliases = new Map(context.objects.map(o=>[o.id,o.aliases]))
+    function command(verb:string, id:string, ...names:string[]) {
       if (screen==='end' || question) return {}
-      const text = verb+' '+name
-      const parsed = parser.parse(text,context)
-      const action = parsed.kind==='actions' && parsed.actions[0]
-      return action && action.verb===verb && action.noun===id ? {command:text} : {}
+      for (const name of names) {
+        const text = verb+' '+name
+        const parsed = parser.parse(text,context)
+        if (parsed.kind!=='actions' || parsed.actions.length!==1) continue
+        const [action] = parsed.actions
+        if (action.verb===verb && action.noun===id && !action.target && !action.literal && !action.preposition)
+          return {command:text}
+      }
+      return {}
     }
-    const item = <T extends {id:string; name:string}>(o:T)=>({...o,...command('examine',o.name,o.id)})
+    // Display names may include status text or punctuation. Try authored aliases next.
+    const item = <T extends {id:string; name:string}>(o:T)=>({
+      ...o,...command('examine',o.id,o.name,...(aliases.get(o.id)??[]))
+    })
     return {...view,screen,input,visibleObjects:view.visibleObjects.map(item),
       inventory:view.inventory.map(item),carriedContents:view.carriedContents.map(item),
       exits:view.exits.map(e=>({...e,...command('go',e.id,e.id)}))}
