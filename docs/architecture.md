@@ -30,7 +30,8 @@ Each system file below has a corresponding guide. Use [the three package entry p
 | Source under `src/` | Behavior to look up |
 | --- | --- |
 | `index.ts` | [Game definitions](hosting.md#the-host-interface) at the package root, including `defineGame`, `loadRules` and game types. |
-| `uai.ts` | Experimental UAI entry point for JSON games. Adapts the Classic parser, views and checkpoints to the shared host. |
+| `uai.ts` | Experimental UAI adapter for JSON and prebound TypeScript games. Owns line dispatch, public views and checkpoints. |
+| `interpret.ts` | Optional [AI interpretation](hosting.md#use-an-optional-interpreter) for unresolved lines. Builds the public briefing and response schema, validates proposals and retains recent observations. The host provides model access. |
 | `runtime.ts` | [Session creation, reset, Undo and inputs](hosting.md#start-and-refresh-a-session) from `classic-adventure-kit/engine`. |
 | `helpers.ts` | [Parser and display helpers](hosting.md#the-host-interface) from `classic-adventure-kit/helpers`. |
 | `reply.ts` | [Structured replies](hosting.md#show-the-scene-and-the-story) for actions and parser feedback. |

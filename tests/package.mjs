@@ -73,9 +73,23 @@ try {
   `],{cwd,encoding:'utf8',windowsHide:true}))
   assert.deepEqual(entries,[
     ['defineGame','loadRules'],
-    ['aboutEngine','createSession','engine'],
+    ['aboutEngine','bindAdventure','createSession','engine'],
     ['createParser','formatPart','formatReply','panelEntry','permitsAction','publicBriefing','runCommand','runParsed']
   ])
+  execFileSync(process.execPath,['--input-type=module','-e',`
+    import assert from 'node:assert/strict'
+    import {bindAdventure} from 'classic-adventure-kit/engine'
+    import game from './game.ts'
+    const engine=bindAdventure(game,{id:'orchard/engine',entry:'game.ts',build:'local'})
+    const source={entry:'game.ts',read(){ throw Error('No code from bytes') }}
+    const play=()=>engine.createSession(source)
+    const session=play()
+    session.start()
+    session.submit({kind:'line',text:''})
+    session.submit({kind:'line',text:'open gate'})
+    assert.equal(session.getPlayerView().turn,1)
+    assert.equal(play().getPlayerView().screen,'ready')
+  `],{cwd,windowsHide:true,stdio:'inherit'})
   writeFileSync(join(cwd,'imports.ts'),`
     import type { Game, Variables } from 'classic-adventure-kit'
     import { createSession, type Session, type Snapshot, type PlayerView } from 'classic-adventure-kit/engine'

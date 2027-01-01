@@ -16,5 +16,9 @@ export const createSession = () => classic.createSession(orchard)
 if (import.meta.main) {
   const mode = process.argv[2] ?? 'auto'
   if (mode!=='plain' && mode!=='ansi' && mode!=='auto') throw Error('Choose plain, ansi or auto')
-  await runTerminal(await createSession(),{createSession,mode})
+  const edition = process.argv[3] ?? 'json'
+  if (edition!=='json' && edition!=='typescript') throw Error('Choose json or typescript')
+  const bound = edition==='typescript' ? await import('./trusted.ts') : undefined
+  const open = bound ? ()=>bound.engine.createSession(bound.source) : createSession
+  await runTerminal(await open(),{createSession:open,mode})
 }

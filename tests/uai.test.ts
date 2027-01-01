@@ -32,7 +32,7 @@ test('Classic UAI opens portable bytes, waits at the page and presents only publ
   const restored = await open()
   restored.restore(page)
   assert.deepEqual(restored.getPlayerView(),s.getPlayerView())
-  const start = restored.submit(line(''))
+  const start = await restored.submit(line(''))
   assert.equal(start.createsUndoPoint,false)
   assert.equal(start.parts.at(-1)?.type,'location')
   assert.equal(scene(restored).turn,0)
@@ -53,19 +53,19 @@ test('Classic UAI preserves native refusal, questions, pronouns, undo decisions 
   s.start()
   const enter = (text:string) => s.submit(line(text))
   enter('')
-  assert.equal(enter('east').status,'blocked')
-  assert.equal(enter('open gate then east').createsUndoPoint,false)
+  assert.equal((await enter('east')).status,'blocked')
+  assert.equal((await enter('open gate then east')).createsUndoPoint,false)
   assert.equal(scene(s).turn,0)
-  assert.equal(enter('ope gat').createsUndoPoint,true)
+  assert.equal((await enter('ope gat')).createsUndoPoint,true)
   const command = scene(s).exits?.[0].command
   assert.equal(command,'go east')
-  const arrival = enter(command!).parts.at(-1)
+  const arrival = (await enter(command!)).parts.at(-1)
   assert.ok(arrival?.type==='location' && arrival.source==='automatic')
-  const look = enter('look')
+  const look = await enter('look')
   const room = look.parts.at(-1)
   assert.ok(room?.type==='location' && room.source==='reply')
   assert.equal(look.createsUndoPoint,false)
-  const question = enter('examine hive')
+  const question = await enter('examine hive')
   assert.equal(question.status,'clarify')
   assert.equal(question.createsUndoPoint,false)
   assert.deepEqual(question.parts,[])
@@ -74,12 +74,12 @@ test('Classic UAI preserves native refusal, questions, pronouns, undo decisions 
   fresh.restore(saved)
   assert.deepEqual(fresh.getPlayerView(),s.getPlayerView())
   assert.match(JSON.stringify(fresh.getPlayerView().input),/Which hive\?/)
-  assert.match(JSON.stringify(fresh.submit(line('white')).parts),/steady humming/)
-  assert.match(JSON.stringify(enter('red').parts),/brass glints/)
+  assert.match(JSON.stringify((await fresh.submit(line('white'))).parts),/steady humming/)
+  assert.match(JSON.stringify((await enter('red')).parts),/brass glints/)
   s.restore(saved)
   assert.deepEqual(copy(s.snapshot()),saved)
   s.restore(copy(fresh.snapshot()))
-  assert.match(JSON.stringify(enter('examine it').parts),/steady humming/)
+  assert.match(JSON.stringify((await enter('examine it')).parts),/steady humming/)
 })
 
 test('Classic UAI rejects wrong builds, editions and broken saves without losing a running position',async()=>{
@@ -89,7 +89,7 @@ test('Classic UAI rejects wrong builds, editions and broken saves without losing
   s.submit(line('open gate'))
   const good = copy(s.snapshot())
   for (const bad of [
-    {...good,formatVersion:2}, {formatVersion:1,state:null},
+    {...good,formatVersion:99}, {formatVersion:2,state:null},
     {...good,state:{...good.state,position:{...good.state.position,locationId:'missing'}}},
     {...good,state:{...good.state,position:{...good.state.position,game:'elsewhere'}}}
   ]) {
