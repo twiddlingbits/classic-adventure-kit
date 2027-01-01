@@ -1,8 +1,12 @@
 # Classic Adventure Kit project instructions
 
+**Writing about Classic Adventure Kit**
+
+Read and use [Describing Classic Adventure Kit](docs/project-description.md) when writing or revising READMEs, GitHub repository descriptions, npm listings, Reddit posts, articles, announcements and other public copy. Choose the description that fits the space and adapt it to the audience. Verify feature and availability claims against the release you’re describing.
+
 ## Find the relevant source
 
-Read [the requirements](REQUIREMENTS.md), [host and engine architecture](docs/architecture.md) and the [two-format plan](docs/dual-engine-plan.md) before changing the kit. For verbs and time, also read the [direct action plan](docs/action-plan.md) and [TypeScript reference](docs/typescript-reference.md). For public copy use [Describing Classic Adventure Kit](docs/project-description.md). Keep shared facts in their owning repository. Link to the source or derive a copy at build time. Review dependent guides, examples and packaging after a change. Keep the [system source map](docs/architecture.md#source-map) aligned with the files under `src/` and `cli/`.
+Read [the requirements](REQUIREMENTS.md), [host and engine architecture](docs/architecture.md) and the [two-format plan](docs/dual-engine-plan.md) before changing the kit. For verbs and time, also read the [direct action plan](docs/action-plan.md) and [TypeScript reference](docs/typescript-reference.md). Keep shared facts in their owning repository. Link to the source or derive a copy at build time. Review dependent guides, examples and packaging after a change. Keep the [system source map](docs/architecture.md#source-map) aligned with the files under `src/` and `cli/`.
 
 For adventure work, read the [shared authoring guide](docs/authoring.md), [puzzle design](docs/puzzle-design.md), [testing](docs/testing.md) and the relevant [TypeScript](docs/typescript.md) or [JSON rules](docs/json-rules.md) guide. Read the [port comparison notes](docs/ports.md) before changing a port.
 
