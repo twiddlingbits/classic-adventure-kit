@@ -12,6 +12,26 @@ function files(dir: string, pattern: RegExp) {
   })
 }
 
+function readListing(catalog:string, selector:string, path:unknown) {
+  if (typeof path!=='string' || /[\\:\0]/.test(path) || path.startsWith('/'))
+    throw Error('Invalid listing path for '+selector)
+  const parts = path.replace(/^\.\//,'').split('/')
+  if (parts.some(part => !part || part==='.' || part==='..'))
+    throw Error('Invalid listing path for '+selector)
+  const file = parts.pop()!
+  let source = catalog
+  for (const part of parts) {
+    source = join(source,part)
+    if (!lstatSync(source,{throwIfNoEntry:false})?.isDirectory())
+      throw Error('Missing or linked listing directory: '+source)
+  }
+  const location = join(source,file)
+  if (!lstatSync(location,{throwIfNoEntry:false})?.isFile()) throw Error('Missing listing: '+path)
+  const listing = JSON.parse(readFileSync(location,'utf8'))
+  if (typeof listing?.engine!=='string' || !listing.engine) throw Error('Missing engine: '+path)
+  return {source,listing}
+}
+
 // Stage only the game and its tests. The kit's package self-reference resolves to
 // this build even when the catalog has an older kit installed in node_modules.
 export function stageCatalog(catalog: string, stage: string) {
@@ -21,29 +41,28 @@ export function stageCatalog(catalog: string, stage: string) {
   const listings = JSON.parse(readFileSync(manifest,'utf8')).uai?.listings
   if (!listings || typeof listings!=='object' || Array.isArray(listings))
     throw Error('Expected Classic selectors in package.json uai.listings')
-  const classic = Object.keys(listings).filter(key=>key.endsWith('-classic'))
-  if (!classic.length) throw Error('No Classic games in '+manifest)
-  return classic.map(name => {
-    if (!/^[a-z][a-z0-9-]*-classic$/.test(name) || listings[name]!=='./'+name+'/listing.json')
-      throw Error('Invalid Classic selector: '+name)
-    const source = join(catalog,name)
-    const dir = stage+'/'+name
+  const games: string[] = []
+  for (const [selector,path] of Object.entries(listings)) {
+    const {source,listing} = readListing(catalog,selector,path)
+    if (listing.engine!=='classic-adventure-kit/engine') continue
     // Published listings select data only. In this reviewed checkout the paired
     // TypeScript source and its sibling helpers are for the regression runner.
     const sources = files(source,/^(?:adventure\.cak\.json|game\.cak\.ts|[a-z][a-z0-9-]*\.ts)$/)
-    const path = join(source,'listing.json')
-    if (!lstatSync(path,{throwIfNoEntry:false})?.isFile()) throw Error('Missing Classic listing: '+name)
-    const listing = JSON.parse(readFileSync(path,'utf8'))
-    if (listing.id+'-classic'!==name || listing.edition!=='classic' || listing.engine!=='classic-adventure-kit/engine' ||
-        listing.entry!=='adventure.cak.json' || !sources.includes(listing.entry))
-      throw Error('Invalid Classic edition: '+name)
+    if (typeof listing.id!=='string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(listing.id) ||
+        listing.edition!=='classic' || listing.entry!=='adventure.cak.json' || !sources.includes(listing.entry))
+      throw Error('Invalid Classic edition: '+path)
     const tests = files(join(source,'tests'),/\.json$/)
-    if (!tests.length) throw Error(name+' has no walkthroughs')
+    if (!tests.length) throw Error(path+' has no walkthroughs')
+    // Only the private test stage uses a predictable name for the Hollow checks.
+    const dir = stage+'/'+listing.id+'-classic'
+    if (lstatSync(dir,{throwIfNoEntry:false})) throw Error('Duplicate Classic game ID: '+listing.id)
     mkdirSync(join(dir,'tests'),{recursive:true})
     for (const file of sources) copyFileSync(join(source,file), join(dir,file))
     for (const file of tests) copyFileSync(join(source,'tests',file), join(dir,'tests',file))
-    return dir
-  })
+    games.push(dir)
+  }
+  if (!games.length) throw Error('No Classic games in '+manifest)
+  return games
 }
 
 async function run(stage: string) {

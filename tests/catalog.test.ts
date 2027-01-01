@@ -56,18 +56,45 @@ test('reviewed sources can include a TypeScript edition with a local helper besi
   assert.match(failed.stderr,/FAIL .*direct\.json/)
 })
 
+test('the listing selects Classic and identifies the game independently of its selector and path', t => {
+  const {root,dispose} = fixture()
+  t.after(dispose)
+  const source = root+'/games/bee-yard'
+  mkdirSync(source+'/tests',{recursive:true})
+  const listings = {starter:'./games/bee-yard/public.json', 'decoy-classic':'other.json'}
+  const manifest = () => writeFileSync(root+'/package.json',JSON.stringify({uai:{listings}}))
+  manifest()
+  writeFileSync(root+'/other.json',JSON.stringify({engine:'other/engine',id:'orchard',edition:'thinking'}))
+  const write = (id:string) => writeFileSync(source+'/public.json',JSON.stringify({
+    id,edition:'classic',engine:'classic-adventure-kit/engine',entry:'adventure.cak.json'
+  }))
+  copyFileSync('examples/orchard/adventure.cak.json',source+'/adventure.cak.json')
+  copyFileSync('examples/orchard/tests/brass-key.json',source+'/tests/brass-key.json')
+  write('../escape')
+  assert.throws(()=>stageCatalog(root,root+'/stage'),/Invalid Classic edition/)
+  write('orchard')
+  assert.deepEqual(stageCatalog(root,root+'/stage'),[root+'/stage/orchard-classic'])
+  listings['decoy-classic'] = listings.starter
+  manifest()
+  assert.throws(()=>stageCatalog(root,root+'/duplicates'),/Duplicate Classic game ID/)
+})
+
 test('a malformed or incomplete Classic manifest cannot silently skip tests', t => {
   const {root,list,dispose} = fixture()
   t.after(dispose)
   const stage = () => stageCatalog(root,root+'/stage')
   assert.throws(stage,/AI_ADVENTURE_CATALOG/)
-  for (const invalid of [[],['invalid-classic/escape'],['../escape-classic'],['a-thinking']]) {
-    list(invalid)
-    assert.throws(stage,/Classic/)
+  list([])
+  assert.throws(stage,/No Classic games/)
+  for (const path of ['../escape.json','./a/../escape.json','/root.json','C:/game.json','..\\file',null]) {
+    writeFileSync(root+'/package.json',JSON.stringify({uai:{listings:{game:path}}}))
+    assert.throws(stage,/Invalid listing path/)
   }
+  list(['missing'])
+  assert.throws(stage,/listing directory/)
   list(['a-classic'])
   mkdirSync(root+'/a-classic/tests',{recursive:true})
-  assert.throws(stage,/Missing Classic listing/)
+  assert.throws(stage,/Missing listing/)
   listing(root,'a','game.cak.ts')
   writeFileSync(root+'/a-classic/game.cak.ts','')
   assert.throws(stage,/Invalid Classic edition/)

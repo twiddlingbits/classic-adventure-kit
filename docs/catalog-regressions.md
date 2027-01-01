@@ -2,7 +2,7 @@
 
 ## Current catalog
 
-Set `AI_ADVENTURE_CATALOG` to a reviewed `lantern-games` checkout and run `npm run test:catalog`. The runner reads the Classic selectors from `package.json` under `uai.listings`. It tests each listed `adventure.cak.json` and, when present in reviewed source, its paired `game.cak.ts` against the same walkthroughs. The public data package omits executable game source.
+Set `AI_ADVENTURE_CATALOG` to a reviewed `lantern-games` checkout and run `npm run test:catalog`. The runner follows each relative listing path in `package.json` under `uai.listings`. The listing’s `engine` selects Classic and its `id` identifies the game. Selectors and folder names can differ from that ID. It tests each listed `adventure.cak.json` and, when present in reviewed source, its paired `game.cak.ts` against the same walkthroughs. The public data package omits executable game source.
 
 ## Original migration plan
 
