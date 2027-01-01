@@ -8,6 +8,7 @@ import { GameSelectionRequired, openGame, listEngines } from 'universal-adventur
 import { createHostControls } from 'universal-adventure-interface'
 import { runServer } from 'universal-adventure-interface/server'
 import { playOverHttp } from './server.mjs'
+import { playFromPicker } from './picker.mjs'
 
 test('packed Orchard uses the same host for JSON and reviewed TypeScript',async t=>{
   const project = await mkdtemp(join(tmpdir(),'classic-bound-'))
@@ -54,4 +55,5 @@ test('packed Orchard uses the same host for JSON and reviewed TypeScript',async 
       await playOverHttp(server.url)
     })
   }
+  await t.test('the shared browser picker starts only the selected edition',t=>playFromPicker(t,factories))
 })

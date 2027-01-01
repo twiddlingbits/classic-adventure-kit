@@ -8,7 +8,7 @@ Choose `--typescript` to play the reviewed TypeScript edition.
 
 Use an already built Universal Adventure Interface checkout with the `/server` and `/web` exports. Copy its package manifest
 and distribution into the ignored dependencies directory **after** installing Classic.
-These PowerShell commands leave the shared checkout and both lockfiles alone.
+These PowerShell commands leave the shared checkout and both lockfiles alone. The browser check uses installed Chrome or the executable specified by `CHROME_PATH`.
 
 ```powershell
 npm ci
@@ -45,6 +45,12 @@ The [packed sample](packed-orchard.mjs) installs Classic Adventure Kit and both 
 ## Phase 8 · Server recovery
 
 The [server test](server.mjs) plays both editions through the public game endpoint. It retries opening the gate, follows an exit command from the current view and reloads at “Which hive?”. It checks a named save across restart, answers the question, wins on turn eight and recovers Mrs Finch’s final words after undo and redo. A second visitor starts with an empty save list.
+
+## Phase 9 · Browser picker
+
+The [Chrome test](picker.mjs) serves both editions through one UAI picker on loopback. Filtering and opening a card must leave both engines idle. After Begin, the test opens the gate, clicks the east exit, reloads at the hive question and answers it. Each edition has its own journey in the same browser.
+
+**Local verification.** Classic Adventure Kit 0.9.0 at `e5341f8` and the Universal Adventure Interface 0.1.0-experimental.0 build with archive digest starting `4dfab97c` passed all 24 shared tests. Both editions used the same host without an engine API change. The server recreates sessions on demand, so the pending question, focus and ending must survive in a checkpoint. The local checks cover in-memory storage and offline parsing. They do not exercise a hosted database or a live model.
 
 ## Play in the terminal
 
