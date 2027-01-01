@@ -80,7 +80,11 @@ function player<S extends Variables>(game:Game<S>, {entry,listing}:Source, id:st
       screen:'play' as const,title,page:titlePage(title,titleArt!),
       input:{...line,prompt:'Press Enter to begin.'}
     }
-    const input = screen==='end' ? {...none} : {...line,prompt:question?.prompt}
+    // The native parser accepts one-based answers in the public question's order.
+    const input = screen==='end' ? {...none} : !question ? {...line} : {
+      ...line,prompt:question.prompt,
+      choices:question.choices.map(({name},index)=>({label:name,text:String(index+1)}))
+    }
     // Advertise only typed equivalents that resolve to this exact public ID.
     const context = session.getParserContext()
     const aliases = new Map(context.objects.map(o=>[o.id,o.aliases]))

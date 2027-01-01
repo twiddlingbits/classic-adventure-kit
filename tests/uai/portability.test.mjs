@@ -65,6 +65,31 @@ for (const [name,engine,source] of [['JSON',json,orchard],['TypeScript',ts,trust
     assert.equal(calls,0)
   })
 
+  test(name+' offers numbered clarification lines in parser order across restore',async()=>{
+    const s = await open()
+    s.start()
+    assert.equal('choices' in s.getPlayerView().input,false)
+    for (const command of ['','open gate','east']) s.submit(line(command))
+    const question = s.submit(line('examine hive'))
+    assert.equal(question.status,'clarify')
+    assert.equal(question.turnsSpent,0)
+    assert.deepEqual(question.parts,[])
+    const input = s.getPlayerView().input
+    assert.deepEqual(input,{kind:'line',prompt:'Which hive?',choices:[
+      {label:'White hive',text:'1'},{label:'Red hive',text:'2'}
+    ]})
+    const save = JSON.parse(JSON.stringify(s.snapshot()))
+    for (const [index,description] of [/steady humming/,/brass glints/].entries()) {
+      const resumed = await open()
+      resumed.restore(save)
+      const pending = resumed.getPlayerView().input
+      assert.deepEqual(pending,input)
+      const answer = resumed.submit(line(pending.choices[index].text))
+      assert.match(formatReply(answer.parts),description)
+      assert.equal('choices' in resumed.getPlayerView().input,false)
+    }
+  })
+
   test(name+' requests one whole plan, checkpoints its travel history and restores a choice',async()=>{
     const requests = []
     const call = async request=>{
