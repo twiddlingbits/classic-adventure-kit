@@ -5,7 +5,8 @@ import { runServer } from 'universal-adventure-interface/server'
 export async function playFromPicker(t,factories) {
   const opened = new Set()
   const games = Object.entries(factories).map(([id,createSession])=>({
-    id,title:id==='json' ? 'The Orchard (JSON)' : 'The Orchard (TypeScript)',
+    id,title:'The Orchard',
+    engineName:id==='json' ? 'Classic Adventure Kit (JSON)' : 'Classic Adventure Kit (TypeScript)',
     updated:'2026-12-31',
     createSession:()=>{opened.add(id);return createSession()}
   }))
@@ -23,12 +24,13 @@ export async function playFromPicker(t,factories) {
   const errors = []
   page.on('pageerror',error=>errors.push(error.message))
   await page.route('**/*',route=>new URL(route.request().url()).origin===server.url ? route.continue() : route.abort())
-  for (const {id,title} of games) {
+  for (const {id,engineName} of games) {
     opened.clear()
     await page.goto(server.url)
-    await page.getByRole('searchbox').fill(id)
+    await page.getByRole('searchbox').fill(engineName)
     const card = page.getByRole('article')
-    await card.getByText(title,{exact:true}).waitFor()
+    await card.getByRole('heading',{name:'The Orchard (2026)',exact:true}).waitFor()
+    await card.getByText(engineName,{exact:true}).waitFor()
     assert.equal(await card.count(),1)
     await card.getByRole('link').click()
     const begin = page.getByRole('button',{name:'Begin'})
