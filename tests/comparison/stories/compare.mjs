@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { hollow, hollowId, loadGame, ports } from '../../games.ts';
 import { createSession } from '../../../src/runtime.ts';
 import { formatReply, runCommand } from '../../../src/helpers.ts';
+import { singleInputs } from './single-inputs.mjs';
 import { actions } from './actions.mjs';
 
 const fixtures = new URL('./reference/', import.meta.url);
@@ -19,15 +20,6 @@ const all = options.delete('--all');
 const ids = choices => choices.map(item => item.id).sort();
 const fields = new Map();
 const totals = { games: 0, cases: 0, failed: 0, entries: 0, wins: 0, losses: 0, undos: 0 };
-
-const singleInputs = new Map([
-  ['open curtain then wind orchestra', ['open curtain','wind orchestra']],
-  ['hoist moon then wind orchestra', ['hoist moon','wind orchestra']],
-  ['Ring the bell twice', ['Ring the bell','Ring the bell']],
-  ['take meat and feed the dog', ['take meat','feed the dog']],
-  ['take bottle and drink it', ['take bottle','drink it']],
-  ['take boulder and throw it at the troll', ['take boulder','throw it at the troll']]
-]);
 
 function perform(session, step) {
   if (step.control) {

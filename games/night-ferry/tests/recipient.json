@@ -1,0 +1,11 @@
+{
+  "name": "Only the ferryman can accept a snack",
+  "steps": [
+    {"command":"take pear","expect":{"status":"ok","inventory":["pear"]}},
+    {"command":"give pear to bun","expect":{"status":"blocked","text":"Give it to whom?","turnsSpent":0,"inventory":["pear"]}},
+    {"command":"give pear to ferryman","expect":{"status":"ok","inventory":[]}},
+    {"command":"east","expect":{"location":"deck"}},
+    {"command":"give","expect":{"status":"blocked","text":"Give it to whom?","turnsSpent":0}},
+    {"command":"ring bell","expect":{"outcome":"victory","turn":4}}
+  ]
+}

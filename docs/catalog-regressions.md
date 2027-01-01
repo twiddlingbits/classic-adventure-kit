@@ -4,6 +4,13 @@
 
 Set `AI_ADVENTURE_CATALOG` to a reviewed `lantern-games` checkout and run `npm run test:catalog`. The runner follows each relative listing path in `package.json` under `uai.listings`. The listing’s `engine` selects Classic and its `id` identifies the game. Selectors and folder names can differ from that ID. It tests each listed `adventure.cak.json` and, when present in reviewed source, its paired `game.cak.ts` against the same walkthroughs. The public data package omits executable game source.
 
+See the [shared walkthrough audit](../tests/uai/README.md#audit-every-classic-adventure) for player input coverage. The current message report finds 553 of 555 texts in each format. The Night Ferry checks a mistaken recipient and a missing ferryman. Two texts remain outside the player's view.
+
+- In The Orchard, the repaired hive gets its new description in the action that ends the game. There is no later turn to examine it.
+- In The Mouse Matinee, the curtain reaches its intermediate height while the player is in the loft. Returning to the stage raises it the rest of the way.
+
+Keep both strings in the count. Inspecting internal state would not show that a player saw them.
+
 ## Original migration plan
 
 1. Move both editions of *The Hollow That Answers* and the shared walkthroughs to [its catalog folder](https://github.com/twiddlingbits/universal-adventure-catalog/tree/8d5ed0943e22d7510cdbd4fb336ca3a648b018b2/the-hollow-that-answers-classic). Keep independent historical expectations in the kit. Keep *The Orchard* as the only npm teaching game.

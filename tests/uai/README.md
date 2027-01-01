@@ -20,6 +20,22 @@ Copy-Item "$uai/node_modules/import-meta-resolve" node_modules -Recurse -Force
 npm run test:uai
 ```
 
+## Audit every Classic adventure
+
+Use a UAI build that includes `/walk` and a reviewed source checkout of Lantern Games. This audit runs TypeScript with your permissions. Run it without credentials.
+
+```powershell
+$env:AI_ADVENTURE_CATALOG = 'C:/lantern-games'
+node tests/uai/parity.mjs
+npm run test:all
+```
+
+[The audit](parity.mjs) runs every adjacent walkthrough natively. It passes complete command and control scripts to the shared walkthrough runner, including Enter at a title screen. It checks questions in the prompt, preserves the seed during session creation and keeps `state`, `placements` and `skipped` assertions in the native runner. A script containing direct actions stays native as a whole. Removing those steps would change what later commands mean. The report names these scripts and counts the affected inputs and assertions.
+
+The audit also runs the archived command routes in each format. It checks the public opening, location, objects, exits, inventory, status, outcome, score and recorded phrases. For a historical compound it verifies the free refusal and sends the [reviewed single commands](../comparison/stories/single-inputs.mjs), stopping at a refusal. The native comparison still checks internal object placement and game variables. The audit fails if an edition lacks a public route.
+
+In the local audit, 13 paired adventures and the TypeScript-only Midnight Aviary passed 209 native walkthrough runs. The shared runner passed 15 command and control scripts and 82 historical routes across those editions. The other 194 native runs included direct actions. These counts include each edition separately.
+
 ## Local browser preview (requires the shared player assets)
 
 Use the same session factory as the terminal. For example, run this from the repository root after setup.
