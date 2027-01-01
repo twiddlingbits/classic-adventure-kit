@@ -4,6 +4,12 @@ The baseline is [the reviewed requirements](REQUIREMENTS.md) at ee77102. The goa
 
 **Owner checkpoint.** Phase one includes everything below except the two Colossal Cave adventures. Report results, present the games for personal playtesting and wait for the owner’s playtest before beginning phase two. The review of this plan identified two important boundaries. Keep undo at the host’s line boundary and distinguish recorded actions from genuine typed input when reporting coverage.
 
+## UAI local phases 8 and 9
+
+- Install the packed Classic engine and an Orchard sample package outside the checkout. Read both listings without starting a game. Allow only the JSON engine and one fixed, compiled TypeScript export.
+- Give each preview the same shared server with a fresh session factory for the selected edition. Test independent visitors, recovery at the hive question, undo, redo, restart and the authored ending. Compare the browser with the existing terminal route.
+- Use only the shared UAI listener, controls and player. Preserve the native launchers and offline tests. Use loopback and offline fixtures without model services.
+
 ## UAI local phase 3
 
 - Use `adventure.cak.json` and `game.cak.ts` as folder entries. Move both files together with the launcher and walkthrough references. Leave helpers, tests and historical inputs under their existing names.

@@ -1,12 +1,12 @@
-# Play The Orchard with the shared UAI terminal
+# Play The Orchard with the shared UAI hosts
 
-This experiment runs both editions through the same shared terminal. Use Node.js 24
+This experiment runs both editions through the shared terminal and local game server. Use Node.js 24
 or newer in the Classic Adventure Kit repository. The native `cak` player defaults to JSON in a game folder.
 Choose `--typescript` to play the reviewed TypeScript edition.
 
 ## Set up the experiment
 
-Use the already built Universal Adventure Interface checkout. Copy its package manifest
+Use an already built Universal Adventure Interface checkout with the `/server` and `/web` exports. Copy its package manifest
 and distribution into the ignored dependencies directory **after** installing Classic.
 These PowerShell commands leave the shared checkout and both lockfiles alone.
 
@@ -20,18 +20,33 @@ Copy-Item "$uai/node_modules/import-meta-resolve" node_modules -Recurse -Force
 npm run test:uai
 ```
 
+## Local browser preview (requires the shared player assets)
+
+Use the same session factory as the terminal. For example, run this from the repository root after setup.
+
+```sh
+node --input-type=module -e "import { runServer } from 'universal-adventure-interface/server'; import { createSession } from './tests/uai/orchard.ts'; console.log((await runServer({createSession})).url)"
+```
+
+Open the printed loopback URL. Stop the preview with Ctrl+C. Named saves last until the preview stops. The preview has no model service.
+
+For TypeScript, use the fixed import in [trusted.ts](trusted.ts) and supply `createSession: () => engine.createSession(source)`. Keep the browser unaware of source paths and code approval.
+
 ## Phase 3 · Game entries
 
 Game folders use `adventure.cak.json` and `game.cak.ts`. Standalone games can use
 names such as `orchard.cak.json` and `orchard.cak.ts`. Only the data suffix is
 advertised to UAI. The native launcher can run a reviewed file directly with
-`node cli/main.ts play examples/orchard/game.cak.ts --ansi`. The UAI launcher
-below binds a fixed module instead. See the host example at
+`node cli/main.ts play examples/orchard/game.cak.ts --ansi`. The UAI launcher binds a fixed module instead. See the host example at
 `universal-adventure-interface/examples/terminal/README.md`.
 
-The packed test installs Classic Adventure Kit and a compiled Orchard game in a temporary project offline. It plays to victory through the approved export, restarts and checks that an arbitrary `.cak.ts` file cannot run through discovery or either export.
+The [packed sample](packed-orchard.mjs) installs Classic Adventure Kit and both editions of The Orchard offline in a temporary project. Its selectors are `rules` and `code`. Each factory approves exactly one export. The JSON factory reads the shipped rules. The TypeScript factory uses a fixed import compiled by the sample author before packing. The picker can list both editions before the host approves either engine.
 
-## Play
+## Phase 8 · Server recovery
+
+The [server test](server.mjs) plays both editions through the public game endpoint. It retries opening the gate, follows an exit command from the current view and reloads at “Which hive?”. It checks a named save across restart, answers the question, wins on turn eight and recovers Mrs Finch’s final words after undo and redo. A second visitor starts with an empty save list.
+
+## Play in the terminal
 
 ```sh
 node tests/uai/orchard.ts ansi json
