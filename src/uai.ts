@@ -2,8 +2,10 @@ import { createSession } from './runtime.ts'
 import { loadRules } from './json-rules/load.ts'
 import { createParser } from './parser.ts'
 import { runParsed } from './commands.ts'
+import { formatReply } from './format.ts'
+import { reply } from './reply.ts'
 import { version } from './version.ts'
-import type { Snapshot, Variables } from './types.ts'
+import type { Result, Snapshot, Variables } from './types.ts'
 
 // Preserve the existing /engine API while the UAI entry point is experimental.
 export * from './runtime.ts'
@@ -12,11 +14,11 @@ export * from './runtime.ts'
 // structural compatibility with the draft package, without shipping a copy.
 type Source = {
   entry: string
-  listing?: {id:string; edition:string; entry:string; requires?:string[]}
+  listing?: {engine:string; id:string; edition:string; entry:string; requires?:string[]}
   read(path:string): Promise<Uint8Array>
 }
 type Options = {signal?:AbortSignal}
-type Save = {build:string; edition:string|null; position:Snapshot<Variables>}
+type Save = {build:string; edition:string|null; position:Snapshot<Variables>; ending?:string}
 
 function titlePage(title:string, art:string) {
   const text = art.replace(/\x1b\[[0-9;]*m/g,'')
@@ -28,7 +30,8 @@ async function open(source:Source) {
   const {entry,listing} = source
   const bytes = new Uint8Array(await source.read(entry))
   const game = loadRules(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)))
-  if (listing && (listing.id!==game.id || listing.entry!==entry || listing.requires?.length))
+  if (listing && (listing.engine!==engine.id || typeof listing.edition!=='string' || !listing.edition.trim() ||
+      listing.id!==game.id || listing.entry!==entry || listing.requires?.length))
     throw Error('Incompatible Classic listing for '+entry)
   const edition = listing?.edition ?? null
   const digest = await crypto.subtle.digest('SHA-256',bytes)
@@ -38,6 +41,11 @@ async function open(source:Source) {
   const fresh = () => createSession(game,{undoLimit:0})
   let session = fresh()
   let ready = true
+  let ending:string|undefined
+  function remember<T extends Result>(result:T) {
+    if (result.outcome) ending = formatReply(result.parts)
+    return result
+  }
   const {title,titleArt} = game
   const none = {kind:'none'} as const
   const line = {kind:'line'} as const
@@ -73,7 +81,7 @@ async function open(source:Source) {
       if (!ready) throw Error('Already started')
       const result = titleArt
         ? {status:'ok' as const,parts:[titlePage(title,titleArt)],turnsSpent:0}
-        : session.start()
+        : remember(session.start())
       ready = false
       return result
     },
@@ -84,10 +92,10 @@ async function open(source:Source) {
       if (ready || screen==='end') throw Error('No input requested')
       if (screen==='title') {
         if (input.text.trim()) return {status:'blocked' as const,parts:[],turnsSpent:0,createsUndoPoint:false}
-        return {...session.start(),createsUndoPoint:false}
+        return {...remember(session.start()),createsUndoPoint:false}
       }
       const parsed = parser.parse(input.text,session.getParserContext())
-      const result = runParsed(session,parsed)
+      const result = remember(runParsed(session,parsed))
       // The host prints input.prompt, including after a restore. Never echo it twice.
       if (parsed.kind==='clarification')
         return {status:'clarify' as const,parts:[],turnsSpent:0,createsUndoPoint:false}
@@ -95,19 +103,22 @@ async function open(source:Source) {
     },
     snapshot() {
       if (ready) throw Error('Start or restore before saving')
-      return {formatVersion:1,state:{build,edition,position:session.snapshot()}}
+      return {formatVersion:1,state:{build,edition,position:session.snapshot(),...(ending!==undefined && {ending})}}
     },
     restore(checkpoint:{formatVersion:number; state:unknown}) {
       const saved = checkpoint?.state as Save
       if (checkpoint?.formatVersion!==1 || saved?.build!==build || saved.edition!==edition ||
-          saved.position?.version!==3 || (!saved.position.started && !titleArt))
+          saved.position?.version!==3 || (!saved.position.started && (!titleArt || saved.position.turn || saved.position.outcome)) ||
+          (saved.position.outcome ? typeof saved.ending!=='string' : saved.ending!==undefined))
         throw Error('Incompatible Classic checkpoint')
       // Check the entire native position (including pending choices) off to the side.
       const next = fresh()
       next.restore(saved.position)
       session = next
+      ending = saved.ending
       ready = false
-      return {status:'ok' as const,parts:[],turnsSpent:0}
+      // Replay only the authored words, never actions or media cues.
+      return ending===undefined ? reply('ok') : {...reply('ended',ending),outcome:saved.position.outcome}
     }
   }
 }

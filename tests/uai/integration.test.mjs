@@ -63,7 +63,7 @@ test('public terminal plays through a pipe and displays the pending question onc
     input:[...route,':undo',':redo',':quit',''].join('\n'),encoding:'utf8'
   })
   assert.equal(out.match(/Which hive\?/g)?.length,1)
-  assert.match(out,/jar of honey[\s\S]*Victory![\s\S]*Move undone.[\s\S]*Move redone.[\s\S]*Victory!/)
+  assert.match(out,/jar of honey[\s\S]*Victory![\s\S]*Move undone.[\s\S]*Move redone.[\s\S]*jar of honey[\s\S]*Victory!/)
   assert.doesNotMatch(out,/\x1b/)
 })
 
@@ -93,6 +93,10 @@ test('each checkpoint continues in a fresh Node process without start or previou
   assert.equal(live.getPlayerView().outcome,'victory')
   assert.deepEqual(live.getPlayerView().input,{kind:'none'})
   assert.throws(()=>live.submit(line('look')))
+  const restored = (await createSession()).restore(save)
+  assert.equal(restored.outcome,'victory')
+  assert.equal(restored.turnsSpent,0)
+  assert.match(formatReply(restored.parts),/jar of honey/)
 })
 
 test('openGame discovers only .cak.json and accepts explicit JSON and listed editions',async t=>{

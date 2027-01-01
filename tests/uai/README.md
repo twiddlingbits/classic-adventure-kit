@@ -16,6 +16,7 @@ $uai = 'C:/universal-adventure-interface'
 $copy = 'node_modules/universal-adventure-interface'
 New-Item -ItemType Directory -Path $copy -Force | Out-Null
 Copy-Item "$uai/package.json","$uai/dist" $copy -Recurse -Force
+Copy-Item "$uai/node_modules/import-meta-resolve" node_modules -Recurse -Force
 npm run test:uai
 ```
 

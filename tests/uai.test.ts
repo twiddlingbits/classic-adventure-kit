@@ -96,7 +96,9 @@ test('Classic UAI rejects wrong builds, editions and broken saves without losing
     assert.throws(()=>s.restore(bad))
     assert.deepEqual(copy(s.snapshot()),good)
   }
-  const listing = {entry,edition:'json',id:'orchard'}
+  const listing = {entry,edition:'json',id:'orchard',engine:engine.id}
+  await assert.rejects(engine.createSession({...source,listing:{...listing,engine:'other'}}))
+  await assert.rejects(engine.createSession({...source,listing:{...listing,edition:'  '}}))
   await assert.rejects(engine.createSession({...source,listing:{...listing,id:'other'}}))
   const listed = await engine.createSession({...source,listing})
   assert.throws(()=>listed.restore(good))

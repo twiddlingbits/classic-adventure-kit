@@ -35,8 +35,7 @@
     },
     "./engine": {
       "types": "./dist/src/uai.d.ts",
-      "import": "./dist/src/uai.js",
-      "default": "./dist/src/uai.js"
+      "import": "./dist/src/uai.js"
     },
     "./player/terminal": {
       "types": "./dist/cli/play.d.ts",
