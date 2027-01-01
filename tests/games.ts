@@ -6,7 +6,7 @@ const stage = process.env.CAK_TEST_STAGE ?? ''
 export const hollowId = 'the-hollow-that-answers'
 export const hollow = stage && stage+'/'+hollowId+'-classic'
 export const ports = new Map(readdirSync('games').map(id => [id, 'games/'+id]))
-if (ports.has(hollowId)) throw Error('Hollow belongs in the Take a Lantern Catalog')
+if (ports.has(hollowId)) throw Error('Hollow belongs in the UAI Adventure Catalog')
 
 const both = ['game.ts','adventure.json']
 export const walkthroughGames = new Map([

@@ -14,4 +14,4 @@ Omit `--ansi` for a scrolling terminal or piped commands. Only run TypeScript yo
 
 Keep the game ID stable so saves stay separate. Check the chosen edition after each change. Try the new behavior, a failed attempt and a recovery. Use `npx cak test --both` when both editions should pass the same walkthroughs. The extra TypeScript tests run with `node --test game.test.ts`.
 
-Before submitting, follow the [Take a Lantern checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md). Copy only the requested game, listing, cover and walkthrough files. Leave project files, `game.test.ts`, logs and saves here.
+Before submitting, follow the [Take a Lantern checklist](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/docs/contributing.md). Copy only the requested game, listing, cover and walkthrough files. Leave project files, `game.test.ts`, logs and saves here.

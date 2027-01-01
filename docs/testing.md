@@ -178,7 +178,7 @@ The following reports are for contributors running the kit’s own examples and 
 
 ### Run all games from the source checkout
 
-`npm test` runs the kit’s own games and historical comparisons offline. For catalog checks, review the [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) revision first. A TypeScript adventure runs with your permissions. Use a checkout at `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory.
+`npm test` runs the kit’s own games and historical comparisons offline. For catalog checks, review the [UAI Adventure Catalog](https://github.com/twiddlingbits/universal-adventure-catalog) revision first. A TypeScript adventure runs with your permissions. Use a checkout at `../universal-adventure-catalog` or set `AI_ADVENTURE_CATALOG` to its directory.
 
 - `npm run test:catalog` reads the Classic list in `catalog.json`. It checks TypeScript and runs every walkthrough against each available edition. It stages the game files in a temporary folder under the kit so imports use the current build. The catalog’s installed dependencies are unnecessary.
 - `npm run test:all` also runs the kit tests, complete historical comparisons, TypeScript coverage and message reports. This is the full game regression suite for releases.

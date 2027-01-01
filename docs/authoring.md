@@ -113,7 +113,7 @@ After an edit, check that the game loads and runs its opening. Then [replay the 
 
 ## Share your game on Take a Lantern
 
-Playtest your game before you submit it. Follow the catalog’s [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md) and open one pull request with a complete folder named after your game ID followed by `-classic`.
+Playtest your game before you submit it. Follow the catalog’s [submission checklist](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/docs/contributing.md) and open one pull request with a complete folder named after your game ID followed by `-classic`.
 
 - Include `listing.json` and `cover.webp`.
 - For JSON, add `adventure.json`. For TypeScript, add `game.ts` and the local `.ts` files it imports beside it. You can include both editions.

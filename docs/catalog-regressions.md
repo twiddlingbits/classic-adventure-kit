@@ -2,7 +2,7 @@
 
 ## Plan
 
-1. Move both editions of *The Hollow That Answers* and the shared walkthroughs to [its catalog folder](https://github.com/twiddlingbits/take-a-lantern-catalog/tree/8d5ed0943e22d7510cdbd4fb336ca3a648b018b2/the-hollow-that-answers-classic). Keep independent historical expectations in the kit. Keep *The Orchard* as the only npm teaching game.
+1. Move both editions of *The Hollow That Answers* and the shared walkthroughs to [its catalog folder](https://github.com/twiddlingbits/universal-adventure-catalog/tree/8d5ed0943e22d7510cdbd4fb336ca3a648b018b2/the-hollow-that-answers-classic). Keep independent historical expectations in the kit. Keep *The Orchard* as the only npm teaching game.
 2. Keep the kit testable on its own. For full regressions, read the reviewed Classic list in the catalog. Stage just the game sources, local TypeScript helpers and walkthroughs under the kit. This lets TypeScript imports resolve to the kit under test without installing anything into the catalog.
 3. Require the complete suite for [releases](releasing.md). Run the pinned catalog in a separate job. Build the archive from a fresh kit checkout after that job succeeds.
 

@@ -35,13 +35,13 @@ npm run walk -- games/salt-on-the-horn --both
 
 ## Published games in the catalog
 
-[The Hollow That Answers](https://github.com/twiddlingbits/take-a-lantern-catalog/tree/main/the-hollow-that-answers-classic) tests how oil, darkness and previous visits affect travel. Its shared walkthroughs cover defeat, recovery, optional treasures and [commands from playtests](hollow-playtests.md).
+[The Hollow That Answers](https://github.com/twiddlingbits/universal-adventure-catalog/tree/main/the-hollow-that-answers-classic) tests how oil, darkness and previous visits affect travel. Its shared walkthroughs cover defeat, recovery, optional treasures and [commands from playtests](hollow-playtests.md).
 
-Use a reviewed [catalog checkout](https://github.com/twiddlingbits/take-a-lantern-catalog) beside the kit in `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. Run `npm run test:catalog` for all listed Classic walkthroughs. Run `npm run test:all` for the combined regressions, including the full historical comparison. Both commands execute the reviewed TypeScript games against this kit. See the [migration plan and results](catalog-regressions.md).
+Use a reviewed [catalog checkout](https://github.com/twiddlingbits/universal-adventure-catalog) beside the kit in `../universal-adventure-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. Run `npm run test:catalog` for all listed Classic walkthroughs. Run `npm run test:all` for the combined regressions, including the full historical comparison. Both commands execute the reviewed TypeScript games against this kit. See the [migration plan and results](catalog-regressions.md).
 
 ## Where the games came from
 
-Ten of the original thirteen games came from [AI Adventure at 7eaa52e](https://github.com/twiddlingbits/ai-adventure-kit/tree/7eaa52e/examples/classic). The other three came from the [starter template](https://github.com/twiddlingbits/ai-adventure-kit/tree/7eaa52e/authoring/classic/templates), the [revised independent acceptance adventure](https://github.com/twiddlingbits/ai-adventure-kit/tree/7eaa52e/docs/build-plans/03e22-classic-acceptance/independent/revised) and [the catalog at 9de3bce](https://github.com/twiddlingbits/take-a-lantern-catalog/tree/9de3bce/classic/the-hollow-that-answers). All use the [MIT license](../LICENSE), copyright 2026 twiddlingbits.
+Ten of the original thirteen games came from [AI Adventure at 7eaa52e](https://github.com/twiddlingbits/ai-adventure-kit/tree/7eaa52e/examples/classic). The other three came from the [starter template](https://github.com/twiddlingbits/ai-adventure-kit/tree/7eaa52e/authoring/classic/templates), the [revised independent acceptance adventure](https://github.com/twiddlingbits/ai-adventure-kit/tree/7eaa52e/docs/build-plans/03e22-classic-acceptance/independent/revised) and [the catalog at 9de3bce](https://github.com/twiddlingbits/universal-adventure-catalog/tree/9de3bce/classic/the-hollow-that-answers). All use the [MIT license](../LICENSE), copyright 2026 twiddlingbits.
 
 Each port has a TypeScript map in `setting.ts`, TypeScript rules in `game.ts` and a standalone JSON edition in `adventure.json`. The games share no runtime dependency on the original interpreter or the test references.
 

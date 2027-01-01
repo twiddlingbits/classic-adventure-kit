@@ -18,7 +18,7 @@ Many adventures work equally well in JSON or TypeScript. Choose the way you pref
 - With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
 - With the **[TypeScript framework](docs/typescript.md)**, write functions to handle actions. You have the power and flexibility of a full programming language for calculations, branching and reusable puzzle logic.
 
-Play *The Hollow That Answers* on [Take a Lantern](https://www.takealantern.com/#classic-shelf) and compare the [JSON](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/adventure.json) and [TypeScript](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/game.ts) versions.
+Play *The Hollow That Answers* on [Take a Lantern](https://www.takealantern.com/#classic-shelf) and compare the [JSON](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/the-hollow-that-answers-classic/adventure.json) and [TypeScript](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/the-hollow-that-answers-classic/game.ts) versions.
 
 Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure.
 

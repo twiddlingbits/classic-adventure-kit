@@ -107,7 +107,7 @@ try {
   assert.deepEqual(readFileSync(join(kit,'README.md')),readFileSync('README.md'))
   const readme=readFileSync(join(kit,'README.md'),'utf8')
   for (const file of ['game.ts','adventure.json'])
-    assert.ok(readme.includes('https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/the-hollow-that-answers-classic/'+file), 'Missing catalog link to '+file)
+    assert.ok(readme.includes('https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/the-hollow-that-answers-classic/'+file), 'Missing catalog link to '+file)
   const quickStart = readme.replaceAll('\r','').split('```sh\n')[1].split('```')[0].trim().split('\n')
   assert.deepEqual(quickStart, ['npx -y classic-adventure-kit create orchard','cd orchard','npx cak play --ansi'])
   const adventurePrompt = readme.match(/`npx -y classic-adventure-kit create ([a-z-]+)`/)

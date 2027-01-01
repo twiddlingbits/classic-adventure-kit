@@ -17,7 +17,7 @@ function files(dir: string, pattern: RegExp) {
 export function stageCatalog(catalog: string, stage: string) {
   const manifest = join(catalog,'catalog.json')
   if (!lstatSync(manifest, {throwIfNoEntry:false})?.isFile())
-    throw Error('Missing '+manifest+'. Set AI_ADVENTURE_CATALOG to a reviewed Take a Lantern Catalog checkout.')
+    throw Error('Missing '+manifest+'. Set AI_ADVENTURE_CATALOG to a reviewed UAI Adventure Catalog checkout.')
   const { classic } = JSON.parse(readFileSync(manifest,'utf8'))
   if (!Array.isArray(classic) || !classic.length || new Set(classic).size !== classic.length)
     throw Error('Expected distinct Classic game folders in '+manifest)
@@ -38,7 +38,7 @@ export function stageCatalog(catalog: string, stage: string) {
 }
 
 async function run(stage: string) {
-  const catalog = resolve(process.env.AI_ADVENTURE_CATALOG || '../take-a-lantern-catalog')
+  const catalog = resolve(process.env.AI_ADVENTURE_CATALOG || '../universal-adventure-catalog')
   const games = stageCatalog(catalog,stage)
   const node = (...args: string[]) => execFileSync(process.execPath,args,{stdio:'inherit',windowsHide:true})
   if (games.some(dir => editions(dir).includes('game.ts'))) {

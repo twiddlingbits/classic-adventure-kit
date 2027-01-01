@@ -12,7 +12,7 @@ node tests/comparison/stories/compare.mjs night-ferry --commands
 node --test tests/comparison/stories/branches.test.mjs
 ```
 
-Run `npm run test:all` with a reviewed [Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) checkout at `../take-a-lantern-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. This includes the published Hollow editions. Standalone `npm run compare` runs the four combinations of format and input for the ports in this checkout. The direct commands also use only these local games.
+Run `npm run test:all` with a reviewed [UAI Adventure Catalog](https://github.com/twiddlingbits/universal-adventure-catalog) checkout at `../universal-adventure-catalog` or set `AI_ADVENTURE_CATALOG` to its directory. This includes the published Hollow editions. Standalone `npm run compare` runs the four combinations of format and input for the ports in this checkout. The direct commands also use only these local games.
 
 By default, the script executes structured actions in the TypeScript game. Use `--json` to select JSON rules. Compound orders go through `executeLine` so both actions share an undo point. The runner uses `session.undo()` for each recovery.
 
@@ -24,7 +24,7 @@ With `--commands`, the host uses `runCommand` to parse the player's words. For s
 
 ## Source coverage
 
-The full comparison runs 41 cases across 12 games. The standalone comparison runs 37 cases across 11 games. The four Hollow references remain here, independent of the [catalog’s game sources](https://github.com/twiddlingbits/take-a-lantern-catalog/tree/main/the-hollow-that-answers-classic). The original runner passed 43 cases. The two [retired Customs Shed cases](reference/retired/the-customs-shed.json) remain unchanged for historical reference. [Salt on the Horn](../../../games/salt-on-the-horn/tests/reopen-hatch.json) now tests those container interactions in both formats. Its new walkthrough runs separately from the historical comparison.
+The full comparison runs 41 cases across 12 games. The standalone comparison runs 37 cases across 11 games. The four Hollow references remain here, independent of the [catalog’s game sources](https://github.com/twiddlingbits/universal-adventure-catalog/tree/main/the-hollow-that-answers-classic). The original runner passed 43 cases. The two [retired Customs Shed cases](reference/retired/the-customs-shed.json) remain unchanged for historical reference. [Salt on the Horn](../../../games/salt-on-the-horn/tests/reopen-hatch.json) now tests those container interactions in both formats. Its new walkthrough runs separately from the historical comparison.
 
 | Story folder | Cases | Entries | Player words | Mechanics | Undo | Wins | Defeats |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -61,7 +61,7 @@ The recorder checks the original case assertions through AI Adventure's offline 
 Regeneration needs the two historical source checkouts. Use AI Adventure `7eaa52e` and AI Adventure Catalog `9de3bce`. Review the diff before accepting a new reference. Each `sourceSHA256` covers the parsed adventure serialized as JSON followed by each sorted case file name and its parsed contents serialized as JSON.
 
 ```sh
-node tests/comparison/stories/record.mjs ../ai-adventure-kit ../take-a-lantern-catalog
+node tests/comparison/stories/record.mjs ../ai-adventure-kit ../universal-adventure-catalog
 ```
 
 The source folders are `examples/classic/*`, `authoring/classic/templates` and `docs/build-plans/03e22-classic-acceptance/independent/revised` in AI Adventure, plus `classic/the-hollow-that-answers` in the catalog.

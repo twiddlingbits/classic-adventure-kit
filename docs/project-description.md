@@ -68,7 +68,7 @@ For example, [Take a Lantern](https://www.takealantern.com/) uses [Turn Zero’s
 
 ### Publish on Take a Lantern
 
-Playtest your game yourself and ask an AI assistant to try it too. Open one [pull request in the Take a Lantern Catalog](https://github.com/twiddlingbits/take-a-lantern-catalog#submit-an-adventure) with the complete game folder. Follow the [submission checklist](https://github.com/twiddlingbits/take-a-lantern-catalog/blob/main/docs/contributing.md) for the listing, cover and game files. Include any walkthroughs you have. The maintainers review the game before running it on Take a Lantern.
+Playtest your game yourself and ask an AI assistant to try it too. Open one [pull request in the UAI Adventure Catalog](https://github.com/twiddlingbits/universal-adventure-catalog#submit-an-adventure) with the complete game folder. Follow the [submission checklist](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/docs/contributing.md) for the listing, cover and game files. Include any walkthroughs you have. The maintainers review the game before running it on Take a Lantern.
 
 ## Project links
 
@@ -78,7 +78,7 @@ Playtest your game yourself and ask an AI assistant to try it too. Open one [pul
 | Authoring guides | [Write a Classic adventure](https://www.takealantern.com/authoring/classic/authoring/index.html) |
 | Source code | [Classic Adventure Kit on GitHub](https://github.com/twiddlingbits/classic-adventure-kit) |
 | npm package | [classic-adventure-kit](https://www.npmjs.com/package/classic-adventure-kit) |
-| Take a Lantern Catalog | [take-a-lantern-catalog](https://github.com/twiddlingbits/take-a-lantern-catalog) |
+| UAI Adventure Catalog | [universal-adventure-catalog](https://github.com/twiddlingbits/universal-adventure-catalog) |
 | Releases | [GitHub Releases](https://github.com/twiddlingbits/classic-adventure-kit/releases) |
 | Sister project | [AI Adventure Kit](https://github.com/twiddlingbits/ai-adventure-kit) |
 | Project background | [About Take a Lantern](https://www.takealantern.com/about.html) |
