@@ -52,7 +52,7 @@
     "dist/cli/**/*.js",
     "dist/cli/**/*.d.ts",
     "examples/orchard/*.ts",
-    "examples/orchard/adventure.json",
+    "examples/orchard/adventure.cak.json",
     "examples/orchard/tests/*.json",
     "docs/guides.json",
     "docs/starter.md",
@@ -88,9 +88,9 @@
     "compare": "node tests/comparison/stories/compare.mjs && node tests/comparison/stories/compare.mjs --commands && node tests/comparison/stories/compare.mjs --json && node tests/comparison/stories/compare.mjs --json --commands",
     "walk": "node cli/main.ts test",
     "prepack": "npm run build",
-    "test:coverage": "npm run build && node --experimental-test-coverage --test-coverage-include=\"games/*/game.ts\" --test-coverage-include=\".local/catalog-*/*/*.ts\" --test-coverage-include=\"examples/orchard/game.ts\" --test-coverage-include=\"src/**/*.ts\" --test-coverage-include=\"cli/*.ts\" --test tests/*.test.ts tests/comparison/stories/branches.test.mjs examples/orchard/*.test.ts",
+    "test:coverage": "npm run build && node --experimental-test-coverage --test-coverage-include=\"games/*/game.cak.ts\" --test-coverage-include=\".local/catalog-*/*/*.ts\" --test-coverage-include=\"examples/orchard/game.cak.ts\" --test-coverage-include=\"src/**/*.ts\" --test-coverage-include=\"cli/*.ts\" --test tests/*.test.ts tests/comparison/stories/branches.test.mjs examples/orchard/*.test.ts",
     "test:messages": "node tests/messages.mjs",
-    "test:walkthrough-coverage": "node --experimental-test-coverage --test-coverage-include=\"games/*/game.ts\" --test-coverage-include=\".local/catalog-*/*/*.ts\" --test-coverage-include=\"examples/orchard/game.ts\" --test tests/walkthroughs.test.ts"
+    "test:walkthrough-coverage": "node --experimental-test-coverage --test-coverage-include=\"games/*/game.cak.ts\" --test-coverage-include=\".local/catalog-*/*/*.ts\" --test-coverage-include=\"examples/orchard/game.cak.ts\" --test tests/walkthroughs.test.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

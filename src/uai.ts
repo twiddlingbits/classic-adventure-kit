@@ -33,6 +33,7 @@ function titlePage(title:string, art:string) {
 
 async function open(source:Source, services?:Services) {
   const {entry} = source
+  if (!entry.toLowerCase().endsWith('.json')) throw Error('Expected JSON data. Bind trusted code separately.')
   const bytes = new Uint8Array(await source.read(entry))
   const game = loadRules(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)))
   const digest = await crypto.subtle.digest('SHA-256',bytes)

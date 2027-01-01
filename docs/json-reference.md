@@ -1,17 +1,17 @@
 ---
 title: JSON reference
-description: Look up the adventure.json fields for places, objects, vocabulary, actions and events when writing a game with Classic Adventure Kit.
+description: Look up the adventure.cak.json fields for places, objects, vocabulary, actions and events when writing a game with Classic Adventure Kit.
 ---
 
 # JSON reference
 
-Use this guide to look up fields in `adventure.json`. Start with [your first edit](json-rules.md) or [trace an action](json-actions.md) if you’d like a worked example. To build the gate and key puzzle from scratch, follow [the opening of The Orchard](json-game.md).
+Use this guide to look up fields in `adventure.cak.json`. Start with [your first edit](json-rules.md) or [trace an action](json-actions.md) if you’d like a worked example. To build the gate and key puzzle from scratch, follow [the opening of The Orchard](json-game.md).
 
 ## Load and validate a game
 
-Every `adventure.json` needs five fields. Give the game an `id` and a `title`, put at least one location in `locations`, set `start` to a location ID and supply `initial` for changing values. Use `{}` if the game has no variables yet.
+Every `adventure.cak.json` needs five fields. Give the game an `id` and a `title`, put at least one location in `locations`, set `start` to a location ID and supply `initial` for changing values. Use `{}` if the game has no variables yet.
 
-From the folder containing `adventure.json`, run `npx cak check --json` to load the game and run its opening. Try it with `npx cak play --json` and type `QUIT` to return to the terminal. Once you’ve added a [walkthrough in a neighboring tests folder](json-game.md#test-the-refusal-and-the-win), run `npx cak test --json` to check how the game plays.
+From the folder containing `adventure.cak.json`, run `npx cak check --json` to load the game and run its opening. Try it with `npx cak play --json` and type `QUIT` to return to the terminal. Once you’ve added a [walkthrough in a neighboring tests folder](json-game.md#test-the-refusal-and-the-win), run `npx cak test --json` to check how the game plays.
 
 Keep `actions`, `events`, `details`, `lighting` and `limits` at the top level alongside the world fields.
 

@@ -2,8 +2,8 @@ import { runCommand } from '../src/helpers.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createSession } from '../src/runtime.ts'
-import moon from '../games/paper-moon/game.ts'
-import tram from '../games/the-last-tram/game.ts'
+import moon from '../games/paper-moon/game.cak.ts'
+import tram from '../games/the-last-tram/game.cak.ts'
 import { walkthrough } from '../cli/walkthrough.ts'
 
 test('the words in the Paper Moon clues work at the prompt',()=>{

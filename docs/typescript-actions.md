@@ -5,7 +5,7 @@ description: Write TypeScript action handlers for a text adventure. Respond to c
 
 # TypeScript actions and events
 
-Open `game.ts` from [your first edit](typescript.md). Inside `register(g)`, each **handler** is a function that answers a command. An **event** lets you respond to what happened, however the player made it happen.
+Open `game.cak.ts` from [your first edit](typescript.md). Inside `register(g)`, each **handler** is a function that answers a command. An **event** lets you respond to what happened, however the player made it happen.
 
 ## Follow LIFT LATCH
 
@@ -27,7 +27,7 @@ Try reaching the path without the key and walking back for it. Run `npx cak test
 
 ## Check your types
 
-Node's built-in TypeScript support runs erasable syntax in your local files. Use `import type` for type-only imports, and include `.ts` on relative TypeScript imports. The command `npx cak check --typescript` runs the opening without checking types. For type checking, install `typescript` and `@types/node` as development dependencies and run `npx tsc --ignoreConfig --noEmit --strict --target es2023 --module nodenext --allowImportingTsExtensions game.ts`.
+Node's built-in TypeScript support runs erasable syntax in your local files. Use `import type` for type-only imports, and include `.ts` on relative TypeScript imports. The command `npx cak check --typescript` runs the opening without checking types. For type checking, install `typescript` and `@types/node` as development dependencies and run `npx tsc --ignoreConfig --noEmit --strict --target es2023 --module nodenext --allowImportingTsExtensions game.cak.ts`.
 
 ## Choose the right building block
 
@@ -50,7 +50,7 @@ The kit saves changes relative to the original locations and objects. Change `g.
 
 ### Choose your verbs
 
-A TypeScript game starts with no verbs. Call `g.standard()` for all applicable standard verbs, or pass a list as in the [Orchard exercise](typescript-game.md). To write your own TAKE, leave it out of that list and register it once. Put the checks, effects and reply together. For example, [The Orchard](../examples/orchard/game.ts) gives TAKE several special refusals before asking the kit to check reach and portability. Here is a shorter version.
+A TypeScript game starts with no verbs. Call `g.standard()` for all applicable standard verbs, or pass a list as in the [Orchard exercise](typescript-game.md). To write your own TAKE, leave it out of that list and register it once. Put the checks, effects and reply together. For example, [The Orchard](../examples/orchard/game.cak.ts) gives TAKE several special refusals before asking the kit to check reach and portability. Here is a shorter version.
 
 ```ts
 g.action('take|get|pick up', ({noun}) => {
@@ -64,7 +64,7 @@ You can also return `g.drop(noun)`, `g.examine(noun)` or `g.go(action)`. Each op
 
 ### One handler for the gate and the roof
 
-In [The Orchard](../examples/orchard/game.ts), find the handler for `open|pull|push|unlatch|unlock|lift|raise`. The first spelling is the verb ID. The parser resolves the other words before it calls the handler.
+In [The Orchard](../examples/orchard/game.cak.ts), find the handler for `open|pull|push|unlatch|unlock|lift|raise`. The first spelling is the verb ID. The parser resolves the other words before it calls the handler.
 
 | Player input | Verb | Noun | Result |
 | --- | --- | --- | --- |

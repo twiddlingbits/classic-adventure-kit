@@ -17,7 +17,8 @@ const usage = `Classic Adventure Kit
   cak --version
 
 Choose a game file or folder. The current folder is the default.
-Folders use game.ts first, then adventure.json. Only run code you trust.
+Folders use adventure.cak.json. Select --typescript for a trusted game.cak.ts.
+Only run code you trust, including when checking or testing both editions.
 Use check to open a fresh session and test to run walkthroughs.
 Use cak p for play or cak t for test.`
 
@@ -29,13 +30,12 @@ function gameFiles(path: string, format?: string) {
       throw Error('The game file does not match '+format+'.')
     return [entry]
   }
-  const ts = join(entry,'game.ts')
-  const json = join(entry,'adventure.json')
+  const ts = join(entry,'game.cak.ts')
+  const json = join(entry,'adventure.cak.json')
   const file = (name: string) => statSync(name,{throwIfNoEntry:false})?.isFile()
   if (!format) {
-    if (file(ts)) return [ts]
     if (file(json)) return [json]
-    throw Error('Expected game.ts or adventure.json in '+entry)
+    throw Error('Expected adventure.cak.json in '+entry+'. Use --typescript to run a trusted game.cak.ts.')
   }
   const selected = format==='--both' ? [ts,json] : [format==='--json' ? json : ts]
   for (const name of selected) if (!file(name)) throw Error('Missing game file '+name)

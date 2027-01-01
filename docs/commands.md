@@ -124,13 +124,13 @@ With GO enabled, use an exit ID, name or alias, or a direction alone. Movement p
 
 Both editions of *The Orchard* use the same two optional settings. Each defaults to `false`. Set them on the game definition, alongside `start` and `locations`.
 
-**JSON** — add this field to `adventure.json`.
+**JSON** — add this field to `adventure.cak.json`.
 
 ```json
 "parser": {"threeLetters": true, "twoWords": false}
 ```
 
-**TypeScript** — put this property inside `defineGame({ … })` in `game.ts`.
+**TypeScript** — put this property inside `defineGame({ … })` in `game.cak.ts`.
 
 ```ts
 parser: { threeLetters: true, twoWords: false },

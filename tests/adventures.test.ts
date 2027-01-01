@@ -20,7 +20,7 @@ const solutions:Record<string,string> = {
   'the-last-tram':'sit|get token|east|pay|ring bell|ring bell|board tram',
   'toll-bridge':'get meat|feed dog|north|take potion|drink potion|throw boulder at troll|north'
 }
-for (const [id,dir] of ports) for(const file of ['game.ts','adventure.json']) {
+for (const [id,dir] of ports) for(const file of ['game.cak.ts','adventure.cak.json']) {
   test(id+' '+file+' rejects nonsense without changing the game', async()=>{
     const game=await loadGame(dir,file)
     const session=createSession(game,{seed:42})

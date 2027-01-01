@@ -13,7 +13,7 @@ import { defineGame, loadRules } from '../src/index.ts'
 import { createSession } from '../src/runtime.ts'
 import { panelEntry } from '../src/helpers.ts'
 import { hollow, loadGame } from './games.ts'
-import moon from '../games/paper-moon/game.ts'
+import moon from '../games/paper-moon/game.cak.ts'
 
 test('normal prose wraps on word boundaries in both panels and the text shell',()=>{
   const s=createSession(moon)
@@ -133,7 +133,7 @@ test('title preserves safe colors and skips artwork when it cannot fit',()=>{
   assert.doesNotMatch(titleScreen(view,40,4),/★/)
 })
 test('only the Classic terminal adds its credit to the ANSI title, when space permits',async()=>{
-  for (const file of ['game.ts','adventure.json']) {
+  for (const file of ['game.cak.ts','adventure.cak.json']) {
     const shell=host(createSession(await loadGame('examples/orchard',file)),'.local')
     const credit='Made with Classic Adventure Kit'
     const view=shell.view()
@@ -153,8 +153,8 @@ test('only the Classic terminal adds its credit to the ANSI title, when space pe
   }
 })
 if (hollow) test('both Hollow editions show the same ANSI title once or fall back to text',async()=>{
-  const rules=await loadGame(hollow,'adventure.json')
-  const view=createSession(await loadGame(hollow,'game.ts')).getPlayerView()
+  const rules=await loadGame(hollow,'adventure.cak.json')
+  const view=createSession(await loadGame(hollow,'game.cak.ts')).getPlayerView()
   assert.equal(view.titleArt,createSession(rules).getPlayerView().titleArt)
   const large=strip(titleScreen(view,80,24))
   assert.match(large,/▟█▙/)
@@ -176,7 +176,7 @@ test('a terminal restores a pending reply, resizes, scrolls and edits before ans
     import {openPlaytestLog} from './cli/playtest.ts'
     import {playAnsi} from './cli/ansi.ts'
     import { createSession } from './src/runtime.ts'
-    import game from './examples/orchard/game.ts'
+    import game from './examples/orchard/game.cak.ts'
     import assert from 'node:assert/strict'
     const input=new PassThrough()
     input.isRaw=false

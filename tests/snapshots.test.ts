@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { defineGame } from '../src/index.ts'
 import { createSession } from '../src/runtime.ts'
-import orchard from '../examples/orchard/game.ts'
+import orchard from '../examples/orchard/game.cak.ts'
 
 const game = defineGame({
   id:'harbor', title:'Harbor', start:'pier', initial:{high:false},

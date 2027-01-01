@@ -37,7 +37,7 @@ test('movement prepositions resolve visible exit aliases without guessing', () =
 })
 
 if (hollow) test('Hollow recognizes the vault destination in both formats and keeps its danger', async () => {
-  for (const file of ['game.ts','adventure.json']) {
+  for (const file of ['game.cak.ts','adventure.cak.json']) {
     const game = await loadGame(hollow,file)
     for (const destination of ['head for the vault','go to the vault']) {
       const s = createSession(game); s.start()

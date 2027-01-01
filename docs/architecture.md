@@ -19,7 +19,7 @@ Many puzzles work equally well in either format. Authors can choose whether they
 
 ## Two ways to define a game
 
-Each port keeps `game.ts` and its TypeScript map in `setting.ts` next to a standalone `adventure.json`. Neither edition imports the other. Both use a shared `tests/` folder. In a normal project, choose just one format.
+Each port keeps `game.cak.ts` and its TypeScript map in `setting.ts` next to a standalone `adventure.cak.json`. Neither edition imports the other. Both use a shared `tests/` folder. In a normal project, choose just one format.
 
 The shared engine creates a world for each session. A TypeScript author registers one handler per verb, optionally selecting standard handlers. A JSON game starts with standard verbs, then installs ordered blockers and rules. Both formats share world operations, results, the clock and save logic. A host can use the same parser for either. The kit tags saves by format so one edition cannot load the other’s private state. Authors can use the same walkthroughs without sharing save files. See the [TypeScript reference](typescript-reference.md) and [JSON reference](json-reference.md).
 

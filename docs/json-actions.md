@@ -5,7 +5,7 @@ description: Follow a command through a JSON game rule. Learn how actions, event
 
 # JSON actions and events
 
-You’ve changed what the player reads in [The Orchard](json-rules.md). Now open `adventure.json` and trace what changes in the world. An **action** responds to the player’s command. An **event** can respond to what happened, however the player made it happen.
+You’ve changed what the player reads in [The Orchard](json-rules.md). Now open `adventure.cak.json` and trace what changes in the world. An **action** responds to the player’s command. An **event** can respond to what happened, however the player made it happen.
 
 ## Follow LIFT LATCH
 

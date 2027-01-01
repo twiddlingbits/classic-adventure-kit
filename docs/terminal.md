@@ -9,7 +9,7 @@ Classic Adventure Kit includes two ways to play a text adventure in a terminal. 
 
 Choose **ANSI** for a title screen with optional color art and a live panel above the scrolling story. In *The Orchard*, open the gate, walk east, look under the fallen roof and pick up the key. Watch it move from *You see* to *Carrying*. Choose **plain text** for a scrolling transcript or to pipe commands into the game.
 
-Inside your [Orchard project](authoring.md#install-the-kit), run `npx cak play` to start in plain text. The kit uses `game.ts` if present, otherwise `adventure.json`. To choose an edition and display, use one of the commands below. Type `QUIT` to leave the game before trying another display.
+Inside your [Orchard project](authoring.md#install-the-kit), run `npx cak play` to start in plain text. The default is `adventure.cak.json`. To run `game.cak.ts`, review it and its imports first, then select `--typescript`. To choose an edition and display, use one of the commands below. Type `QUIT` to leave the game before trying another display.
 
 **JSON in ANSI**
 
@@ -37,7 +37,7 @@ npx cak play --typescript --plain
 
 ## Choose a shell
 
-Use `play` or `p` with an optional file or folder path, for example `npx cak p adventure.json`. The CLI loads a JSON document or the default export of a trusted `.ts`, `.mts`, `.js` or `.mjs` module. A module can do anything the Node.js process can do. Only run code you trust. Run `npx cak --help` for the command summary.
+Use `play` or `p` with an optional file or folder path, for example `npx cak p adventure.cak.json`. The CLI loads a JSON document or the default export of a trusted `.ts`, `.mts`, `.js` or `.mjs` module. A module can do anything the Node.js process can do. A standalone game may have a descriptive filename such as `orchard.cak.json` or `orchard.cak.ts`. An explicit module path runs code, just like `--typescript` and `--both`. Only run code you trust. Run `npx cak --help` for the command summary.
 
 | Option | Effect |
 | --- | --- |
@@ -111,7 +111,7 @@ Players with Node.js 24 or newer can start your published game from a modern she
 
 ### Make the game package
 
-Use a fresh folder for distribution. For the JSON edition of *The Orchard*, copy in just `adventure.json` from your [Orchard project](authoring.md#install-the-kit). Keep the original project private. Anyone can read the files you publish, including puzzle solutions.
+Use a fresh folder for distribution. For the JSON edition of *The Orchard*, copy in just `adventure.cak.json` from your [Orchard project](authoring.md#install-the-kit). Keep the original project private. Anyone can read the files you publish, including puzzle solutions.
 
 Save this as `package.json`. Replace `your-name` with your npm username or organization and choose your own game name.
 
@@ -122,7 +122,7 @@ Save this as `package.json`. Replace `your-name` with your npm username or organ
   "type": "module",
   "engines": { "node": ">=24" },
   "bin": { "the-orchard": "play.mjs" },
-  "files": ["play.mjs", "adventure.json"]
+  "files": ["play.mjs", "adventure.cak.json"]
 }
 ```
 
@@ -138,14 +138,14 @@ Run `npm install --save-exact classic-adventure-kit` in that folder. This adds t
 
 ### Package a TypeScript game
 
-For the TypeScript edition, copy in `game.ts` and any local modules it imports. Compile them before packing. [Node.js restricts running TypeScript in installed dependencies](https://nodejs.org/api/typescript.html#type-stripping-in-dependencies).
+For the TypeScript edition, copy in `game.cak.ts` and any local modules it imports. Compile them before packing. [Node.js restricts running TypeScript in installed dependencies](https://nodejs.org/api/typescript.html#type-stripping-in-dependencies).
 
 ```sh
 npm install --save-dev typescript @types/node
-npx tsc --ignoreConfig game.ts --target es2023 --module nodenext --rewriteRelativeImportExtensions --outDir dist
+npx tsc --ignoreConfig game.cak.ts --target es2023 --module nodenext --rewriteRelativeImportExtensions --outDir dist
 ```
 
-Replace `adventure.json` in `files` with `dist/`. Change the last line of `play.mjs` to `await play(import.meta.url, './dist/game.js')`. Run the compiler again after each edit. Both editions use the same terminal player.
+Replace `adventure.cak.json` in `files` with `dist/`. Change the last line of `play.mjs` to `await play(import.meta.url, './dist/game.cak.js')`. Run the compiler again after each edit. Both editions use the same terminal player.
 
 ### Test and publish
 

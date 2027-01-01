@@ -18,7 +18,7 @@ Keep test games here and document [what each game tests](docs/ports.md). Link to
 
 ## Published games
 
-The [UAI Adventure Catalog](https://github.com/twiddlingbits/universal-adventure-catalog) owns published Classic games. Submit one complete `<id>-classic/` folder with `listing.json`, `cover.webp` and either or both editions. Include `adventure.json` for JSON and `game.ts` with its sibling `.ts` helpers for TypeScript. Authors can include shared `tests/*.json` walkthroughs. Maintainers add any missing walkthroughs before publication. Follow the catalog’s [submission checklist](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/docs/contributing.md).
+Lantern Games (`lantern-games`) owns published Classic games. Submit one complete `<id>-classic/` folder with `listing.json`, `cover.webp` and `adventure.cak.json`. The reviewed source tree may also include `game.cak.ts` and sibling `.ts` helpers. Authors can include shared `tests/*.json` walkthroughs. Maintainers add any missing walkthroughs before publication. Follow the [submission guide](docs/authoring.md#share-your-game-on-take-a-lantern).
 
 ## Boundaries
 
@@ -32,7 +32,7 @@ The [UAI Adventure Catalog](https://github.com/twiddlingbits/universal-adventure
 
 - Put walkthroughs in the adventure's own `tests/` folder. Share them between paired versions. Test puzzle mechanics with structured actions. Use commands for language behavior. Check a win, a meaningful failure and recovery. Preserve historical evidence independently of the new implementations.
 - Run `npm test` for standalone type checks, offline tests and comparisons with the kit’s original games.
-- For every full regression and release, run `npm run test:all` with a reviewed catalog checkout at `../universal-adventure-catalog` or set `AI_ADVENTURE_CATALOG`. It includes both editions of published pairs and all historical comparisons. Run `npm run test:catalog` for catalog walkthroughs alone. Review TypeScript and its helpers before running either command. Never test unreviewed submissions with credentials.
+- For every full regression and release, run `npm run test:all` with a reviewed catalog checkout at `../lantern-games` or set `AI_ADVENTURE_CATALOG`. It includes both editions of published pairs and all historical comparisons. Run `npm run test:catalog` for catalog walkthroughs alone. Review TypeScript and its helpers before running either command. Never test unreviewed submissions with credentials.
 - Use `npm run test:walkthrough-coverage` and `npm run test:messages -- --missing` to find omissions. See the [testing guide](docs/testing.md) for limitations. Run `npm run test:coverage` for broader coverage.
 - For host, engine or package changes, run `npm run test:browser` and `npm run test:package`. Check both shells and both game formats. Edit source files and rebuild generated output.
 - For substantive changes, have the plan, implementation and game parity reviewed independently. Record evidence and unresolved differences. Recommend [recording playtests](docs/playtesting.md#record-a-playtest) with `--log` for human and AI players. Get agreement before recording human input. Invite players to use [`/note`](docs/playtesting.md#add-a-player-note) for feedback. Review all player notes in context and distinguish player suggestions from your own conclusions. Separate scripted results from player observations, entertainment feedback and optional challenges. Identify any live model use.

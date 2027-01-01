@@ -5,10 +5,10 @@ import { runTerminal } from 'universal-adventure-interface/terminal'
 
 const classic: GameEngine = engine
 export const orchard: GameSource = {
-  entry:'adventure.json',
+  entry:'adventure.cak.json',
   read(path) {
-    if (path!=='adventure.json') throw Error('Unknown Orchard resource: '+path)
-    return readFile(new URL('../../examples/orchard/adventure.json',import.meta.url))
+    if (path!=='adventure.cak.json') throw Error('Unknown Orchard resource: '+path)
+    return readFile(new URL('../../examples/orchard/adventure.cak.json',import.meta.url))
   }
 }
 export const createSession = () => classic.createSession(orchard)

@@ -47,8 +47,8 @@ export function screen(result,view) {
 if (import.meta.main) {
   const total=[0,0,0]
   for (const [root,formats] of walkthroughGames) {
-    if (!formats.includes('adventure.json')) continue
-    const source=read(root+'/adventure.json')
+    if (!formats.includes('adventure.cak.json')) continue
+    const source=read(root+'/adventure.cak.json')
     const catalog=messages(source)
     const games=await Promise.all([...formats].reverse().map(file=>loadGame(root,file)))
     const missing=new Map()

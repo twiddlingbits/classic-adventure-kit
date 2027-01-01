@@ -8,7 +8,7 @@ import { formatReply, runCommand } from '../../../src/helpers.ts';
 
 for (const format of ['typescript','json-rules']) describe(format,()=>{
   async function open(folder) {
-    const game = await loadGame(ports.get(folder), format==='json-rules' ? 'adventure.json' : 'game.ts');
+    const game = await loadGame(ports.get(folder), format==='json-rules' ? 'adventure.cak.json' : 'game.cak.ts');
     const session = createSession(game, { seed: 0 });
     session.start();
     return session;

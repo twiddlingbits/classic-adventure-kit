@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { defineGame, type World } from '../src/index.ts'
 import { createSession } from '../src/runtime.ts'
-import orchard from '../examples/orchard/game.ts'
+import orchard from '../examples/orchard/game.cak.ts'
 
 function fixture(register:(g:World<{ticks:number}>)=>void, parser={}) {
   const s=createSession(defineGame({

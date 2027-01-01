@@ -7,7 +7,7 @@ description: Edit a working text adventure in JSON. Change what players see in T
 
 A JSON game is a list of places, objects and rules. Start by changing what a player can read and say. Then find the rule that keeps the gate closed.
 
-Use your own copy of [The Orchard](../examples/orchard/adventure.json). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Work inside the `orchard` folder. Edit `adventure.json` there and run the following commands in the same folder.
+Use your own copy of [The Orchard](../examples/orchard/adventure.cak.json). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Work inside the `orchard` folder. Edit `adventure.cak.json` there and run the following commands in the same folder.
 
 ## Give the player a clue
 

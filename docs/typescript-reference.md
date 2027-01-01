@@ -5,7 +5,7 @@ description: Look up Classic Adventure Kit’s TypeScript API for game definitio
 
 # TypeScript game reference
 
-Use this page to look up an operation while writing `game.ts`. For a complete game see [The Orchard](../examples/orchard/game.ts). For a step-by-step introduction see [Write a Classic adventure in TypeScript](typescript.md).
+Use this page to look up an operation while writing `game.cak.ts`. For a complete game see [The Orchard](../examples/orchard/game.cak.ts). For a step-by-step introduction see [Write a Classic adventure in TypeScript](typescript.md).
 
 ## Define the world
 

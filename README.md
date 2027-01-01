@@ -18,7 +18,7 @@ Many adventures work equally well in JSON or TypeScript. Choose the way you pref
 - With **[JSON rules](docs/json-rules.md)**, list what must be true for each action, what changes and what the player reads.
 - With the **[TypeScript framework](docs/typescript.md)**, write functions to handle actions. You have the power and flexibility of a full programming language for calculations, branching and reusable puzzle logic.
 
-Play *The Hollow That Answers* on [Take a Lantern](https://www.takealantern.com/#classic-shelf) and compare the [JSON](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/the-hollow-that-answers-classic/adventure.json) and [TypeScript](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/the-hollow-that-answers-classic/game.ts) versions.
+Play *The Hollow That Answers* on [Take a Lantern](https://www.takealantern.com/#classic-shelf) and compare the JSON (`lantern-games/the-hollow-that-answers-classic/adventure.cak.json`) and TypeScript (`lantern-games/the-hollow-that-answers-classic/game.cak.ts`) versions.
 
 Both formats use the same engine. It applies your rules one action at a time and tracks the game state. The **host** handles the user interface. Keeping the engine and host separate lets you change how players interact with the game without rewriting the adventure.
 
@@ -36,7 +36,7 @@ Follow the [authoring guide](docs/authoring.md) to change a clue in *The Orchard
 
 ## Play a game
 
-Classic Adventure Kit includes one simple adventure, *The Orchard*, in both JSON and TypeScript. With [Node.js 24 or newer](https://nodejs.org/) installed, run these commands to create a new `orchard` folder and play the TypeScript edition.
+Classic Adventure Kit includes one simple adventure, *The Orchard*, in both JSON and TypeScript. With [Node.js 24 or newer](https://nodejs.org/) installed, run these commands to create a new `orchard` folder and play the JSON edition.
 
 ```sh
 npx -y classic-adventure-kit create orchard
@@ -44,7 +44,7 @@ cd orchard
 npx cak play --ansi
 ```
 
-Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell. For JSON, run `npx cak play --json --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
+Press **Enter** to begin. Try `EXAMINE GATE`, then `HELP` for more commands. Type `QUIT` to return to the shell. To play the included TypeScript edition, run `npx cak play --typescript --ansi`. Omit `--ansi` for [plain text](docs/terminal.md).
 
 **Using a coding assistant?** Give it this prompt instead. “Run npx -y classic-adventure-kit create orchard. Follow AGENTS.md in the new folder. Ask me to choose JSON or TypeScript, then start the game in an ANSI terminal.”
 

@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSession, type GameSession } from '../src/runtime.ts'
-import orchard from '../examples/orchard/game.ts'
+import orchard from '../examples/orchard/game.cak.ts'
 import { host } from '../cli/host.ts'
 
 // Simulate a session row and a unique (session, request) receipt in one database.

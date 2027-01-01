@@ -26,7 +26,7 @@ Both shells use the exported [`GameSession<Save>` interface](src/host-interface.
 
 Distribute `classic-adventure-kit` on npm with TypeScript types, author guides, one example written in both formats, its tests, a command-line walkthrough runner and two Node.js shell hosts.
 
-Each adventure supplies an ID, a title, a list of locations, a starting location ID, optional objects and declared initial variables. The author chooses one of two formats. A paired example keeps `game.ts`, `adventure.json` and one `tests/` directory together.
+Each adventure supplies an ID, a title, a list of locations, a starting location ID, optional objects and declared initial variables. The author chooses one of two formats. A paired example keeps `game.cak.ts`, `adventure.cak.json` and one `tests/` directory together.
 
 - **TypeScript** exports a typed definition with a registration function. Authors can split a game into modules and use normal calculations, pattern matching and custom logic. See the [TypeScript guide](docs/typescript.md).
 - **JSON rules** are standalone data. Validate field names, references, types and effects. Support common puzzles with ordered conditions, blockers, state updates, movement, descriptions and endings. Keep custom code, general parameter dictionaries and Game Master instructions outside the format. See the [rules reference](docs/json-rules.md). There is no compatibility layer for AI Adventure's earlier JSON schema.
@@ -39,7 +39,7 @@ The [starter command](docs/authoring.md#install-the-kit) `npx -y classic-adventu
 
 Run `npx cak` inside the project. Use `play` or `p` for a scrolling shell. Add `--ansi` for the fixed scene. Use `check` to load the game and run the opening, and `test` or `t` to run the walkthroughs. Use `guide` to find the installed authoring guide and `--help` for command usage.
 
-Select the game at runtime. Default to the current folder and prefer `game.ts` when both editions are present. Use `--json` or `--typescript` to choose an edition. Both `check` and `test` also accept `--both`.
+Select the game at runtime. Default to `adventure.cak.json` in the current folder. Never execute TypeScript just because a folder contains it. Require an explicit trusted file or edition choice. Use `--json` or `--typescript` to choose an edition. Both `check` and `test` also accept `--both`.
 
 Both shells and the test runner accept a path to either format. The guide must show the exact commands to install the kit, play the example in either shell, pipe commands into the plain text shell and run the JSON walkthroughs and TypeScript tests. Authors need no wrapper or custom build script for these steps.
 
@@ -359,7 +359,7 @@ A completed request has one stored reply. Concurrent copies may compute more tha
 
 For Take a Lantern, start with the existing function and database model for reviewed, trusted games that need it. A browser game can use a separate server function just for AI parsing. Keep model credentials, request limits and spending controls on the server. A database alone cannot protect the site from executable game code. Source published in a public catalog is readable regardless of where it runs.
 
-The planned catalog can accept TypeScript or JSON rules adventures alongside AI Adventure modules in the shared UAI Adventure Catalog. Review source and dependencies before publishing. Never run arbitrary submissions with the site's authority or secrets. If the site accepts third-party browser code outside its trust boundary, isolate it on a separate origin with a restricted interface. Historical programs and interpreters belong in the [Classic Adventure Collection](https://github.com/twiddlingbits/classic-adventure-collection).
+Lantern Games ships Classic adventures as JSON data. The reviewed source checkout can also include the matching TypeScript edition for regression tests. Each public listing records the last game content change in `updated` at the finest known precision (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`). Review source and dependencies before publishing. Never run arbitrary submissions with the site's authority or secrets. If the site accepts third-party browser code outside its trust boundary, isolate it on a separate origin with a restricted interface. Historical programs and interpreters belong in the [Classic Adventure Collection](https://github.com/twiddlingbits/classic-adventure-collection).
 
 ## 8. Testing an adventure
 

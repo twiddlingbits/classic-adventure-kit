@@ -110,12 +110,12 @@ test('openGame discovers only .cak.json and accepts explicit JSON and listed edi
   const engine = 'classic-adventure-kit/engine'
   const options = {project,approvedEngines:[engine]}
   const file = join(project,'orchard.cak.json')
-  const ordinary = join(project,'adventure.json')
+  const ordinary = join(project,'ordinary.json')
   const listing = join(project,'listing.json')
   const bytes = await orchard.read(orchard.entry)
   await writeFile(file,bytes)
   await writeFile(ordinary,bytes)
-  await writeFile(listing,JSON.stringify({id:'orchard',entry:'adventure.json',engine,edition:'json'}))
+  await writeFile(listing,JSON.stringify({id:'orchard',entry:'ordinary.json',engine,edition:'json'}))
   assert.deepEqual(await listEngines(options),[{engine,extensions:['.cak.json']}])
   await assert.rejects(openGame(ordinary,options),/No engine/)
   for (const s of [await openGame(file,options),await openGame(ordinary,{...options,engine}),await openGame(listing,options)]) {

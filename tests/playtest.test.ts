@@ -8,7 +8,7 @@ import { host } from '../cli/host.ts'
 import { playtestRecorder } from '../cli/playtest.ts'
 import { defineGame, loadRules } from '../src/index.ts'
 import { createSession } from '../src/runtime.ts'
-import aviary from '../examples/aviary/game.ts'
+import aviary from '../examples/aviary/game.cak.ts'
 
 function scratch(t:TestContext) {
   mkdirSync('.local',{recursive:true})
@@ -27,7 +27,7 @@ function play(home:string,game:string,args:string[],input:string) {
 
 test('log is opt-in, survives EOF, preserves output and never replaces a previous log',t=>{
   const dir=scratch(t)
-  const game='examples/aviary/game.ts'
+  const game='examples/aviary/game.cak.ts'
   const input='exaine gate\nexamine gate\niron\nopen it with brass key\nundo\nrestart\n'
   const plain=play(dir,game,[],input)
   assert.equal(plain.status,0,plain.stderr)
@@ -62,7 +62,7 @@ test('log is opt-in, survives EOF, preserves output and never replaces a previou
 test('JSON logs show the actual shell, controls, interruptions and recovery without exception details',t=>{
   const dir=scratch(t)
   const file=join(dir,'a playtest.log')
-  const game='examples/orchard/adventure.json'
+  const game='examples/orchard/adventure.cak.json'
   const input='help\n/note Helpful\nload missing\nsave trial\ntake fountain\nopen gate\neast\nmove roof\nget key\nload trial\nopen gate\neast\nlift roof\ntake key\nsouth\ngive key\nnorth\nfix roof\nquit\n'
   const r=play(dir,game,['--saves',dir,'--log',file,'--ansi'],input)
   assert.equal(r.status,1) // missing slot

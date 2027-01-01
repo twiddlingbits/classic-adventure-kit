@@ -17,10 +17,10 @@ try {
       body:'<script type="importmap">'+JSON.stringify({imports})+'</script>'})
     const file=url.pathname.slice(1)
     requested.add(file)
-    if (file==='adventure.json') return route.fulfill({contentType:'application/json',
-      body:readFileSync('examples/orchard/adventure.json')})
+    if (file==='adventure.cak.json') return route.fulfill({contentType:'application/json',
+      body:readFileSync('examples/orchard/adventure.cak.json')})
     if (file==='orchard.js') return route.fulfill({contentType:'text/javascript',
-      body:stripTypeScriptTypes(readFileSync('examples/orchard/game.ts','utf8'))})
+      body:stripTypeScriptTypes(readFileSync('examples/orchard/game.cak.ts','utf8'))})
     if (!/^src\/(?:[a-z-]+\/)*[a-z-]+\.js$/.test(file)) return route.abort()
     return route.fulfill({contentType:'text/javascript',body:readFileSync('dist/'+file)})
   })
@@ -35,7 +35,7 @@ try {
     assert.match(file,/^src\/(helpers|commands|parser|action|vocabulary|reply|format|presentation)\.js$/)
   const pending = await page.evaluate(async()=>{
     const {engine}=await import('classic-adventure-kit/engine')
-    const source={entry:'adventure.json',read:async path=>new Uint8Array(await (await fetch(path)).arrayBuffer())}
+    const source={entry:'adventure.cak.json',read:async path=>new Uint8Array(await (await fetch(path)).arrayBuffer())}
     const session=await engine.createSession(source)
     session.start()
     for(const text of ['','open gate','east','examine hive']) session.submit({kind:'line',text})
@@ -44,7 +44,7 @@ try {
   await page.reload()
   const answer=await page.evaluate(async save=>{
     const {engine}=await import('classic-adventure-kit/engine')
-    const session=await engine.createSession({entry:'adventure.json',
+    const session=await engine.createSession({entry:'adventure.cak.json',
       read:async path=>new Uint8Array(await (await fetch(path)).arrayBuffer())})
     session.restore(JSON.parse(save))
     return [session.getPlayerView().input.prompt,session.submit({kind:'line',text:'white'}).parts]
@@ -56,7 +56,7 @@ try {
       const {loadRules}=await import('classic-adventure-kit')
       const {aboutEngine,createSession}=await import('classic-adventure-kit/engine')
       const {createParser,formatReply,panelEntry,runCommand}=await import('classic-adventure-kit/helpers')
-      const game=json? loadRules(await (await fetch('/adventure.json')).json()) : (await import('/orchard.js')).default
+      const game=json? loadRules(await (await fetch('/adventure.cak.json')).json()) : (await import('/orchard.js')).default
       const s=createSession(game)
       const opening=s.start()
       runCommand(s,'open gate')

@@ -20,9 +20,9 @@ export function createProject(dir: string) {
   }
 
   // The game ID separates saves. Preserve the orchard location ID and all references to it.
-  for (const file of ['game.ts', 'adventure.json']) {
+  for (const file of ['game.cak.ts', 'adventure.cak.json']) {
     const text = readFileSync(join(starter, file), 'utf8')
-    const marker = file === 'game.ts' ? "id: 'orchard'" : '"id": "orchard"'
+    const marker = file === 'game.cak.ts' ? "id: 'orchard'" : '"id": "orchard"'
     writeFileSync(join(dir, file), text.replace(marker, marker.replace('orchard', id)))
   }
   cpSync(join(starter, 'tests'), join(dir, 'tests'), { recursive: true })
@@ -48,5 +48,5 @@ export function createProject(dir: string) {
   }
   console.log('Created The Orchard in ' + dir + '\nRun these commands in that folder.\n' +
     '  npx cak check\n  npx cak test --both\n  npx cak play --ansi\n' +
-    'TypeScript is the default. Add --json for the JSON edition. See AGENTS.md for editing instructions.')
+    'JSON is the default. Add --typescript for the trusted TypeScript edition. See AGENTS.md for editing instructions.')
 }

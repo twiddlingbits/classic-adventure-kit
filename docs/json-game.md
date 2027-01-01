@@ -5,7 +5,7 @@ description: Build the opening of The Orchard in JSON, play through the missing 
 
 # Write your own adventure in JSON
 
-Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/adventure.json), you go on to help Mrs Finch repair the hive.
+Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/adventure.cak.json), you go on to help Mrs Finch repair the hive.
 
 ## Set up your project
 
@@ -20,7 +20,7 @@ Inside `orchard`, create a subfolder named `orchard-start` with a `tests/` folde
 
 ## Write the game
 
-Save this as `orchard-start/adventure.json`. Start by finding the gate, the roof and the key. The key begins at `nowhere`, so guessing its name won’t reveal it.
+Save this as `orchard-start/adventure.cak.json`. Start by finding the gate, the roof and the key. The key begins at `nowhere`, so guessing its name won’t reveal it.
 
 ```json
 {
@@ -77,7 +77,7 @@ Save this as `orchard-start/adventure.json`. Start by finding the gate, the roof
 ## Play through the puzzle
 
 ```sh
-npx cak play orchard-start/adventure.json
+npx cak play orchard-start/adventure.cak.json
 ```
 
 Try `EAST` before opening the gate. Then type `EXAMINE GATE`, `LIFT LATCH` and `EAST`. Try `WEST` and `EAST` again. The gate should stay open. Type `EXAMINE ROOF`, `LIFT ROOF` and `TAKE KEY` to finish. Type `QUIT` to leave the terminal.
@@ -110,7 +110,7 @@ Save this as `orchard-start/tests/key.json`. One command tests the two aliases t
 ```
 
 ```sh
-npx cak test orchard-start/adventure.json
+npx cak test orchard-start/adventure.cak.json
 ```
 
 Expect `1/1 walkthroughs passed`. Six steps cost four turns because the blocked move and examination are free.

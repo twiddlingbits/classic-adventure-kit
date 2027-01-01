@@ -55,20 +55,20 @@ From inside `orchard`, name the game file for your edition and the walkthrough y
 **JSON**
 
 ```sh
-npx cak test adventure.json tests/recovery.json
+npx cak test adventure.cak.json tests/recovery.json
 ```
 
 **TypeScript**
 
 ```sh
-npx cak test game.ts tests/recovery.json
+npx cak test game.cak.ts tests/recovery.json
 ```
 
 A successful run reports `1/1 walkthroughs passed`.
 
 ## Run the full regression suite for a game
 
-After an edit, `npx cak check` loads the game and runs the opening. Then use `npx cak test` to run all the JSON walkthroughs in its `tests/` folder. Both commands use `game.ts` when present, otherwise `adventure.json`. You can shorten `test` to `t`.
+After an edit, `npx cak check` loads the game and runs the opening. Then use `npx cak test` to run all the JSON walkthroughs in its `tests/` folder. Both default to `adventure.cak.json`. Use `--typescript` or `--both` only after reviewing `game.cak.ts` and its imports. You can shorten `test` to `t`.
 
 To choose which edition to check or test, use one of these sets of commands.
 
@@ -95,7 +95,7 @@ npx cak test --both
 
 Use `npx cak test <game-file-or-folder> [walkthrough-file-or-folder]` to give explicit paths. For example, `npx cak test . tests/brass-key.json --both` runs one walkthrough against both editions in the current folder. The default is the game's adjacent `tests/` folder. The runner reads the immediate `.json` files there in filename order. It skips nested folders. An empty directory is an error.
 
-Each file starts a new session. A failed comparison reports the step number, input, expected result and actual result. The runner continues with the next file and returns a nonzero exit code if any file failed. With `--both`, the folder must contain `game.ts`, `adventure.json` and `tests/`. Each edition runs independently against the same expectations. To require agreement on a reply, cost or state change, assert that field explicitly.
+Each file starts a new session. A failed comparison reports the step number, input, expected result and actual result. The runner continues with the next file and returns a nonzero exit code if any file failed. With `--both`, the folder must contain `game.cak.ts`, `adventure.cak.json` and `tests/`. Each edition runs independently against the same expectations. To require agreement on a reply, cost or state change, assert that field explicitly.
 
 ### Repeat a random event
 
@@ -178,9 +178,9 @@ The following reports are for contributors running the kit’s own examples and 
 
 ### Run all games from the source checkout
 
-`npm test` runs the kit’s own games and historical comparisons offline. For catalog checks, review the [UAI Adventure Catalog](https://github.com/twiddlingbits/universal-adventure-catalog) revision first. A TypeScript adventure runs with your permissions. Use a checkout at `../universal-adventure-catalog` or set `AI_ADVENTURE_CATALOG` to its directory.
+`npm test` runs the kit’s own games and historical comparisons offline. For catalog checks, review the Lantern Games (`lantern-games`) revision first. A TypeScript adventure runs with your permissions. Use a checkout at `../lantern-games` or set `AI_ADVENTURE_CATALOG` to its directory.
 
-- `npm run test:catalog` reads the Classic list in `catalog.json`. It checks TypeScript and runs every walkthrough against each available edition. It stages the game files in a temporary folder under the kit so imports use the current build. The catalog’s installed dependencies are unnecessary.
+- `npm run test:catalog` reads Classic entries from `uai.listings` in `lantern-games/package.json`. It checks TypeScript and runs every walkthrough against each available edition. It stages the game files in a temporary folder under the kit so imports use the current build. The catalog’s installed dependencies are unnecessary.
 - `npm run test:all` also runs the kit tests, complete historical comparisons, TypeScript coverage and message reports. This is the full game regression suite for releases.
 
 ### Use TypeScript coverage to test both versions

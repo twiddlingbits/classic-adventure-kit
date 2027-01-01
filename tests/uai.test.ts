@@ -4,7 +4,7 @@ import test from 'node:test'
 import { engine } from '../src/uai.ts'
 
 const entry = 'orchard.cak.json'
-const bytes = await readFile(new URL('../examples/orchard/adventure.json',import.meta.url))
+const bytes = await readFile(new URL('../examples/orchard/adventure.cak.json',import.meta.url))
 const source = {entry,async read(path:string) { assert.equal(path,entry); return bytes }}
 const line = (text:string) => ({kind:'line',text})
 const open = () => engine.createSession(source)

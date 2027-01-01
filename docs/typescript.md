@@ -7,7 +7,7 @@ description: Start with a playable TypeScript text adventure. Edit The Orchard a
 
 A TypeScript game uses ordinary functions to decide what happens when a player tries something. Start with the world at the top of the file. Then follow one command into the function that handles it.
 
-Use your own copy of [The Orchard](../examples/orchard/game.ts). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Work inside the `orchard` folder. Edit `game.ts` there and run the following commands in the same folder.
+Use your own copy of [The Orchard](../examples/orchard/game.cak.ts). If you haven’t played the opening, [install the kit and try the gate](authoring.md#install-the-kit) first. Work inside the `orchard` folder. Edit `game.cak.ts` there and run the following commands in the same folder.
 
 ## Give the player a clue
 

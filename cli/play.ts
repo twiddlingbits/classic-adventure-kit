@@ -6,7 +6,7 @@ import { playerHome, runTerminal } from './runner.ts'
 import { plain } from './text.ts'
 
 /** Launch a packaged game from a bin beside its package.json. */
-export async function play(launcher: string, entry = 'adventure.json') {
+export async function play(launcher: string, entry = 'adventure.cak.json') {
   try {
     const dir = dirname(fileURLToPath(launcher))
     const {name} = JSON.parse(readFileSync(join(dir,'package.json'),'utf8'))

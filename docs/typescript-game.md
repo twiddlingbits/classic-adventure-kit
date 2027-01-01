@@ -5,7 +5,7 @@ description: Build a text adventure in TypeScript from scratch. Guide the player
 
 # Write your own adventure in TypeScript
 
-Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/game.ts), you go on to help Mrs Finch repair the hive.
+Build the opening of *The Orchard* from scratch. Mrs Finch has lost her shed key. The player must get through an iron gate, follow a red ribbon and pick up the key. This exercise ends there. In the [complete game](../examples/orchard/game.cak.ts), you go on to help Mrs Finch repair the hive.
 
 ## Set up your project
 
@@ -20,7 +20,7 @@ Inside `orchard`, create a subfolder named `orchard-start` with a `tests/` folde
 
 ## Write the game
 
-Save this as `orchard-start/game.ts`. Start by finding the gate, the roof and the key. The key begins at `nowhere`, so guessing its name won’t reveal it.
+Save this as `orchard-start/game.cak.ts`. Start by finding the gate, the roof and the key. The key begins at `nowhere`, so guessing its name won’t reveal it.
 
 ```ts
 import { defineGame } from 'classic-adventure-kit'
@@ -73,7 +73,7 @@ export default defineGame({
 ## Play through the puzzle
 
 ```sh
-npx cak play orchard-start/game.ts
+npx cak play orchard-start/game.cak.ts
 ```
 
 Try `EAST` before opening the gate. Then type `EXAMINE GATE`, `LIFT LATCH` and `EAST`. Try `WEST` and `EAST` again. The gate should stay open. Type `EXAMINE ROOF`, `LIFT ROOF` and `TAKE KEY` to finish. Type `QUIT` to leave the terminal.
@@ -106,7 +106,7 @@ Save this as `orchard-start/tests/key.json`. One command tests the two aliases t
 ```
 
 ```sh
-npx cak test orchard-start/game.ts
+npx cak test orchard-start/game.cak.ts
 ```
 
 Expect `1/1 walkthroughs passed`. Six steps cost four turns because the blocked move and examination are free.

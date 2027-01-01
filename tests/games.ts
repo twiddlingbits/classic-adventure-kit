@@ -6,11 +6,11 @@ const stage = process.env.CAK_TEST_STAGE ?? ''
 export const hollowId = 'the-hollow-that-answers'
 export const hollow = stage && stage+'/'+hollowId+'-classic'
 export const ports = new Map(readdirSync('games').map(id => [id, 'games/'+id]))
-if (ports.has(hollowId)) throw Error('Hollow belongs in the UAI Adventure Catalog')
+if (ports.has(hollowId)) throw Error('Hollow belongs in Lantern Games')
 
-const both = ['game.ts','adventure.json']
+const both = ['game.cak.ts','adventure.cak.json']
 export const walkthroughGames = new Map([
-  ['examples/aviary',['game.ts']], ['examples/orchard',both]
+  ['examples/aviary',['game.cak.ts']], ['examples/orchard',both]
 ])
 for (const dir of ports.values()) walkthroughGames.set(dir,both)
 if (stage) {
@@ -26,6 +26,6 @@ export function editions(dir: string) {
 }
 
 export async function loadGame(dir: string, file: string): Promise<Game<Variables>> {
-  return file === 'game.ts' ? (await import('../'+dir+'/game.ts')).default
-    : loadRules(JSON.parse(readFileSync(dir+'/adventure.json','utf8')))
+  return file === 'game.cak.ts' ? (await import('../'+dir+'/game.cak.ts')).default
+    : loadRules(JSON.parse(readFileSync(dir+'/adventure.cak.json','utf8')))
 }

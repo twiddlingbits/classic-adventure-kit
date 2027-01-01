@@ -1,6 +1,10 @@
 # Testing published Classic games with the kit
 
-## Plan
+## Current catalog
+
+Set `AI_ADVENTURE_CATALOG` to a reviewed `lantern-games` checkout and run `npm run test:catalog`. The runner reads the Classic selectors from `package.json` under `uai.listings`. It tests each listed `adventure.cak.json` and, when present in reviewed source, its paired `game.cak.ts` against the same walkthroughs. The public data package omits executable game source.
+
+## Original migration plan
 
 1. Move both editions of *The Hollow That Answers* and the shared walkthroughs to [its catalog folder](https://github.com/twiddlingbits/universal-adventure-catalog/tree/8d5ed0943e22d7510cdbd4fb336ca3a648b018b2/the-hollow-that-answers-classic). Keep independent historical expectations in the kit. Keep *The Orchard* as the only npm teaching game.
 2. Keep the kit testable on its own. For full regressions, read the reviewed Classic list in the catalog. Stage just the game sources, local TypeScript helpers and walkthroughs under the kit. This lets TypeScript imports resolve to the kit under test without installing anything into the catalog.

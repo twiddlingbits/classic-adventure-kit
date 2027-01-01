@@ -15,12 +15,12 @@ Updating an existing project? See [the changes since 0.5](hosting.md#upgrade-an-
 
 The gate in *The Orchard* opens the same way in both editions. In **JSON**, you can read the puzzle as a list of conditions and outcomes. In **TypeScript**, you can follow a function from the first check to the final reply.
 
-The kit includes both [JSON](../examples/orchard/adventure.json) and [TypeScript](../examples/orchard/game.ts) copies of *The Orchard*. Pick **one** to follow along.
+The kit includes both [JSON](../examples/orchard/adventure.cak.json) and [TypeScript](../examples/orchard/game.cak.ts) copies of *The Orchard*. Pick **one** to follow along.
 
 | Decision | JSON rules | TypeScript framework |
 | --- | --- | --- |
 | A good fit when… | You like seeing all the possible outcomes in a list. | You prefer writing functions or need to calculate an outcome. |
-| File to edit | `adventure.json` | `game.ts` |
+| File to edit | `adventure.cak.json` | `game.cak.ts` |
 | How the gate works | An effect reveals the east exit when the gate opens. | The OPEN handler makes the east exit visible. |
 | What to learn first | Objects, lists and a few rule fields. | Functions, conditions and return values. |
 
@@ -63,7 +63,7 @@ npx cak play --json --ansi
 npx cak play --typescript --ansi
 ```
 
-Press Enter at the title screen. Leave off `--ansi` for [scrolling text](terminal.md). With no edition specified, `npx cak play` starts `game.ts` when present and `adventure.json` otherwise.
+Press Enter at the title screen. Leave off `--ansi` for [scrolling text](terminal.md). With no edition specified, `npx cak play` opens `adventure.cak.json`. Select `--typescript` to run `game.cak.ts` after reviewing it and its imports.
 
 Run `npx cak --help` to see the commands or `npx cak guide` to find this guide in your local installation.
 
@@ -113,10 +113,11 @@ After an edit, check that the game loads and runs its opening. Then [replay the 
 
 ## Share your game on Take a Lantern
 
-Playtest your game before you submit it. Follow the catalog’s [submission checklist](https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/docs/contributing.md) and open one pull request with a complete folder named after your game ID followed by `-classic`.
+Playtest your game before you submit it. In the `lantern-games` repository, open one pull request with a complete folder named after your game ID followed by `-classic`.
 
-- Include `listing.json` and `cover.webp`.
-- For JSON, add `adventure.json`. For TypeScript, add `game.ts` and the local `.ts` files it imports beside it. You can include both editions.
+- Include `listing.json` and `cover.webp`. Use `the-hollow-that-answers-classic/` as an example.
+- Set the required `updated` field in `listing.json` to the last time you changed the game itself. Use the most precise date you can verify, in `YYYY-MM-DD`, `YYYY-MM` or `YYYY` format. For example, use `"updated": "2026-05"` if you know the month but not the day. Moving or repackaging the game leaves this date unchanged.
+- The current Classic listing uses `classic-adventure-kit/engine` and `adventure.cak.json`. You can include the matching `game.cak.ts` and its local helpers for review and testing. Only JSON ships in the data package. A TypeScript-only release needs a separately approved engine export.
 - If you have [walkthroughs](testing.md), include them as `tests/*.json`. Both editions should pass the same tests. If you submit without walkthroughs, maintainers add them before publication.
 
 Leave `AGENTS.md`, `.gitignore`, `game.test.ts`, `package.json`, `package-lock.json` and `node_modules/` in your project. Keep saves, private playtest logs and credentials out of the submission.

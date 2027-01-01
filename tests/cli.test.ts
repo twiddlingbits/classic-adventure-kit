@@ -36,28 +36,28 @@ test('help, version and guide work outside a game folder', t=>{
 })
 
 test('check opens the selected editions without running walkthroughs', t=>{
-  assert.equal(run(orchard,['check']),'Opened '+join(orchard,'game.ts'))
-  assert.match(run(root,['check','examples/orchard','--both']),/game\.ts\r?\nOpened .*adventure\.json$/)
+  assert.equal(run(orchard,['check']),'Opened '+join(orchard,'adventure.cak.json'))
+  assert.match(run(root,['check','examples/orchard','--both']),/game\.cak\.ts\r?\nOpened .*adventure\.cak\.json$/)
   const folder = scratch(t)
-  assert.match(run(folder,['check'],1),/game\.ts or adventure\.json/)
-  copyFileSync(join(orchard,'adventure.json'),join(folder,'adventure.json'))
-  assert.equal(run(folder,['check']),'Opened '+join(folder,'adventure.json'))
-  assert.match(run(folder,['check','--typescript'],1),/game\.ts/)
-  writeFileSync(join(folder,'game.ts'),`
-    import orchard from '../../examples/orchard/game.ts'
+  assert.match(run(folder,['check'],1),/adventure\.cak\.json.*--typescript.*game\.cak\.ts/)
+  copyFileSync(join(orchard,'adventure.cak.json'),join(folder,'adventure.cak.json'))
+  assert.equal(run(folder,['check']),'Opened '+join(folder,'adventure.cak.json'))
+  assert.match(run(folder,['check','--typescript'],1),/game\.cak\.ts/)
+  writeFileSync(join(folder,'game.cak.ts'),`
+    import orchard from '../../examples/orchard/game.cak.ts'
     export default {...orchard, register(g) {
       g.on('start',()=>{ throw Error('Opening failed') })
     }}
   `)
-  assert.match(run(folder,['check'],1),/Opening failed/)
-  assert.match(run(folder,['check','--json']),/adventure\.json$/)
+  assert.match(run(folder,['check','--typescript'],1),/Opening failed/)
+  assert.match(run(folder,['check','--json']),/adventure\.cak\.json$/)
 })
 
 test('play and test accept a current folder, another folder or an explicit game and walkthrough', ()=>{
   assert.match(run(orchard,['play']),/latch/i)
   assert.match(run(root,['p','examples/orchard','--typescript','--plain']),/latch/i)
   assert.match(run(orchard,['test']),/4\/4 walkthroughs passed/)
-  assert.match(run(orchard,['t','adventure.json','tests/brass-key.json']),/1\/1 walkthroughs passed/)
+  assert.match(run(orchard,['t','adventure.cak.json','tests/brass-key.json']),/1\/1 walkthroughs passed/)
   const both = run(orchard,['test','--both','.','tests/brass-key.json'])
   assert.equal(both.match(/1\/1 walkthroughs passed/g)?.length,2)
 })
@@ -93,6 +93,16 @@ test('plain Orchard shows the whole room on changes, including free events, but 
   }
 })
 
+test('explicit named game files work without guessing an executable from a folder', t=>{
+  const folder = scratch(t)
+  for (const [source,target] of [['game.cak.ts','orchard.cak.ts'],['adventure.cak.json','orchard.cak.json']]) {
+    copyFileSync(join(orchard,source),join(folder,target))
+    assert.equal(run(folder,['check',target]),'Opened '+join(folder,target))
+    assert.match(run(folder,['play',target]),/latch/i)
+  }
+  assert.match(run(folder,['check'],1),/adventure\.cak\.json/)
+})
+
 test('after the key handoff the plain shell shows the open shed and the north exit once',()=>{
   const input = 'open gate\ne\nopen lid\nfallen\nget key\ns\ngive key\nlook\nn\nfix roof\nquit\n'
   for (const format of ['--typescript','--json']) {
@@ -110,14 +120,16 @@ test('after the key handoff the plain shell shows the open shed and the north ex
 
 test('invalid options and JSON-only commands never import the TypeScript game', t=>{
   const folder = scratch(t)
-  writeFileSync(join(folder,'game.ts'),"throw Error('Unexpected import')")
-  assert.match(run(folder,['test','game.ts','missing.json'],1),/walkthrough.*missing\.json/)
+  writeFileSync(join(folder,'game.cak.ts'),"throw Error('Unexpected import')")
+  for (const op of ['check','play','test']) assert.match(run(folder,[op],1),/Use --typescript/)
+  assert.match(run(folder,['test','game.cak.ts','missing.json'],1),/walkthrough.*missing\.json/)
   for (const args of [
-    ['check','--both'], ['play','--both'], ['play','game.ts','--json'],
+    ['check','--both'], ['play','--both'], ['play','game.cak.ts','--json'],
     ['play','--plain','--ansi'], ['play','--log','wrong.txt'], ['play','--saves','--json'],
-    ['test','game.ts','--typo'], ['test','game.ts','one','two'], ['check','--typescript','--json']
+    ['test','game.cak.ts','--typo'], ['test','game.cak.ts','one','two'], ['check','--typescript','--json']
   ]) assert.doesNotMatch(run(folder,args,1),/Unexpected import/)
-  copyFileSync(join(orchard,'adventure.json'),join(folder,'adventure.json'))
+  copyFileSync(join(orchard,'adventure.cak.json'),join(folder,'adventure.cak.json'))
+  assert.match(run(folder,['play']),/latch/i)
   assert.match(run(folder,['play','--json','--ansi']),/latch/i)
   assert.match(run(folder,['test','--json','.',join(orchard,'tests')]),/4\/4 walkthroughs passed/)
 })

@@ -7,15 +7,21 @@ description: Embed a Classic text adventure in a browser or Node.js app. Connect
 
 Use Classic Adventure Kit to embed a text adventure in a browser or a Node.js app. The **game engine** applies the author’s rules and tracks the game state. The **host** handles player input and displays the results. Keeping them separate lets you change the user interface without rewriting the adventure.
 
-Both JSON and TypeScript adventures use the same API. A host that accepts text calls a parser. A host that already knows the action, such as a map with clickable exits, can call the engine directly. Both get the same structured replies and player view.
+## Choose a host interface
+
+**Universal Adventure Interface (UAI).** For a host that plays multiple engines, use the named `engine` from `classic-adventure-kit/engine` for JSON. Give `engine.createSession` a portable game source. The session handles parsing behind `submit({kind:'line', text})`. Use `getPlayerView()` for redraws, keep checkpoints private and let the shared host manage undo, redo, restart and named saves. See the shared example in `universal-adventure-interface/examples/terminal/README.md`.
+
+Only `.cak.json` selects this data loader automatically. A trusted launcher can import a reviewed TypeScript definition and export the result of `bindAdventure(game, {id, entry, build})` as its own UAI engine. Pin the module in the launcher, use the export's package path for `id`, and update `build` whenever the game or its dependencies change. Never import a path chosen by a listing or evaluate game source bytes. The host needs only the resulting engine.
+
+**Native Classic API.** The remaining examples use the kit's own sessions, parser and action types. Use these when you need to test individual rules or control parsing yourself. Both JSON and TypeScript adventures use the same native API. A host that accepts text calls a parser. A host that already knows the action, such as a map with clickable exits, can call the engine directly. Both get the same structured replies and player view.
 
 ## The host interface
 
-Call `aboutEngine()` to identify the installed engine before loading a game. It returns `{ type: "classic", version }`, where `version` is the package version. A host that supports both Classic and Thinking can choose its input handling here. Classic accepts actions. Thinking accepts the player’s words.
+Call `aboutEngine()` to identify the installed engine before loading a game. It returns `{ type: "classic", version }`, where `version` is the package version. A host that supports both Classic and Thinking can choose its input handling here. The native Classic interface accepts actions. A UAI host sends input events to either engine.
 
 The same **game** definition can serve multiple players. Give each player a separate session. The host keeps that session between inputs or restores it from a [compact save](sessions.md#compact-saves).
 
-In your [Orchard project](authoring.md#install-the-kit), save the following as `host.ts` beside `game.ts`. Run it with `node host.ts` to see the winning moves.
+In your [Orchard project](authoring.md#install-the-kit), save the following as `host.ts` beside `game.cak.ts`. Run it with `node host.ts` to see the winning moves.
 
 Choose the import that matches the job.
 
@@ -30,7 +36,7 @@ A host that accepts `GameSession<Save>` can store the value returned by `snapsho
 ```ts
 import { createSession, type GameSession } from 'classic-adventure-kit/engine'
 import { createParser, formatReply, runParsed } from 'classic-adventure-kit/helpers'
-import game from './game.ts'
+import game from './game.cak.ts'
 
 function play<Save>(session: GameSession<Save>, commands: string[]) {
   const parser = createParser()

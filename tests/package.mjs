@@ -20,9 +20,9 @@ try {
   const shipped=pack.files.map(f=>f.path)
   for (const path of ['dist/cli/main.js','dist/src/commands.js','dist/src/commands.d.ts','dist/src/host-interface.d.ts','README.md','docs/guides.json'])
     assert.ok(shipped.includes(path), 'Missing '+path)
-  const orchardFiles=['adventure.json','game.ts','game.test.ts',
+  const orchardFiles=['adventure.cak.json','game.cak.ts','game.test.ts',
     ...readdirSync('examples/orchard/tests').filter(f=>f.endsWith('.json')).map(f=>'tests/'+f)]
-  assert.deepEqual(shipped.filter(f=>f.startsWith('examples/') || /(^|\/)(game\.ts|adventure\.json)$/.test(f)).sort(),
+  assert.deepEqual(shipped.filter(f=>f.startsWith('examples/') || /(^|\/)(game\.cak\.ts|adventure\.cak\.json)$/.test(f)).sort(),
     orchardFiles.map(f=>'examples/orchard/'+f).sort(), 'Ship The Orchard in both formats with all its tests')
   assert.ok(shipped.every(f=>!f.startsWith('dist/') || /^dist\/(src|cli)\//.test(f)))
   const sections=JSON.parse(readFileSync('docs/guides.json','utf8'))
@@ -48,19 +48,19 @@ try {
   assert.equal(new URL(lock.resolved).origin,origin)
   const other=join(parent,'my-game')
   npm([...create,'my-game'],parent)
-  assert.equal(JSON.parse(readFileSync(join(other,'adventure.json'),'utf8')).id,'my-game')
-  assert.match(readFileSync(join(other,'game.ts'),'utf8'),/id: 'my-game'/)
+  assert.equal(JSON.parse(readFileSync(join(other,'adventure.cak.json'),'utf8')).id,'my-game')
+  assert.match(readFileSync(join(other,'game.cak.ts'),'utf8'),/id: 'my-game'/)
   assert.equal(npm(['exec','--offline','--','cak','test','--both'],other).match(/4\/4 walkthroughs passed/g)?.length,2)
-  writeFileSync(join(other,'game.ts'),'private edit')
+  writeFileSync(join(other,'game.cak.ts'),'private edit')
   assert.throws(()=>npm([...create,'my-game'],parent),/already exists/)
-  assert.equal(readFileSync(join(other,'game.ts'),'utf8'),'private edit')
+  assert.equal(readFileSync(join(other,'game.cak.ts'),'utf8'),'private edit')
   for(const path of orchardFiles) assert.deepEqual(readFileSync(join(cwd,path)),readFileSync(join('examples/orchard',path)))
   assert.ok(readFileSync(join(cwd,'AGENTS.md'),'utf8').includes('npx cak guide'))
   const kit=join(cwd,'node_modules','classic-adventure-kit')
   const commandsGuide=readFileSync(join(kit,'docs','commands.md'),'utf8')
-  const openMeaning=JSON.parse(readFileSync(join(cwd,'adventure.json'),'utf8')).actions.open.meaning
+  const openMeaning=JSON.parse(readFileSync(join(cwd,'adventure.cak.json'),'utf8')).actions.open.meaning
   assert.ok(commandsGuide.includes('> '+openMeaning), 'Explain OPEN using the shipped Orchard meaning')
-  assert.ok(readFileSync(join(cwd,'game.ts'),'utf8').includes(openMeaning))
+  assert.ok(readFileSync(join(cwd,'game.cak.ts'),'utf8').includes(openMeaning))
   for(const page of ['json-reference','typescript-actions','puzzle-design'])
     assert.ok(readFileSync(join(kit,'docs',page+'.md'),'utf8').includes('commands.md#help-the-ai-parser-understand-your-game'))
   assert.ok(commandsGuide.includes('### Help the AI parser understand your game'))
@@ -79,9 +79,9 @@ try {
   execFileSync(process.execPath,['--input-type=module','-e',`
     import assert from 'node:assert/strict'
     import {bindAdventure} from 'classic-adventure-kit/engine'
-    import game from './game.ts'
-    const engine=bindAdventure(game,{id:'orchard/engine',entry:'game.ts',build:'local'})
-    const source={entry:'game.ts',read(){ throw Error('No code from bytes') }}
+    import game from './game.cak.ts'
+    const engine=bindAdventure(game,{id:'orchard/engine',entry:'game.cak.ts',build:'local'})
+    const source={entry:'game.cak.ts',read(){ throw Error('No code from bytes') }}
     const play=()=>engine.createSession(source)
     const session=play()
     session.start()
@@ -113,15 +113,15 @@ try {
   assert.equal(failed.status,1)
   assert.match(failed.stderr,/Run npm install/)
   assert.doesNotMatch(failed.stdout,/npx cak play/)
-  assert.ok(readFileSync(join(parent,'incomplete','game.ts'),'utf8').includes("id: 'incomplete'"))
+  assert.ok(readFileSync(join(parent,'incomplete','game.cak.ts'),'utf8').includes("id: 'incomplete'"))
   assert.equal(manifest.bin.cak,'dist/cli/main.js')
   assert.equal(manifest.name,'classic-adventure-kit')
   assert.equal(manifest.publishConfig.registry,'https://registry.npmjs.org/')
   assert.equal(manifest.publishConfig.access,'public')
   assert.deepEqual(readFileSync(join(kit,'README.md')),readFileSync('README.md'))
   const readme=readFileSync(join(kit,'README.md'),'utf8')
-  for (const file of ['game.ts','adventure.json'])
-    assert.ok(readme.includes('https://github.com/twiddlingbits/universal-adventure-catalog/blob/main/the-hollow-that-answers-classic/'+file), 'Missing catalog link to '+file)
+  for (const file of ['game.cak.ts','adventure.cak.json'])
+    assert.ok(readme.includes('lantern-games/the-hollow-that-answers-classic/'+file), 'Missing catalog path to '+file)
   const quickStart = readme.replaceAll('\r','').split('```sh\n')[1].split('```')[0].trim().split('\n')
   assert.deepEqual(quickStart, ['npx -y classic-adventure-kit create orchard','cd orchard','npx cak play --ansi'])
   const adventurePrompt = readme.match(/`npx -y classic-adventure-kit create ([a-z-]+)`/)
@@ -133,7 +133,7 @@ try {
   const play = quickStart[2].split(' ').slice(1)
   assert.match(npm(['exec','--offline','--',...play],cwd,'examine gate\nquit\n'),/latch/i)
   assert.match(npm(['start'],cwd,'examine gate\nquit\n'),/latch/i)
-  assert.match(npm(['run','check']),/Opened .*game\.ts/)
+  assert.match(npm(['run','check']),/Opened .*adventure\.cak\.json/)
   assert.match(npm(['test']),/4\/4 walkthroughs passed/)
   const guide = readFileSync(join(kit,'docs/authoring.md'),'utf8').replaceAll('\r','')
   const intro = guide.split('```sh\n')[1].split('```')[0]
@@ -149,18 +149,18 @@ try {
     for (const path of readdirSync(folder,{recursive:true}).filter(p=>p.endsWith('.ts')))
       assert.ok(section.includes('`'+path.replaceAll('\\','/')+'`'), 'Missing guide for '+path)
   }
-  for (const file of ['game.ts','adventure.json']) {
+  for (const file of ['game.cak.ts','adventure.cak.json']) {
     const log=file+'.log'
     npm(['exec','--offline','--','cak','p',file,'--log',log],cwd,
       'ex gate\n/note Short command\nexamine grille\nquit\n')
     assert.match(readFileSync(join(cwd,log),'utf8'),
       /ex gate[\s\S]*unknown[\s\S]*Player note \| #1 .*Short command[\s\S]*"noun":"gate"[\s\S]*latch/i)
   }
-  const run=(op,input='')=>npm(['exec','--offline','--','cak',op,'game.ts'],cwd,input)
+  const run=(op,input='')=>npm(['exec','--offline','--','cak',op,'game.cak.ts'],cwd,input)
   const moves='open gate\neast\nlook under roof\ntake key\nsouth\ngive key\nnorth\nfix roof\n'
   for (const op of ['p','play']) assert.match(run(op,moves),/VICTORY/)
   for (const op of ['t','test']) assert.match(run(op),/4\/4 walkthroughs passed/)
-  const jsonRun=(op,input='')=>npm(['exec','--offline','--','cak',op,'adventure.json'],cwd,input)
+  const jsonRun=(op,input='')=>npm(['exec','--offline','--','cak',op,'adventure.cak.json'],cwd,input)
   assert.match(jsonRun('play',moves),/VICTORY/)
   assert.match(jsonRun('test'),/4\/4 walkthroughs passed/)
   execFileSync(process.execPath,['--test','game.test.ts'],{cwd,windowsHide:true})
@@ -203,21 +203,21 @@ try {
     if (compiled) {
       game.name='@second-author/the-orchard'
       game.files=['play.mjs','dist/']
-      launcher=launcher.replace('play(import.meta.url)',"play(import.meta.url, './dist/game.js')")
+      launcher=launcher.replace('play(import.meta.url)',"play(import.meta.url, './dist/game.cak.js')")
     }
     writeFileSync(join(source,'package.json'),JSON.stringify(game))
     writeFileSync(join(source,'play.mjs'),launcher)
     writeFileSync(join(source,'.env'),'NOT_FOR_PUBLICATION=1')
     writeFileSync(join(source,'private.log'),'private')
     npm(['install','--save-exact','--no-audit','--no-fund',sourceKit.name],source)
-    const file=compiled?'game.ts':'adventure.json'
+    const file=compiled?'game.cak.ts':'adventure.cak.json'
     cpSync(join(cwd,file),join(source,file))
     if (compiled) execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--ignoreConfig',file,
       '--target','es2023','--module','nodenext','--rewriteRelativeImportExtensions','--outDir','dist'],
       {cwd:source,env,windowsHide:true,stdio:'inherit'})
     const [packed]=JSON.parse(npm(['pack','--json','--ignore-scripts'],source))
     assert.deepEqual(packed.files.map(f=>f.path).sort(),
-      [compiled?'dist/game.js':'adventure.json','package.json','play.mjs'].sort())
+      [compiled?'dist/game.cak.js':'adventure.cak.json','package.json','play.mjs'].sort())
     writeFileSync(join(player,'package.json'),'{"private":true}')
     npm(['install','--ignore-scripts','--no-audit','--no-fund',join(source,packed.filename)],player)
     const before=readdirSync(player,{recursive:true})
@@ -235,8 +235,8 @@ try {
     assert.deepEqual(readdirSync(player,{recursive:true}),before)
   }
   // Apply the two object edits exactly as printed in each first tutorial.
-  const jsonFile=join(cwd,'adventure.json')
-  const tsFile=join(cwd,'game.ts')
+  const jsonFile=join(cwd,'adventure.cak.json')
+  const tsFile=join(cwd,'game.cak.ts')
   const orchard=JSON.parse(readFileSync(jsonFile,'utf8'))
   let source=readFileSync(tsFile,'utf8')
   assert.deepEqual(JSON.parse('{'+example('commands','json')+'}').parser,orchard.parser)
@@ -266,11 +266,11 @@ try {
   // Run the scene and the shared test exactly as printed in both chapters.
   const lesson=join(cwd,'orchard-start')
   mkdirSync(join(lesson,'tests'),{recursive:true})
-  writeFileSync(join(lesson,'game.ts'),example('typescript-game','ts'))
+  writeFileSync(join(lesson,'game.cak.ts'),example('typescript-game','ts'))
   const scene=example('json-game','json')
   assert.equal(JSON.parse(scene).title,orchard.title)
   assert.ok(example('typescript-game','ts').includes("title: '"+orchard.title+"'"))
-  writeFileSync(join(lesson,'adventure.json'),scene)
+  writeFileSync(join(lesson,'adventure.cak.json'),scene)
   const keyTest=example('json-game','json',1)
   assert.equal(keyTest,example('typescript-game','json'))
   writeFileSync(join(lesson,'tests/key.json'),keyTest)
@@ -278,8 +278,8 @@ try {
   assert.equal(results.match(/1\/1 walkthroughs passed/g)?.length,2)
   const tryScene=file=>npm(['exec','--offline','--','cak','p','orchard-start/'+file],cwd,
     'east\nexamine gate\nlift latch\nopen gate\neast\nwest\neast\nexamine roof\nraise lid\nlift roof\nget key\n')
-  const played=tryScene('game.ts')
-  assert.equal(played,tryScene('adventure.json'))
+  const played=tryScene('game.cak.ts')
+  assert.equal(played,tryScene('adventure.cak.json'))
   assert.match(played,/can’t go[\s\S]*brass latch[\s\S]*gate swings open[\s\S]*already open[\s\S]*red ribbon sticks[\s\S]*uncover a brass key[\s\S]*already moved[\s\S]*VICTORY/)
   // The exercise invites moving the win later. Repeating the search must
   // leave the key in the player's hand, even without the pickup ending.
@@ -340,7 +340,7 @@ try {
   assert.match(fragments,/leaves flutter down/)
   assert.match(fragments,/Ruby ok/)
   writeFileSync(join(cwd,'tests','recovery.json'),example('testing','json'))
-  for (const entry of ['game.ts','adventure.json']) {
+  for (const entry of ['game.cak.ts','adventure.cak.json']) {
     const one=npm(['exec','--offline','--','cak','test',entry,'tests/recovery.json'])
     assert.match(one,/1\/1 walkthroughs passed/)
   }
@@ -353,7 +353,7 @@ try {
   assert.match(output,/latch lifts/)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--ignoreConfig','--noEmit','--strict','--target','es2023','--module','nodenext','--allowImportingTsExtensions',
-    'imports.ts','host.ts','fragments.ts','orchard-start/game.ts','game.ts'],{cwd,windowsHide:true,stdio:'inherit'})
+    'imports.ts','host.ts','fragments.ts','orchard-start/game.cak.ts','game.cak.ts'],{cwd,windowsHide:true,stdio:'inherit'})
   for (const [key,blocks] of snippets)
     for (const index of blocks.keys()) assert.ok(checked.has(key+'#'+index),'Untested guide example in '+key+' #'+index)
   if (process.argv.includes('--keep-archive')) {

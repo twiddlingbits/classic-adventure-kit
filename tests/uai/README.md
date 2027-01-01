@@ -1,7 +1,8 @@
 # Play The Orchard with the shared UAI terminal
 
 This experiment runs both editions through the same shared terminal. Use Node.js 24
-or newer in the Classic Adventure Kit repository. The normal `cak` player is unchanged.
+or newer in the Classic Adventure Kit repository. The native `cak` player defaults to JSON in a game folder.
+Choose `--typescript` to play the reviewed TypeScript edition.
 
 ## Set up the experiment
 
@@ -18,6 +19,17 @@ Copy-Item "$uai/package.json","$uai/dist" $copy -Recurse -Force
 Copy-Item "$uai/node_modules/import-meta-resolve" node_modules -Recurse -Force
 npm run test:uai
 ```
+
+## Phase 3 · Game entries
+
+Game folders use `adventure.cak.json` and `game.cak.ts`. Standalone games can use
+names such as `orchard.cak.json` and `orchard.cak.ts`. Only the data suffix is
+advertised to UAI. The native launcher can run a reviewed file directly with
+`node cli/main.ts play examples/orchard/game.cak.ts --ansi`. The UAI launcher
+below binds a fixed module instead. See the host example at
+`universal-adventure-interface/examples/terminal/README.md`.
+
+The packed test installs Classic Adventure Kit and a compiled Orchard game in a temporary project offline. It plays to victory through the approved export, restarts and checks that an arbitrary `.cak.ts` file cannot run through discovery or either export.
 
 ## Play
 
@@ -36,7 +48,7 @@ to return to the question. Try `red`, `lift roof`, `:undo`, `:redo`, `:restart` 
 
 - The named `engine` from `classic-adventure-kit/engine` reads JSON bytes from a
   `GameSource`. The launcher supplies only Orchard's entry file. The separate
-  `openGame` test checks a listing, explicit selection for `adventure.json` and
+  `openGame` test checks a listing, explicit selection for `ordinary.json` and
   discovery for `.cak.json`. No executable file extension is registered.
 - The title is a page. Its Enter acknowledgement costs no turn. The host sends a
   line for each command and uses the input prompt for a pending question. A panel

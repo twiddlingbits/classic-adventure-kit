@@ -94,7 +94,7 @@ function inspect(session, expected, step, result) {
 
 async function run(folder) {
   const reference = JSON.parse(await readFile(new URL(folder + '.json', fixtures), 'utf8'));
-  const game = await loadGame(ports.get(folder), json ? 'adventure.json' : 'game.ts');
+  const game = await loadGame(ports.get(folder), json ? 'adventure.cak.json' : 'game.cak.ts');
   if (reference.id !== game.id || reference.title !== game.title) throw Error('Unexpected game ID or title');
   totals.games++;
   let failed = 0;

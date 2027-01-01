@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { loadRules } from 'classic-adventure-kit'
 import { createSession } from 'classic-adventure-kit/engine'
 import { formatReply, runCommand } from 'classic-adventure-kit/helpers'
-import game from './game.ts'
+import game from './game.cak.ts'
 
 test('both the question and the next random text reply survive a save', () => {
   const session = createSession(game,{seed:42})
@@ -37,7 +37,7 @@ test('the game is winnable using just player commands', () => {
 })
 
 function pairedSessions() {
-  const source = JSON.parse(readFileSync(new URL('./adventure.json',import.meta.url),'utf8'))
+  const source = JSON.parse(readFileSync(new URL('./adventure.cak.json',import.meta.url),'utf8'))
   const sessions = [createSession(game,{seed:42}), createSession(loadRules(source),{seed:42})]
   for (const session of sessions) session.start()
   return sessions
