@@ -33,6 +33,24 @@ try {
   assert.equal(preview,'Ready.')
   for(const file of requested) if(file.endsWith('.js'))
     assert.match(file,/^src\/(helpers|commands|parser|action|vocabulary|reply|format|presentation)\.js$/)
+  const pending = await page.evaluate(async()=>{
+    const {engine}=await import('classic-adventure-kit/engine')
+    const source={entry:'adventure.json',read:async path=>new Uint8Array(await (await fetch(path)).arrayBuffer())}
+    const session=await engine.createSession(source)
+    session.start()
+    for(const text of ['','open gate','east','examine hive']) session.submit({kind:'line',text})
+    return JSON.stringify(session.snapshot())
+  })
+  await page.reload()
+  const answer=await page.evaluate(async save=>{
+    const {engine}=await import('classic-adventure-kit/engine')
+    const session=await engine.createSession({entry:'adventure.json',
+      read:async path=>new Uint8Array(await (await fetch(path)).arrayBuffer())})
+    session.restore(JSON.parse(save))
+    return [session.getPlayerView().input.prompt,session.submit({kind:'line',text:'white'}).parts]
+  },pending)
+  assert.match(answer[0],/Which hive\?/)
+  assert.match(answer[1][0].text,/steady humming/)
   for(const json of [true,false]) {
     const result=await page.evaluate(async(json)=>{
       const {loadRules}=await import('classic-adventure-kit')

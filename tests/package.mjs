@@ -73,7 +73,7 @@ try {
   `],{cwd,encoding:'utf8',windowsHide:true}))
   assert.deepEqual(entries,[
     ['defineGame','loadRules'],
-    ['aboutEngine','createSession'],
+    ['aboutEngine','createSession','engine'],
     ['createParser','formatPart','formatReply','panelEntry','permitsAction','publicBriefing','runCommand','runParsed']
   ])
   writeFileSync(join(cwd,'imports.ts'),`

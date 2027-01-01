@@ -1,0 +1,20 @@
+import { readFile } from 'node:fs/promises'
+import { engine } from 'classic-adventure-kit/engine'
+import type { GameEngine, GameSource } from 'universal-adventure-interface'
+import { runTerminal } from 'universal-adventure-interface/terminal'
+
+const classic: GameEngine = engine
+export const orchard: GameSource = {
+  entry:'adventure.json',
+  read(path) {
+    if (path!=='adventure.json') throw Error('Unknown Orchard resource: '+path)
+    return readFile(new URL('../../examples/orchard/adventure.json',import.meta.url))
+  }
+}
+export const createSession = () => classic.createSession(orchard)
+
+if (import.meta.main) {
+  const mode = process.argv[2] ?? 'auto'
+  if (mode!=='plain' && mode!=='ansi' && mode!=='auto') throw Error('Choose plain, ansi or auto')
+  await runTerminal(await createSession(),{createSession,mode})
+}

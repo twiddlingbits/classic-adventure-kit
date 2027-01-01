@@ -23,6 +23,7 @@
   "engines": {
     "node": ">=24"
   },
+  "uai": { "engine": "./engine", "extensions": [".cak.json"] },
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
@@ -33,8 +34,9 @@
       "import": "./dist/src/helpers.js"
     },
     "./engine": {
-      "types": "./dist/src/runtime.d.ts",
-      "import": "./dist/src/runtime.js"
+      "types": "./dist/src/uai.d.ts",
+      "import": "./dist/src/uai.js",
+      "default": "./dist/src/uai.js"
     },
     "./player/terminal": {
       "types": "./dist/cli/play.d.ts",
@@ -76,6 +78,7 @@
   ],
   "scripts": {
     "test:package": "npm run build && node tests/package.mjs",
+    "test:uai": "npm run build && tsc --ignoreConfig --noEmit --allowImportingTsExtensions --module NodeNext --target es2023 --strict --types node tests/uai/orchard.ts && node --test tests/uai/integration.test.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
     "build": "node scripts/version.mjs && tsc -p tsconfig.build.json",
     "check": "npm run build && tsc --noEmit",
