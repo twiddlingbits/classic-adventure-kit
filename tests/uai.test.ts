@@ -88,12 +88,22 @@ test('Classic UAI rejects wrong builds, editions and broken saves without losing
   s.submit(line(''))
   s.submit(line('open gate'))
   const good = copy(s.snapshot())
-  for (const bad of [
-    {...good,formatVersion:99}, {formatVersion:2,state:null},
-    {...good,state:{...good.state,position:{...good.state.position,locationId:'missing'}}},
-    {...good,state:{...good.state,position:{...good.state.position,game:'elsewhere'}}}
+  const conflict = {code:'UAI_INCOMPATIBLE_SAVE'}
+  for (const change of [
+    {engine:'alternate/engine'}, {edition:'other'}, {build:'0'.repeat(64)},
+    {position:{...good.state.position,game:'elsewhere'}},
+    {position:{...good.state.position,saveVersion:good.state.position.saveVersion+1}}
   ]) {
-    assert.throws(()=>s.restore(bad))
+    assert.throws(()=>s.restore({...good,state:{...good.state,...change}}),conflict)
+    assert.deepEqual(copy(s.snapshot()),good)
+  }
+  assert.throws(()=>s.restore({...good,formatVersion:99}),conflict)
+  for (const bad of [
+    {formatVersion:2,state:null}, {...good,state:{...good.state,build:'truncated'}},
+    {...good,state:{...good.state,position:{...good.state.position,locationId:'missing'}}},
+    {...good,state:{...good.state,edition:undefined}}
+  ]) {
+    assert.throws(()=>s.restore(bad),error=>error instanceof Error && !('code' in error))
     assert.deepEqual(copy(s.snapshot()),good)
   }
   const listing = {entry,edition:'json',id:'orchard',engine:engine.id}
@@ -101,9 +111,9 @@ test('Classic UAI rejects wrong builds, editions and broken saves without losing
   await assert.rejects(engine.createSession({...source,listing:{...listing,edition:'  '}}))
   await assert.rejects(engine.createSession({...source,listing:{...listing,id:'other'}}))
   const listed = await engine.createSession({...source,listing})
-  assert.throws(()=>listed.restore(good))
+  assert.throws(()=>listed.restore(good),conflict)
   const changed = await engine.createSession({entry,async read(){return Buffer.from(bytes.toString()+' ')}})
-  assert.throws(()=>changed.restore(good))
+  assert.throws(()=>changed.restore(good),conflict)
   s.submit(line('east'))
   assert.equal(scene(s).location?.id,'orchard')
 })

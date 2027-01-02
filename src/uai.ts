@@ -169,8 +169,21 @@ function player<S extends Variables>(game:Game<S>, {entry,listing}:Source, id:st
     restore(checkpoint:{formatVersion:number; state:unknown}) {
       if (waiting) throw Error('Command in progress')
       const saved = checkpoint?.state as Save<S>
-      if (checkpoint?.formatVersion!==2 || saved?.engine!==id || saved.build!==build || saved.edition!==edition ||
-          saved.position?.version!==3 || (!saved.position.started && (!titleArt || saved.position.turn || saved.position.outcome)) ||
+      // Only a known version or identity mismatch lets a host offer replacement.
+      // Incomplete data and ordinary validation failures remain unclassified.
+      const version = checkpoint?.formatVersion
+      const position = saved?.position
+      if (!Number.isSafeInteger(version) || version<1 || typeof saved?.engine!=='string' || !saved.engine.trim() ||
+          typeof saved.build!=='string' || !saved.build.trim() ||
+          (saved.engine===engine.id && !/^[a-f0-9]{64}$/.test(saved.build)) ||
+          !(saved.edition===null || (typeof saved.edition==='string' && saved.edition.trim())) ||
+          typeof position?.game!=='string' || !position.game.trim() ||
+          !Number.isSafeInteger(position.saveVersion) || position.saveVersion<1)
+        throw Error('Incompatible Classic checkpoint')
+      if (version!==2 || saved.engine!==id || saved.build!==build || saved.edition!==edition ||
+          position.game!==game.id || position.saveVersion!==(game.saveVersion??1))
+        throw Object.assign(Error('Incompatible Classic checkpoint'),{code:'UAI_INCOMPATIBLE_SAVE'})
+      if (position.version!==3 || (!saved.position.started && (!titleArt || saved.position.turn || saved.position.outcome)) ||
           (saved.position.outcome ? typeof saved.ending!=='string' : saved.ending!==undefined))
         throw Error('Incompatible Classic checkpoint')
       // Check the entire native position (including pending choices) off to the side.
